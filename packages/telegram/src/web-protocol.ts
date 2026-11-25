@@ -1,4 +1,5 @@
 import type { LiveChat, LiveConnectionState, LiveMessage } from './live';
+import type { WebState } from './web-state';
 
 /** Estado de autenticación que el backend TDLib comparte con el navegador. */
 export type TelegramWebStep =
@@ -37,6 +38,7 @@ export interface TelegramWebSessionResponse {
 /** Eventos que el gateway envía por SSE; nunca incluyen credenciales ni secretos. */
 export type TelegramWebEvent =
   | { type: 'auth'; auth: TelegramWebAuth }
+  | { type: 'state'; state: WebState }
   | { type: 'connection'; state: LiveConnectionState }
   | { type: 'message'; message: LiveMessage; chat: LiveChat; edited: boolean }
   | { type: 'deleted'; accountId: string; chatId: string | null; messageIds: number[] }

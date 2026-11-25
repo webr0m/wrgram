@@ -1,4 +1,4 @@
-import { randomBytes, randomUUID } from 'node:crypto';
+import { createHmac, randomBytes, randomUUID } from 'node:crypto';
 import { mkdir, rm } from 'node:fs/promises';
 import { join } from 'node:path';
 import {
@@ -9,8 +9,11 @@ import {
   type Page,
   type TelegramWebAuth,
   type TelegramWebEvent,
+  type WebChat,
+  type WebState,
 } from '@wrgram/telegram';
 import type { TelegramWebConfig } from './config';
+import { WebChatStore } from './web-store';
 
 type TdObject = Record<string, any>;
 
@@ -234,6 +237,10 @@ export function mapTdChat(chat: TdObject, accountId: string, lookup: TdChatLooku
     : kind === 'bot' ? 'Bot de Telegram' : 'Conversación privada de Telegram';
   const pinned = Array.isArray(chat.positions) && chat.positions.some((position: TdObject) =>
     position?.list?._ === 'chatListMain' && position.is_pinned === true);
+  const notification = chat.notification_settings && typeof chat.notification_settings === 'object' ? chat.notification_settings : {};
+  // Con use_default_mute_for el silencio vive en el alcance por tipo de chat y el corte 1 no lo lee: ese chat sale sin silenciar.
+  const muted = notification.use_default_mute_for === true ? false : positiveNumber(notification.mute_for) > 0;
+  const archived = Array.isArray(chat.positions) && chat.positions.some((position: TdObject) => position?.list?._ === 'chatListArchive');
   // TDLib includes the blurred minithumbnail with the chat, so avatars work without
   // a download endpoint or extra round trips.
   const photoInfo = chat.photo && typeof chat.photo === 'object' ? chat.photo : null;
@@ -263,6 +270,8 @@ export function mapTdChat(chat: TdObject, accountId: string, lookup: TdChatLooku
     canSendText,
     readOnlyReason,
     readOutgoingId: positiveNumber(chat.last_read_outbox_message_id),
+    muted,
+    archived,
   };
 }
 
@@ -351,13 +360,14 @@ export class TdlibSession {
   readonly createdAt = Date.now();
   lastSeen = Date.now();
   private readonly dir: string;
-  private readonly encryptionKey = randomBytes(32).toString('base64');
+  private readonly encryptionKey: string;
   private client: TdClient | null = null;
   private auth: TelegramWebAuth = { enabled: true, active: true, step: 'starting' };
   private connection: LiveConnectionState = 'connecting';
   private listeners = new Set<(event: TelegramWebEvent) => void>();
   private authWaiters = new Set<() => void>();
   private readonly chats = new Map<string, TdObject>();
+  private readonly store = new WebChatStore();
   private readonly users = new Map<string, TdObject>();
   private readonly supergroups = new Map<string, TdObject>();
   private readonly basicGroups = new Map<string, TdObject>();
@@ -369,7 +379,12 @@ export class TdlibSession {
 
   constructor(private readonly config: TelegramWebConfig, readonly tokenHash: string, id = randomUUID()) {
     this.id = id;
-    this.dir = join(config.dataDir, 'sessions', id);
+    // La cookie del navegador es el índice: el hash del token nombra la base y deriva su clave,
+    // así que tras reiniciar el servidor la misma cookie vuelve a su propia base.
+    this.dir = join(config.dataDir, 'sessions', tokenHash);
+    this.encryptionKey = config.persist && config.dbKey
+      ? createHmac('sha256', config.dbKey).update(tokenHash).digest('base64')
+      : randomBytes(32).toString('base64');
   }
 
   async open(): Promise<void> {
@@ -382,7 +397,7 @@ export class TdlibSession {
     try {
       ({ createClient } = await loadTdlib());
     } catch {
-      await this.cleanupDirectory();
+      if (!this.config.persist) await this.cleanupDirectory();
       throw new TelegramGatewayError(503, 'TDLib no pudo cargarse en el servidor. Revisa la instalación de la biblioteca nativa y vuelve a intentarlo.');
     }
     try {
@@ -405,7 +420,7 @@ export class TdlibSession {
         },
       });
     } catch {
-      await this.cleanupDirectory();
+      if (!this.config.persist) await this.cleanupDirectory();
       throw new TelegramGatewayError(503, 'TDLib no pudo iniciarse en el servidor. Revisa la instalación de la biblioteca nativa.');
     }
     this.client.on('update', this.onUpdate);
@@ -417,10 +432,161 @@ export class TdlibSession {
   get streamCount(): number { return this.listeners.size; }
   get accountId(): string { return this.meId; }
 
-  private emit(event: TelegramWebEvent) {
-    for (const listener of this.listeners) {
-      try { listener(event); } catch { /* Un flujo SSE roto no debe afectar a la sesión. */ }
+  /** El mismo objeto que viaja por el SSE: `state` por rpc y el flujo empujante coinciden por construcción. */
+  stateSnapshot(): WebState { return this.store.project(); }
+
+  /** Lista activa (principal o archivada) con su primera página. */
+  async selectChatList(list: string): Promise<WebState> {
+    this.store.setList(list === 'archive' ? 'archive' : 'main');
+    await this.getChats();
+    return this.pushState();
+  }
+
+  /** Página siguiente de la lista activa; si ya se acabó, devuelve el estado tal cual. */
+  async moreChats(): Promise<WebState> {
+    const cursor = this.store.chatCursor();
+    if (cursor !== null) await this.getChats(cursor);
+    return this.pushState();
+  }
+
+  /**
+   * Corte 1: el filtro es local al acumulador, con título en minúsculas. No se pregunta a Telegram
+   * (`searchPublicChats`/`searchChatsNearby` llegarían con el corte de búsqueda).
+   */
+  searchChats(query: string): WebChat[] {
+    const needle = query.trim().toLocaleLowerCase('es');
+    if (!needle) return [];
+    return this.stateSnapshot().chats.filter(chat => chat.title.toLocaleLowerCase('es').includes(needle));
+  }
+
+  /** Pone el chat al frente, se asegura de que la lista tenga su fila y carga la primera ventana. */
+  async openChat(chatId: string): Promise<void> {
+    const live = await this.liveChat(chatId);
+    if (live) this.store.upsertChat(live);
+    this.store.setActive(chatId);
+    this.pushState();
+    await this.loadWindow(chatId, null);
+  }
+
+  /** `false` cuando no hay más atrás: la interfaz usa el booleano para su contabilidad del scroll. */
+  async loadOlder(): Promise<boolean> {
+    const chatId = this.store.activeId();
+    const cursor = chatId ? this.store.olderCursorOf(chatId) : null;
+    if (!chatId || cursor === null) return false;
+    await this.loadWindow(chatId, cursor);
+    return true;
+  }
+
+  async refreshHistory(): Promise<WebState> {
+    const chatId = this.store.activeId();
+    if (chatId) await this.loadWindow(chatId, null);
+    return this.stateSnapshot();
+  }
+
+  /**
+   * Sin identificador de mensaje se usa el último ya cargado: la interfaz llama a `chat.read` también
+   * sin parámetros (App.tsx:494) cuando el botón de bajar aparece, y rechazar esos casos sería un toast.
+   */
+  async readActive(chatIdValue?: string, messageIdValue?: number): Promise<WebState> {
+    const chatId = chatIdValue || this.store.activeId();
+    if (!chatId) return this.stateSnapshot();
+    await this.markRead(chatId, messageIdValue || this.newestLoadedId());
+    this.syncChat(chatId);
+    return this.stateSnapshot();
+  }
+
+  /** El chat abierto es el destinatario: el compositor solo escribe sobre la ventana activa. */
+  async sendText(textValue: string, chatIdValue?: string): Promise<WebState> {
+    const chatId = chatIdValue || this.store.activeId();
+    if (!chatId) throw new TelegramGatewayError(409, 'No hay ninguna conversación abierta.');
+    await this.sendMessage(chatId, textValue);
+    return this.stateSnapshot();
+  }
+
+  async setActiveTyping(active: boolean): Promise<void> {
+    const chatId = this.store.activeId();
+    if (chatId) await this.setTyping(chatId, active);
+  }
+
+  private newestLoadedId(): number { return this.store.activeMessages().at(-1)?.messageId ?? 0; }
+
+  /** Ventana de historial con su señal de carga: si falla, el fallo se lee en `history.error`. */
+  private async loadWindow(chatId: string, cursor: string | null): Promise<void> {
+    this.store.setHistoryLoading(true);
+    try {
+      await this.getMessages(chatId, cursor ?? undefined);
+      this.store.setHistoryLoading(false);
+    } catch {
+      this.store.setHistoryLoading(false, cursor ? 'No llegaron los mensajes anteriores' : 'No se pudo cargar la conversación');
     }
+    this.pushState();
+  }
+
+  /** Chat ya enriquecido en forma de fila, o `undefined` si Telegram ya no lo devuelve. */
+  private async liveChat(chatId: string): Promise<LiveChat | undefined> {
+    const chat = await this.ensureChat(chatId);
+    if (!chat) return undefined;
+    await this.enrichChat(chat);
+    return mapTdChat(chat, this.meId, this.lookup());
+  }
+
+  private emit(event: TelegramWebEvent) {
+    this.applyToStore(event);
+    const outgoing: TelegramWebEvent[] = event.type === 'state' ? [event] : [event, { type: 'state', state: this.store.project() }];
+    for (const listener of this.listeners) {
+      for (const frame of outgoing) {
+        try { listener(frame); } catch { /* Un flujo SSE roto no debe afectar a la sesión. */ }
+      }
+    }
+  }
+
+  /**
+   * El store es la sombra de lo que los eventos ya dijeron: si aquí se añadiera información que ningún
+   * evento aporta, `state` por rpc y el SSE dejarían de coincidir con lo que el navegador va a recibir.
+   */
+  private applyToStore(event: TelegramWebEvent) {
+    switch (event.type) {
+      case 'auth':
+        this.store.setAuth(event.auth.step, event.auth.unsupportedReason ?? '');
+        if (event.auth.step === 'ready' && event.auth.accountId) this.store.setSelf(event.auth.accountId, event.auth.displayName ?? '');
+        break;
+      case 'connection': this.store.setConnection(event.state); break;
+      case 'message':
+        this.store.upsertMessage(event.message);
+        this.store.upsertChat(event.chat);
+        break;
+      case 'read':
+        this.store.markRead(event.chatId, event.maxId, event.outbox ? undefined : event.unread);
+        break;
+      case 'deleted': {
+        if (!event.chatId) break;
+        const { accountId, chatId, messageIds } = event;
+        this.store.removeMessages(chatId, messageIds.map(id => messageKey(accountId, chatId, id)));
+        break;
+      }
+      case 'error': this.store.setError(event.message); break;
+      default: break;
+    }
+  }
+
+  /** Empuja el estado cuando el store cambió sin un evento de Telegram que lo arrastre. */
+  private pushState(): WebState {
+    const state = this.store.project();
+    this.emit({ type: 'state', state });
+    return state;
+  }
+
+  /**
+   * Remapea un chat desde la caché de TDLib hacia el store. Solo los que el navegador ya tiene en su
+   * lista: si no, un `updateNewChat` del arranque —TDLib los anuncia todos— llenaría la bandeja por
+   * fuera de la paginación de `chats.list`.
+   */
+  private syncChat(chatId: string): void {
+    if (!this.store.hasChat(chatId)) return;
+    const chat = this.chats.get(chatId);
+    if (!chat) return;
+    this.store.upsertChat(mapTdChat(chat, this.meId, this.lookup()));
+    this.pushState();
   }
 
   subscribe(listener: (event: TelegramWebEvent) => void): () => void {
@@ -535,6 +701,7 @@ export class TdlibSession {
           .filter((item: TdObject) => JSON.stringify(item?.list ?? null) !== listKey);
         if (Number(position.order) !== 0) positions.push(position);
         this.chats.set(chatId, { ...current, positions });
+        this.syncChat(chatId);
         break;
       }
       case 'updateChatPermissions':
@@ -575,6 +742,7 @@ export class TdlibSession {
     const current = this.chats.get(chatId);
     if (!current) return;
     this.chats.set(chatId, { ...current, ...patch });
+    this.syncChat(chatId);
   }
 
   private handleConnectionState(state: TdObject) {
@@ -811,7 +979,10 @@ export class TdlibSession {
       if (!Number.isSafeInteger(offset) || offset < 0) {
         throw new TelegramGatewayError(400, 'Página de conversaciones no válida.');
       }
-      if (offset >= MAX) return { items: [], nextCursor: null };
+      if (offset >= MAX) {
+        this.store.appendChats([], null);
+        return { items: [], nextCursor: null };
+      }
       const requested = Math.min(offset + PAGE + 1, MAX);
       let ids: string[] = [];
       for (let attempt = 0; attempt < 3; attempt++) {
@@ -843,7 +1014,10 @@ export class TdlibSession {
       const nextCursor = newIds.length > 0 && (moreLoaded || moreRemote) && nextOffset < MAX
         ? String(nextOffset)
         : null;
-      return { items: items.filter((chat): chat is LiveChat => Boolean(chat)), nextCursor };
+      const page: Page<LiveChat> = { items: items.filter((chat): chat is LiveChat => Boolean(chat)), nextCursor };
+      if (cursor) this.store.appendChats(page.items, page.nextCursor);
+      else this.store.replaceChats(page.items, page.nextCursor);
+      return page;
     });
   }
 
@@ -873,6 +1047,8 @@ export class TdlibSession {
     // TDLib puede devolver menos de 40 aunque haya más historial; el cursor sigue siendo
     // válido hasta que una página llegue vacía.
     const nextCursor = messages.length > 0 && oldest > 0 && (!from || oldest < from) ? String(oldest) : null;
+    if (cursor) this.store.prependMessages(chatId, items, nextCursor);
+    else this.store.replaceMessages(chatId, items, nextCursor);
     return { items, nextCursor };
   }
 
@@ -895,7 +1071,11 @@ export class TdlibSession {
     });
     if (!sent || sent._ !== 'message') throw new TelegramGatewayError(502, 'Telegram no confirmó el envío.');
     await this.ensureSender(sent.sender_id);
-    return mapTdMessage(sent, this.meId, this.senderName(sent.sender_id, chat));
+    const live = mapTdMessage(sent, this.meId, this.senderName(sent.sender_id, chat));
+    this.chats.set(chatId, { ...chat, last_message: sent });
+    this.store.upsertMessage(live);
+    this.syncChat(chatId);
+    return live;
   }
 
   async markRead(chatId: string, maxId: number): Promise<void> {
@@ -935,6 +1115,12 @@ export class TdlibSession {
     return this.waitForStepChange('password');
   }
 
+  /**
+   * Reabrir una base guardada: espera la primera señal real de TDLib. Si la base
+   * no estaba cifrada con esta clave, el error llega como paso «unsupported».
+   */
+  async resume(): Promise<TelegramWebAuth> { return this.waitForStepChange('starting'); }
+
   private async waitForStepChange(step: TelegramWebAuth['step']): Promise<TelegramWebAuth> {
     if (this.auth.step !== step) return this.authSnapshot();
     await new Promise<void>((resolve) => {
@@ -952,9 +1138,10 @@ export class TdlibSession {
     } catch { /* Mejor esfuerzo: Windows puede retener la base unos instantes. */ }
   }
 
-  async dispose(): Promise<void> {
+  async dispose(options: { purge?: boolean } = {}): Promise<void> {
     if (this.disposed) return;
     this.disposed = true;
+    const purge = options.purge ?? !this.config.persist;
     this.setAuth({ step: 'closed' });
     this.listeners.clear();
     this.authWaiters.clear();
@@ -962,7 +1149,9 @@ export class TdlibSession {
     this.client = null;
     if (client && !client.isClosed()) {
       try {
-        if (this.meId) await withTimeout(client.invoke({ _: 'logOut' }).catch(() => undefined), 8000);
+        // Solo se revoca ante el cierre de sesión pedido por el usuario; apagar el servidor
+        // con la persistencia activada debe dejar la autorización intacta para reanudarla.
+        if (purge && this.meId) await withTimeout(client.invoke({ _: 'logOut' }).catch(() => undefined), 8000);
       } catch { /* La revocación puede fallar sin red. */ }
       try {
         // close espera a authorizationStateClosed y libera los descriptores de la base.
@@ -974,6 +1163,6 @@ export class TdlibSession {
         } catch { /* La carpeta se intenta borrar igualmente. */ }
       }
     }
-    await this.cleanupDirectory();
+    if (purge) await this.cleanupDirectory();
   }
 }

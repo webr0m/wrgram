@@ -10,6 +10,9 @@ export interface Env {
   WRGRAM_GROQ_MODEL?: string;
   WRGRAM_AI_ENABLED?: string;
   GIPHY_API_KEY?: string;
+  TG_TUNNEL_URL?: string;
+  CF_ACCESS_CLIENT_ID?: string;
+  CF_ACCESS_CLIENT_SECRET?: string;
 }
 
 function json(data: unknown, status = 200) {
@@ -108,13 +111,49 @@ async function gifMedia(url: URL): Promise<Response> {
   return new Response(answer.body, { headers: { 'Content-Type': type, 'Cache-Control': 'public, max-age=31536000, immutable', 'X-Content-Type-Options': 'nosniff', 'Cross-Origin-Resource-Policy': 'cross-origin' } });
 }
 
+const TG_ROUTES = '/api/v1/telegram/';
+// Cantidad de brazos que sirve `WEB_METHODS` en apps/api. La treceava criba (`.tools/web-rpc.mjs`) compara
+// este número con la lista real: `/api/health` no puede prometer una cifra que el servidor ya no tenga.
+const TG_METODOS = 11;
+
+// Las rutas de cuenta no las resuelve este Worker: viven en el TDLib del miniPC, detrás del túnel. Se
+// reenvía tal cual (cuerpo y transmisión inclusives) y sólo se cambian las credenciales de máquina:
+// Access es cosa nuestra y la dirección real del visitante es la única que el api puede creer.
+async function telegramProxy(request: Request, url: URL, env: Env): Promise<Response> {
+  if (!env.TG_TUNNEL_URL) return json({ message: 'El servidor de cuentas no está accesible ahora.' }, 503);
+  if (!['GET', 'POST'].includes(request.method)) return json({ message: 'Método no permitido.' }, 405);
+  const destino = new URL(`${url.pathname.replace(/^\/api/, '')}${url.search}`, env.TG_TUNNEL_URL);
+  const peticion = new Headers(request.headers);
+  for (const cabecera of ['host', 'cf-access-client-id', 'cf-access-client-secret', 'x-forwarded-for', 'x-forwarded-proto']) peticion.delete(cabecera);
+  peticion.set('x-forwarded-for', request.headers.get('cf-connecting-ip') ?? '127.0.0.1');
+  peticion.set('x-forwarded-proto', url.protocol === 'https:' ? 'https' : 'http');
+  if (env.CF_ACCESS_CLIENT_ID && env.CF_ACCESS_CLIENT_SECRET) {
+    peticion.set('CF-Access-Client-Id', env.CF_ACCESS_CLIENT_ID);
+    peticion.set('CF-Access-Client-Secret', env.CF_ACCESS_CLIENT_SECRET);
+  }
+  const answer = await fetch(destino, {
+    method: request.method, headers: peticion, body: request.method === 'POST' ? request.body : undefined, redirect: 'manual',
+  });
+  const respuesta = new Headers(answer.headers); respuesta.delete('set-cookie'); for (const cookie of answer.headers.getSetCookie()) if (!/^CF_Authorization=/i.test(cookie.trimStart())) respuesta.append('Set-Cookie', cookie);
+  respuesta.set('Cache-Control', 'no-store');
+  respuesta.set('X-Accel-Buffering', 'no');
+  respuesta.set('X-Content-Type-Options', 'nosniff');
+  return new Response(answer.body, { status: answer.status, headers: respuesta });
+}
+
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     const url = new URL(request.url);
     const path = url.pathname;
     if (!path.startsWith('/api/')) return env.ASSETS.fetch(request);
-    if (path === '/api/health' && request.method === 'GET') return json({ status: 'ok', service: 'wrgram-edge', version: '0.1.0', telegram: 'demo' });
+    if (path === '/api/health' && request.method === 'GET') {
+      const rpc = Boolean(env.TG_TUNNEL_URL);
+      return json(rpc ? { status: 'ok', service: 'wrgram-edge', version: '0.1.0', telegram: 'rpc', methods: TG_METODOS }
+        : { status: 'ok', service: 'wrgram-edge', version: '0.1.0', telegram: 'demo' });
+    }
     if (path === '/api/v1/plugins' && request.method === 'GET') return json({ plugins: BUILTIN_PLUGINS });
+    // Las cuentas se atienden en el miniPC: aquí sólo se cruzan las cabeceras de máquina.
+    if (path.startsWith(TG_ROUTES)) return await telegramProxy(request, url, env);
     // Giphy se consulta desde aquí: la clave y el origen de Giphy nunca aparecen en el cliente.
     if (path === '/api/v1/gifs/search') return request.method === 'GET' ? await gifSearch(request, url, env) : json({ message: 'Método no permitido.' }, 405);
     if (path.startsWith(GIF_MEDIA)) return request.method === 'GET' ? await gifMedia(url) : json({ message: 'Método no permitido.' }, 405);

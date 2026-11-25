@@ -12,6 +12,8 @@ export interface TelegramWebConfig {
   authTtlMs: number;
   maxSessions: number;
   maxSessionsPerIp: number;
+  persist: boolean;
+  dbKey: string | null;
 }
 
 export interface TelegramWebConfigResult {
@@ -44,6 +46,15 @@ function optionalOrigin(value: string | undefined): string | undefined {
 }
 
 /**
+ * Secreto del que se deriva la clave de cifrado de cada base. Sin él no hay
+ * persistencia posible: una base escrita con una clave que ya no existe es basura.
+ */
+function databaseKey(value: string | undefined): string | null {
+  const trimmed = (value ?? '').trim();
+  return /^[A-Za-z0-9+/=_-]{16,200}$/.test(trimmed) ? trimmed : null;
+}
+
+/**
  * El modo web TDLib solo se activa explícitamente. Sin la bandera, la API no
  * importa TDLib, no acepta teléfonos y no crea bases de datos de sesión.
  */
@@ -61,6 +72,8 @@ export function readTelegramWebConfig(env: NodeJS.ProcessEnv = process.env): Tel
     };
   }
 
+  const dbKey = databaseKey(env.WRGRAM_TELEGRAM_DB_KEY);
+
   return {
     config: {
       apiId,
@@ -74,6 +87,8 @@ export function readTelegramWebConfig(env: NodeJS.ProcessEnv = process.env): Tel
       authTtlMs: positiveInteger(env.WRGRAM_TELEGRAM_AUTH_TTL_MINUTES, DEFAULT_AUTH_TTL_MINUTES, 120) * 60_000,
       maxSessions: positiveInteger(env.WRGRAM_TELEGRAM_MAX_SESSIONS, 20, 500),
       maxSessionsPerIp: positiveInteger(env.WRGRAM_TELEGRAM_MAX_SESSIONS_PER_IP, 3, 20),
+      persist: enabled(env.WRGRAM_TELEGRAM_PERSIST) && dbKey !== null,
+      dbKey,
     },
   };
 }

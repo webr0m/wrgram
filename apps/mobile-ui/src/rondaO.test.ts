@@ -246,10 +246,11 @@ describe('ronda I (N02): Telegram guarda los ajustes por tipo de chat y WRGram s
   it('Ajustes solo ofrece el panel donde hay transporte, y lo abre sin tocar nada', () => {
     expect(page).toMatch('[scopes,setScopes]=useState(false)');
     // Sin puente nativo no hay transporte; la maqueta de desarrollo sí puede abrir el panel.
-    expect(page).toMatch('{!native&&!import.meta.env.DEV?<p className="settings-note settings-unavailable">');
+    // Con el puente http de la web el transporte existe, pero `notify.scopes` no está en su lista: allí también se avisa.
+    expect(page).toMatch('{(hostOnly||(!native&&!import.meta.env.DEV))?<p className="settings-note settings-unavailable">');
     expect(page).toMatch('onClick={()=>setScopes(true)}');
     expect(page).toMatch('{scopes&&<NotificationScopesPanel close={()=>setScopes(false)}/>}');
-    expect(page).toMatch('no tiene transporte para leerlos ni escribirlos');
+    expect(page).toMatch('ni el host de escritorio ni el cliente web tienen transporte para leerlos ni escribirlos');
     expect(page).toMatch('cada guardado se confirma antes de escribir en Telegram');
   });
 

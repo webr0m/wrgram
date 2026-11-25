@@ -424,7 +424,7 @@ describe('ronda CN-B · las citas de los archivos de la ronda', () => {
     // veinticuatro más con los fondos de la CH-A y su aviso `UpdateDefaultBackground` de la CH-A2; cuatro, la instantánea
     // con el `appearance` que publica los dos huecos de modo; once, las dos ramas `backgrounds.list`/`background.set`
     // que la CH-B cableó en el despacho con su comentario y la lectura de los dos huecos al entrar. Las inserciones
-    // posteriores a la CT dejaron el puente en 5579 líneas, el despacho en 4307 y `App.tsx` en 1592.
+    // posteriores a la CT dejaron el puente en 5579 líneas, el despacho en 4307 y `App.tsx` en 1593.
     expect(service).toHaveLength(4312);
     expect(pollCs).toHaveLength(500);
     expect(stateCs).toHaveLength(760);
@@ -433,7 +433,7 @@ describe('ronda CN-B · las citas de los archivos de la ronda', () => {
     expect(snapshot).toHaveLength(554);
     expect(preview).toHaveLength(3437);
     expect(batch).toHaveLength(351);
-    expect(app).toHaveLength(1593);
+    expect(app).toHaveLength(1594);
     expect(contract).toHaveLength(251);
   });
 });

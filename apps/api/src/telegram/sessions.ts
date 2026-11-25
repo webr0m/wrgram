@@ -1,4 +1,5 @@
 import { createHash, randomBytes } from 'node:crypto';
+import { existsSync } from 'node:fs';
 import { mkdir, rm } from 'node:fs/promises';
 import { join } from 'node:path';
 import { TELEGRAM_SESSION_COOKIE, type TelegramWebConfig } from './config';
@@ -66,9 +67,9 @@ export class TelegramSessionManager {
 
   async init(): Promise<void> {
     if (this.timer || this.closed) return;
-    if (this.cleanupOrphans) {
-      // Las claves de cifrado viven solo en memoria: una base de un proceso anterior
-      // no se puede abrir y debe eliminarse. La autorización remota se revoca en Telegram.
+    if (this.cleanupOrphans && !this.config.persist) {
+      // Sin persistencia las claves de cifrado viven solo en memoria: una base de un proceso
+      // anterior no se puede abrir y debe eliminarse. La autorización remota se revoca en Telegram.
       await rm(join(this.config.dataDir, 'sessions'), { recursive: true, force: true }).catch(() => undefined);
     }
     await mkdir(join(this.config.dataDir, 'sessions'), { recursive: true, mode: 0o700 });
@@ -86,12 +87,25 @@ export class TelegramSessionManager {
     return count;
   }
 
-  async create(ip: string): Promise<{ token: string; session: TdlibSession }> {
+  private capacityFree(ip: string): boolean {
+    return this.total() < this.config.maxSessions && this.countIp(ip) < this.config.maxSessionsPerIp;
+  }
+
+  /** Las altas se serializan: dos peticiones simultáneas no pueden pasarse del tope global. */
+  private async withCreateLock<T>(run: () => Promise<T>): Promise<T> {
     const previous = this.createLock;
     let release!: () => void;
     this.createLock = new Promise<void>((resolve) => { release = resolve; });
     await previous;
     try {
+      return await run();
+    } finally {
+      release();
+    }
+  }
+
+  async create(ip: string): Promise<{ token: string; session: TdlibSession }> {
+    return this.withCreateLock(async () => {
       if (this.closed) throw new TelegramGatewayError(503, 'El servicio TDLib se está cerrando.');
       await this.sweep();
       if (this.total() >= this.config.maxSessions) {
@@ -106,14 +120,45 @@ export class TelegramSessionManager {
       try {
         await session.open();
       } catch (error) {
-        await session.dispose().catch(() => undefined);
+        await session.dispose({ purge: true }).catch(() => undefined);
         throw error;
       }
       this.sessions.set(tokenHash, { session, ip });
       return { token, session };
-    } finally {
-      release();
-    }
+    });
+  }
+
+  /**
+   * La cookie manda: si el proceso la conoce se usa, y si no, con la persistencia activada
+   * se reabre su base. Así un reinicio del gateway no devuelve al navegador al teléfono.
+   */
+  async resolve(token: string | null, ip: string): Promise<TdlibSession | null> {
+    const known = this.get(token);
+    if (known) return known;
+    if (this.closed || !this.config.persist || !token) return null;
+    const tokenHash = hashSessionToken(token);
+    if (!existsSync(join(this.config.dataDir, 'sessions', tokenHash, 'database'))) return null;
+    return this.withCreateLock(async () => {
+      await this.sweep();
+      const hit = this.sessions.get(tokenHash);
+      if (hit) { hit.session.lastSeen = Date.now(); return hit.session; }
+      if (!this.capacityFree(ip)) return null;
+      const session = this.factory(tokenHash);
+      try {
+        await session.open();
+      } catch {
+        await session.dispose({ purge: true }).catch(() => undefined);
+        return null;
+      }
+      if ((await session.resume()).step === 'unsupported') {
+        // La base ya no corresponde a esta clave: se tira y el navegador vuelve a pedir el teléfono.
+        await session.dispose({ purge: true }).catch(() => undefined);
+        return null;
+      }
+      session.lastSeen = Date.now();
+      this.sessions.set(tokenHash, { session, ip });
+      return session;
+    });
   }
 
   get(token: string | null | undefined): TdlibSession | null {
@@ -130,8 +175,16 @@ export class TelegramSessionManager {
     const entry = this.sessions.get(hash);
     if (!entry) return false;
     this.sessions.delete(hash);
-    await entry.session.dispose();
+    await entry.session.dispose({ purge: true });
     return true;
+  }
+
+  /**
+   * Caducar una sesión ya autorizada con la persistencia activada es solo soltarla:
+   * la base queda en disco para que la misma cookie la reabra. Todo lo demás se tira.
+   */
+  private purgeOnClose(authenticated: boolean): boolean {
+    return !this.config.persist || !authenticated;
   }
 
   async sweep(): Promise<void> {
@@ -141,7 +194,7 @@ export class TelegramSessionManager {
       const ttl = authenticated ? this.config.sessionTtlMs : this.config.authTtlMs;
       if (now - entry.session.lastSeen <= ttl) continue;
       this.sessions.delete(hash);
-      await entry.session.dispose().catch(() => undefined);
+      await entry.session.dispose({ purge: this.purgeOnClose(authenticated) }).catch(() => undefined);
     }
   }
 
@@ -150,7 +203,10 @@ export class TelegramSessionManager {
     if (this.timer) { clearInterval(this.timer); this.timer = null; }
     const entries = [...this.sessions.values()];
     this.sessions.clear();
-    await Promise.allSettled(entries.map((entry) => entry.session.dispose()));
+    await Promise.allSettled(entries.map((entry) => {
+      const lista = entry.session.authSnapshot().step === 'ready';
+      return entry.session.dispose({ purge: this.purgeOnClose(lista) });
+    }));
   }
 
   snapshot(): { sessions: number; ips: number } {

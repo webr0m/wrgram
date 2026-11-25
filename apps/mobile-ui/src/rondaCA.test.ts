@@ -60,7 +60,7 @@ describe('ronda CA · las estadísticas de una comunidad las dice una sola vez e
     // en disco, incluidos los desplazamientos que acumularon CH-A, CH-A2 y CT.
     expect(bridge.split('\n').length - 1).toBe(5601);
     expect(policy.split('\n').length - 1).toBe(62);
-    expect(app.split('\n').length - 1).toBe(1592);
+    expect(app.split('\n').length - 1).toBe(1593);
     expect(read('./contract.ts').split('\n').length - 1).toBe(250);
   });
 

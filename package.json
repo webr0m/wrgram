@@ -9,7 +9,7 @@
   "scripts": {
     "dev": "pnpm --filter @wrgram/web dev",
     "dev:api": "pnpm --filter @wrgram/api dev",
-    "build": "pnpm --filter @wrgram/web build && node scripts/check-public-build.mjs",
+    "build": "pnpm --filter @wrgram/mobile-ui build && pnpm --filter @wrgram/web build && node scripts/check-public-build.mjs",
     "typecheck": "pnpm -r typecheck",
     "test": "vitest run",
     "test:watch": "vitest",

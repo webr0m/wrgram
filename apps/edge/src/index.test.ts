@@ -140,3 +140,66 @@ describe('búsqueda de GIF por Giphy a través del edge', () => {
     expect((await worker.fetch(new Request(`${origin}/api/v1/gifs/media/${target}`), env)).status).toBe(404);
   });
 });
+
+const tunel = { TG_TUNNEL_URL: 'https://tg.example', CF_ACCESS_CLIENT_ID: 'id-de-access', CF_ACCESS_CLIENT_SECRET: 'secreto-de-access' };
+
+describe('proxy de cuentas hacia el túnel', () => {
+  it('reenvía el rpc al túnel con el token de Access y sin búfer', async () => {
+    const transport = vi.spyOn(globalThis, 'fetch').mockResolvedValue(
+      new Response('{"id":"1","result":true}', { headers: { 'content-type': 'application/json' } }),
+    );
+    const response = await worker.fetch(new Request(`${origin}/api/v1/telegram/rpc`, {
+      method: 'POST', headers: { 'content-type': 'application/json', 'cf-access-client-id': 'el-del-navegador' },
+      body: '{"id":"1","method":"chats.list","params":{}}',
+    }), environment(tunel));
+    expect(String(transport.mock.calls[0][0])).toBe('https://tg.example/v1/telegram/rpc');
+    const init = transport.mock.calls[0][1] as { method: string; headers: Headers; body: ReadableStream };
+    expect(init.method).toBe('POST');
+    expect(init.headers.get('cf-access-client-id')).toBe('id-de-access');
+    expect(init.headers.get('cf-access-client-secret')).toBe('secreto-de-access');
+    expect(await new Response(init.body).text()).toBe('{"id":"1","method":"chats.list","params":{}}');
+    expect(await response.json()).toEqual({ id: '1', result: true });
+    expect(response.headers.get('cache-control')).toBe('no-store');
+    expect(response.headers.get('x-accel-buffering')).toBe('no');
+  });
+  it('conserva la cookie de sesión y la consulta del transporte', async () => {
+    const transport = vi.spyOn(globalThis, 'fetch').mockImplementation(async () => new Response('event: ok\n\n', {
+      headers: { 'content-type': 'text/event-stream', 'set-cookie': 'wrgram_tg=abcd; HttpOnly; SameSite=Strict; Path=/' },
+    }));
+    const response = await worker.fetch(new Request(`${origin}/api/v1/telegram/updates?chat=7`, {
+      headers: { cookie: 'wrgram_tg=abcd' },
+    }), environment(tunel));
+    const [direcion, init] = transport.mock.calls[0] as [URL, { method: string; headers: Headers }];
+    expect(String(direcion)).toBe('https://tg.example/v1/telegram/updates?chat=7');
+    expect(init.method).toBe('GET');
+    expect(init.headers.get('cookie')).toBe('wrgram_tg=abcd');
+    expect(response.headers.get('content-type')).toBe('text/event-stream');
+    expect(response.headers.get('set-cookie')).toContain('wrgram_tg=abcd');
+  });
+  it('no inventa un túnel ni reenvía métodos que el api no admite', async () => {
+    const transport = vi.spyOn(globalThis, 'fetch');
+    const sinTunel = await worker.fetch(new Request(`${origin}/api/v1/telegram/rpc`, { method: 'POST', body: '{}' }), environment());
+    expect(sinTunel.status).toBe(503);
+    expect(await sinTunel.text()).toContain('El servidor de cuentas no está accesible ahora.');
+    expect((await worker.fetch(new Request(`${origin}/api/v1/telegram/rpc`, { method: 'DELETE' }), environment(tunel))).status).toBe(405);
+    expect(transport).not.toHaveBeenCalled();
+  });
+  it('no entrega al navegador la cookie de máquina de Access, pero conserva las cookies de sesión', async () => {
+    const headers = new Headers({ 'content-type': 'application/json' });
+    const session = 'wrgram_tg=sesion-web; HttpOnly; Secure; SameSite=Strict; Path=/';
+    headers.append('set-cookie', 'CF_Authorization=jwt-de-maquina; HttpOnly; Secure; Path=/');
+    headers.append('set-cookie', session);
+    headers.append('set-cookie', 'cf_authorization=otro-jwt; Expires=Wed, 25 Nov 2026 12:00:00 GMT; Path=/');
+    vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response('{}', { headers }));
+    const response = await worker.fetch(new Request(`${origin}/api/v1/telegram/session`), environment(tunel));
+    expect(response.headers.getSetCookie()).toEqual([session]);
+    expect(response.headers.get('set-cookie')).not.toContain('jwt');
+  });
+  it('la salud solo promete rpc cuando el túnel está configurado', async () => {
+    expect(await (await worker.fetch(new Request(`${origin}/api/health`), environment())).json())
+      .toMatchObject({ telegram: 'demo' });
+    const body = await (await worker.fetch(new Request(`${origin}/api/health`), environment(tunel))).json() as Record<string, unknown>;
+    expect(body).toMatchObject({ telegram: 'rpc', methods: 11 });
+    expect(JSON.stringify(await (await worker.fetch(new Request(`${origin}/api/health`), environment())).json())).not.toContain('methods');
+  });
+});

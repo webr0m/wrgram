@@ -3,6 +3,8 @@ import type { TelegramWebSessionResponse, TelegramWebStatus } from '@wrgram/tele
 import { readTelegramWebConfig, type TelegramWebConfig } from './config';
 import { clearSessionCookie, readCookie, sessionCookie, TelegramSessionManager } from './sessions';
 import { safeTdlibError, TelegramGatewayError, TdlibSession } from './tdlib';
+import { normalizePhone, requireCode, requirePassword } from './login-credentials';
+import { RpcError, handleRpc, rpcBody, rpcErrorBody } from './rpc';
 
 export interface TelegramWebGateway {
   enabled: boolean;
@@ -33,35 +35,12 @@ function bodyObject(body: unknown): Record<string, unknown> {
   return body as Record<string, unknown>;
 }
 
-export function normalizePhone(value: unknown): string {
-  if (typeof value !== 'string') throw new TelegramGatewayError(400, 'Escribe el número con prefijo internacional.');
-  const phone = value.replace(/[\s().-]/g, '');
-  if (!/^\+[1-9]\d{6,14}$/.test(phone)) {
-    throw new TelegramGatewayError(400, 'Usa el formato internacional, por ejemplo +34 seguido de tu número.');
-  }
-  return phone;
-}
-
 export function requireText(value: unknown, max = 4096): string {
   if (typeof value !== 'string') throw new TelegramGatewayError(400, 'El mensaje no es válido.');
   const text = value.trim();
   if (!text) throw new TelegramGatewayError(400, 'El mensaje no puede estar vacío.');
   if (text.length > max) throw new TelegramGatewayError(400, `El mensaje supera los ${max} caracteres.`);
   return text;
-}
-
-function requireCode(value: unknown): string {
-  if (typeof value !== 'string') throw new TelegramGatewayError(400, 'Escribe el código que envió Telegram.');
-  const code = value.replace(/\s+/g, '');
-  if (!/^[A-Za-z0-9-]{3,32}$/.test(code)) throw new TelegramGatewayError(400, 'El código no tiene un formato válido.');
-  return code;
-}
-
-function requirePassword(value: unknown): string {
-  if (typeof value !== 'string' || value.length < 1 || value.length > 256) {
-    throw new TelegramGatewayError(400, 'Escribe tu contraseña de verificación en dos pasos.');
-  }
-  return value;
 }
 
 function requireChatId(value: unknown): string {
@@ -80,7 +59,7 @@ function sameOrigin(request: FastifyRequest, config: TelegramWebConfig): boolean
   if (!origin) return true;
   try {
     const url = new URL(origin);
-    if (config.webOrigin && url.origin === config.webOrigin) return true;
+    if (config.webOrigin) return origin === config.webOrigin;
     return Boolean(request.headers.host) && url.host === request.headers.host;
   } catch {
     return false;
@@ -88,7 +67,7 @@ function sameOrigin(request: FastifyRequest, config: TelegramWebConfig): boolean
 }
 
 function requireBrowserWrite(request: FastifyRequest, reply: FastifyReply, config: TelegramWebConfig): boolean {
-  if (!sameOrigin(request, config)) {
+  if ((config.webOrigin && !request.headers.origin) || !sameOrigin(request, config)) {
     reply.code(403).send({ message: 'El origen de la solicitud no está permitido.' });
     return false;
   }
@@ -99,9 +78,9 @@ function requireBrowserWrite(request: FastifyRequest, reply: FastifyReply, confi
   return true;
 }
 
-function sessionFrom(request: FastifyRequest, manager: TelegramSessionManager, reply: FastifyReply): TdlibSession | null {
+async function sessionFrom(request: FastifyRequest, manager: TelegramSessionManager, reply: FastifyReply): Promise<TdlibSession | null> {
   const token = readCookie(request.headers.cookie);
-  const session = manager.get(token);
+  const session = await manager.resolve(token, request.ip);
   if (!session) {
     reply.code(401).send({ message: 'No hay una sesión web activa. Crea una nueva para continuar.' });
     return null;
@@ -137,7 +116,7 @@ export async function registerTelegramWebRoutes(app: FastifyInstance, gateway: T
   app.get('/v1/telegram/session', { config: { rateLimit: { max: 120, timeWindow: '1 minute' } } }, async (request, reply) => {
     reply.header('Cache-Control', 'no-store');
     const token = readCookie(request.headers.cookie);
-    const session = manager.get(token);
+    const session = await manager.resolve(token, request.ip);
     if (!session) {
       if (token) reply.header('Set-Cookie', clearSessionCookie(config));
       const body: TelegramWebSessionResponse = { enabled: true, active: false };
@@ -153,7 +132,7 @@ export async function registerTelegramWebRoutes(app: FastifyInstance, gateway: T
     if (!requireBrowserWrite(request, reply, config)) return;
     try {
       const existingToken = readCookie(request.headers.cookie);
-      const existing = manager.get(existingToken);
+      const existing = await manager.resolve(existingToken, request.ip);
       if (existing) {
         if (existingToken) reply.header('Set-Cookie', sessionCookie(existingToken, config, Math.floor(config.sessionTtlMs / 1000)));
         const body: TelegramWebSessionResponse = { enabled: true, active: true, auth: existing.authSnapshot() };
@@ -185,7 +164,7 @@ export async function registerTelegramWebRoutes(app: FastifyInstance, gateway: T
   app.post('/v1/telegram/login/phone', loginOptions, async (request, reply) => {
     reply.header('Cache-Control', 'no-store');
     if (!requireBrowserWrite(request, reply, config)) return;
-    const session = sessionFrom(request, manager, reply);
+    const session = await sessionFrom(request, manager, reply);
     if (!session) return;
     try {
       const phone = normalizePhone(bodyObject(request.body).phone);
@@ -198,7 +177,7 @@ export async function registerTelegramWebRoutes(app: FastifyInstance, gateway: T
   app.post('/v1/telegram/login/code', loginOptions, async (request, reply) => {
     reply.header('Cache-Control', 'no-store');
     if (!requireBrowserWrite(request, reply, config)) return;
-    const session = sessionFrom(request, manager, reply);
+    const session = await sessionFrom(request, manager, reply);
     if (!session) return;
     try {
       const code = requireCode(bodyObject(request.body).code);
@@ -211,7 +190,7 @@ export async function registerTelegramWebRoutes(app: FastifyInstance, gateway: T
   app.post('/v1/telegram/login/password', loginOptions, async (request, reply) => {
     reply.header('Cache-Control', 'no-store');
     if (!requireBrowserWrite(request, reply, config)) return;
-    const session = sessionFrom(request, manager, reply);
+    const session = await sessionFrom(request, manager, reply);
     if (!session) return;
     try {
       const password = requirePassword(bodyObject(request.body).password);
@@ -223,7 +202,7 @@ export async function registerTelegramWebRoutes(app: FastifyInstance, gateway: T
 
   app.get('/v1/telegram/chats', { config: { rateLimit: { max: 120, timeWindow: '1 minute' } } }, async (request, reply) => {
     reply.header('Cache-Control', 'no-store');
-    const session = sessionFrom(request, manager, reply);
+    const session = await sessionFrom(request, manager, reply);
     if (!session) return;
     try {
       const cursor = optionalCursor((request.query as Record<string, unknown> | undefined)?.cursor);
@@ -242,7 +221,7 @@ export async function registerTelegramWebRoutes(app: FastifyInstance, gateway: T
 
   app.get('/v1/telegram/chats/:chatId/messages', { config: { rateLimit: { max: 180, timeWindow: '1 minute' } } }, async (request, reply) => {
     reply.header('Cache-Control', 'no-store');
-    const session = sessionFrom(request, manager, reply);
+    const session = await sessionFrom(request, manager, reply);
     if (!session) return;
     try {
       const chatId = requireChatId((request.params as Record<string, unknown>).chatId);
@@ -256,7 +235,7 @@ export async function registerTelegramWebRoutes(app: FastifyInstance, gateway: T
   app.post('/v1/telegram/chats/:chatId/messages', { config: { rateLimit: { max: 30, timeWindow: '1 minute' } } }, async (request, reply) => {
     reply.header('Cache-Control', 'no-store');
     if (!requireBrowserWrite(request, reply, config)) return;
-    const session = sessionFrom(request, manager, reply);
+    const session = await sessionFrom(request, manager, reply);
     if (!session) return;
     try {
       const chatId = requireChatId((request.params as Record<string, unknown>).chatId);
@@ -270,7 +249,7 @@ export async function registerTelegramWebRoutes(app: FastifyInstance, gateway: T
   app.post('/v1/telegram/chats/:chatId/read', { config: { rateLimit: { max: 120, timeWindow: '1 minute' } } }, async (request, reply) => {
     reply.header('Cache-Control', 'no-store');
     if (!requireBrowserWrite(request, reply, config)) return;
-    const session = sessionFrom(request, manager, reply);
+    const session = await sessionFrom(request, manager, reply);
     if (!session) return;
     try {
       const chatId = requireChatId((request.params as Record<string, unknown>).chatId);
@@ -288,7 +267,7 @@ export async function registerTelegramWebRoutes(app: FastifyInstance, gateway: T
   app.post('/v1/telegram/chats/:chatId/typing', { config: { rateLimit: { max: 90, timeWindow: '1 minute' } } }, async (request, reply) => {
     reply.header('Cache-Control', 'no-store');
     if (!requireBrowserWrite(request, reply, config)) return;
-    const session = sessionFrom(request, manager, reply);
+    const session = await sessionFrom(request, manager, reply);
     if (!session) return;
     try {
       const chatId = requireChatId((request.params as Record<string, unknown>).chatId);
@@ -301,10 +280,27 @@ export async function registerTelegramWebRoutes(app: FastifyInstance, gateway: T
     }
   });
 
+  app.post('/v1/telegram/rpc', { config: { rateLimit: { max: 240, timeWindow: '1 minute' } } }, async (request, reply) => {
+    reply.header('Cache-Control', 'no-store');
+    if (!requireBrowserWrite(request, reply, config)) return;
+    const session = await sessionFrom(request, manager, reply);
+    if (!session) return;
+    const body = bodyObject(request.body);
+    const id = typeof body.id === 'string' && /^\d{1,12}$/.test(body.id) ? body.id : '';
+    const method = typeof body.method === 'string' ? body.method : '';
+    const params = body.params && typeof body.params === 'object' && !Array.isArray(body.params)
+      ? body.params as Record<string, unknown> : {};
+    try {
+      return JSON.parse(rpcBody(id, await handleRpc(session, method, params)));
+    } catch (error) {
+      return reply.code(error instanceof RpcError ? error.statusCode : 400).send(JSON.parse(rpcErrorBody(id, error)));
+    }
+  });
+
   app.get('/v1/telegram/updates', { config: { rateLimit: { max: 30, timeWindow: '1 minute' } } }, async (request, reply) => {
     reply.header('Cache-Control', 'no-store');
     if (!sameOrigin(request, config)) return reply.code(403).send({ message: 'El origen de la solicitud no está permitido.' });
-    const session = sessionFrom(request, manager, reply);
+    const session = await sessionFrom(request, manager, reply);
     if (!session) return;
     if (session.streamCount >= 4) return reply.code(429).send({ message: 'Hay demasiadas conexiones de actualización para esta sesión.' });
 

@@ -370,7 +370,7 @@ describe('ronda CM · las citas de los archivos de la ronda', () => {
     // Veinticuatro más, repartidas entre los fondos de la CH-A y el aviso `UpdateDefaultBackground` de la CH-A2, y
     // cuatro en la instantánea con el `appearance` que publica los dos huecos. Once más: ocho por las dos ramas del
     // despacho que la CH-B cableó en Windows y tres por leer los dos huecos del fondo al entrar. Medido hoy: puente
-    // en 5579, despacho en 4307, andamio en 3395 y `App.tsx` en 1592.
+    // en 5579, despacho en 4307, andamio en 3395 y `App.tsx` en 1593.
     expect(java).toHaveLength(5602);
     expect(snapshot).toHaveLength(554);
     expect(service).toHaveLength(4312);
@@ -378,6 +378,6 @@ describe('ronda CM · las citas de los archivos de la ronda', () => {
     expect(contract).toHaveLength(251);
     expect(batch).toHaveLength(351);
     expect(preview).toHaveLength(3437);
-    expect(app).toHaveLength(1593);
+    expect(app).toHaveLength(1594);
   });
 });

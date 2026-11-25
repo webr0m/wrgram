@@ -450,12 +450,12 @@ describe('ronda CN · las citas de los archivos de la ronda', () => {
     // línea de caso con su bloque en el puente y cuatro en `contract.ts`. Las restantes no las tocó ninguna. Después, la
     // ronda CH-A puso el bloque de los fondos al final del puente y la CH-A2 le sumó el aviso: veinticuatro entre las
     // dos; cuatro más en la instantánea por el `appearance` que publica los dos huecos. La CT dejó el puente en
-    // 5545 líneas y las inserciones posteriores lo llevaron a 5579. `App.tsx` se mide hoy en 1592 líneas.
+    // 5545 líneas y las inserciones posteriores lo llevaron a 5579. `App.tsx` se mide hoy en 1593 líneas.
     expect(java).toHaveLength(5602);
     expect(snapshot).toHaveLength(554);
     expect(jvm).toHaveLength(58);
     expect(batch).toHaveLength(351);
-    expect(app).toHaveLength(1593);
+    expect(app).toHaveLength(1594);
     expect(contract).toHaveLength(251);
     expect(css).toHaveLength(125);
   });

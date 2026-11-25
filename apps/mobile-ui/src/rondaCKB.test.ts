@@ -630,7 +630,7 @@ describe('ronda CK-B · las citas de los archivos de la ronda', () => {
     expect(stateCs).toHaveLength(760);
     expect(pure).toHaveLength(136);
     expect(java).toHaveLength(5602);
-    expect(app).toHaveLength(1593);
+    expect(app).toHaveLength(1594);
     expect(scope).toHaveLength(123);
     expect(preview).toHaveLength(3437);
     expect(contract).toHaveLength(251);

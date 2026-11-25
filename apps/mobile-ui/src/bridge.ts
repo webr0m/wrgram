@@ -1,5 +1,5 @@
 import { EMPTY, type State } from './contract';
-type NativePort = { postMessage(message: string): void; onmessage: ((event: { data: string }) => void) | null };
+export type NativePort = { postMessage(message: string): void; onmessage: ((event: { data: string }) => void) | null };
 declare global { interface Window { WRGramNative?: NativePort; WRGRAM_MEDIA_BASE?: string } }
 let state = EMPTY;
 let stateRevision = 0;

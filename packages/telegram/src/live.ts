@@ -13,6 +13,9 @@ export interface LiveChat extends Chat {
   canSendText: boolean;
   readOnlyReason?: string;
   readOutgoingId: number;
+  /** TDLib los sabe y la lista los pinta; el adaptador mtcute no los rellena, así que son opcionales. */
+  muted?: boolean;
+  archived?: boolean;
 }
 
 export interface LiveMessage extends Message {

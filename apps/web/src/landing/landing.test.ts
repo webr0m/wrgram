@@ -9,14 +9,15 @@ const html = renderToStaticMarkup(createElement(LandingPage));
 const read = (path: string) => readFileSync(new URL(path, import.meta.url), 'utf8');
 
 describe('landing y nueva identidad', () => {
-  it('separa la landing indexable de la demo en /app/', () => {
+  it('separa la landing indexable de la demo en /demo/', () => {
     const landing = read('../../index.html');
-    const app = read('../../app/index.html');
+    const demo = read('../../demo/index.html');
     expect(landing).toContain('/src/landing.tsx');
     expect(landing).toContain('content="index, follow"');
-    expect(app).toContain('/src/main.tsx');
-    expect(app).toContain('content="noindex, nofollow"');
-    expect(html).toContain('href="/app/"');
+    expect(demo).toContain('/src/main.tsx');
+    expect(demo).toContain('content="noindex, nofollow"');
+    expect(html).toContain('href="/demo/"');
+    expect(html).not.toContain('href="/app/"');
     expect(html).not.toContain('href="/src/');
   });
 

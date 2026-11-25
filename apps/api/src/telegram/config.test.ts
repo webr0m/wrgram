@@ -44,4 +44,23 @@ describe('configuración del cliente web TDLib', () => {
     const result = readTelegramWebConfig({ ...base, WRGRAM_WEB_ORIGIN: 'no es una url' });
     expect(result.config?.webOrigin).toBeUndefined();
   });
+
+  it('activa la persistencia solo con la bandera explícita y un secreto usable', () => {
+    expect(readTelegramWebConfig({ ...base }).config?.persist).toBe(false);
+    expect(readTelegramWebConfig({ ...base, WRGRAM_TELEGRAM_PERSIST: '1' }).config?.persist).toBe(false);
+    const conPersistencia = readTelegramWebConfig({
+      ...base,
+      WRGRAM_TELEGRAM_PERSIST: '1',
+      WRGRAM_TELEGRAM_DB_KEY: 's'.repeat(24),
+    }).config;
+    expect(conPersistencia?.persist).toBe(true);
+    expect(conPersistencia?.dbKey).toBe('s'.repeat(24));
+  });
+
+  it('no da por buena una clave de base demasiado corta o con espacios', () => {
+    const env = { ...base, WRGRAM_TELEGRAM_PERSIST: '1' };
+    expect(readTelegramWebConfig({ ...env, WRGRAM_TELEGRAM_DB_KEY: 'corta' }).config?.persist).toBe(false);
+    expect(readTelegramWebConfig({ ...env, WRGRAM_TELEGRAM_DB_KEY: 's'.repeat(24) }).config?.dbKey).toBe('s'.repeat(24));
+    expect(readTelegramWebConfig({ ...env, WRGRAM_TELEGRAM_DB_KEY: `${'s'.repeat(24)} con espacio` }).config?.dbKey).toBeNull();
+  });
 });

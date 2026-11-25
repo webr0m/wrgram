@@ -102,7 +102,7 @@ describe('ronda CS · la cita de texto en las tres capas', () => {
     expect(lines(snapshot).length).toBe(554);
     expect(lines(bridge).length).toBe(5602);
     expect(lines(service).length).toBe(4312);
-    expect(lines(app).length).toBe(1593);
+    expect(lines(app).length).toBe(1594);
     expect(lines(contract).length).toBe(251);
     expect(lines(stateCs).length).toBe(760);
   });
