@@ -78,13 +78,13 @@ carpetas, foros, historias, negocio, pagos/Stars/regalos y funciones nativas
 que necesitan alternativa web. No se han ocultado devolviendo éxito.
 Tampoco se ha desplegado este bloque ni hecho un nuevo commit.
 
-## Ampliación hasta la ronda V
+## Ampliación hasta la ronda VI
 
 El corte 1 publicaba 64 RPC. `node scripts/check-web-parity.mjs` mide hoy
 **354 RPC**, veintiséis funciones del navegador, dos rutas de sesión y cinco `null`
 del host, con 13 invocaciones literales todavía fuera del puente y 14 nombres
 que la interfaz declara sin brazos. Las rondas de esta tanda (CY, CZ, DA, DB,
-DC, DD, DE, DF, DG, DH, DI, DJ, DK, DL, DM, DN, DO, DP, DQ, DR, DS, DT, DU, DV, DW, DX, DY, DZ, EA, EB, EC, ED, EE, EF, EG, EH, EI, EJ, EK, EL, EM, EN, EO, EP, EQ, ER, ES, ET, EU, EV, EW, EX, EY, EZ, FA, FB, FC, FD, FE, FF, GG, HH, II, III, IV, V) añadieron bloques enteros: el panel de historias compartido hablado en las
+DC, DD, DE, DF, DG, DH, DI, DJ, DK, DL, DM, DN, DO, DP, DQ, DR, DS, DT, DU, DV, DW, DX, DY, DZ, EA, EB, EC, ED, EE, EF, EG, EH, EI, EJ, EK, EL, EM, EN, EO, EP, EQ, ER, ES, ET, EU, EV, EW, EX, EY, EZ, FA, FB, FC, FD, FE, FF, GG, HH, II, III, IV, V, VI) añadieron bloques enteros: el panel de historias compartido hablado en las
 tres capas, los cuatro pasos de acceso, el panel de enlaces de invitación, la
 agenda escribible con el correo de recuperación, unirse o salir de una comunidad,
 el mensaje propio que todavía no está en Telegram, el feed de canales, las dos
@@ -192,6 +192,14 @@ pedía `value.items` y recibía un array, y los espacios libres los calcula la p
 disponibilidad—, así que `available` era una invención del adaptador. El brazo de escritura además mandaba el id de la
 pantalla donde `NativeBridge.boostChat:4444-4448` resuelve el chat y corta si no es supergrupo, de modo que un impulso
 podía caer en otra conversación.
+
+VI tampoco sube ningún método: cierra la fuga de la lista blanca por la que el navegador pedía archivos que el gateway
+no conocía. `/media/:id` solo sirve el id que una proyección dio de alta, y la web lo hacía en cuatro sitios donde el
+puente lo hace en treinta (`NativeMediaStore.java:56`), así que el censo del 28 de noviembre sobre el registro del
+miniPC rebotó **2.455** peticiones con 404 contra 18 servidas, con **254** de los **272** identificadores pedidos que
+nunca llegaron a servirse. El arreglo no reparte `remember()` entre las proyecciones: va al borde por donde sale la
+respuesta —`session.publishMedia` en `routes.ts:383` y `stateSnapshot` en `tdlib.ts:652`—, que camina el valor ya
+proyectado (`web-images.ts:96-109`), da de alta cada nodo con forma de multimedia y deja fuera lo que no la cumple.
 
 ES sube a la fila del chat la identidad con la que Telegram deja escribir y baja al fotograma la lectura de un tema que otro dispositivo ya leyó. Android saca el chip del `messageSenderId` que guarda su fila (`NativeSnapshot.java:119`) y lo pinta en una barra que la pestaña publicada ya tiene escrita (`App.tsx:1281`); `mapTdChat` no proyectaba ninguna de las tres claves, así que en un foro anónimo el chip no aparecía nunca aunque el mismo `chat.message_sender_id` sí se lee para abrir el panel de identidades (`web-operations.ts:2278`). El nombre no viaja en el aviso —Android lo resuelve contra su cache de usuarios y pide el perfil si falta (`TdSession.java:1310-1316`)—, así que lo resuelve la sesión web por su cuenta (`tdlib.ts:318`, `:1629`) con las tres respuestas del puente, y el brazo del aviso (`:1304`) re-taíza la fila cuando el perfil llega: fusionar un campo no basta aquí porque la web reconstruye cada fila desde el `chat` de TDLib en cada fotograma. `updateForumTopic` (`:1267`) hace en `WebChatStore.topicRead` (`web-store.ts:174-189`) lo que `TdSession.java:406-410` en su historial del tema: subir la frontera, callar el contador al alcanzar el último mensaje y quitar el divisor solo cuando se cruzó. Se quedan sin oír, con motivo, los brazos que en la web no tienen fila donde vivir: `is_pinned` del tema (la fila del tema no proyecta fijado), el temporal de `:393-396` (`chat.autoDelete` vuelve a `getChat` en cada apertura, `web-operations.ts:1350-1351`), el fondo de `:318` (la piel de la pestaña es CSS del navegador) y las cifras de cola de `:314-316` (un disco del aparato; lo que la pantalla pidió ya llega por `updateFileDownloads`).
 

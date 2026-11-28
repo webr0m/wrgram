@@ -396,7 +396,7 @@ describe('ronda FF · las fichas', () => {
       ['web-operations.ts', '../../api/src/telegram/web-operations.ts', operaciones, 5181, 346756],
       ['web-operations.test.ts', '../../api/src/telegram/web-operations.test.ts', pruebaBrazo.split('\n'), 4757, 335211],
       ['web-media.ts', '../../../packages/telegram/src/web-media.ts', multimedia, 361, 22393],
-      ['tdlib.ts', '../../api/src/telegram/tdlib.ts', mapa, 2385, 151498],
+      ['tdlib.ts', '../../api/src/telegram/tdlib.ts', mapa, 2385, 151580],
       ['web-state.ts', '../../../packages/telegram/src/web-state.ts', estado, 326, 27014],
     ];
     for (const [nombre, ruta, filas, renglones, peso] of medidas) {
@@ -406,7 +406,7 @@ describe('ronda FF · las fichas', () => {
     expect(numero(7021)).toBe('7.021');
     expect(numero(342181)).toBe('342.181');
     expect(numero(22202)).toBe('22.202');
-    expect(numero(151498)).toBe('151.498');
+    expect(numero(151580)).toBe('151.580');
     // FF escribió encima de renglones que ya estaban: ni un archivo de los tocados cambió de renglón.
     expect(pruebaPago.length - 1, 'web-paid.test.ts').toBe(179);
   });
@@ -431,8 +431,8 @@ describe('ronda FF · lo que quedó escrito', () => {
     expect(validacion.indexOf('### Despliegue de la ronda FE')).toBeLessThan(validacion.indexOf('### Despliegue de la ronda FD'));
     expect(capas).toContain('las guardas del cambio de medio (ronda FF)');
     expect(capas).toContain('Antes de FF, el bloque más reciente');
-    expect(plan).toContain('## Ampliación hasta la ronda V');
-    expect(plan).toContain('EZ, FA, FB, FC, FD, FE, FF, GG, HH, II, III, IV, V) añadieron bloques enteros');
+    expect(plan).toContain('## Ampliación hasta la ronda VI');
+    expect(plan).toContain('EZ, FA, FB, FC, FD, FE, FF, GG, HH, II, III, IV, V, VI) añadieron bloques enteros');
   });
 
   it('la ficha de la ronda mide lo que había antes de tocarlo', () => {

@@ -239,7 +239,7 @@ describe('ronda FC · las fichas', () => {
     const medidas: [string, string, string[], number, number][] = [
       ['web-album.ts', '../../api/src/telegram/web-album.ts', modulo, 97, 6814],
       ['web-album.test.ts', '../../api/src/telegram/web-album.test.ts', pruebas.split('\n'), 161, 8954],
-      ['tdlib.ts', '../../api/src/telegram/tdlib.ts', mapa, 2385, 151498],
+      ['tdlib.ts', '../../api/src/telegram/tdlib.ts', mapa, 2385, 151580],
       // FF añadió dos guardas en `:3150` y `:3153` sin mover ningún renglón: la aguja sigue en 5.141, el peso subió.
       ['web-operations.ts', '../../api/src/telegram/web-operations.ts', operaciones, 5181, 346756],
       ['web-state.ts', '../../../packages/telegram/src/web-state.ts', estado, 326, 27014],
@@ -248,7 +248,7 @@ describe('ronda FC · las fichas', () => {
       expect(filas.length - 1, nombre).toBe(renglones);
       expect(bytes(ruta), `${nombre} en bytes`).toBe(peso);
     }
-    expect(numero(151498)).toBe('151.498');
+    expect(numero(151580)).toBe('151.580');
     expect(numero(6814)).toBe('6.814');
     // El brazo nuevo ocupa exactamente el mismo tramo que el viejo: cinco renglones de código menos, once de registro.
     expect(tramo(operaciones, 2553, 2566).split('\n')).toHaveLength(14);
@@ -300,8 +300,8 @@ describe('ronda FC · lo que quedó escrito', () => {
     expect(capas).toContain('Antes de FD, el bloque más reciente sube al gateway la chapa del álbum (ronda FC):');
     expect(capas).toContain('Antes de FC, el bloque más reciente sube al gateway la tarjeta del eslabón (ronda FB):');
     expect(capas).toContain('De las cuatro claves que FB dejó pendientes baja `albumId`');
-    expect(plan).toContain('## Ampliación hasta la ronda V');
-    expect(plan).toContain('EZ, FA, FB, FC, FD, FE, FF, GG, HH, II, III, IV, V) añadieron bloques enteros');
+    expect(plan).toContain('## Ampliación hasta la ronda VI');
+    expect(plan).toContain('EZ, FA, FB, FC, FD, FE, FF, GG, HH, II, III, IV, V, VI) añadieron bloques enteros');
     expect(plan).toContain('FC baja al gateway la chapa del álbum y su lista de textos');
   });
 
@@ -322,7 +322,7 @@ describe('ronda FC · lo que quedó escrito', () => {
     expect(cuenta(validacion, '### Despliegue de la ronda FC ·'), 'la ficha del viaje').toBe(1);
     const bloques: [string, string, number, number, number, number?][] = [
       ['apps/api/src/telegram/web-album.ts', '../../api/src/telegram/web-album.ts', 97, 6_814, 6_814],
-      ['apps/api/src/telegram/tdlib.ts', '../../api/src/telegram/tdlib.ts', 2362, 149_133, 149_000, 151_498],
+      ['apps/api/src/telegram/tdlib.ts', '../../api/src/telegram/tdlib.ts', 2362, 149_133, 149_000, 151_580],
       ['apps/api/src/telegram/web-operations.ts', '../../api/src/telegram/web-operations.ts', 5141, 339_971, 339_526, 346_756],
       ['packages/telegram/src/web-state.ts', '../../../packages/telegram/src/web-state.ts', 326, 25_770, 25_496, 27_014],
     ];

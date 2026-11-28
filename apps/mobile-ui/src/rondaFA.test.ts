@@ -215,7 +215,7 @@ describe('ronda FA · las fichas', () => {
     const medidas: [string, string, number, number][] = [
       ['apps/api/src/telegram/web-forward.ts', '../../api/src/telegram/web-forward.ts', 97, 5_958],
       ['apps/api/src/telegram/web-forward.test.ts', '../../api/src/telegram/web-forward.test.ts', 134, 8_795],
-      ['apps/api/src/telegram/tdlib.ts', '../../api/src/telegram/tdlib.ts', 2_385, 151_498],
+      ['apps/api/src/telegram/tdlib.ts', '../../api/src/telegram/tdlib.ts', 2_385, 151_580],
       ['packages/telegram/src/web-state.ts', '../../../packages/telegram/src/web-state.ts', 326, 27_014],
     ];
     for (const [nombre, ruta, renglones, peso] of medidas) {
@@ -223,7 +223,7 @@ describe('ronda FA · las fichas', () => {
       expect(bytes(ruta), `${nombre} en bytes`).toBe(peso);
     }
     expect(numero(5_958)).toBe('5.958');
-    expect(numero(151_498)).toBe('151.498');
+    expect(numero(151_580)).toBe('151.580');
     expect(numero(27_014)).toBe('27.014');
   });
 
@@ -273,8 +273,8 @@ describe('ronda FA · lo que quedó escrito', () => {
     expect(capas).toContain('la chapa de procedencia de un reenvío (ronda FA)');
     expect(capas).toContain('Antes de FA, el bloque más reciente sube al gateway el hilo de comentarios');
     expect(capas).toContain('el hilo de comentarios de un post de canal (ronda EZ)');
-    expect(plan).toContain('## Ampliación hasta la ronda V');
-    expect(plan).toContain('EW, EX, EY, EZ, FA, FB, FC, FD, FE, FF, GG, HH, II, III, IV, V) añadieron bloques enteros');
+    expect(plan).toContain('## Ampliación hasta la ronda VI');
+    expect(plan).toContain('EW, EX, EY, EZ, FA, FB, FC, FD, FE, FF, GG, HH, II, III, IV, V, VI) añadieron bloques enteros');
   });
 
   it('la ficha de la ronda mide lo que había antes de tocarlo', () => {
@@ -301,7 +301,7 @@ describe('ronda FA · el viaje', () => {
     expect(validacion).toContain('### Despliegue de la ronda FA · la chapa del reenvío, subida al gateway · 28 de noviembre de 2026');
     const bloques: [string, string, number, number, number?][] = [
       ['apps/api/src/telegram/web-forward.ts', '../../api/src/telegram/web-forward.ts', 97, 5_958],
-      ['apps/api/src/telegram/tdlib.ts', '../../api/src/telegram/tdlib.ts', 2_362, 148_605, 151_498],
+      ['apps/api/src/telegram/tdlib.ts', '../../api/src/telegram/tdlib.ts', 2_362, 148_605, 151_580],
       ['packages/telegram/src/web-state.ts', '../../../packages/telegram/src/web-state.ts', 326, 25_195, 27_014],
     ];
     for (const [nombre, ruta, renglones, peso, despues] of bloques) {
@@ -317,7 +317,7 @@ describe('ronda FA · el viaje', () => {
       if (despues) {
         // Los renglones que FB, FC y FD escribieron encima de las agujas de FA: el peso de FA queda en su ficha, el del
         // árbol es el de la última ronda, y la línea no se movió ni con una ni con la otra.
-        expect(bytes(ruta), `${nombre} pesa lo que midió FD`).toBe(despues);
+        expect(bytes(ruta), `${nombre} pesa lo que midió la ronda más reciente`).toBe(despues);
         expect(despues, `${nombre} creció sobre lo que subió con FA`).toBeGreaterThan(peso);
       } else {
         expect(bytes(ruta), `${nombre} conserva sus bytes`).toBe(peso);

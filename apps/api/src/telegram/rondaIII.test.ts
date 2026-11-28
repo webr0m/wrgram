@@ -171,8 +171,8 @@ describe('ronda III · la documentación, medida contra el archivo que describe'
   it('la torre cuenta el repintado y le cede el turno a la ronda anterior', () => {
     expect(torre).toContain('Antes de IV, el bloque más reciente sube al gateway el repintado de la fila cuando cambia el grupo al que mira (ronda III).');
     expect(torre).toContain('Antes de II, el bloque más reciente no toca el gateway: la criba barre el árbol (ronda II).');
-    expect(plan).toContain('## Ampliación hasta la ronda V');
-    expect(plan).toContain('HH, II, III, IV, V) añadieron bloques enteros');
+    expect(plan).toContain('## Ampliación hasta la ronda VI');
+    expect(plan).toContain('HH, II, III, IV, V, VI) añadieron bloques enteros');
     expect(valid).toContain('### Ronda III web · los avisos de grupo repintan su fila · 28 de noviembre de 2026');
     expect(valid).toContain('### Despliegue de la ronda III · el repintado sube al gateway · 28 de noviembre de 2026');
   });

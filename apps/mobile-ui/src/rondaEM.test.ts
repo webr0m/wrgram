@@ -191,8 +191,8 @@ describe('ronda EM · las fichas', () => {
     expect(validacion).toContain('Re-anclaje.');
     expect(validacion).toContain('Despliegue de la ronda EM ·');
     expect(ficha).toContain('La cita del mensaje respondido tiene su espejo');
-    expect(plan).toContain('## Ampliación hasta la ronda V');
-    expect(plan).toContain('EL, EM, EN, EO, EP, EQ, ER, ES, ET, EU, EV, EW, EX, EY, EZ, FA, FB, FC, FD, FE, FF, GG, HH, II, III, IV, V) añadieron bloques enteros');
+    expect(plan).toContain('## Ampliación hasta la ronda VI');
+    expect(plan).toContain('EL, EM, EN, EO, EP, EQ, ER, ES, ET, EU, EV, EW, EX, EY, EZ, FA, FB, FC, FD, FE, FF, GG, HH, II, III, IV, V, VI) añadieron bloques enteros');
     expect(auditoria).toContain('Ronda EM: la web hace las dos mitades');
   });
 

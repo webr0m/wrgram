@@ -51,7 +51,7 @@ function fakeSession(directory = tmpdir()) {
     readActive: vi.fn(async () => ({ chats: [] })),
     sendText: vi.fn(async () => ({ messages: [] })),
     setActiveTyping: vi.fn(async () => undefined),
-    streamCount: 0, readWebMedia: vi.fn(async (_id: number): Promise<{ bytes?: Buffer; path?: string; mime: string; size?: number }> => ({ bytes: Buffer.from([255, 216, 255, 224]), mime: 'image/jpeg' })),
+    streamCount: 0, publishMedia: vi.fn(() => undefined), readWebMedia: vi.fn(async (_id: number): Promise<{ bytes?: Buffer; path?: string; mime: string; size?: number }> => ({ bytes: Buffer.from([255, 216, 255, 224]), mime: 'image/jpeg' })),
     uploads: () => (uploads ??= new WebUploadStore(join(directory, 'fake-session'))), age: () => ({ allowed: () => ageOk, state: () => ({ checked: true, allowed: ageOk, blocked: false, expiresAt: 0 }) }), denyAge: () => { ageOk = false; },
   };
   return session as unknown as TdlibSession & typeof session;

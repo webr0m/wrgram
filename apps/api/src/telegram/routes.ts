@@ -376,7 +376,12 @@ export async function registerTelegramWebRoutes(app: FastifyInstance, gateway: T
     const params = body.params && typeof body.params === 'object' && !Array.isArray(body.params)
       ? body.params as Record<string, unknown> : {};
     try {
-      return JSON.parse(rpcBody(id, await handleRpc(session, method, params)));
+      const value = await handleRpc(session, method, params);
+      // La puerta de salida del rpc: el `media.register` del puente, pero en el borde, para que ningún brazo tenga
+      // que acordarse de dar de alta lo que proyecta. Lo que la sesión ya registró al proyectar pasa otra vez por
+      // aquí y `WebImageStore.remember` lo deja donde estaba.
+      session.publishMedia(value);
+      return JSON.parse(rpcBody(id, value));
     } catch (error) {
       return reply.code(error instanceof RpcError || error instanceof TelegramGatewayError ? error.statusCode : 400).send(JSON.parse(rpcErrorBody(id, error)));
     }

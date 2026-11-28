@@ -176,7 +176,7 @@ describe('ronda EZ · las fichas', () => {
     // Los renglones se cuentan sobre el texto normalizado; los bytes, sobre el archivo tal como sube el zip.
     const medidas: [string, string, string[], number, number][] = [
       ['web-thread.ts', '../../api/src/telegram/web-thread.ts', modulo, 74, 5395],
-      ['tdlib.ts', '../../api/src/telegram/tdlib.ts', mapa, 2385, 151498],
+      ['tdlib.ts', '../../api/src/telegram/tdlib.ts', mapa, 2385, 151580],
       // FF escribió sus dos guardas encima de `:3150` y `:3153`: los renglones no se movieron, el peso sí.
       ['web-operations.ts', '../../api/src/telegram/web-operations.ts', operaciones, 5181, 346756], // HH escribió sus comentarios encima de los renglones de siempre.
       ['web-state.ts', '../../../packages/telegram/src/web-state.ts', estado, 326, 27014],
@@ -185,7 +185,7 @@ describe('ronda EZ · las fichas', () => {
       expect(filas.length - 1, nombre).toBe(renglones);
       expect(bytes(ruta), `${nombre} en bytes`).toBe(peso);
     }
-    expect(numero(151498)).toBe('151.498');
+    expect(numero(151580)).toBe('151.580');
     expect(numero(5395)).toBe('5.395');
   });
 
@@ -235,8 +235,8 @@ describe('ronda EZ · lo que quedó escrito', () => {
     expect(validacion.indexOf('### Despliegue de la ronda EZ')).toBeLessThan(validacion.indexOf('### Despliegue de la ronda EY'));
     expect(capas).toContain('el hilo de comentarios de un post de canal (ronda EZ)');
     expect(capas).toContain('Antes de EZ, el bloque más reciente baja a la fila del chat');
-    expect(plan).toContain('## Ampliación hasta la ronda V');
-    expect(plan).toContain('EW, EX, EY, EZ, FA, FB, FC, FD, FE, FF, GG, HH, II, III, IV, V) añadieron bloques enteros');
+    expect(plan).toContain('## Ampliación hasta la ronda VI');
+    expect(plan).toContain('EW, EX, EY, EZ, FA, FB, FC, FD, FE, FF, GG, HH, II, III, IV, V, VI) añadieron bloques enteros');
   });
 
   it('la ficha de la ronda mide lo que había antes de tocarlo', () => {
@@ -257,7 +257,7 @@ describe('ronda EZ · lo que quedó escrito', () => {
     expect(cuenta(validacion, '### Despliegue de la ronda EZ ·'), 'la ficha del viaje').toBe(1);
     const bloques: [string, string, number, number, number?][] = [
       ['apps/api/src/telegram/web-thread.ts', '../../api/src/telegram/web-thread.ts', 74, 5_395],
-      ['apps/api/src/telegram/tdlib.ts', '../../api/src/telegram/tdlib.ts', 2362, 148_047, 151_498],
+      ['apps/api/src/telegram/tdlib.ts', '../../api/src/telegram/tdlib.ts', 2362, 148_047, 151_580],
       ['apps/api/src/telegram/web-operations.ts', '../../api/src/telegram/web-operations.ts', 5141, 339_526, 346_756],
       ['packages/telegram/src/web-state.ts', '../../../packages/telegram/src/web-state.ts', 326, 24_852, 27_014],
     ];
@@ -274,7 +274,7 @@ describe('ronda EZ · lo que quedó escrito', () => {
       if (despues) {
         // Los archivos que FA, FB y FC rellenaron sin mover un renglón: el peso de EZ queda en la ficha, el del
         // árbol es el de la ronda más reciente, y la diferencia son líneas escritas encima de las agujas.
-        expect(bytes(ruta), `${nombre} pesa lo que midió FF`).toBe(despues);
+        expect(bytes(ruta), `${nombre} pesa lo que midió la ronda más reciente`).toBe(despues);
         expect(despues, `${nombre} creció sobre lo que subió con EZ`).toBeGreaterThan(peso);
       } else {
         expect(bytes(ruta), `${nombre} conserva sus bytes`).toBe(peso);

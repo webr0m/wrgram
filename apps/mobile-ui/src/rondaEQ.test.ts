@@ -180,7 +180,7 @@ describe('ronda EQ · las fichas', () => {
   it('la ronda está escrita donde se lee', () => {
     expect(cuenta(validacion, 'Ronda EQ web ·'), 'el bloque de la ronda en validación').toBe(1);
     expect(validacion).toContain('Despliegue de la ronda EQ ·');
-    expect(plan).toContain('## Ampliación hasta la ronda V');
-    expect(plan).toContain('EL, EM, EN, EO, EP, EQ, ER, ES, ET, EU, EV, EW, EX, EY, EZ, FA, FB, FC, FD, FE, FF, GG, HH, II, III, IV, V) añadieron bloques enteros');
+    expect(plan).toContain('## Ampliación hasta la ronda VI');
+    expect(plan).toContain('EL, EM, EN, EO, EP, EQ, ER, ES, ET, EU, EV, EW, EX, EY, EZ, FA, FB, FC, FD, FE, FF, GG, HH, II, III, IV, V, VI) añadieron bloques enteros');
   });
 });

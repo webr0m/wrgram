@@ -241,6 +241,6 @@ describe('ronda EL · las fichas', () => {
     expect(veces(validacion, 'Ronda EL web ·'), 'el bloque de la ronda en validación').toBe(1);
     expect(validacion).toContain('Despliegue de la ronda EL ·');
     expect(ficha).toContain('fromTdDraft');
-    expect(plan).toContain('EK, EL, EM, EN, EO, EP, EQ, ER, ES, ET, EU, EV, EW, EX, EY, EZ, FA, FB, FC, FD, FE, FF, GG, HH, II, III, IV, V)');
+    expect(plan).toContain('EK, EL, EM, EN, EO, EP, EQ, ER, ES, ET, EU, EV, EW, EX, EY, EZ, FA, FB, FC, FD, FE, FF, GG, HH, II, III, IV, V, VI)');
   });
 });

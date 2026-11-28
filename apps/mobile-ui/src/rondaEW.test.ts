@@ -240,8 +240,8 @@ describe('ronda EW · las fichas', () => {
     expect(validacion.indexOf('### Ronda EW web')).toBeLessThan(validacion.indexOf('### Despliegue de la ronda EW'));
     expect(capas).toContain('la ficha de formato que la pantalla ya sabía montar (ronda EW)');
     expect(capas).toContain('Antes de EW, la ronda EV sube a la fila del chat');
-    expect(plan).toContain('## Ampliación hasta la ronda V');
-    expect(plan).toContain('ET, EU, EV, EW, EX, EY, EZ, FA, FB, FC, FD, FE, FF, GG, HH, II, III, IV, V) añadieron bloques enteros');
+    expect(plan).toContain('## Ampliación hasta la ronda VI');
+    expect(plan).toContain('ET, EU, EV, EW, EX, EY, EZ, FA, FB, FC, FD, FE, FF, GG, HH, II, III, IV, V, VI) añadieron bloques enteros');
     expect(plan).toContain('EW baja a la fila del mensaje la ficha de formato que la pantalla ya sabía montar.');
   });
 

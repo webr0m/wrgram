@@ -201,14 +201,14 @@ describe('ronda FB · las fichas', () => {
       ['web-preview.ts', '../../api/src/telegram/web-preview.ts', modulo, 77, 5263],
       // FF separó los dos nombres de la foto en `:223` y el de la miniatura en `:228`, sobre renglones que ya estaban.
       ['web-media.ts', '../../../packages/telegram/src/web-media.ts', medios, 361, 22393], // HH: el nombre del documento cierra con el punto de `NativeSnapshot.java:552`.
-      ['tdlib.ts', '../../api/src/telegram/tdlib.ts', mapa, 2385, 151498],
+      ['tdlib.ts', '../../api/src/telegram/tdlib.ts', mapa, 2385, 151580],
       ['web-state.ts', '../../../packages/telegram/src/web-state.ts', estado, 326, 27014],
     ];
     for (const [nombre, ruta, filas, renglones, peso] of medidas) {
       expect(filas.length - 1, nombre).toBe(renglones);
       expect(bytes(ruta), `${nombre} en bytes`).toBe(peso);
     }
-    expect(numero(151498)).toBe('151.498');
+    expect(numero(151580)).toBe('151.580');
     expect(numero(5263)).toBe('5.263');
     expect(bytes('../../api/src/telegram/web-preview.test.ts')).toBe(13501);
   });
@@ -258,8 +258,8 @@ describe('ronda FB · lo que quedó escrito', () => {
     expect(validacion.indexOf('### Despliegue de la ronda FB')).toBeLessThan(validacion.indexOf('### Despliegue de la ronda FA'));
     expect(capas).toContain('la tarjeta del eslabón (ronda FB)');
     expect(capas).toContain('Antes de FB, el bloque más reciente sube al gateway la chapa de procedencia');
-    expect(plan).toContain('## Ampliación hasta la ronda V');
-    expect(plan).toContain('EZ, FA, FB, FC, FD, FE, FF, GG, HH, II, III, IV, V) añadieron bloques enteros');
+    expect(plan).toContain('## Ampliación hasta la ronda VI');
+    expect(plan).toContain('EZ, FA, FB, FC, FD, FE, FF, GG, HH, II, III, IV, V, VI) añadieron bloques enteros');
   });
 
   it('la ficha de la ronda mide lo que había antes de tocarlo', () => {
@@ -278,7 +278,7 @@ describe('ronda FB · lo que quedó escrito', () => {
     const bloques: [string, string, number, number, number?, number?][] = [
       ['apps/api/src/telegram/web-preview.ts', '../../api/src/telegram/web-preview.ts', 77, 5_263],
       ['packages/telegram/src/web-media.ts', '../../../packages/telegram/src/web-media.ts', 361, 22_182, 20_851, 22_393],
-      ['apps/api/src/telegram/tdlib.ts', '../../api/src/telegram/tdlib.ts', 2_362, 149_000, 148_605, 151_498],
+      ['apps/api/src/telegram/tdlib.ts', '../../api/src/telegram/tdlib.ts', 2_362, 149_000, 148_605, 151_580],
       ['packages/telegram/src/web-state.ts', '../../../packages/telegram/src/web-state.ts', 326, 25_496, 25_195, 27_014],
     ];
     for (const [nombre, ruta, renglones, peso, antes, despues] of bloques) {

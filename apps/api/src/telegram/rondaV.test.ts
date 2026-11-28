@@ -293,10 +293,10 @@ describe('ronda V · la documentación, medida contra el archivo que describe', 
   const policyFilas = java('BoostsPolicy.java').split('\n');
 
   it('la torre cuenta los seis brazos y le cede el turno a la ronda anterior', () => {
-    expect(torre).toContain('El bloque más reciente sube al gateway la proyección con la que Android serializa los impulsos (ronda V).');
+    expect(torre).toContain('Antes de VI, el bloque más reciente sube al gateway la proyección con la que Android serializa los impulsos (ronda V).');
     expect(torre).toContain('Antes de V, el bloque más reciente sube al gateway las dos guardas con las que Android deja el fijado en mano (ronda IV).');
-    expect(plan).toContain('## Ampliación hasta la ronda V');
-    expect(plan).toContain('HH, II, III, IV, V) añadieron bloques enteros');
+    expect(plan).toContain('## Ampliación hasta la ronda VI');
+    expect(plan).toContain('HH, II, III, IV, V, VI) añadieron bloques enteros');
     expect(valid).toContain('### Ronda V web · los impulsos responden la forma de `BoostsPolicy` · 28 de noviembre de 2026');
   });
 

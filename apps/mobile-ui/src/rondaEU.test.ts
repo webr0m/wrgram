@@ -286,8 +286,8 @@ describe('ronda EU · las fichas', () => {
     // La ficha del viaje va por delante de la de ET: las secciones fechadas se leen de la más nueva a la más vieja.
     expect(validacion.indexOf('### Despliegue de la ronda EU')).toBeLessThan(validacion.indexOf('### Despliegue de la ronda ET'));
     expect(capas).toContain('las cuatro claves del horario que la pestaña ya sabía leer (ronda EU)');
-    expect(plan).toContain('## Ampliación hasta la ronda V');
-    expect(plan).toContain('ER, ES, ET, EU, EV, EW, EX, EY, EZ, FA, FB, FC, FD, FE, FF, GG, HH, II, III, IV, V) añadieron bloques enteros');
+    expect(plan).toContain('## Ampliación hasta la ronda VI');
+    expect(plan).toContain('ER, ES, ET, EU, EV, EW, EX, EY, EZ, FA, FB, FC, FD, FE, FF, GG, HH, II, III, IV, V, VI) añadieron bloques enteros');
   });
 
   it('los renglones de las fichas caen sobre lo que afirman', () => {

@@ -227,8 +227,8 @@ describe('ronda EK · lo escrito coincide con lo medido', () => {
     expect(ficha).toContain('rpc.ts:124-136');
   });
   it('el plan y la validación registran la ronda', () => {
-    expect(plan).toContain('## Ampliación hasta la ronda V');
-    expect(plan).toContain('EI, EJ, EK, EL, EM, EN, EO, EP, EQ, ER, ES, ET, EU, EV, EW, EX, EY, EZ, FA, FB, FC, FD, FE, FF, GG, HH, II, III, IV, V)');
+    expect(plan).toContain('## Ampliación hasta la ronda VI');
+    expect(plan).toContain('EI, EJ, EK, EL, EM, EN, EO, EP, EQ, ER, ES, ET, EU, EV, EW, EX, EY, EZ, FA, FB, FC, FD, FE, FF, GG, HH, II, III, IV, V, VI)');
     expect(validacion).toContain('### Ronda EK web ');
   });
 });

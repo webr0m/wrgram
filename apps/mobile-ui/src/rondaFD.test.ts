@@ -302,7 +302,7 @@ describe('ronda FD · las fichas', () => {
       ['web-paid.ts', '../../api/src/telegram/web-paid.ts', modulo, 100, 6421],
       // FF cambió el nombre de la foto con tallas (`web-media.ts:223`) y re-ancló esta aguja con su nota.
       ['web-paid.test.ts', '../../api/src/telegram/web-paid.test.ts', pruebas.split('\n'), 179, 10429],
-      ['tdlib.ts', '../../api/src/telegram/tdlib.ts', mapa, 2385, 151498],
+      ['tdlib.ts', '../../api/src/telegram/tdlib.ts', mapa, 2385, 151580],
       ['web-state.ts', '../../../packages/telegram/src/web-state.ts', estado, 326, 27014],
     ];
     for (const [nombre, ruta, filas, renglones, peso] of medidas) {
@@ -310,7 +310,7 @@ describe('ronda FD · las fichas', () => {
       expect(bytes(ruta), `${nombre} en bytes`).toBe(peso);
     }
     expect(numero(6421)).toBe('6.421');
-    expect(numero(151498)).toBe('151.498');
+    expect(numero(151580)).toBe('151.580');
     expect(numero(27014)).toBe('27.014');
     // El brazo del cobro no se tocó en la ronda: sigue en su renglón de siempre.
     expect(operaciones.length - 1, 'web-operations.ts').toBe(5181);
@@ -362,8 +362,8 @@ describe('ronda FD · lo que quedó escrito', () => {
     expect(capas).toContain('Antes de FE, el bloque más reciente sube al gateway la ficha de la multimedia de pago (ronda FD):');
     expect(capas).toContain('Antes de FD, el bloque más reciente sube al gateway la chapa del álbum (ronda FC):');
     expect(capas).toContain('De las tres claves que FC dejó pendientes baja `paidMedia`');
-    expect(plan).toContain('## Ampliación hasta la ronda V');
-    expect(plan).toContain('EZ, FA, FB, FC, FD, FE, FF, GG, HH, II, III, IV, V) añadieron bloques enteros');
+    expect(plan).toContain('## Ampliación hasta la ronda VI');
+    expect(plan).toContain('EZ, FA, FB, FC, FD, FE, FF, GG, HH, II, III, IV, V, VI) añadieron bloques enteros');
     expect(plan).toContain('FD baja al gateway la ficha de la multimedia de pago');
   });
 
@@ -383,7 +383,7 @@ describe('ronda FD · lo que quedó escrito', () => {
     expect(cuenta(validacion, '### Despliegue de la ronda FD ·'), 'la ficha del viaje').toBe(1);
     const bloques: [string, string, number, number, number, number?][] = [
       ['apps/api/src/telegram/web-paid.ts', '../../api/src/telegram/web-paid.ts', 100, 6_421, 6_421],
-      ['apps/api/src/telegram/tdlib.ts', '../../api/src/telegram/tdlib.ts', 2362, 149_443, 149_133, 151_498],
+      ['apps/api/src/telegram/tdlib.ts', '../../api/src/telegram/tdlib.ts', 2362, 149_443, 149_133, 151_580],
       ['packages/telegram/src/web-state.ts', '../../../packages/telegram/src/web-state.ts', 326, 26_302, 25_770, 27_014],
     ];
     for (const [nombre, ruta, renglones, peso, antes, raiz] of bloques) {

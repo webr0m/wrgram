@@ -374,7 +374,7 @@ describe('ronda FE · las fichas', () => {
       ['web-gift.test.ts', '../../api/src/telegram/web-gift.test.ts', pruebaRegalo.split('\n'), 190, 9369],
       ['web-invoice.ts', '../../api/src/telegram/web-invoice.ts', factura, 62, 4316],
       ['web-invoice.test.ts', '../../api/src/telegram/web-invoice.test.ts', pruebaFactura.split('\n'), 172, 9107],
-      ['tdlib.ts', '../../api/src/telegram/tdlib.ts', mapa, 2385, 151498],
+      ['tdlib.ts', '../../api/src/telegram/tdlib.ts', mapa, 2385, 151580],
       ['web-state.ts', '../../../packages/telegram/src/web-state.ts', estado, 326, 27014],
     ];
     for (const [nombre, ruta, filas, renglones, peso] of medidas) {
@@ -382,7 +382,7 @@ describe('ronda FE · las fichas', () => {
       expect(bytes(ruta), `${nombre} en bytes`).toBe(peso);
     }
     expect(numero(4429)).toBe('4.429');
-    expect(numero(151498)).toBe('151.498');
+    expect(numero(151580)).toBe('151.580');
     expect(numero(27014)).toBe('27.014');
     // El brazo del cobro no se tocó en la ronda: sigue en su renglón de siempre.
     expect(operaciones.length - 1, 'web-operations.ts').toBe(5181);
@@ -437,8 +437,8 @@ describe('ronda FE · lo que quedó escrito', () => {
     // FF subió delante de FE en la misma ficha de capas: la frase de FE gana su prefijo, no se borra.
     expect(capas).toContain('Antes de FF, el bloque más reciente sube al gateway las dos fichas que cerraban el fotograma (ronda FE):');
     expect(capas).toContain('Antes de FE, el bloque más reciente sube al gateway la ficha de la multimedia de pago (ronda FD):');
-    expect(plan).toContain('## Ampliación hasta la ronda V');
-    expect(plan).toContain('EZ, FA, FB, FC, FD, FE, FF, GG, HH, II, III, IV, V) añadieron bloques enteros');
+    expect(plan).toContain('## Ampliación hasta la ronda VI');
+    expect(plan).toContain('EZ, FA, FB, FC, FD, FE, FF, GG, HH, II, III, IV, V, VI) añadieron bloques enteros');
     expect(plan).toContain('FE baja al gateway las dos fichas que quedaban en el fotograma, `gift` e `invoice`.');
   });
 
@@ -460,7 +460,7 @@ describe('ronda FE · lo que quedó escrito', () => {
     const bloques: [string, string, number, number, number?][] = [
       ['apps/api/src/telegram/web-gift.ts', '../../api/src/telegram/web-gift.ts', 68, 4_429],
       ['apps/api/src/telegram/web-invoice.ts', '../../api/src/telegram/web-invoice.ts', 62, 4_316],
-      ['apps/api/src/telegram/tdlib.ts', '../../api/src/telegram/tdlib.ts', 2_362, 149_929, 151_498],
+      ['apps/api/src/telegram/tdlib.ts', '../../api/src/telegram/tdlib.ts', 2_362, 149_929, 151_580],
       ['packages/telegram/src/web-state.ts', '../../../packages/telegram/src/web-state.ts', 326, 27_014],
     ];
     for (const [nombre, ruta, renglones, peso, despues] of bloques) {
@@ -474,7 +474,7 @@ describe('ronda FE · lo que quedó escrito', () => {
       expect(texto(ruta).split('\n').length - 1, `${nombre} conserva sus renglones`).toBeGreaterThanOrEqual(renglones);
       // GG escribió su aguja `chatKnown` en `:2266` encima de la que dejó FE: los renglones siguen y el peso de
       // la ficha queda intacto; lo que se re-ancla es el peso del árbol.
-      expect(bytes(ruta), `${nombre} pesa lo que midió ${despues ? 'HH' : 'su viaje'}`).toBe(despues ?? peso);
+      expect(bytes(ruta), `${nombre} pesa lo que midió ${despues ? 'la ronda más reciente' : 'su viaje'}`).toBe(despues ?? peso);
     }
     // El estado que dejó FD, leído del propio respaldo, y lo que no existía antes del viaje.
     expect(viaje).toContain('no hay que recordarlo de memoria');

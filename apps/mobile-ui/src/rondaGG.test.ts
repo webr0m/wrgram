@@ -225,7 +225,7 @@ describe('ronda GG · las fichas', () => {
       ['web-search.test.ts', '../../api/src/telegram/web-search.test.ts', pruebaModulo.split('\n'), 130, 6653],
       ['web-operations.ts', '../../api/src/telegram/web-operations.ts', operaciones, 5181, 346756],
       ['web-operations.test.ts', '../../api/src/telegram/web-operations.test.ts', pruebaBrazo.split('\n'), 4757, 335211],
-      ['tdlib.ts', '../../api/src/telegram/tdlib.ts', mapa, 2385, 151498],
+      ['tdlib.ts', '../../api/src/telegram/tdlib.ts', mapa, 2385, 151580],
       ['web-media-edit.ts', '../../api/src/telegram/web-media-edit.ts', [], 95, 7021],
       ['web-state.ts', '../../../packages/telegram/src/web-state.ts', [], 326, 27014],
     ];
@@ -235,7 +235,7 @@ describe('ronda GG · las fichas', () => {
     }
     expect(numero(5182)).toBe('5.182');
     expect(numero(342181)).toBe('342.181');
-    expect(numero(151498)).toBe('151.498');
+    expect(numero(151580)).toBe('151.580');
     // GG escribió sus cuatro agujas encima de renglones que ya estaban: ni uno cambió de número.
     expect(linea(operaciones, 246, "mentions: 'Mention',").length, 'el renglón 246 sigue siendo la tabla').toBeGreaterThan(80);
   });
@@ -260,8 +260,8 @@ describe('ronda GG · lo que quedó escrito', () => {
     expect(validacion.indexOf('### Despliegue de la ronda FF')).toBeLessThan(validacion.indexOf('### Despliegue de la ronda FE'));
     expect(capas).toContain('las reglas de la búsqueda (ronda GG)');
     expect(capas).toContain('Antes de GG, el bloque más reciente');
-    expect(plan).toContain('## Ampliación hasta la ronda V');
-    expect(plan).toContain('EZ, FA, FB, FC, FD, FE, FF, GG, HH, II, III, IV, V) añadieron bloques enteros');
+    expect(plan).toContain('## Ampliación hasta la ronda VI');
+    expect(plan).toContain('EZ, FA, FB, FC, FD, FE, FF, GG, HH, II, III, IV, V, VI) añadieron bloques enteros');
   });
 
   it('la ficha de la ronda mide lo que había antes de tocarlo', () => {
@@ -282,7 +282,7 @@ describe('ronda GG · lo que quedó escrito', () => {
       ['apps/api/src/telegram/web-operations.ts', '../../api/src/telegram/web-operations.ts', 5_141, 342_181, 340_746, 346_756], // HH volvió a escribir encima, sin mover un renglón.
       // III añadió veintitrés renglones de aviso de grupo encima de la aguja `chatKnown`: lo que subió GG queda
       // congelado en su ficha y la sexta columna es el peso del árbol hoy.
-      ['apps/api/src/telegram/tdlib.ts', '../../api/src/telegram/tdlib.ts', 2_362, 150_072, 149_929, 151_498],
+      ['apps/api/src/telegram/tdlib.ts', '../../api/src/telegram/tdlib.ts', 2_362, 150_072, 149_929, 151_580],
     ];
     for (const [nombre, ruta, renglones, peso, antes, despues] of bloques) {
       const i = viaje.indexOf(nombre);

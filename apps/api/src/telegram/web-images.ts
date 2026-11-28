@@ -16,6 +16,28 @@ const STALL_CHECKS = 3;
 
 interface Waiting { resolve(): void }
 
+/** Las cinco clases que `WebMedia` anuncia: lo que no es una de ellas no es un archivo que la vista pueda pedir. */
+const MEDIA_KINDS = new Set(['image', 'video', 'audio', 'file', 'sticker']);
+/**
+ * La forma que la proyección deja escrita. `mediaFile` y `chatPhotoMedia` ponen siempre id, clase, mime y nombre,
+ * y un `File` crudo de TDLib —que trae `id` y `size` pero no clase ni mime— no la cumple. Sin esta prueba el borde
+ * daría de alta identificadores que ninguna pantalla pidió, y `/media/:id` serviría lo primero que nombrara un
+ * visitante con números.
+ */
+function isMedia(value: unknown): value is WebMedia {
+  if (typeof value !== 'object' || value === null) return false;
+  const node = value as Record<string, unknown>;
+  return Number.isInteger(node.id) && Number(node.id) > 0 && typeof node.mime === 'string' && typeof node.name === 'string'
+    && typeof node.kind === 'string' && MEDIA_KINDS.has(node.kind);
+}
+/**
+ * Techo de nodos que el borde recorre por valor. No lo fija una respuesta concreta —una página de 200 chats con su
+ * foto, su borrador y su retrato ronda los tres millar— sino el tamaño por encima del cual recorrer deja de ser
+ * barato comparado con serializar lo que se va a responder. Lo que se queda fuera no se registra, y el coste de
+ * quedarse fuera es un 404: por eso el techo va por encima de lo que la interfaz es capaz de pintar de una vez.
+ */
+const TREE_NODES = 20_000;
+
 /**
  * La puerta de los archivos que esta sesión publicó: ids y mimes que decidió la proyección, nunca el visitante.
  * Sirve las fotos (tal como las trajo Telegram, sniffadas) y los documentos (con el mime anunciado), y abre la
@@ -60,6 +82,30 @@ export class WebImageStore {
     }
   }
   readyIds(): number[] { return [...this.ready].filter(id => this.allowed.has(id)); }
+  /**
+   * Lo que Android hace en cada proyección —`NativeMediaStore.register` (`NativeMediaStore.java:56`), con sus treinta
+   * llamadas repartidas en veintitrés de `NativeSnapshot.java`, seis de `NativeBridge.java` y una de
+   * `ConversationAdapter.java`— pero de una vez: recorrer el valor ya proyectado y dar de alta cada nodo que la
+   * proyección anunció como multimedia, a la profundidad que sea. La web tiene unas treinta y cinco proyecciones más
+   * de las que nadie registró a mano, y un id que no entró en `allowed` es un 404 en la cara del visitante: lo
+   * rechazan `read`, `stream`, `prepare` y `onDisk`. Un nodo con forma de media se deja en manos de `remember`, que ya
+   * baja por su `thumbnail` y sus `variants`, y el recorrido no entra dentro de él.
+   */
+  rememberTree(value: unknown): number {
+    if (typeof value !== 'object' || value === null) return 0;
+    const stack: unknown[] = [value];
+    const walked = new Set<object>();
+    let nodes = 0;
+    let found = 0;
+    while (stack.length > 0 && nodes < TREE_NODES) {
+      const node = stack.pop();
+      if (typeof node !== 'object' || node === null || walked.has(node)) continue;
+      walked.add(node); nodes += 1;
+      if (isMedia(node)) { this.remember(node); found += 1; continue; }
+      for (const child of Array.isArray(node) ? node : Object.values(node)) stack.push(child);
+    }
+    return found;
+  }
   /**
    * `NativeMediaStore.loadingIds` (`NativeMediaStore.java:91`): lo que la sesión tiene en vuelo. En Android es el
    * conjunto `downloading` (`:36`), que `load` rellena antes de ordenar la descarga (`:100`) y `refresh` vacía cuando

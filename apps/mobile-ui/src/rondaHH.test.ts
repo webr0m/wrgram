@@ -341,8 +341,8 @@ describe('ronda HH · lo que quedó escrito', () => {
     expect(validacion.indexOf('### Despliegue de la ronda HH')).toBeLessThan(validacion.indexOf('### Despliegue de la ronda GG'));
     expect(capas).toContain('lo que se lee sale con punto (ronda HH)');
     expect(capas).toContain('Antes de HH, el bloque más reciente');
-    expect(plan).toContain('## Ampliación hasta la ronda V');
-    expect(plan).toContain('EZ, FA, FB, FC, FD, FE, FF, GG, HH, II, III, IV, V) añadieron bloques enteros');
+    expect(plan).toContain('## Ampliación hasta la ronda VI');
+    expect(plan).toContain('EZ, FA, FB, FC, FD, FE, FF, GG, HH, II, III, IV, V, VI) añadieron bloques enteros');
   });
 
   it('la ficha de la ronda dice qué se marcó y qué se dejó mudo', () => {
