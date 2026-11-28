@@ -19,12 +19,12 @@ import { DESKTOP_NAMED_IN_SCAFFOLD, desktopGenericRefusal } from './desktopGap';
  * aparte porque en la pantalla significa «sin cierre»— es la que publica Telegram y la comprueba la regla de
  * `DesktopPoll.cs:331`; su frase está en la constante de `DesktopPoll.cs:192`. La guarda es la décima negación del
  * envío y va la última en las tres capas porque fue la última que se añadió: `NativeBridge.java:4791`,
- * `TelegramService.cs:2530` y `preview.ts:1120`.
+ * `TelegramService.cs:2530` y `preview.ts:1167`.
  *
  * Hacia arriba viaja una sola clave nueva, `closesAt`, en segundo de época: la escribe Android en
  * `NativeSnapshot.java:203`, la declara el contrato en `contract.ts:124`, la guarda Windows en
  * `DesktopState.cs:265` desde `TelegramService.cs:2971`, la pinta la tarjeta en `BatchPanels.tsx:39` y la calcula
- * el espejo en `preview.ts:1141`. El select con las ocho salidas está en `BatchPanels.tsx:108`, y la nota que la
+ * el espejo en `preview.ts:1188`. El select con las ocho salidas está en `BatchPanels.tsx:108`, y la nota que la
  * ronda dejó en `DesktopPoll.cs:112` sigue apuntando a `BatchPanels.tsx:35`, que es de donde sale el límite de la
  * página de votantes.
  *
@@ -420,8 +420,8 @@ describe('ronda CF · las citas de los archivos de la ronda', () => {
     'BatchPanels.tsx:35': 'limit:50',
     'BatchPanels.tsx:39': 'Cierra el ',
     'BatchPanels.tsx:108': 'Cierre automático de la encuesta',
-    'preview.ts:1120': 'duration >= POLL_MIN_CLOSE',
-    'preview.ts:1141': 'closesAt: Math.floor(Date.now() / 1000) + duration',
+    'preview.ts:1167': 'duration >= POLL_MIN_CLOSE',
+    'preview.ts:1188': 'closesAt: Math.floor(Date.now() / 1000) + duration',
     // Las seis que entraron en el ámbito con la ronda CN-B: los comentarios de `DesktopPoll` citan el todo o nada y
     // el montaje de Android, y la lectura de la foto queda en el `return null;` del reparto. Medidas hoy, una por una.
     'NativeBridge.java:4783': 'JSONArray media=p.optJSONArray("media")',
@@ -517,8 +517,8 @@ describe('ronda CF · las citas de los archivos de la ronda', () => {
     expect(service).toHaveLength(4312);
     expect(pollCs).toHaveLength(500);
     expect(stateCs).toHaveLength(760);
-    expect(contract).toHaveLength(251);
+    expect(contract).toHaveLength(257);
     expect(batch).toHaveLength(351);
-    expect(preview).toHaveLength(3437);
+    expect(preview).toHaveLength(3788);
   });
 });

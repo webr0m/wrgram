@@ -117,7 +117,7 @@ describe('ronda CG · la rama muerta de TdSession.unsupported() no vuelve a ment
     expect(count('supported:true', read('./App.tsx'))).toBe(2);
     // Quien consume la marca: la ficha de perfil, el reenvío, la bandeja y los paneles.
     expect(read('./PeerProfile.tsx')).toContain('{chat.supported && <button type="button" onClick={() => openChat(chat)}>');
-    expect(line(read('./App.tsx'), 1053)).toContain('state.chats.filter(chat=>chat.supported)');
+    expect(line(read('./App.tsx'), 1063)).toContain('state.chats.filter(chat=>chat.supported)');
     expect(line(read('./Inbox.tsx'), 152)).toContain('chat.supported === false');
   });
 

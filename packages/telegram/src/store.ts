@@ -125,8 +125,13 @@ export class LiveTelegramStore {
     const chat = { ...event.chat, readOutgoingId: Math.max(event.chat.readOutgoingId, oldChat?.readOutgoingId ?? 0) };
     const chats = sortChats([...this.state.chats.filter((item) => item.id !== chat.id), chat]);
     const history = this.state.histories[chat.id];
-    const shouldMerge = history && (!event.edited || history.loading || history.cache.items.some((message) => message.id === event.message.id));
-    this.update({ chats, ...(shouldMerge ? { histories: { ...this.state.histories, [chat.id]: { ...history, cache: mergeMessages(history.cache, [event.message], this.adapter.accountId, chat.id) } } } : {}) });
+    // `TdSession.java:473-475`: el aviso de envío confirmado quita la fila provisional y mete la definitiva, que
+    // llega con otro identificador. No es un borrado —`deletions` no se toca—, así que la vista previa del chat
+    // no grita «Mensaje eliminado.» por un mensaje que justamente acaba de llegar.
+    const retired = Number.isSafeInteger(event.replaces) && event.replaces !== event.message.messageId ? event.replaces! : 0;
+    const base = history && retired ? { ...history, cache: { ...history.cache, items: history.cache.items.filter((message) => message.messageId !== retired) } } : history;
+    const shouldMerge = base && (!event.edited || base.loading || base.cache.items.some((message) => message.id === event.message.id));
+    this.update({ chats, ...(shouldMerge ? { histories: { ...this.state.histories, [chat.id]: { ...base, cache: mergeMessages(base.cache, [event.message], this.adapter.accountId, chat.id) } } } : {}) });
   };
 
   async loadChats(more = false) {

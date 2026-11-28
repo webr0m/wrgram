@@ -8,13 +8,13 @@ const access = { checked: true, allowed: true, blocked: false, expiresAt: 0 };
 const boot = async (env: { pathname: string; search: string; port?: unknown }) => {
   vi.resetModules();
   vi.stubGlobal('window', env.port ? { WRGramNative: env.port } : {});
-  vi.stubGlobal('location', { pathname: env.pathname, search: env.search });
+  vi.stubGlobal('location', { origin: 'https://wrgram.webrom.cc', pathname: env.pathname, search: env.search });
   vi.stubGlobal('fetch', vi.fn(async (_target: unknown, init?: { body?: string }) => {
     const request = JSON.parse(String(init?.body ?? '{}')) as { id?: string };
     return { ok: true, json: async () => ({ id: request.id, result: { access, selfId: '42', name: 'Ana', ready: true } }) };
   }));
   await import('./web-boot');
-  return { native: (globalThis.window as unknown as { WRGramNative?: unknown }).WRGramNative };
+  return { native: (globalThis.window as unknown as { WRGramNative?: unknown }).WRGramNative, mediaBase: (globalThis.window as unknown as { WRGRAM_MEDIA_BASE?: string }).WRGRAM_MEDIA_BASE };
 };
 // Todo lo que hace falta para que la cadena se resuelva son microtareas: el puerto encadena la sesión,
 // la respuesta del `rpc` y el `json()`, y el puente aplica el estado al recibir la contestación.
@@ -83,5 +83,9 @@ describe('arranque del cliente web', () => {
   it('no monta nada en el andamio de datos sintéticos', async () => {
     const { native } = await boot({ pathname: '/app/', search: '?preview=1' });
     expect(native).toBeUndefined();
+  });
+  it('las miniaturas usan el gateway del mismo origen, no el host de Android', async () => {
+    const { mediaBase } = await boot({ pathname: '/app/', search: '' });
+    expect(mediaBase).toBe('https://wrgram.webrom.cc/api/v1/telegram');
   });
 });

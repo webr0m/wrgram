@@ -1,8 +1,8 @@
 import type { CustomTheme } from './themes';
 import type { CloudBackgroundSlots } from './cloud-backgrounds';
 export interface State { mediaReady?: number[]; mediaLoading?:number[]; mediaFailed?:number[] }
-export interface SecurityStatus {enabled:boolean;available:boolean;biometric:boolean;lockAfter:number}
-export interface TelegramLinkResult {action:string;chatId?:string;title?:string;messageId?:string;storyId?:number;installed?:boolean;channel?:boolean;opened?:boolean;members?:number;approval?:boolean;state?:string}
+export interface SecurityStatus {enabled:boolean;available:boolean;biometric:boolean;lockAfter:number;locked?:boolean}
+export interface TelegramLinkResult {action:string;chatId?:string;title?:string;messageId?:string;storyId?:number;installed?:boolean;channel?:boolean;opened?:boolean;members?:number;approval?:boolean;parameter?:boolean;state?:string;url?:string}
 export interface State { profilePhoto?:Media|null; emojiStatus?:EmojiStatusMark|null; startupError?:string; chatList?:string }
 export interface PlayUpdateStatus { starting?:boolean;downloading?:boolean;installing?:boolean;bytesDownloaded?:number;totalBytes?:number }
 export interface AccountBirthday { day:number;month:number;year:number }
@@ -36,7 +36,7 @@ export interface BotAccount { configured:boolean; botUserId?:string; username?:s
 export interface BotPublished { messageId:string; username:string }
 export interface OwnedBot { id:string; name?:string; username?:string; owned:boolean; canJoinGroups:boolean }
 export interface BotDefaultRights { known:boolean; group?:GroupAdminRights; channel?:GroupAdminRights }
-export interface BotPost { id:string; text:string; entities?:TextEntity[]; pinned:boolean; date:number }
+export interface BotPost { id:string; text:string; entities?:TextEntity[]; pinned:boolean; date:number } export const BOT_DROP_TITLE = 'Borrar publicación del bot'; export const BOT_DROP_BODY = 'La Bot API borrará este mensaje del chat. La acción no se puede deshacer desde WRGram.'; // Las dos frases con las que Android pregunta el borrado (`NativeBridge.java:2805`): la web no tiene `Dialogs` de puente, así que la confirmación se pinta dentro de la fila y su brazo nunca devuelve «cancelado».
 export interface ForumTopicInfo {id:number;name:string;closed:boolean;general:boolean;pinned?:boolean;unread?:number;lastText?:string;lastSender?:string;date?:number;iconColor?:number;iconEmoji?:string;readInbox?:string}
 export interface Contact {id:string;name:string;username:string;bot:boolean;photo?:Media}
 export interface GroupAdminRights {canChangeInfo:boolean;canPostMessages:boolean;canEditMessages:boolean;canDeleteMessages:boolean;canInviteUsers:boolean;canRestrictMembers:boolean;canPinMessages:boolean;canManageTopics:boolean;canPromoteMembers:boolean;canManageVideoChats:boolean;canPostStories:boolean;canEditStories:boolean;canDeleteStories:boolean;canManageDirectMessages:boolean;canManageTags:boolean;canSendWelcomeMessages:boolean}
@@ -64,7 +64,7 @@ export interface Sponsored { id:string; chatId:string; title:string; text:string
 export interface State { sponsored?: Sponsored[]; sponsoredError?:string }
 export interface SponsoredSettings { premium:boolean; enabled:boolean; canDisable:boolean }
 export interface Sponsored { canReport?:boolean }
-export interface State { notifications?:{configured:boolean;missing?:string;enabled:boolean;permission:boolean;registered:boolean;status:string} }
+export interface State { notifications?:{configured:boolean;missing?:string;enabled:boolean;permission:boolean;provider?:string;registered:boolean;status:string;publicKey?:string} }
 export type NotificationScopeId = 'private' | 'group' | 'channel';
 /** Los ids de sonido llegan en texto: un identificador de 64 bits no sobrevive en un double. */
 export interface ScopeSettings { scope:NotificationScopeId; muted:boolean; muteFor:number; sound:string; preview:boolean; muteStories:boolean; storyDefault:boolean; storySound:string; storyPoster:boolean; quietPinned:boolean; quietMentions:boolean }
@@ -80,7 +80,7 @@ export interface InlineResult { index:number;title:string;description:string;kin
 export interface InlineTargetTypes { allowUserChats:boolean;allowBotChats:boolean;allowGroupChats:boolean;allowChannelChats:boolean }
 export interface InlineSelection { token:string;bot:string;allowUserChats:boolean;allowBotChats:boolean;allowGroupChats:boolean;allowChannelChats:boolean }
 export interface InlineBatch { token:string;bot:string;query:string;target:string;results:InlineResult[];hasMore:boolean }
-export interface State { botKeyboard?:{messageId:string;rows:BotButton[][]}|null }
+export interface State { botKeyboard?:{messageId:string;rows:BotButton[][]}|null } export interface Chat { keyboard?:{messageId:string;rows:BotButton[][]} }
 export interface Message { senderPhoto?:Media; preview?:{title:string;site:string;description:string;photo?:Media} }
 export interface StarsInvoice {title:string;description:string;currency:string;amount:number;eligible:boolean;paid:boolean;test:boolean}
 export interface StarsPayment {token:string;title:string;description:string;amount:number;seller:string;test:boolean;subscription:boolean;period:number;balance:number}
@@ -210,6 +210,12 @@ export interface State { voiceAutoStopped?: boolean }
 export interface State { ready: boolean; auth: string; consent: boolean; busy: boolean; connection: string; online: boolean; error: string; notice: string; version: string; selfId: string; name: string; active: string; canSend: boolean; sending: boolean; uncertain: boolean; chatsBusy: boolean; chatsEnd?:boolean; chats: Chat[]; messages: Message[]; folders: { id: number; title: string }[]; history: { loading: boolean; initialRetry?:boolean; error: string; end: boolean; latest: boolean; anchor?:string }; typing: string; appearance: { theme: string; font: number; compact: boolean; typing: boolean; enter: boolean; fontFamily: string; wallpaper: string; auto?: boolean; custom?: CustomTheme; customThemes?: CustomTheme[]; chatThemes?: Record<string, string>; accountBackgrounds?: CloudBackgroundSlots; gestures?: { left:string; right:string }; navigation?: 'bar'|'side'; systemDark?: boolean }; permissions: { notes: boolean; replies: boolean }; security: SecurityStatus; assistant: { state: string; ready: boolean; busy: boolean; consent: boolean; error: string; turns: { role: string; content: string }[] }; platform?: 'android' | 'web' | 'desktop' }
 export interface CatalogItem { key: string; label: string; media?: Media; preview?: string; emoji?:string; premium?:boolean }
 export interface Catalog { items: CatalogItem[]; sets?: { id: string; title: string; thumbnail?:Media; emoji?:string }[] }
+/** Las seis identidades de `BuiltInApps.java:16-21`, con la marca `builtIn` que `json():24` añade a cada fila. */
+export interface BuiltInApp { id:string; username:string; name:string; description:string; category:string; builtIn:boolean }
+/** La tarjeta de `apps.profile` (`NativeBridge.java:513`): del `dto.chat` entero el panel solo pinta la foto. */
+export interface BuiltInAppCard { id:string; title:string; photo?:Media }
+/** Lo que `apps.open` (`:514`) y `bot.menu.open` (`:5587`) responden en la web: la dirección TDLib resolvió. */
+export interface MiniAppLaunch { action:'link'; url:string }
 export interface Properties { reply: boolean; copy: boolean; copyContent: boolean; edit: boolean; editChecklist: boolean; deleteSelf: boolean; deleteAll: boolean; forward: boolean; pin: boolean; editCaption: boolean; editMedia?: boolean; caption: string; reactions: ReactionOption[]; paid?: boolean; allowCustom?: boolean; transcribe?: boolean; canBePaid?: boolean }
 export interface PasswordState { hasPassword: boolean; hint: string; hasRecoveryEmail: boolean; hasPassport: boolean; pendingReset: number; recoveryEmailPattern?:string; recoveryCodeLength?:number }
 export interface PhoneCodeInfo { phone: string; sent: string; next: string; length: number; hint: string; timeout: number }

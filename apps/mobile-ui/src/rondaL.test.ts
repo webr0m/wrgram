@@ -147,7 +147,7 @@ describe('ronda F (C04): la cola de solicitudes de ingreso llega al puente sin e
     expect(contract).toContain('export interface JoinRequestPage { total:number; requests:JoinRequest[]; cursor?:string; next:boolean }');
     expect(contract).toContain('export interface Chat { requests?:number }');
     const app = ui('App.tsx');
-    expect(app).toContain('{requests&&<JoinRequestsPanel chat={requests} accountId={state.selfId} close={()=>setRequests(undefined)}/>}');
+    expect(app).toContain('{requests&&<JoinRequestsPanel chat={requests} accountId={state.selfId} ask={confirm} close={()=>setRequests(undefined)}/>}');
     expect(app).toContain('label={active.requests?`Solicitudes de ingreso (${active.requests})`');
     expect(app).toContain('!desktop&&(active.requests||active.supergroup===true||active.type==="channel")');
     const panel = ui('JoinRequestsPanel.tsx');

@@ -134,9 +134,9 @@ export const WEB_METHODS = ['chats.list', 'history.older', 'chat.read', 'send.te
 // almacenamiento de preferencias del sistema Android y en la web no hay nada que leer. Rechazarlos sí
 // llegaría al usuario: `run` captura y llama a `report` (apps/mobile-ui/src/App.tsx:228 → :175), que pinta un toast con el
 // texto del error, y Ajustes los lanza cuatro del tirón al abrir (apps/mobile-ui/src/SettingsPage.tsx:168-169). Con `null` los
-// tragan las guardas que la propia interfaz ya tiene —`value&&setAccounts(value)` (apps/mobile-ui/src/App.tsx:1575,
+// tragan las guardas que la propia interfaz ya tiene —`value&&setAccounts(value)` (apps/mobile-ui/src/App.tsx:1582,
 // SettingsPage.tsx:168, ShareInboxPanel.tsx:27), `tabs??[]` (apps/mobile-ui/src/App.tsx:202), `if(!saved) return false`
-// (apps/mobile-ui/src/App.tsx:798)— y `composer.focus` ni se comprueba (apps/mobile-ui/src/RichComposer.tsx:228).
+// (apps/mobile-ui/src/App.tsx:805)— y `composer.focus` ni se comprueba (apps/mobile-ui/src/RichComposer.tsx:228).
 export const HOST_ONLY_METHODS = ['accounts.list', 'composer.focus', 'contacts.sync.status', 'downloads.status', 'inbox.tabs', 'inbox.tabs.set', 'notifications.status'] as const;
 
 const IMPLEMENTED = new Set<string>(WEB_METHODS);
@@ -443,7 +443,7 @@ Expected: PASS (3 + 3) y tipos limpios. Medido al cerrar el corte: `8 passed` en
 - Produces, en `apps/api/src/telegram/web-store.ts`:
   - `class WebChatStore` con `setSelf(id: string, name: string): void`, `setAuth(step: string): void`, `setConnection(state: LiveConnectionState): void`, `setList(list: 'main' | 'archive'): void`, `replaceChats(items: LiveChat[], nextCursor: string | null): void`, `appendChats(items: LiveChat[], nextCursor: string | null): void`, `upsertChat(chat: LiveChat): void`, `setError(text: string): void`, `setNotice(text: string): void`, `setTyping(text: string): void`, `setActive(id: string): void`, `replaceMessages(chatId: string, items: LiveMessage[]): void`, `prependMessages(chatId: string, items: LiveMessage[], end: boolean): void`, `upsertMessage(message: LiveMessage): void`, `removeMessages(chatId: string, ids: string[]): void`, `markRead(chatId: string, maxId: number, unread: number): void`, `setHistoryLoading(loading: boolean, error?: string): void`, `chatsFor(list: string): LiveChat[]`, `activeMessages(): LiveMessage[]`, `activeId(): string`, `hasMoreChats(): boolean`, `project(): WebState`.
   - En `TdlibSession`: `stateSnapshot(): WebState` (devuelve `this.store.project()`), además de los métodos de flujo `selectChatList(list)`, `moreChats()`, `searchChats(query)`, `openChat(id)`, `loadOlder()`, `refreshHistory()`, `readActive()`, `sendText(text)`, `setActiveTyping(active)`. Cada uno **await** al verbo TDLib que ya existe, alimenta el store y devuelve `this.stateSnapshot()`.
-- Los once nombres que quedan servidos, todos presentes en `BridgePolicy.METHODS` (medido 2026-11-24: los onze figuran en la línea 12 de `apps/mobile/android/app/src/main/java/cc/webrom/wrgram/BridgePolicy.java`): `state`, `chats.list`, `chats.more`, `chats.search`, `chat.open`, `history.older`, `history.refresh`, `chat.read`, `send.text`, `typing`, `authenticate`. De ellos `state`, `chats.list`, `chats.search`, `chat.open`, `send.text`, `typing` y `authenticate` son los que la interfaz invoca de verdad (`apps/mobile-ui/src/App.tsx:630`, `apps/mobile-ui/src/Inbox.tsx:122`, `apps/mobile-ui/src/bridge.ts:103`, `apps/mobile-ui/src/App.tsx:1211`, `apps/mobile-ui/src/App.tsx:1580`); `chats.more`, `history.older`, `history.refresh` y `chat.read` son los que completan la paginación y la lectura del mismo flujo.
+- Los once nombres que quedan servidos, todos presentes en `BridgePolicy.METHODS` (medido 2026-11-24: los onze figuran en la línea 12 de `apps/mobile/android/app/src/main/java/cc/webrom/wrgram/BridgePolicy.java`): `state`, `chats.list`, `chats.more`, `chats.search`, `chat.open`, `history.older`, `history.refresh`, `chat.read`, `send.text`, `typing`, `authenticate`. De ellos `state`, `chats.list`, `chats.search`, `chat.open`, `send.text`, `typing` y `authenticate` son los que la interfaz invoca de verdad (`apps/mobile-ui/src/App.tsx:637`, `apps/mobile-ui/src/Inbox.tsx:122`, `apps/mobile-ui/src/bridge.ts:103`, `apps/mobile-ui/src/App.tsx:1218`, `apps/mobile-ui/src/App.tsx:1587`); `chats.more`, `history.older`, `history.refresh` y `chat.read` son los que completan la paginación y la lectura del mismo flujo.
 
 - [ ] **Step 1: Prueba roja del acumulador puro**
 
@@ -619,7 +619,7 @@ switch (method) {
 }
 ```
 
-`chat.open` devuelve `true` porque la interfaz lo mira como booleano (`apps/mobile-ui/src/App.tsx:630`) y el contenido llega por el `state` del SSE. `chats.search` filtra por título sobre el acumulador en el corte 1; el límite se documenta junto al de `muted`. Los siete de `HOST_ONLY_METHODS` **no** entran aquí ni en `WEB_METHODS`: se resuelven antes del `switch` y no tienen brazo. Si alguien los moviera a `WEB_METHODS`, la prueba de este paso y la criba del Task 7 se van a la vez.
+`chat.open` devuelve `true` porque la interfaz lo mira como booleano (`apps/mobile-ui/src/App.tsx:637`) y el contenido llega por el `state` del SSE. `chats.search` filtra por título sobre el acumulador en el corte 1; el límite se documenta junto al de `muted`. Los siete de `HOST_ONLY_METHODS` **no** entran aquí ni en `WEB_METHODS`: se resuelven antes del `switch` y no tienen brazo. Si alguien los moviera a `WEB_METHODS`, la prueba de este paso y la criba del Task 7 se van a la vez.
 
 - [ ] **Step 9: Verde y tipos**
 
@@ -905,7 +905,7 @@ const hostOnly=state.platform==='web';
 
 Y delante de cada una de las seis secciones de `apartadas`, `{!hostOnly&&` antes del `<Section` y `}` al cerrar el `</Section>`; la línea empieza entonces por `{!hostOnly&&<Section …` y el JSX la devuelve sin nodo cuando es la web. Quedan en `:202`, `:232`, `:236`, `:240`, `:241` y `:246`. En «Ajustes por tipo de chat» (`:233`) no se quita la sección: se sustituye su condición `!native&&!import.meta.env.DEV` por `(hostOnly||(!native&&!import.meta.env.DEV))?` para que la web lea el aviso que ya existe, y el aviso se reescribió para nombrarla —«…solo se consultan desde Android: ni el host de escritorio ni el cliente web tienen transporte para leerlos ni escribirlos.»—, porque `notify.scopes` y `notify.scope.save` sí existen en Android y ninguno de los dos está entre los once nombres del rpc.
 
-Lo mismo en el formulario de acceso, que ofrecía tres botones cuyo verbo no está en `WEB_METHODS`: la aguja `const web=state.platform==='web';` (`apps/mobile-ui/src/App.tsx:1576`) y `!web` añadido a las guardas de «Reenviar código» (`auth.resend`), «Iniciar sesión con QR» (`authenticate.qr`) y «Vincular con QR en su lugar» (`authenticate.qr`), las tres dentro de la línea de retorno del componente, `:1584`. `authenticate` sí está servido —lo añadió Task 5b—, pero `authenticate.qr` no: el acceso por QR es un verbo del nativo que el puente http no tiene.
+Lo mismo en el formulario de acceso, que ofrecía tres botones cuyo verbo no está en `WEB_METHODS`: la aguja `const web=state.platform==='web';` (`apps/mobile-ui/src/App.tsx:1583`) y `!web` añadido a las guardas de «Reenviar código» (`auth.resend`), «Iniciar sesión con QR» (`authenticate.qr`) y «Vincular con QR en su lugar» (`authenticate.qr`), las tres dentro de la línea de retorno del componente, `:1584`. `authenticate` sí está servido —lo añadió Task 5b—, pero `authenticate.qr` no: el acceso por QR es un verbo del nativo que el puente http no tiene.
 
 - [ ] **Step 9: Verde, tipos y mutación**
 

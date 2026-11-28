@@ -1,4 +1,4 @@
-import type { Chat, Message } from '@wrgram/core';
+import type { Chat, Message } from '@wrgram/core'; import type { WebChat, WebMessage } from './web-state';
 
 export type LiveConnectionState = 'offline' | 'connecting' | 'updating' | 'connected';
 
@@ -11,11 +11,13 @@ export interface LiveChat extends Chat {
   lastMessageId: number;
   isSelf: boolean;
   canSendText: boolean;
+  /** `TdSession.canSendExpressions:745-752`, la marca con la que `NativeSnapshot.java:103` abre o cierra el selector. */
+  canSendExpressions?: boolean;
   readOnlyReason?: string;
   readOutgoingId: number;
   /** TDLib los sabe y la lista los pinta; el adaptador mtcute no los rellena, así que son opcionales. */
   muted?: boolean;
-  archived?: boolean;
+  archived?: boolean; web?: Partial<WebChat>;
 }
 
 export interface LiveMessage extends Message {
@@ -23,14 +25,20 @@ export interface LiveMessage extends Message {
   messageId: number;
   sentAt: number;
   editedAt: number;
-  kind: 'text' | 'unsupported' | 'service' | 'temporary';
+  kind: 'text' | 'unsupported' | 'service' | 'temporary'; web?: Partial<WebMessage>;
+  /**
+   * `messageTopicForum.forum_topic_id` (`TdSession.java:937`, `messageTopic`): el foro guarda cada mensaje
+   * dentro de un tema, y la ventana que se pinta es la del tema abierto. Sin el número la fila solo sabría
+   * de qué chat viene y un tema nuevo dejaría de aparecer en su hilo.
+   */
+  topicId?: number;
 }
 
 export interface Page<T> { items: T[]; nextCursor: string | null }
 
 export type TelegramEvent =
   | { type: 'connection'; state: LiveConnectionState }
-  | { type: 'message'; message: LiveMessage; chat: LiveChat; edited: boolean }
+  | { type: 'message'; message: LiveMessage; chat: LiveChat; edited: boolean; replaces?: number }
   | { type: 'deleted'; accountId: string; chatId: string | null; messageIds: number[] }
   | { type: 'chat'; chat: LiveChat }
   | { type: 'read'; chatId: string; outbox: boolean; maxId: number; unread: number }

@@ -229,7 +229,7 @@ describe('ronda AB · la pantalla de Windows pregunta con el nombre que dio Tele
     expect(app).toContain("function handleTelegramLinkResult(result:TelegramLinkResult|boolean|undefined,url='',again?:(confirmed:boolean)=>void){");
     // Lo que Windows entrega al navegador lo dice en pantalla: sin este aviso el cuadro de enlace se
     // quedaría abierto sin explicación, porque el `true` de Android no llegaba a decir nada.
-    expect(app).toContain("case 'link': setToast('Enlace abierto en el navegador.');return;");
+    expect(app).toContain("setToast('Enlace abierto en el navegador.');return;"); expect(app).toContain("state.platform==='web'&&result.url&&/^https?:\\/\\//i.test(result.url)");
   });
 
   it('el enlace del mensaje también lleva su url, que es el otro camino de entrada', () => {

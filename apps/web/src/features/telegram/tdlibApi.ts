@@ -171,7 +171,9 @@ export class TdlibWebAdapter implements TelegramAdapter {
     if (parsed.type === 'message') {
       if (!parsed.message || !parsed.chat) return;
       if (parsed.message.accountId !== this.accountId || parsed.chat.accountId !== this.accountId) return;
-      this.emit({ type: 'message', message: normalizeMessage(parsed.message), chat: normalizeChat(parsed.chat), edited: parsed.edited });
+      // `replaces` viaja suelto, no dentro del mensaje: es el identificador del borrador que esta fila buena
+      // viene a sustituir, y el store lo necesita antes de mezclar la ventana.
+      this.emit({ type: 'message', message: normalizeMessage(parsed.message), chat: normalizeChat(parsed.chat), edited: parsed.edited, ...(Number.isSafeInteger(parsed.replaces) && Number(parsed.replaces) > 0 ? { replaces: parsed.replaces } : {}) });
       return;
     }
     if (parsed.type === 'deleted') {

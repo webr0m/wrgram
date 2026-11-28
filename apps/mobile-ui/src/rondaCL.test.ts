@@ -38,9 +38,9 @@ import type { CallLogEntry } from './contract';
  * la página sale con las dos cifras (`NativeBridge.java:5431`): `fetched` antes del recorte, `shown` después.
  *
  * **Windows, por su nombre.** `calls.list` está declarado pendiente (`desktopScope.ts:102`) y la rama de escritorio de
- * Ajustes no lo ofrece: el registro solo se pinta en la lista de categorías del móvil (`SettingsPage.tsx:238`, fuera
- * del bloque que devuelve `SettingsPage.tsx:185`). En el andamio sí trabaja: `preview.ts:2539` lo despacha a
- * `designCallPage` (`preview.ts:3389-3408`), que copia el mismo orden —negación, cursor viejo, recorte local— y
+ * Ajustes no lo ofrece: el registro solo se pinta en la lista de categorías del móvil (`SettingsPage.tsx:244`, fuera
+ * del bloque que devuelve `SettingsPage.tsx:191`). En el andamio sí trabaja: `preview.ts:2622` lo despacha a
+ * `designCallPage` (`preview.ts:3483-3502`), que copia el mismo orden —negación, cursor viejo, recorte local— y
  * recuerda el cursor siguiente como hace el puente.
  *
  * **Las cuatro casas de las palabras.** La clave la declara `BridgePolicy.java:55`, al lado de la llamada que ya vivía
@@ -48,10 +48,10 @@ import type { CallLogEntry } from './contract';
  * hilos. La fila la arma `CallLog.java:97` y la frase se la presta `ServiceMessages.java:125-126`, con la duración de
  * `ServiceMessages.java:186-191`; por eso el registro y la burbuja no pueden decir dos cosas distintas de la misma
  * llamada. El espejo de TypeScript arma la página en `callLogModel.ts:113` y el contrato con las dos cifras está en
- * `contract.ts:249-250`. La pantalla manda el nombre vacío —`CallLogPanel.tsx:36`—, recorta en memoria con la regla de
+ * `contract.ts:255-256`. La pantalla manda el nombre vacío —`CallLogPanel.tsx:36`—, recorta en memoria con la regla de
  * la clase —`CallLogPanel.tsx:59`— y avisa del recorte —`CallLogPanel.tsx:77`— antes de ofrecer más llamadas. El
- * andamio pagina de cinco (`preview.ts:3362`), recuerda el cursor que repartió (`preview.ts:3382`) y toma los títulos
- * de la bandeja real (`preview.ts:3400`), y la librería ordena la lista de arriba abajo (`TdApi.java:145264`).
+ * andamio pagina de cinco (`preview.ts:3456`), recuerda el cursor que repartió (`preview.ts:3476`) y toma los títulos
+ * de la bandeja real (`preview.ts:3494`), y la librería ordena la lista de arriba abajo (`TdApi.java:145264`).
  *
  * Como en CF, CM, CN, CI, CJ y CK: la última prueba mide las citas.
  */
@@ -463,16 +463,16 @@ describe('ronda CL · las citas', () => {
     'CallLogPanel.tsx:36': "run<CallLogPage>('calls.list',{offset:cursor,query:'',onlyMissed:missed})",
     'CallLogPanel.tsx:59': 'matchesCallName(row.title,query)',
     'CallLogPanel.tsx:77': 'El nombre solo recorta lo que ya se descargó',
-    'SettingsPage.tsx:185': "if(state.platform==='desktop') return",
-    'SettingsPage.tsx:238': "{id:'calls',title:'Registro de llamadas'",
-    'contract.ts:249': 'export interface CallLogEntry',
-    'contract.ts:250': 'export interface CallLogPage',
+    'SettingsPage.tsx:191': "if(state.platform==='desktop') return",
+    'SettingsPage.tsx:244': "{id:'calls',title:'Registro de llamadas'",
+    'contract.ts:255': 'export interface CallLogEntry',
+    'contract.ts:256': 'export interface CallLogPage',
     'desktopScope.ts:102': "label: 'notificaciones push, llamadas y WR IA'",
-    'preview.ts:2539': "if (method === 'calls.list') return designCallPage(params, state);",
-    'preview.ts:3362': 'const CALL_LOG_DESIGN_PAGE = 5;',
-    'preview.ts:3382': 'let designCalls: { owner: string; onlyMissed: boolean; cursor: string } | null = null;',
-    'preview.ts:3389': 'function designCallPage(params: Record<string, unknown>, state: State): CallLogPage {',
-    'preview.ts:3400': 'state.chats.find(chat => chat.id === row.chat)',
+    'preview.ts:2622': "if (method === 'calls.list') return designCallPage(params, state);",
+    'preview.ts:3456': 'const CALL_LOG_DESIGN_PAGE = 5;',
+    'preview.ts:3476': 'let designCalls: { owner: string; onlyMissed: boolean; cursor: string } | null = null;',
+    'preview.ts:3483': 'function designCallPage(params: Record<string, unknown>, state: State): CallLogPage {',
+    'preview.ts:3494': 'state.chats.find(chat => chat.id === row.chat)',
   };
 
   /** La última línea de cada rango citado, con lo que dice. */
@@ -488,8 +488,8 @@ describe('ronda CL · las citas', () => {
     'CallLog.java:86': [90, '}'],
     'ServiceMessages.java:125': [126, 'kind="call"'],
     'ServiceMessages.java:186': [191, '}'],
-    'contract.ts:249': [250, 'export interface CallLogPage'],
-    'preview.ts:3389': [3408, '}'],
+    'contract.ts:255': [256, 'export interface CallLogPage'],
+    'preview.ts:3483': [3502, '}'],
   };
 
   const lineOf = (file: string, at: number): string => {

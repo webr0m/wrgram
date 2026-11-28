@@ -27,9 +27,11 @@ export function MediaView({media,auto=false,eager=false,fallback,passive=false,f
   const [documentOpen,setDocumentOpen]=useState(false);
   const format=media.kind==='file'?documentFormat(media):undefined;
   const [fileBusy,setFileBusy]=useState(false);
+  // La talla nítida llega más tarde que la miniatura: hasta que el navegador la decodifica se ve el relleno.
+  const [sharp,setSharp]=useState(false);
   const stickerError=useCallback(()=>setError(true),[]);
   // `media.play` abre el reproductor nativo de Android; en Windows el vídeo se reproduce con el <video> del WebView.
-  const nativePlayer=native&&state.platform!=='desktop';
+  const nativePlayer=native&&state.platform!=='desktop'&&state.platform!=='web';
   // Only message photos carry variants; avatars, stickers and previews keep using `media.id`.
   const variants=media.variants&&media.variants.length>0?media.variants:undefined;
   const chosen=variants?pickImageVariant(variants,imageTargetWidth(boxWidth,density())):undefined;
@@ -44,7 +46,7 @@ export function MediaView({media,auto=false,eager=false,fallback,passive=false,f
   const ready=readyOf(loadId,media.ready);
   const evicted=!ready&&lastReady.current===resourceKey;
   const canFetch=!evicted||manualRequest===resourceKey;
-  const viewerReady=readyOf(viewerId,media.ready);
+  const viewerReady=readyOf(viewerId,media.ready)||(!native&&media.kind==='image');
   const thumb=media.thumbnail;
   const thumbReady=!!thumb&&(state.mediaReady?state.mediaReady.includes(thumb.id):thumb.ready);
   const downloading=!!state.mediaLoading?.includes(loadId)||!!state.mediaLoading?.includes(media.id);
@@ -52,6 +54,18 @@ export function MediaView({media,auto=false,eager=false,fallback,passive=false,f
   const failed=error||nativeFailed;
   const tooLarge=!ready&&!!media.downloadLimit&&loadSize>media.downloadLimit;
   const expandable=media.kind==='image'&&!passive&&(!!variants||fileControls);
+  // En la web el `<img>` contra `/media/:id` ES la petición de descarga: el gateway baja el archivo y lo
+  // devuelve en la misma respuesta. Esperar a `mediaReady` dejaría el hueco en blanco para siempre.
+  const servedOnRequest=!native&&media.kind==='image';
+  // Un documento no se pide al pintarse: la tarjeta es un icono y un nombre, no hay `<img>` que dispare la
+  // descarga. Android la ordena con `media.load` (`NativeMediaStore.java:93-106`) y espera el `updateFile`, y en
+  // la web hace lo mismo el puente para lo que no es foto: archivo, vídeo, audio y sticker animado, que se baja
+  // entero antes de que el `<video>`, el `<audio>` o Lottie tengan nada que leer.
+  const asksForDownload=native||media.kind==='file'||media.kind==='video'||media.kind==='audio'||media.kind==='sticker';
+  // Las acciones del archivo se ofrecen donde tienen brazo: todas en el dispositivo, y en la web las dos que el
+  // navegador sabe hacer (leer el documento proyectado y guardarlo desde la ruta de la sesión).
+  const hasFileActions=native||media.kind!=='sticker';
+  const viewable=ready||(servedOnRequest&&loadId>0&&canFetch&&!tooLarge);
 
   useEffect(()=>{
     if(!ready)return;
@@ -60,6 +74,7 @@ export function MediaView({media,auto=false,eager=false,fallback,passive=false,f
   },[ready,resourceKey]);
   useEffect(()=>{setLoad(false);setError(false);setNativePlayback(false);setFileError('');setDocumentOpen(false);setFileBusy(false);setThumbError(false);setVisible(false);setThumbVisible(false);setViewerOpen(false);setViewerError(false);setPendingPlayer(false);setBoxWidth(0);setRetry(0);setAutoAttempts(0);setThumbAttempts(0);},[media.id]);
   useEffect(()=>{setThumbError(false);setThumbAttempts(0);},[thumb?.id]);
+  useEffect(()=>{setSharp(false);},[loadId,retry]);
   // IntersectionObserver is the fast path; the timer is a fallback for WebViews
   // that do not fire it inside virtualized lists. Avatars and small previews are eager.
   useEffect(()=>{
@@ -92,10 +107,10 @@ export function MediaView({media,auto=false,eager=false,fallback,passive=false,f
     if(media.id>0&&thumbVisible&&(!playInView||visible)&&thumb&&thumb.id>0&&!thumbReady&&!thumbError&&native)void loadMedia(thumb.id).catch(()=>setThumbError(true));
   },[media.id,thumbVisible,thumb?.id,thumbReady,thumbError,playInView,visible]);
   useEffect(()=>{
-    if(media.id>0&&auto&&visible&&!ready&&!evicted&&!failed&&!tooLarge&&native&&loadSize<=previewLimit&&(!variants||boxWidth>0))setLoad(true);
-  },[auto,visible,ready,evicted,failed,tooLarge,media.id,loadSize,native,boxWidth,variants?.length,previewLimit]);
+    if(media.id>0&&auto&&visible&&!ready&&!evicted&&!failed&&!tooLarge&&asksForDownload&&loadSize<=previewLimit&&(!variants||boxWidth>0))setLoad(true);
+  },[auto,visible,ready,evicted,failed,tooLarge,media.id,loadSize,asksForDownload,boxWidth,variants?.length,previewLimit]);
   useEffect(()=>{
-    if(media.id<=0||!load||ready||!canFetch||tooLarge||!native)return;
+    if(media.id<=0||!load||ready||!canFetch||tooLarge||!asksForDownload)return;
     let current=true;
     void loadMedia(loadId).catch(()=>{if(current)setError(true);});
     return()=>{current=false;};
@@ -114,8 +129,8 @@ export function MediaView({media,auto=false,eager=false,fallback,passive=false,f
     wasOnline.current=state.online;
     if(!restored||!visible)return;
     if(thumb&&thumb.id>0&&!thumbReady){setThumbAttempts(0);setThumbError(false);}
-    if(auto&&media.id>0&&!ready&&!evicted&&!tooLarge&&native&&loadSize<=previewLimit&&(!variants||boxWidth>0)){setAutoAttempts(0);setError(false);setLoad(true);setRetry(value=>value+1);void loadMedia(loadId).catch(()=>setError(true));}
-  },[state.online,visible,auto,media.id,ready,evicted,tooLarge,thumb?.id,thumbReady,loadId,native,boxWidth,variants?.length,loadSize,previewLimit]);
+    if(auto&&media.id>0&&!ready&&!evicted&&!tooLarge&&asksForDownload&&loadSize<=previewLimit&&(!variants||boxWidth>0)){setAutoAttempts(0);setError(false);setLoad(true);setRetry(value=>value+1);void loadMedia(loadId).catch(()=>setError(true));}
+  },[state.online,visible,auto,media.id,ready,evicted,tooLarge,thumb?.id,thumbReady,loadId,asksForDownload,boxWidth,variants?.length,loadSize,previewLimit]);
 
   // A transient TDLib/WebView failure should not leave a thumbnail blank forever.
   useEffect(()=>{
@@ -143,7 +158,7 @@ export function MediaView({media,auto=false,eager=false,fallback,passive=false,f
     if(tooLarge)return;
     setManualRequest(resourceKey);
     setError(false);setThumbError(false);setAutoAttempts(0);setThumbAttempts(0);setLoad(true);setRetry(value=>value+1);
-    if(native)void loadMedia(loadId).catch(()=>setError(true));
+    if(asksForDownload)void loadMedia(loadId).catch(()=>setError(true));
     if(thumb&&thumb.id>0&&!thumbReady)void loadMedia(thumb.id).catch(()=>setThumbError(true));
   };
   const startVideo=()=>{
@@ -154,7 +169,7 @@ export function MediaView({media,auto=false,eager=false,fallback,passive=false,f
     if(ready)void request('media.play',{id:media.id,title:media.name}).catch(()=>setNativePlayback(true));
     else setPendingPlayer(true);
   };
-  const openViewer=()=>{if(!ready)return;setViewerError(false);viewerHost.current=scrollParentOf(ref.current);setViewerOpen(true);if(native&&!viewerReady)void loadMedia(viewerId).catch(()=>{});};
+  const openViewer=()=>{if(!viewable)return;setViewerError(false);viewerHost.current=scrollParentOf(ref.current);setViewerOpen(true);if(native&&!viewerReady)void loadMedia(viewerId).catch(()=>{});};
   async function fileAction(action:'media.open'|'media.export'|'media.play',id:number){
     setFileBusy(true);
     setFileError('');
@@ -163,9 +178,9 @@ export function MediaView({media,auto=false,eager=false,fallback,passive=false,f
     }catch(reason){setFileError(reason instanceof Error?reason.message:'No se pudo abrir el archivo.');}
     finally{setFileBusy(false);}
   }
-  if(media.id===0&&media.kind==='image'&&media.minithumbnail)return <span className="media-view image"><img src={media.minithumbnail} alt={media.name||'Miniatura del chat'} loading="lazy"/></span>;
+  if(media.id===0&&media.kind==='image'&&media.minithumbnail)return <span className="media-view image media-minithumbnail"><img src={media.minithumbnail} alt={media.name||'Miniatura del chat'} loading="lazy" decoding="async"/></span>;
   if(failed&&fallback&&!passive)return <span className="media-view image" ref={ref}><button type="button" className="media-fallback" aria-label={`Reintentar foto de ${media.name}`} onClick={beginLoad} disabled={tooLarge}>{fallback}</button></span>;
-  const spinner=downloading||load&&!ready&&!failed&&native&&canFetch;
+  const spinner=downloading||load&&!ready&&!failed&&asksForDownload&&canFetch;
   const animationFrame=!!media.animated&&!passive;
   const aspectRatio=animationFrame&&media.width&&media.height
     ? `${Math.max(.8,Math.min(2.4,media.width/media.height))}`
@@ -182,15 +197,21 @@ export function MediaView({media,auto=false,eager=false,fallback,passive=false,f
     if(media.mime.startsWith('image/'))return <img src={mediaUrl(media.id)} alt={media.name||'Sticker de Telegram'} loading={eager?'eager':'lazy'} decoding="async" onError={stickerError}/>;
     return <TgsSticker key={`${media.id}:${retry}`} id={media.id} onError={stickerError}/>;
   }
-  const presentation=ready&&!error&&(!animate||visible)?media.kind==='video'?renderVideo():media.kind==='audio'?<><span className="audio-cover">{placeholder&&<img src={placeholder} alt="Portada del audio" loading="eager" decoding="async" onError={()=>setThumbError(true)}/>}</span><audio key={`${media.id}:${retry}`} src={mediaUrl(media.id)} controls preload="metadata" onError={()=>setError(true)}/></>:media.kind==='sticker'?renderSticker():media.kind==='image'?expandable?<span className="media-shot"><img key={`${loadId}:${retry}`} src={mediaUrl(loadId)} alt={media.name||'Imagen de Telegram'} loading={eager?'eager':'lazy'} decoding="async" onClick={openViewer} onError={()=>setError(true)}/><button type="button" className="media-expand" aria-label={`Ampliar ${media.name||'foto'}`} onClick={openViewer}><Maximize2 size={14}/></button></span>:<img key={`${loadId}:${retry}`} src={mediaUrl(loadId)} alt={media.name||'Imagen de Telegram'} loading={eager?'eager':'lazy'} decoding="async" onError={()=>setError(true)}/>:<span className="file-ready">{thumbnailVideo?<video className="document-thumb" src={mediaUrl(thumb!.id)} muted autoPlay loop playsInline preload="metadata" aria-label="Vista previa animada" onError={()=>setThumbError(true)}/>:thumbnailSticker?<TgsSticker id={thumb!.id} onError={()=>setThumbError(true)}/>:placeholder?<img className="document-thumb" src={placeholder} alt="Miniatura del documento" loading="eager" decoding="async" onError={()=>setThumbError(true)}/>:<FileText/>}{media.name}</span>
+  const sharpImage=(enlarge?:boolean)=>enlarge
+    ? <span className="media-shot"><img key={`${loadId}:${retry}`} src={mediaUrl(loadId)} alt={media.name||'Imagen de Telegram'} loading={eager?'eager':'lazy'} decoding="async" onLoad={()=>setSharp(true)} onClick={openViewer} onError={()=>setError(true)}/><button type="button" className="media-expand" aria-label={`Ampliar ${media.name||'foto'}`} onClick={openViewer}><Maximize2 size={14}/></button></span>
+    : <img key={`${loadId}:${retry}`} src={mediaUrl(loadId)} alt={media.name||'Imagen de Telegram'} loading={eager?'eager':'lazy'} decoding="async" onLoad={()=>setSharp(true)} onError={()=>setError(true)}/>;
+  const presentation=viewable&&!error&&(!animate||visible)?media.kind==='video'?renderVideo():media.kind==='audio'?<><span className="audio-cover">{placeholder&&<img src={placeholder} alt="Portada del audio" loading="eager" decoding="async" onError={()=>setThumbError(true)}/>}</span><audio key={`${media.id}:${retry}`} src={mediaUrl(media.id)} controls preload="metadata" onError={()=>setError(true)}/></>:media.kind==='sticker'?renderSticker():media.kind==='image'?sharpImage(expandable):<span className="file-ready">{thumbnailVideo?<video className="document-thumb" src={mediaUrl(thumb!.id)} muted autoPlay loop playsInline preload="metadata" aria-label="Vista previa animada" onError={()=>setThumbError(true)}/>:thumbnailSticker?<TgsSticker id={thumb!.id} onError={()=>setThumbError(true)}/>:placeholder?<img className="document-thumb" src={placeholder} alt="Miniatura del documento" loading="eager" decoding="async" onError={()=>setThumbError(true)}/>:<FileText/>}{media.name}</span>
       :passive||(media.animated&&ready&&!failed)?<span className="media-passive" aria-hidden="true">{fallback&&!placeholder?fallback:thumbnailVideo&&(!trackVisibility||visible)?<video className="media-thumbnail" src={mediaUrl(thumb!.id)} muted autoPlay loop playsInline preload="metadata"/>:thumbnailSticker&&(!trackVisibility||visible)?<TgsSticker id={thumb!.id} onError={()=>setThumbError(true)}/>:placeholder&&!thumbnailVideo&&!thumbnailSticker?<img src={placeholder} alt="" loading="eager" decoding="async"/>:spinner?<LoaderCircle className="spin" size={18}/>:media.kind==='video'?<Video size={18}/>:media.kind==='image'?<Image size={18}/>:<FileText size={18}/>}</span>
       :<button className="media-load" disabled={tooLarge||spinner} title={tooLarge?`Límite de descarga: ${bytes(media.downloadLimit||0)}`:undefined} onClick={media.kind==='video'&&nativePlayer?startVideo:beginLoad} aria-label={tooLarge?`Archivo demasiado grande: ${media.name}`:`Descargar ${media.name}`}>{thumbnailVideo?<video className="media-thumbnail" src={mediaUrl(thumb!.id)} muted autoPlay loop playsInline preload="metadata" aria-label={`Vista previa de ${media.name||'archivo'}`} onError={()=>setThumbError(true)}/>:thumbnailSticker?<TgsSticker id={thumb!.id} onError={()=>setThumbError(true)}/>:placeholder&&<img className="media-thumbnail" src={placeholder} alt={`Miniatura de ${media.name||'archivo'}`} loading="eager" decoding="async" onError={()=>setThumbError(true)}/>}<span>{media.kind==='video'?<Video/>:media.kind==='image'?<Image/>:<FileText/>}</span>{spinner?<LoaderCircle className="spin" size={18}/>:<Download size={18}/>}<small>{tooLarge?`Límite ${bytes(media.downloadLimit||0)}`:failed?'No se pudo cargar · toca para reintentar':bytes(media.size)}</small></button>;
-  return <span className={`media-view ${media.kind}${animationFrame?" media-animated":""}`} ref={ref}>
+  // Sólo cuando lo que se pinta es la talla nítida tiene sentido el relleno debajo: en las ramas de
+  // miniatura y de descarga el `<img>` que se ve es la propia miniatura y ocultarla sería dejar hueco.
+  const lqip=media.kind==='image'&&viewable&&!error&&(!animate||visible)&&!!placeholder;
+  return <span className={`media-view ${media.kind}${animationFrame?" media-animated":""}${lqip?" media-lqip":""}${lqip&&sharp?" media-sharp":""}`} ref={ref} style={lqip?{backgroundImage:`url(${placeholder})`}:undefined}>
     {animationFrame?<span className="animation-frame" style={{aspectRatio}}>{presentation}</span>:presentation}
-    {ready&&native&&fileControls&&<span className="file-actions">
+    {ready&&hasFileActions&&fileControls&&<span className="file-actions">
       {format&&(format!=='video'||nativePlayer)&&<button type="button" disabled={fileBusy} onClick={()=>format==='video'?void fileAction('media.play',loadId):setDocumentOpen(true)}>{format==='video'?<Play size={14}/>:<FileText size={14}/>} {format==='video'?'Reproducir':'Vista previa'}</button>}
       {media.exportable!==false&&<>
-        {media.kind!=='sticker'&&nativePlayer&&<button type="button" disabled={fileBusy} onClick={()=>void fileAction('media.open',loadId)}>Abrir con…</button>}
+        {media.kind!=='sticker'&&(nativePlayer||state.platform==='web')&&<button type="button" disabled={fileBusy} onClick={()=>void fileAction('media.open',loadId)}>{state.platform==='web'?'Abrir en una pestaña':'Abrir con…'}</button>}
         <button type="button" disabled={fileBusy} onClick={()=>void fileAction('media.export',viewerReady?viewerId:loadId)}><Download size={14}/> Guardar</button>
       </>}
       {fileError&&<small role="status">{fileError}</small>}

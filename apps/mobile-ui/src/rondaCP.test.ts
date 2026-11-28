@@ -165,8 +165,10 @@ describe('ronda CP · las frases son las mismas en las tres capas', () => {
 describe('ronda CP · el andamio y la pantalla anuncian el tope de la cuenta', () => {
   it('el espejo pregunta el tope por la bandera Premium de la cartera', () => {
     expect(preview).toContain('const attachMaxBytes = (premium: boolean) => premium ? 4 * 1024 * 1024 * 1024 : 2 * 1024 * 1024 * 1024;');
-    // La ronda CO añadió una tercera consulta: `desktopShareImport` también pregunta el tope por la cartera.
-    expect(count('const premium = state.wallet?.premium === true;', preview)).toBe(3);
+    // La ronda CO añadió una tercera consulta: `desktopShareImport` también pregunta el tope por la cartera. La DO
+    // añade la cuarta, y es la misma que hace el puente: `NativeCatalog.java:81` niega la pestaña Premium leyendo
+    // `session.premium()`, no la lista de duraciones, así que `designCatalog` tenía que preguntar la cartera.
+    expect(count('const premium = state.wallet?.premium === true;', preview)).toBe(4);
     expect(tsBody('desktopAttachmentPick')).toContain('if (size > attachMaxBytes(premium)) throw new Error(premium ? ATTACH_REFUSALS.tooBigPremium : ATTACH_REFUSALS.tooBig);');
     expect(tsBody('desktopAttachmentAlbum')).toContain('if (size > attachMaxBytes(premium)) throw new Error(premium ? ALBUM_REFUSALS.importFailedPremium : ALBUM_REFUSALS.importFailed);');
     expect(count('ATTACH_MAX_BYTES', preview)).toBe(0);

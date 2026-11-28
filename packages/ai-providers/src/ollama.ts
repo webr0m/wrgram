@@ -72,4 +72,13 @@ export class OllamaProvider implements AssistantProvider {
       throw new ProviderError('No se pudo conectar con Ollama. Comprueba que está iniciado en el equipo del servidor.');
     }
   }
+
+  /**
+   * Ronda EE: negativa honesta. En esta instalación Ollama solo genera texto —`status()` consulta `api/chat` y sus
+   * modelos de herramienta— y no hay modelo de dictado cargado ni ruteado, así que el modo duplex se niega con su
+   * frase en vez de devolver un texto vacío que la pantalla pintaría como si alguien hubiera hablado.
+   */
+  async transcribe(): Promise<string> {
+    throw new ProviderError('Este servidor usa Ollama, que no tiene modelo de dictado en WRGram. El modo duplex necesita Groq o queda desactivado.');
+  }
 }

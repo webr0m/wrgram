@@ -291,9 +291,11 @@ describe('ronda BN · las tres capas dicen lo mismo del borrado automático', ()
     expect(count(AUTO_DELETE_NEW_CHATS, rules)).toBe(1);
     expect(count(AUTO_DELETE_NEW_CHATS, mirror)).toBe(1);
     expect(count(AUTO_DELETE_NEW_CHATS, preview)).toBe(0);
-    // El andamio llama al espejo; no copia ni una literal de negación.
+    // El andamio llama al espejo; no copia ni una literal de negación. La quinta llamada es la de la ronda DB: la
+    // torre de la contraseña pide la misma cuenta dueña que el temporizador, y Java lo dice con una sola constante
+    // (`AccountSafetyPolicy.java:11`), así que el andamio la toma prestada en lugar de reescribirla.
     expect(preview).toContain(`from './autoDelete'`);
-    expect(count('AUTO_DELETE_REFUSALS.', preview)).toBe(4);
+    expect(count('AUTO_DELETE_REFUSALS.', preview)).toBe(5);
   });
 
   it('la familia cruzó de pendiente a disponible y el andamio dejó de negarla', () => {

@@ -74,7 +74,7 @@ import {
  * **Windows y el andamio, desde la ronda CH-B.** Las dos claves ya no viven en «Pendiente» sino en «Disponible»
  * (`desktopScope.ts:76`), y la puerta de BK (`desktopGap.ts:43`) deja de negarlas porque saca su lista del propio
  * aviso: negarlas sería prometer dos veces un hueco ya cerrado. El host las despacha (`TelegramService.cs:507-508`)
- * y el andamio modela las dos caras (`preview.ts:2533-2538`), con la creación por color negada por el nombre que
+ * y el andamio modela las dos caras (`preview.ts:2616-2621`), con la creación por color negada por el nombre que
  * pronuncia el brazo de Windows —`DesktopBackgrounds.NoCreate`— en vez de caer en el rechazo genérico de la beta.
  * Lo que el escritorio sabe por su cuenta de «wallpaper» sigue siendo otro sitio: el campo local de la apariencia
  * (`DesktopState.cs:511`, leído en `TelegramService.cs:3283`), que no es el fondo de la cuenta. Las reglas de esa
@@ -649,12 +649,12 @@ describe('ronda CH-A · las citas', () => {
     'AppearanceSettings.tsx:14': "import { CloudBackgroundSettings } from './CloudBackgrounds'",
     'AppearanceSettings.tsx:117': "{(state.platform === 'android' || state.platform === 'desktop') && <CloudBackgroundSettings",
     'App.tsx:51': "import { cloudBackgroundCss, cloudBackgroundFor } from './cloud-backgrounds'",
-    'App.tsx:459': 'const cloud=cloudBackgroundCss(cloudBackgroundFor(',
+    'App.tsx:466': 'const cloud=cloudBackgroundCss(cloudBackgroundFor(',
     'contract.ts:2': "import type { CloudBackgroundSlots } from './cloud-backgrounds'",
     'contract.ts:210': 'accountBackgrounds?: CloudBackgroundSlots',
     'desktopScope.ts:76': "methods: ['backgrounds.list', 'background.set'] },",
     'desktopGap.ts:43': 'export function desktopGapRefusal(method: string)',
-    'preview.ts:2533': "if (method === 'backgrounds.list') return designBackgrounds(params, state);",
+    'preview.ts:2616': "if (method === 'backgrounds.list') return designBackgrounds(params, state);",
     'TelegramService.cs:507': '"backgrounds.list" => await BackgroundsListAsync(args),',
     'TelegramService.cs:3283': 'args.TryGetProperty("wallpaper"',
     'DesktopState.cs:511': 'public string Wallpaper { get; set; } = "none";',
@@ -677,7 +677,7 @@ describe('ronda CH-A · las citas', () => {
     'backgrounds.ts:91': [96, '}'],
     'backgrounds.ts:22': [28, '};'],
     'CloudBackgrounds.tsx:96': [98, 'la marca no se entera hasta el siguiente aviso'],
-    'preview.ts:2533': [2538, 'throw new Error(CLOUD_REFUSALS.noCreate)'],
+    'preview.ts:2616': [2621, 'throw new Error(CLOUD_REFUSALS.noCreate)'],
     'TelegramService.cs:507': [508, '"background.set" => await BackgroundSetAsync(args),'],
   };
 

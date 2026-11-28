@@ -47,12 +47,14 @@
 .stars-withdraw .settings-actions{padding:10px 0 4px}
 .stars-withdraw .settings-note{padding:6px 0 0}
 .stars-tab>p.settings-note>svg{vertical-align:-2px;margin-right:4px;color:var(--faint)}
+.stars-ask{margin:8px 18px;padding:9px;border:1px solid var(--gold-line);border-radius:10px;background:var(--elevated)}
+.stars-ask p{margin:0 0 8px;color:var(--muted);font-size:.8rem}.stars-ask>div{display:flex;gap:8px;justify-content:flex-end}
 @media(max-width:700px){
   .stars-balance{padding:14px}
   .stars-wallet>.settings-subnav{padding:10px 14px 0}
   .stars-filter{margin:0 14px 4px}
   .stars-filter button{min-width:0;flex:1}
-  .stars-warning{margin:8px 14px}
+  .stars-warning,.stars-ask{margin:8px 14px}
   .stars-list,.stars-subscriptions,.stars-prices,.stars-revenue-grid{padding-left:14px;padding-right:14px}
   .stars-expiring{padding:10px 14px}
   .stars-withdraw{padding:0 14px}

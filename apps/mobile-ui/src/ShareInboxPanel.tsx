@@ -4,7 +4,9 @@ import { snapshot } from './bridge';
 import { Avatar } from './Inbox';
 import type { Chat } from './contract';
 
-export interface ShareInItem { path: string; name: string; size: number; mime: string }
+// Android trae la ruta ya copiada (`ShellActivity.java:249`) y su tope de `UploadPolicy.java:11-12`; la web trae un asa de su
+// bandeja (`web-share.ts`) que el puerto cambia por un vale del gateway, cuyo techo es el de `web-uploads.ts:7`.
+export interface ShareInItem { path?: string; token?: string; name: string; size: number; mime: string }
 export interface ShareInPayload { text: string; items: ShareInItem[] }
 type Run = <T=unknown>(method: string, params?: Record<string, unknown>) => Promise<T | undefined>;
 type Account = { slot: string; name: string; ready: boolean; active: boolean };
@@ -56,7 +58,7 @@ export function ShareInboxPanel({payload,run,close,done,prefill}:{payload:ShareI
         const sent=await run<boolean>('send.text',{text:payload.text});
         if(!sent)return;
       }
-      const imported=await run<{token:string;name:string;size:number;mime:string}[]>('share.import',{chat:target.id,items:payload.items.map(item=>({path:item.path,mime:item.mime}))});
+      const imported=await run<{token:string;name:string;size:number;mime:string}[]>('share.import',{chat:target.id,items:payload.items.map(item=>({path:item.path,token:item.token,mime:item.mime}))});
       if(!imported?.length)return;
       let sent=0;
       for(const item of imported){
@@ -70,7 +72,7 @@ export function ShareInboxPanel({payload,run,close,done,prefill}:{payload:ShareI
   return <div className="share-inbox">
     <div className="share-in-preview">
       {payload.text&&<p className="share-in-text">{payload.text}</p>}
-      {payload.items.map(item=><div className="share-in-item" key={item.path}>{itemIcon(item.mime)}<span>{item.name}</span><small>{sizeLabel(item.size)}</small></div>)}
+      {payload.items.map(item=><div className="share-in-item" key={item.token??item.path}>{itemIcon(item.mime)}<span>{item.name}</span><small>{sizeLabel(item.size)}</small></div>)}
     </div>
     {ready.length>1&&<div className="share-in-accounts">{ready.map(account=><button type="button" key={account.slot} className={account.active?'selected':'secondary'} disabled={busy} onClick={()=>void chooseAccount(account)}>{account.name||'Cuenta'}</button>)}</div>}
     {!target?<>
@@ -78,7 +80,7 @@ export function ShareInboxPanel({payload,run,close,done,prefill}:{payload:ShareI
       <div className="forward-list share-in-chats">{chats.map(chat=><button key={chat.id} disabled={busy} onClick={()=>setTarget(chat)}><Avatar chat={chat}/>{chat.title}<ChevronRight size={16}/></button>)}{!chats.length&&<p className="settings-note">{busy?'Cargando las conversaciones de la cuenta…':'No hay conversaciones disponibles.'}</p>}</div>
     </>:<>
       <p>Destino: <strong>{target.title}</strong>{activeAccount?` · ${activeAccount.name||'tu cuenta'}`:''}</p>
-      <p className="settings-note">{payload.items.length===0?'El texto quedará como borrador para que lo revises; no se envía solo.':'Nada se envía hasta confirmar.'}{payload.items.length>0&&payload.text?' El texto se envía como mensaje aparte antes que los archivos.':''}{payload.items.length>0?` Límite por archivo: ${state.wallet?.premium?'4 GB':'2 GB'}.`:''}</p>
+      <p className="settings-note">{payload.items.length===0?'El texto quedará como borrador para que lo revises; no se envía solo.':'Nada se envía hasta confirmar.'}{payload.items.length>0&&payload.text?' El texto se envía como mensaje aparte antes que los archivos.':''}{payload.items.length>0?` Límite por archivo: ${state.platform==='web'?'64 MB':state.wallet?.premium?'4 GB':'2 GB'}.`:''}</p>
       <div className="modal-actions"><button className="secondary" disabled={busy} onClick={close}>Cancelar</button><button className="secondary" disabled={busy} onClick={()=>setTarget(undefined)}>Cambiar destino</button><button className="primary" disabled={busy} onClick={()=>void confirm()}>{busy?<LoaderCircle className="spin" size={16}/>:payload.items.length===0?'Usar como borrador':<>Compartir<Send size={16}/></>}</button></div>
     </>}
   </div>;

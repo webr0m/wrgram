@@ -52,16 +52,16 @@ describe('ronda CA · las estadísticas de una comunidad las dice una sola vez e
     expect(cs('TelegramService')).toContain('"groups.stats" => await GroupStatsAsync(args)');
     // La entrada que la pide, sin guarda de plataforma: las dos capas contestan.
     const app = read('./App.tsx');
-    expect(line(app, 945)).toContain("chat.supergroup===true||chat.type==='channel'");
-    expect(line(app, 945)).toContain('label="Estadísticas"');
-    expect(line(app, 945)).toContain('setStatsChat(chat)');
-    expect(line(app, 1277)).toContain('<GroupStatsPanel chat={statsChat}');
+    expect(line(app, 955)).toContain("chat.supergroup===true||chat.type==='channel'");
+    expect(line(app, 955)).toContain('label="Estadísticas"');
+    expect(line(app, 955)).toContain('setStatsChat(chat)');
+    expect(line(app, 1289)).toContain('<GroupStatsPanel chat={statsChat}');
     // Y ningún archivo se movió de su aguja sin que la ronda lo sepa. Las longitudes se miden hoy sobre el texto
     // en disco, incluidos los desplazamientos que acumularon CH-A, CH-A2 y CT.
     expect(bridge.split('\n').length - 1).toBe(5601);
     expect(policy.split('\n').length - 1).toBe(62);
-    expect(app.split('\n').length - 1).toBe(1593);
-    expect(read('./contract.ts').split('\n').length - 1).toBe(250);
+    expect(app.split('\n').length - 1).toBe(1605);
+    expect(read('./contract.ts').split('\n').length - 1).toBe(256);
   });
 
   it('las fichas de cada forma son las del catálogo, en su orden y en las dos bibliotecas', () => {
@@ -107,7 +107,9 @@ describe('ronda CA · las estadísticas de una comunidad las dice una sola vez e
     expect([...channelSample.matchAll(/\{ id: '([A-Za-z]+)'/g)].map(hit => hit[1])).toEqual(CHANNEL_IDS);
     expect(channelSample).toContain("{ id: 'notifications', value: 64.5 }");
     expect([...channelSample.matchAll(/previous:/g)].length).toBe(7);
-    const groupSample = sample.slice(sample.indexOf("kind: 'group'"));
+    // La muestra del grupo termina donde empieza el muestrario de Mini Apps de la DP: las seis identidades también
+    // llevan su `id`, y contarlas aquí sería mezclar dos catálogos.
+    const groupSample = slice(sample, "kind: 'group'", 'const MINI_APPS');
     expect([...groupSample.matchAll(/\{ id: '([A-Za-z]+)'/g)].map(hit => hit[1])).toEqual(GROUP_IDS);
     expect([...groupSample.matchAll(/\{ name: /g)].length).toBe(3);
     expect(groupSample).toContain('name: ROSTER_UNKNOWN_NAME');

@@ -21,3 +21,17 @@
 .attachment-banner strong{font-weight:600;font-size:calc(11px * var(--ui-scale,1));line-height:1.4;overflow-wrap:anywhere;text-align:center}
 .attachment-banner svg{width:23px;height:23px}
 @media(max-width:360px){.attachment-banner{gap:5px}.attachment-banner>button{padding:9px 3px}.attachment-gallery-grid{max-height:32dvh}}
+/* Ronda ED: el diálogo de revisión de la historia (`NativeBridge.java:453-461`). */
+.story-review{display:flex;flex-direction:column;gap:12px}
+.story-preview{display:block;width:100%;max-width:220px;height:320px;object-fit:cover;border-radius:15px;background:var(--soft)}
+.story-preview-empty{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;color:var(--muted);padding:0 12px;text-align:center}
+.story-preview-empty span{max-width:100%;font-size:calc(12px * var(--ui-scale,1));overflow-wrap:anywhere}
+.story-preview-empty small{font-size:calc(11px * var(--ui-scale,1))}
+.story-note{margin:0;font-size:calc(12px * var(--ui-scale,1));line-height:1.5;color:var(--muted)}
+.story-field{display:flex;flex-direction:column;gap:5px;font-size:calc(12px * var(--ui-scale,1));color:var(--muted)}
+.story-field textarea,.story-field input[type=url],.story-field input{width:100%;box-sizing:border-box;font-size:calc(14px * var(--ui-scale,1));resize:vertical}
+.story-audience{display:flex;flex-direction:column;gap:7px;border-top:1px solid var(--line);padding-top:11px}
+.story-audience label,.story-silent{display:flex;align-items:center;gap:9px;font-size:calc(13px * var(--ui-scale,1))}
+.story-silent{color:var(--muted)}
+.story-error{display:flex;align-items:flex-start;gap:6px;margin:0;color:var(--danger);font-size:calc(12px * var(--ui-scale,1));line-height:1.45;overflow-wrap:anywhere}
+@media(max-width:360px){.story-preview{height:260px}}

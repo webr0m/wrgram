@@ -1,4 +1,4 @@
-import type { NativePort } from './bridge';
+import type { NativePort } from './bridge'; import { BROWSER_METHODS, browserOperation } from './web-browser'; import { storedAppearance, watchSystemTheme } from './web-appearance'; import { releaseAttachment } from './web-attachments'; import { LOCATION_METHODS, locationParams } from './web-location'; import { PUSH_METHODS, clearPushNote, pushOperation, realBrowser, watchChatOpen } from './web-push'; import { SHARE_METHODS, shareParams, watchShareInbox } from './web-share'; import { assistantFrame, clearAssistant } from './web-assistant'; import { permissionsFor, pluginAccount } from './web-plugins'; import { securityFrame, watchSecurity } from './web-security';
 
 export interface UpdateSource {
   addEventListener(type: 'message', listener: (event: { data: string }) => void): void;
@@ -42,7 +42,9 @@ export function createHttpPort(options: HttpPortOptions = {}): NativePort & { cl
   const Source = options.SourceImpl ?? (typeof EventSource === 'function'
     ? (EventSource as unknown as new (url: string, init: { withCredentials: boolean }) => UpdateSource)
     : undefined);
-  let source: UpdateSource | null = null;
+  let source: UpdateSource | null = null; let themeWatch: (() => void) | undefined; let securityWatch: (() => void) | undefined; let pushWatch: (() => void) | undefined; let shareWatch: (() => void) | undefined;
+  // El servicio de avisos del equipo: una sola ventana, la de esta pestaña (`web-push.ts`).
+  const pushBrowser = realBrowser();
   // La sonda se hace una vez por arranque: el puente pregunta `state` en cada reintento y el servidor
   // limita `/session` a 120 por minuto por dirección. Crear y cerrar sesión la caducan.
   let probe: Promise<Record<string, unknown>> | null = null;
@@ -53,19 +55,44 @@ export function createHttpPort(options: HttpPortOptions = {}): NativePort & { cl
       const deliver = (answer: Record<string, unknown>) => { port.onmessage?.({ data: JSON.stringify(answer) }); };
       // Crear y cerrar sesión son rutas, no verbos del rpc: el puente http los resuelve aquí porque
       // `connect` y `logout` viajan siempre sin sesión activa, y el rpc la exige antes de mirar el método.
-      try {
+      try { if (BROWSER_METHODS.has(request.method)) { try { const done = await browserOperation(request.method, request.params, state => deliver({ event: 'state', state })); deliver({ id: request.id, result: done }); if (request.method === 'appearance' && request.params.typing === false) void rpc(request.id, 'typing', { active: false }).catch(() => undefined); } catch (error) { deliver({ id: request.id, error: error instanceof Error ? error.message : 'El navegador no pudo completar la operación.' }); } return; }
+        if (PUSH_METHODS.has(request.method)) {
+          // Los tres de `NativeBridge.java:520-522` (ronda EH): el permiso y la suscripción son del equipo, la marca y
+          // el retrato son del gateway. No se mandan crudos: `pushOperation` los enriquece, y si el navegador se niega
+          // responde `true` callando —que es lo que calla Android— dejando que lo cuente el retrato de `status`.
+          try { deliver({ id: request.id, result: await pushOperation(request.method, request.params, (m, p) => rpc(request.id, m, p), pushBrowser) }); }
+          catch (error) { deliver({ id: request.id, error: error instanceof Error ? error.message : 'El navegador no pudo registrar los avisos.' }); }
+          return;
+        }
+        if (LOCATION_METHODS.has(request.method)) {
+          try {
+            const located = await locationParams(request.method, request.params);
+            if (!located) { deliver({ id: request.id, result: false }); return; }
+            request.params = located;
+          } catch (error) {
+            deliver({ id: request.id, error: error instanceof Error ? error.message : 'El navegador no pudo leer tu ubicación.' });
+            return;
+          }
+        }
+        if (SHARE_METHODS.has(request.method)) {
+          // `NativeBridge.java:887` (ronda EI). Android mueve lo que `ShellActivity` ya copió a `share-inbox`; aquí las
+          // bytes están en el navegador, así que el puerto las sube al almacén del gateway y cambia el asa de la
+          // bandeja por el vale con el que habla el brazo. El viajero no manda rutas ni en un caso ni en el otro.
+          try { request.params = await shareParams(request.params, (m, p) => rpc(request.id, m, p)); }
+          catch (error) { deliver({ id: request.id, error: error instanceof Error ? error.message : 'El navegador no pudo preparar los archivos compartidos.' }); return; }
+        }
         if (request.method === 'connect') {
           const session = await postJson(SESSION_URL);
           probe = null;
           if (session.enabled === false) { deliver({ id: request.id, error: reason(session) }); return; }
           ensureStream();
           deliver({ id: request.id, result: true });
-          deliver({ event: 'state', state: { consent: true, auth: step(session) } });
+          deliver({ event: 'state', state: { consent: true, auth: step(session), ...accessOf(session) } });
           return;
         }
         if (request.method === 'logout') {
           await postJson(LOGOUT_URL);
-          probe = null;
+          probe = null; clearAssistant(); clearPushNote(); pluginAccount(''); callaDuplex(); // `NativeBridge.java:533`: cerrar sesión tira también la conversación con WR IA, que vive en la memoria del navegador, y la nota con la que el equipo explicó la última negativa de registro.
           closeStream();
           deliver({ id: request.id, result: true });
           // `selfId` es lo que le dice al puente que la cuenta anterior ya no existe: sin ese cambio
@@ -76,15 +103,22 @@ export function createHttpPort(options: HttpPortOptions = {}): NativePort & { cl
         if (request.method === 'state') {
           const session = await sessionProbe();
           if (session.enabled === false) { deliver({ id: request.id, error: reason(session) }); return; }
-          if (session.active !== true) { deliver({ id: request.id, result: WELCOME }); return; }
+          if (session.active !== true) { deliver({ id: request.id, result: { ...WELCOME, appearance: storedAppearance() } }); return; }
           ensureStream();
         }
-        deliver(await rpc(request.id, request.method, request.params));
+        // El descarte sí viaja: las bytes están en el miniPC y hay que borrarlas. Aquí solo se suelta el
+        // fotograma que quedó en memoria del navegador.
+        if (request.method === 'attachment.discard') releaseAttachment(request.params.token);
+        // `NativeBridge.java:750`: con el ajuste apagado el puente contesta `true` y no mueve nada. El ajuste es
+        // del equipo, así que el corte lo hace el puerto antes de subir la orden; lo que estaba en vuelo lo cortó
+        // la propia escritura del ajuste (`:3185`, más arriba en esta función).
+        if (request.method === 'typing' && storedAppearance().typing === false) { deliver({ id: request.id, result: true }); return; }
+        deliver(withAppearance(request.method, await completeBrowserResult(request.method, await rpc(request.id, request.method, request.params))));
       } catch {
         deliver({ id: request.id, error: 'El servidor web no respondió. Comprueba tu conexión.' });
       }
     },
-    close() { closeStream(); },
+    close() { closeStream(); callaDuplex(); pushWatch?.(); shareWatch?.(); securityWatch?.(); securityWatch = undefined; }
   };
   function sessionProbe(): Promise<Record<string, unknown>> {
     if (!probe) probe = fetchJson(SESSION_URL, { method: 'GET' }).catch(error => { probe = null; throw error; });
@@ -108,17 +142,19 @@ export function createHttpPort(options: HttpPortOptions = {}): NativePort & { cl
   // para toda la página. Por eso el stream nace con la sesión y muere con ella, no en el arranque.
   function ensureStream() {
     if (!Source || source) return;
-    source = new Source(streamUrl, { withCredentials: true });
+    source = new Source(streamUrl, { withCredentials: true }); themeWatch = watchSystemTheme(state => port.onmessage?.({ data: JSON.stringify({ event: 'state', state }) }));
     source.addEventListener('message', raw => {
-      const event = JSON.parse(raw.data) as { type?: string; state?: unknown; auth?: { step?: string } };
+      const event = JSON.parse(raw.data) as { type?: string; state?: unknown; auth?: { step?: string; qrImage?: string } };
       if (event.type === 'state') port.onmessage?.({ data: JSON.stringify({ event: 'state', state: event.state }) });
       if (event.type === 'auth' && typeof event.auth?.step === 'string') {
-        port.onmessage?.({ data: JSON.stringify({ event: 'state', state: { auth: event.auth.step } }) });
+        port.onmessage?.({ data: JSON.stringify({ event: 'state', state: { auth: event.auth.step, qrImage: event.auth.qrImage ?? '' } }) }); // El `qrImage` vacío borra el fotograma viejo: `bridge` mezcla el parche sobre el estado anterior.
       }
     });
   }
-  function closeStream() { source?.close(); source = null; }
-  return port;
+  function closeStream() { source?.close(); source = null; themeWatch?.(); themeWatch = undefined; }
+  // El oyente del aviso tocado se monta con el puerto y se desmonta con él: escuchar al servicio no lo registra,
+  // así que una visita que nunca activó los avisos no paga ni un `sw.js`.
+  securityWatch = watchSecurity(state => port.onmessage?.({ data: JSON.stringify({ event: 'state', state }) })); pushWatch = watchChatOpen(); shareWatch = watchShareInbox(); return port;
 }
 
 const step = (session: Record<string, unknown>) => {
@@ -126,3 +162,24 @@ const step = (session: Record<string, unknown>) => {
   return auth?.step ?? 'starting';
 };
 const reason = (session: Record<string, unknown>) => (typeof session.reason === 'string' ? session.reason : DISABLED);
+// `NativeBridge.java:166` corta el puente antes de cualquier número de teléfono; en la web el recibo vive en la
+// sesión, así que lo que `/session` entrega es lo que pone la puerta de edad por encima del formulario.
+const accessOf = (session: Record<string, unknown>) => (typeof (session.access as { allowed?: unknown } | undefined)?.allowed === 'boolean' ? { access: session.access } : {});
+// El aspecto no cabía en el protocolo: `NativeSnapshot.java:540` lo saca en Android de `SharedPreferences` y aquí lo
+// saca el navegador. Se pega a la respuesta de `state` —el único fotograma completo que el puente aplica desde
+// cero— para que el tema sobreviva a recargar la página; los del stream son parciales y el puente los mezcla.
+const withAppearance = (method: string, answer: Record<string, unknown>) => (method !== 'state' || answer.error || typeof answer.result !== 'object' || answer.result === null
+  ? answer : { ...answer, result: { ...(answer.result as Record<string, unknown>), appearance: storedAppearance() } });
+
+async function completeBrowserResult(method: string, answer: Record<string, unknown>): Promise<Record<string, unknown>> {
+  // `NativeSnapshot.java:42`: el fotograma completo del estado lleva también WR IA, y `state` es el único que la interfaz aplica desde cero. La puerta de los complementos es del aparato, y la cuenta se la presta este mismo fotograma.
+  if (method === 'state' && !answer.error && answer.result && typeof answer.result === 'object') { pluginAccount(String((answer.result as Record<string, unknown>).selfId ?? '')); answer = { ...answer, result: { ...(answer.result as Record<string, unknown>), assistant: assistantFrame(), permissions: permissionsFor(), security: securityFrame() } }; }
+  if (method !== 'message.copy' || answer.error) return answer;
+  const value = answer.result as { copyText?: unknown } | undefined;
+  if (typeof value?.copyText !== 'string') return { id: answer.id, error: 'El servidor no confirmó el texto que se puede copiar.' };
+  try { await browserOperation('clipboard.copy', { text: value.copyText }); return { id: answer.id, result: true }; }
+  catch (error) { return { id: answer.id, error: error instanceof Error ? error.message : 'No se pudo copiar el mensaje.' }; }
+}
+
+/** El duplex se suelta sin traer el puente por delante: `web-boot` tiene que instalar el puerto antes de que `bridge` se evalúe. */
+const callaDuplex = () => { void import('./web-assistant-voice').then(m => m.callaAssistantVoice(), () => undefined); };

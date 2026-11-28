@@ -12,9 +12,9 @@ import './join-requests.css';
  * responderla: el nativo pide el permiso antes de listar y lo vuelve a validar al decidir.
  * Aprobar o rechazar pasa siempre por una confirmación nativa y nunca se reintenta a ciegas.
  */
-export function JoinRequestsPanel({ chat, accountId, close }: {
+export function JoinRequestsPanel({ chat, accountId, ask, close }: {
   chat: Chat;
-  accountId: string;
+  accountId: string; ask(title: string, text: string, label: string, action: () => void, danger?: boolean): void;
   close(): void;
 }) {
   const { t } = useLanguage();
@@ -70,6 +70,19 @@ export function JoinRequestsPanel({ chat, accountId, close }: {
     }
   }
 
+  // `NativeBridge.java:3625-3629`: la respuesta se confirma antes de escribirla y las dos frases son las del puente,
+  // carácter a carácter. En el teléfono las pone el `AlertDialog`; aquí las pone la aplicación con su propio modal, y
+  // «Cancelar» sigue queriendo decir que no se manda nada —el `ok(false)` de `:3628`.
+  function confirmDecide(item: JoinRequest, approve: boolean) {
+    if (deciding) return;
+    const name = item.name || t('Usuario de Telegram');
+    ask(approve ? t('Aprobar solicitud') : t('Rechazar solicitud'),
+      approve
+        ? `«${name}» entrará en «${chat.title}» en cuanto Telegram lo confirme. Podrás retirarlo después desde Miembros.`
+        : `Se descartará la solicitud de «${name}» para «${chat.title}». La persona podrá enviar otra si sigue teniendo un enlace válido.`,
+      approve ? t('Aprobar en Telegram') : t('Rechazar en Telegram'), () => void decide(item, approve), !approve);
+  }
+
   return <Modal title={`${t('Solicitudes de ingreso')} · ${chat.title}`} close={close} className="join-requests">
     <p className="settings-note">{t('Personas que pidieron entrar en este chat. Telegram vuelve a comprobar tus permisos al aprobar o rechazar.')}</p>
     <p className="join-total">{requestCountLabel(total, rows.length)}</p>
@@ -85,10 +98,10 @@ export function JoinRequestsPanel({ chat, accountId, close }: {
           <small>{requestedAgo(item.date, Date.now() / 1000)}{item.bio ? ` · ${item.bio}` : ''}</small>
         </span>
         <span className="join-actions">
-          <button type="button" className="join-approve" disabled={!!deciding} aria-label={`${t('Aprobar')} ${item.name}`} onClick={() => void decide(item, true)}>
+          <button type="button" className="join-approve" disabled={!!deciding} aria-label={`${t('Aprobar')} ${item.name}`} onClick={() => confirmDecide(item, true)}>
             {deciding === item.userId ? <LoaderCircle size={14} className="spin"/> : <Check size={14}/>}<span>{t('Aprobar')}</span>
           </button>
-          <button type="button" className="join-decline" disabled={!!deciding} aria-label={`${t('Rechazar')} ${item.name}`} onClick={() => void decide(item, false)}>
+          <button type="button" className="join-decline" disabled={!!deciding} aria-label={`${t('Rechazar')} ${item.name}`} onClick={() => confirmDecide(item, false)}>
             {deciding === item.userId ? <LoaderCircle size={14} className="spin"/> : <X size={14}/>}<span>{t('Rechazar')}</span>
           </button>
         </span>

@@ -1,10 +1,11 @@
-import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
+import { createReadStream } from 'node:fs'; import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import type { TelegramWebSessionResponse, TelegramWebStatus } from '@wrgram/telegram';
 import { readTelegramWebConfig, type TelegramWebConfig } from './config';
 import { clearSessionCookie, readCookie, sessionCookie, TelegramSessionManager } from './sessions';
 import { safeTdlibError, TelegramGatewayError, TdlibSession } from './tdlib';
-import { normalizePhone, requireCode, requirePassword } from './login-credentials';
-import { RpcError, handleRpc, rpcBody, rpcErrorBody } from './rpc';
+import { normalizeEmail, normalizePhone, requireCode, requireEmailCode, requirePassword } from './login-credentials'; import { AGE_ALLOWED_METHODS, AGE_REFUSALS, ageGranted, ageStateOf } from './web-access';
+import { uploadView, WEB_UPLOAD_LIMIT } from './web-uploads';
+import { RpcError, handleRpc, rpcBody, rpcErrorBody } from './rpc'; import { byteRange } from './web-documents';
 
 export interface TelegramWebGateway {
   enabled: boolean;
@@ -54,6 +55,17 @@ function optionalCursor(value: unknown): string | undefined {
   return value;
 }
 
+/** El navegador no puede mandar un nombre de archivo en UTF-8 por una cabecera: viaja percent-escapado. */
+function headerText(value: string | string[] | undefined, maximum = 400): string {
+  const raw = Array.isArray(value) ? value[0] : value;
+  if (typeof raw !== 'string' || !raw || raw.length > maximum) return '';
+  try {
+    return decodeURIComponent(raw);
+  } catch {
+    return '';
+  }
+}
+
 function sameOrigin(request: FastifyRequest, config: TelegramWebConfig): boolean {
   const origin = request.headers.origin;
   if (!origin) return true;
@@ -78,11 +90,19 @@ function requireBrowserWrite(request: FastifyRequest, reply: FastifyReply, confi
   return true;
 }
 
-async function sessionFrom(request: FastifyRequest, manager: TelegramSessionManager, reply: FastifyReply): Promise<TdlibSession | null> {
+// `NativeBridge.java:166` corta el puente entero mientras el recibo de edad no vale y `:120` es lo único
+// que pasa sin él. En la web ese cuello único son las rutas que ya resuelven una sesión, así que el muro
+// vive aquí y no en cada handler: quien llama al despacho por otra vía se lo vuelve a encontrar en `handleRpc`.
+// El verbo se pasa solo en `/rpc`, que es la ruta donde los seis de `:120` tienen que seguir abiertos.
+async function sessionFrom(request: FastifyRequest, manager: TelegramSessionManager, reply: FastifyReply, method = ''): Promise<TdlibSession | null> {
   const token = readCookie(request.headers.cookie);
   const session = await manager.resolve(token, request.ip);
   if (!session) {
     reply.code(401).send({ message: 'No hay una sesión web activa. Crea una nueva para continuar.' });
+    return null;
+  }
+  if (!AGE_ALLOWED_METHODS.has(method) && !ageGranted(session)) {
+    reply.code(403).send({ message: AGE_REFUSALS.gate });
     return null;
   }
   return session;
@@ -98,6 +118,14 @@ export async function registerTelegramWebRoutes(app: FastifyInstance, gateway: T
   const config = gateway.config;
   if (manager) await manager.init();
   app.addHook('onClose', async () => { await gateway.close(); });
+  // El cuerpo de una subida no es JSON, así que necesita su propio parser dentro de este alcance.
+  // `bodyLimit` corta el flujo en cuanto pasa del tope: el resto de la app sigue con el suyo de 192 KB.
+  app.addContentTypeParser('application/octet-stream', { bodyLimit: WEB_UPLOAD_LIMIT }, (_request, payload, done) => {
+    const chunks: Buffer[] = [];
+    payload.on('data', (chunk: Buffer) => chunks.push(chunk));
+    payload.on('error', (error: Error) => done(error, undefined));
+    payload.on('end', () => done(null, Buffer.concat(chunks)));
+  });
 
   app.get('/v1/telegram/status', { config: { rateLimit: { max: 60, timeWindow: '1 minute' } } }, async (_request, reply) => {
     reply.header('Cache-Control', 'no-store');
@@ -123,7 +151,7 @@ export async function registerTelegramWebRoutes(app: FastifyInstance, gateway: T
       return body;
     }
     if (token) reply.header('Set-Cookie', sessionCookie(token, config, Math.floor(config.sessionTtlMs / 1000)));
-    const body: TelegramWebSessionResponse = { enabled: true, active: true, auth: session.authSnapshot() };
+    const body: TelegramWebSessionResponse = { enabled: true, active: true, auth: session.authSnapshot(), access: ageStateOf(session) };
     return body;
   });
 
@@ -135,12 +163,12 @@ export async function registerTelegramWebRoutes(app: FastifyInstance, gateway: T
       const existing = await manager.resolve(existingToken, request.ip);
       if (existing) {
         if (existingToken) reply.header('Set-Cookie', sessionCookie(existingToken, config, Math.floor(config.sessionTtlMs / 1000)));
-        const body: TelegramWebSessionResponse = { enabled: true, active: true, auth: existing.authSnapshot() };
+        const body: TelegramWebSessionResponse = { enabled: true, active: true, auth: existing.authSnapshot(), access: ageStateOf(existing) };
         return body;
       }
       const { token, session } = await manager.create(request.ip);
       reply.header('Set-Cookie', sessionCookie(token, config, Math.floor(config.sessionTtlMs / 1000)));
-      const body: TelegramWebSessionResponse = { enabled: true, active: true, auth: session.authSnapshot() };
+      const body: TelegramWebSessionResponse = { enabled: true, active: true, auth: session.authSnapshot(), access: ageStateOf(session) };
       return body;
     } catch (error) {
       return failure(reply, error);
@@ -182,6 +210,32 @@ export async function registerTelegramWebRoutes(app: FastifyInstance, gateway: T
     try {
       const code = requireCode(bodyObject(request.body).code);
       return { auth: await session.loginCode(code) };
+    } catch (error) {
+      return failure(reply, error);
+    }
+  });
+
+  app.post('/v1/telegram/login/email', loginOptions, async (request, reply) => {
+    reply.header('Cache-Control', 'no-store');
+    if (!requireBrowserWrite(request, reply, config)) return;
+    const session = await sessionFrom(request, manager, reply);
+    if (!session) return;
+    try {
+      const email = normalizeEmail(bodyObject(request.body).email);
+      return { auth: await session.loginEmail(email) };
+    } catch (error) {
+      return failure(reply, error);
+    }
+  });
+
+  app.post('/v1/telegram/login/email-code', loginOptions, async (request, reply) => {
+    reply.header('Cache-Control', 'no-store');
+    if (!requireBrowserWrite(request, reply, config)) return;
+    const session = await sessionFrom(request, manager, reply);
+    if (!session) return;
+    try {
+      const code = requireEmailCode(bodyObject(request.body).code);
+      return { auth: await session.loginEmailCode(code) };
     } catch (error) {
       return failure(reply, error);
     }
@@ -280,12 +334,43 @@ export async function registerTelegramWebRoutes(app: FastifyInstance, gateway: T
     }
   });
 
-  app.post('/v1/telegram/rpc', { config: { rateLimit: { max: 240, timeWindow: '1 minute' } } }, async (request, reply) => {
+  app.post('/v1/telegram/upload', {
+    // Doce subidas por minuto y dirección: el panel de adjuntos reutiliza el vale, no pide uno nuevo
+    // en cada pulsación, y una persona que arrastra diez fotos sigue cabiendo.
+    config: { rateLimit: { max: 12, timeWindow: '1 minute' } },
+    bodyLimit: WEB_UPLOAD_LIMIT,
+  }, async (request, reply) => {
     reply.header('Cache-Control', 'no-store');
     if (!requireBrowserWrite(request, reply, config)) return;
     const session = await sessionFrom(request, manager, reply);
     if (!session) return;
+    if (!Buffer.isBuffer(request.body)) {
+      return reply.code(400).send({ message: 'El archivo debe llegar como bytes con el tipo application/octet-stream.' });
+    }
+    const headers = request.headers as Record<string, string | string[] | undefined>;
+    try {
+      return uploadView(await session.uploads().put({
+        bytes: request.body,
+        name: headerText(headers['x-wrgram-name'], 400),
+        mime: headerText(headers['x-wrgram-mime'], 120),
+        width: headerText(headers['x-wrgram-width'], 12),
+        height: headerText(headers['x-wrgram-height'], 12),
+        duration: headerText(headers['x-wrgram-duration'], 12),
+        note: headerText(headers['x-wrgram-note'], 2) === '1',
+        voice: headerText(headers['x-wrgram-voice'], 2) === '1',
+        waveform: headerText(headers['x-wrgram-waveform'], 256),
+      }));
+    } catch (error) {
+      return failure(reply, error);
+    }
+  });
+
+  app.post('/v1/telegram/rpc', { config: { rateLimit: { max: 240, timeWindow: '1 minute' } } }, async (request, reply) => {
+    reply.header('Cache-Control', 'no-store');
+    if (!requireBrowserWrite(request, reply, config)) return;
     const body = bodyObject(request.body);
+    const session = await sessionFrom(request, manager, reply, typeof body.method === 'string' ? body.method : '');
+    if (!session) return;
     const id = typeof body.id === 'string' && /^\d{1,12}$/.test(body.id) ? body.id : '';
     const method = typeof body.method === 'string' ? body.method : '';
     const params = body.params && typeof body.params === 'object' && !Array.isArray(body.params)
@@ -293,7 +378,7 @@ export async function registerTelegramWebRoutes(app: FastifyInstance, gateway: T
     try {
       return JSON.parse(rpcBody(id, await handleRpc(session, method, params)));
     } catch (error) {
-      return reply.code(error instanceof RpcError ? error.statusCode : 400).send(JSON.parse(rpcErrorBody(id, error)));
+      return reply.code(error instanceof RpcError || error instanceof TelegramGatewayError ? error.statusCode : 400).send(JSON.parse(rpcErrorBody(id, error)));
     }
   });
 
@@ -333,5 +418,41 @@ export async function registerTelegramWebRoutes(app: FastifyInstance, gateway: T
     };
     raw.once('close', close);
     return reply;
+  });
+
+  app.get<{ Params: { fileId: string } }>('/v1/telegram/media/:fileId', { config: { rateLimit: { max: 240, timeWindow: '1 minute' } } }, async (request, reply) => {
+    reply.headers({ 'Cache-Control': 'no-store', 'Vary': 'Cookie', 'X-Content-Type-Options': 'nosniff', 'Cross-Origin-Resource-Policy': 'same-origin' });
+    if (!sameOrigin(request, config)) return reply.code(403).send({ message: 'El origen de la solicitud no está permitido.' });
+    const session = await sessionFrom(request, manager, reply);
+    if (!session) return;
+    const value = request.params.fileId;
+    if (!/^[1-9]\d{0,9}$/.test(value) || Number(value) > 2147483647) return reply.code(400).send({ message: 'Imagen no válida.' });
+    try {
+      const image = await session.readWebMedia(Number(value));
+      // El id de archivo es la clave del contenido y Telegram asigna uno nuevo cuando la foto cambia:
+      // sin esta cabecera cada repintado de la lista vuelve a leer el disco del servidor.
+      reply.header('Cache-Control', 'private, max-age=604800, immutable');
+      // Un documento sale como flujo: su tamaño ya se midió en el disco de la sesión, y guardar 64 MB en la
+      // memoria del proceso por cada petición sería la forma más rápida de tumbar el gateway.
+      if (image.path) {
+        // Los rangos son lo que Android ya ofrece en su WebView (`NativeMediaStore.java:157-167`): un visor de
+        // PDF o un `<video>` que pide el final del archivo no puede permitirse bajarlo entero para empezar a leer.
+        const total = image.size ?? 0;
+        reply.header('Accept-Ranges', 'bytes');
+        const range = byteRange(request.headers.range, total);
+        if (request.headers.range && !range) {
+          reply.header('Content-Range', `bytes */${total}`);
+          return reply.code(416).type(image.mime).send('');
+        }
+        if (!range) {
+          reply.header('Content-Length', String(total));
+          return reply.type(image.mime).send(createReadStream(image.path));
+        }
+        reply.header('Content-Range', `bytes ${range.start}-${range.end}/${total}`);
+        reply.header('Content-Length', String(range.end - range.start + 1));
+        return reply.code(206).type(image.mime).send(createReadStream(image.path, { start: range.start, end: range.end }));
+      }
+      return reply.type(image.mime).send(image.bytes);
+    } catch (error) { return failure(reply, error); }
   });
 }

@@ -94,4 +94,26 @@ describe('estado de mensajería real', () => {
     expect(store.getSnapshot().histories['123']).toBeUndefined();
     expect(store.getSnapshot().chats[0].preview).not.toBe('Mensaje de prueba'); store.stop();
   });
+  it('la confirmación de envío cambia el borrador por la fila buena sin anunciar un borrado', async () => {
+    const { store, emit } = fixture(); store.start();
+    await vi.waitFor(() => expect(store.getSnapshot().chats).toHaveLength(1));
+    store.selectChat('123');
+    await vi.waitFor(() => expect(store.getSnapshot().histories['123'].loaded).toBe(true));
+    emit({ type: 'message', message: { ...message(2), outgoing: true }, chat: { ...chat, lastMessageId: 2, preview: 'Hola' }, edited: false });
+    // `TdSession.java:473-475`: `window.remove(oldMessageId)` y `putMessage` del mismo aviso, no un `updateDeleteMessages`.
+    emit({ type: 'message', message: { ...message(3), outgoing: true }, chat: { ...chat, lastMessageId: 3, preview: 'Hola' }, edited: false, replaces: 2 });
+    expect(store.getSnapshot().histories['123'].cache.items.map((item) => item.messageId)).toEqual([1, 3]);
+    expect(store.getSnapshot().chats[0].preview).toBe('Hola');
+    // El borrador retirado no entra en la lista de tombstones: una página siguiente volvería a borrarla por su cuenta.
+    emit({ type: 'message', message: message(2), chat: { ...chat, lastMessageId: 2 }, edited: false });
+    expect(store.getSnapshot().histories['123'].cache.items.map((item) => item.messageId)).toEqual([1, 2, 3]); store.stop();
+  });
+  it('un aviso que se sustituye a sí mismo no vacía la ventana', async () => {
+    const { store, emit } = fixture(); store.start();
+    await vi.waitFor(() => expect(store.getSnapshot().chats).toHaveLength(1));
+    store.selectChat('123');
+    await vi.waitFor(() => expect(store.getSnapshot().histories['123'].loaded).toBe(true));
+    emit({ type: 'message', message: { ...message(2), outgoing: true }, chat: { ...chat, lastMessageId: 2 }, edited: false, replaces: 2 });
+    expect(store.getSnapshot().histories['123'].cache.items.map((item) => item.messageId)).toEqual([1, 2]); store.stop();
+  });
 });

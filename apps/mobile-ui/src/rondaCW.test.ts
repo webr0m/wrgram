@@ -195,7 +195,7 @@ describe('ronda CW · las citas se miden', () => {
     'TdApi.java:138457': 'public static class JoinGroupCall extends Function<GroupCallInfo> {',
     'TdApi.java:30070': 'public static class GroupCallJoinParameters extends Object {',
     'callLogModel.ts:60': 'export function callRowLabel(',
-    'preview.ts:3378': "{ chat: '24', reason: 'missed', video: false, group: true",
+    'preview.ts:3472': "{ chat: '24', reason: 'missed', video: false, group: true",
     'TelegramService.cs:3655': 'private string ServiceText(MessageService service, string actor = "") => service.action switch',
     'desktopScope.ts:102': "label: 'notificaciones push, llamadas y WR IA'",
   };

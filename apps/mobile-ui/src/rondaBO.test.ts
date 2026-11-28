@@ -114,7 +114,7 @@ const DOORS: Door[] = [
     methods: ['appearance.systemPalette'],
     guards: [
       "{state.platform!=='desktop'&&<div className=\"setting-row\"><span>Color dinámico del sistema</span>",
-      "{state.platform!=='desktop'&&<p className=\"settings-note\">Toma la paleta Material You",
+      "{state.platform!=='desktop'&&<p className=\"settings-note\">{state.platform==='web'?'Toma el color de acento",
     ],
   },
   {
@@ -126,12 +126,13 @@ const DOORS: Door[] = [
   },
   {
     // `media.open` no aparece como literal: viaja por el parámetro `action` de `fileAction`. La guarda se mide en la
-    // línea que decide ofrecer el botón, que es donde vive la promesa.
+    // línea que decide ofrecer el botón, que es donde vive la promesa. La cláusula `web` que añadió la ronda EO le
+    // devuelve el botón a la pestaña y deja a Windows fuera de las dos ramas, que es lo que esta puerta mide.
     file: 'MediaView.tsx',
     methods: ['media.play', 'media.open'],
     guards: [
-      "const nativePlayer=native&&state.platform!=='desktop';",
-      "{media.kind!=='sticker'&&nativePlayer&&<button type=\"button\" disabled={fileBusy} onClick={()=>void fileAction('media.open',loadId)}",
+      "const nativePlayer=native&&state.platform!=='desktop'&&state.platform!=='web';",
+      "{media.kind!=='sticker'&&(nativePlayer||state.platform==='web')&&<button type=\"button\" disabled={fileBusy} onClick={()=>void fileAction('media.open',loadId)}",
       "{format&&(format!=='video'||nativePlayer)&&<button",
     ],
   },

@@ -9,6 +9,16 @@ type Tab='movements'|'subscriptions'|'topup'|'revenue';
 const TABS:[Tab,string][]=[['movements','Movimientos'],['subscriptions','Suscripciones'],['topup','Recargar'],['revenue','Ingresos']];
 const DIRECTIONS:[string,string][]=[['all','Todos'],['in','Entradas'],['out','Salidas']];
 const ACTION_LABEL:Record<SubscriptionAction,string>={cancel:'Cancelar renovación',resume:'Reanudar renovación',reuse:'Volver a unirme',renew:'Renovar con Stars'};
+/**
+ * Los tres `Dialogs` de Android, letra por letra: `starsSubscriptionCancel` (`NativeBridge.java:3097`),
+ * `starsSubscriptionResume` (`:3101`) y `starsSubscriptionReuse` (`:3105`). En la web no hay ventana nativa que
+ * el puente pueda abrir entre la orden y la escritura, así que la pregunta la levanta la propia pantalla.
+ */
+const CONFIRM:Record<'cancel'|'resume'|'reuse',{title:string;body:string;no:string;yes:string}>={
+  cancel:{title:'Cancelar suscripción de Stars',body:'Telegram dejará de renovar esta suscripción. Conservarás el acceso hasta la fecha ya pagada y el periodo en curso no se reembolsa.',no:'Mantener',yes:'Cancelar suscripción'},
+  resume:{title:'Reanudar renovación',body:'Telegram volverá a cobrar el importe de esta suscripción con tu saldo de Stars en cada renovación. Si el saldo no alcanza, Telegram la cancelará.',no:'Cancelar',yes:'Reanudar'},
+  reuse:{title:'Volver a unirte al canal',body:'Telegram reutiliza la suscripción de Stars que ya pagaste para volver a unirte a este canal. No se cobra un importe nuevo ni se reinicia el periodo.',no:'Cancelar',yes:'Unirme'},
+};
 const failure=(error:unknown,fallback:string)=>error instanceof Error?error.message:fallback;
 
 function ErrorNote({text}:{text:string}){return text?<p className="settings-note settings-error" role="alert">{text}</p>:null;}
@@ -44,9 +54,13 @@ function StarsMovements(){
   </div>;
 }
 
-function StarsSubscriptions(){
+function StarsSubscriptions({openUrl}:{openUrl?(url:string):void}){
   const [items,setItems]=useState<StarSubscription[]>([]),[required,setRequired]=useState(0),[offset,setOffset]=useState(''),[expiring,setExpiring]=useState(false);
   const [busy,setBusy]=useState(false),[loaded,setLoaded]=useState(false),[error,setError]=useState(''),[acting,setActing]=useState('');
+  const [ask,setAsk]=useState<{id:string;action:'cancel'|'resume'|'reuse'}|null>(null);
+  // El puente de Android abre su `Dialogs` dentro del método y la pantalla no lo duplica; en la web y en Windows
+  // el cuadro es de la pantalla, porque el host escribe la suscripción directo (`DesktopParity.cs:954`).
+  const native=snapshot().platform==='android';
   async function load(reset:boolean,onlyExpiring=expiring){
     setBusy(true);setError('');
     try{
@@ -60,11 +74,15 @@ function StarsSubscriptions(){
   async function act(item:StarSubscription,action:SubscriptionAction){
     setActing(item.id);setError('');
     try{
-      if(action==='renew'){if(item.inviteLink)await request<boolean>('link.open',{url:item.inviteLink});return;}
+      if(action==='renew'){if(item.inviteLink)openUrl?.(item.inviteLink);return;}
       const method=action==='cancel'?'stars.subscription.cancel':action==='resume'?'stars.subscription.resume':'stars.subscription.reuse';
       if(await request<boolean>(method,{id:item.id}))await load(true);
     }catch(caught){setError(failure(caught,'Telegram no completó el cambio.'));}
     finally{setActing('');}
+  }
+  function press(item:StarSubscription,action:SubscriptionAction){
+    if(action==='renew'||native){void act(item,action);return;}
+    setAsk({id:item.id,action});
   }
   const now=Math.floor(Date.now()/1000);
   return <div className="stars-tab">
@@ -81,7 +99,7 @@ function StarsSubscriptions(){
         {item.expiring&&!expired&&<small className="stars-expiring-note">Vence pronto y el saldo actual no alcanza para renovarla.</small>}
         {item.canceledByBot&&<small>El bot canceló esta suscripción; no se puede reanudar desde WRGram.</small>}
         {item.canceled&&!expired&&<small>Conservas el acceso hasta la fecha pagada. El periodo en curso no se reembolsa.</small>}
-        {actions.length>0&&<div className="settings-actions">{actions.map(action=><button type="button" key={action} className={action==='cancel'?'secondary':'primary'} disabled={busy||acting!==''} onClick={()=>void act(item,action)}>{acting===item.id?<LoaderCircle className="spin" size={15}/>:action==='cancel'?<Ban size={15}/>:action==='resume'?<RotateCcw size={15}/>:<ArrowRight size={15}/>} {ACTION_LABEL[action]}</button>)}</div>}
+        {ask?.id===item.id?<div className="stars-ask"><p><strong>{CONFIRM[ask.action].title}</strong> {CONFIRM[ask.action].body}</p><div><button type="button" className="secondary" onClick={()=>setAsk(null)}>{CONFIRM[ask.action].no}</button><button type="button" className="primary" onClick={()=>{const action=ask.action;setAsk(null);void act(item,action);}}>{CONFIRM[ask.action].yes}</button></div></div>:actions.length>0&&<div className="settings-actions">{actions.map(action=><button type="button" key={action} className={action==='cancel'?'secondary':'primary'} disabled={busy||acting!==''} onClick={()=>press(item,action)}>{acting===item.id?<LoaderCircle className="spin" size={15}/>:action==='cancel'?<Ban size={15}/>:action==='resume'?<RotateCcw size={15}/>:<ArrowRight size={15}/>} {ACTION_LABEL[action]}</button>)}</div>}
         {expired&&item.kind==='bot'&&<p className="settings-note">Esta suscripción de bot se renueva desde el propio bot en Telegram.</p>}
       </article>;
     })}</div>}
@@ -95,7 +113,7 @@ function StarsSubscriptions(){
 
 function StarsTopUp(){
   const [value,setValue]=useState<StarPaymentOptions>(),[busy,setBusy]=useState(false),[error,setError]=useState('');
-  async function load(){setBusy(true);setError('');try{setValue(await request<StarPaymentOptions>('stars.options'));}catch(caught){setError(failure(caught,'No se pudieron leer las opciones de recarga.'));}finally{setBusy(false);}}
+  async function load(){setBusy(true);setError('');try{setValue(await request<StarPaymentOptions>('stars.options'));}catch(caught){setError(failure(caught,'No se pudieron leer las opciones de recarga de Stars.'));}finally{setBusy(false);}}
   useEffect(()=>{void load();},[]);
   return <div className="stars-tab">
     <ErrorNote text={error}/>
@@ -109,9 +127,12 @@ function StarsTopUp(){
 }
 
 /** Sin chatId la cartera es la de la cuenta; con chatId es la del canal, el otro titular de Stars que admite TDLib. */
-export function StarsRevenue({chatId}:{chatId?:string}){
+export function StarsRevenue({chatId,openUrl}:{chatId?:string;openUrl?(url:string):void}){
   const owner=chatId?{id:chatId}:{};
   const desktop=snapshot().platform==='desktop';
+  // Android recoge la contraseña de dos pasos en su `EditText` (`NativeBridge.java:3124`); Windows (`DesktopParity.cs:1019`)
+  // y la web no tienen ese cuadro, así que el campo lo escribe la pantalla y el enlace lo devuelve el puente.
+  const asksPassword=desktop||snapshot().platform==='web';
   const [value,setValue]=useState<StarRevenue>(),[amount,setAmount]=useState(''),[password,setPassword]=useState(''),[busy,setBusy]=useState(false),[working,setWorking]=useState(false),[error,setError]=useState('');
   async function load(){setBusy(true);setError('');try{const result=await request<StarRevenue>('stars.revenue',owner);setValue(result);setAmount(current=>current||String(result.available?.starCount||''));}catch(caught){setError(failure(caught,'No se pudieron leer los ingresos de Stars.'));}finally{setBusy(false);}}
   useEffect(()=>{void load();},[]);
@@ -122,11 +143,11 @@ export function StarsRevenue({chatId}:{chatId?:string}){
   async function withdraw(){
     if(!valid||working)return;
     setWorking(true);setError('');
-    try{if(await request<boolean>('stars.withdraw',desktop?{...owner,amount:parsed,password}:{...owner,amount:parsed})){setAmount('');setPassword('');await load();}}
+    try{const url=await request<string|boolean>('stars.withdraw',asksPassword?{...owner,amount:parsed,password}:{...owner,amount:parsed});if(!url)return;if(typeof url==='string')openUrl?.(url);setAmount('');setPassword('');await load();}
     catch(caught){setError(failure(caught,'Telegram no aceptó la retirada.'));}
     finally{setWorking(false);}
   }
-  async function ads(){setWorking(true);setError('');try{await request<boolean>('stars.ads.url',owner);}catch(caught){setError(failure(caught,'No se pudo abrir la cuenta de anuncios.'));}finally{setWorking(false);}}
+  async function ads(){setWorking(true);setError('');try{const url=await request<string|boolean>('stars.ads.url',owner);if(typeof url==='string'&&url)openUrl?.(url);}catch(caught){setError(failure(caught,'No se pudo abrir la cuenta de anuncios.'));}finally{setWorking(false);}}
   return <div className="stars-tab">
     <ErrorNote text={error}/>
     {value&&<div className="settings-data-grid stars-revenue-grid">
@@ -138,23 +159,23 @@ export function StarsRevenue({chatId}:{chatId?:string}){
     {!value&&!error&&<p className="settings-note">{busy?'Consultando tus ingresos en Telegram…':'Sin datos de ingresos.'}</p>}
     {value&&<div className="stars-withdraw">
       <label className="field-label">Stars a retirar<input type="number" inputMode="numeric" min={1} max={available} step={1} value={amount} disabled={working||available<1} onChange={event=>setAmount(event.target.value)}/></label>
-      {desktop&&<label className="field-label">Contraseña de dos pasos<input type="password" autoComplete="off" value={password} disabled={working||!value.withdrawalEnabled} onChange={event=>setPassword(event.target.value)}/></label>}
-      <div className="settings-actions"><button type="button" className="primary" disabled={!valid||working||!value.withdrawalEnabled||value.nextWithdrawalIn>0||(desktop&&!password)} onClick={()=>void withdraw()}>{working?<LoaderCircle className="spin" size={16}/>:<Landmark size={16}/>}Retirar a Fragment</button><button type="button" className="secondary" disabled={working} onClick={()=>void ads()}><Megaphone size={16}/>Cuenta de anuncios</button></div>
+      {asksPassword&&<label className="field-label">Contraseña de dos pasos<input type="password" autoComplete="off" value={password} disabled={working||!value.withdrawalEnabled} onChange={event=>setPassword(event.target.value)}/></label>}
+      <div className="settings-actions"><button type="button" className="primary" disabled={!valid||working||!value.withdrawalEnabled||value.nextWithdrawalIn>0||(asksPassword&&!password)} onClick={()=>void withdraw()}>{working?<LoaderCircle className="spin" size={16}/>:<Landmark size={16}/>}Retirar a Fragment</button><button type="button" className="secondary" disabled={working} onClick={()=>void ads()}><Megaphone size={16}/>Cuenta de anuncios</button></div>
       {amount!==''&&!valid&&available>0&&<p className="settings-note settings-error" role="alert">El importe debe ser un número entero entre 1 y {starCount(available)} Stars.</p>}
     </div>}
     <div className="settings-actions"><button type="button" className="secondary" disabled={busy||working} onClick={()=>void load()}><RefreshCw size={16}/>Actualizar ingresos</button></div>
-    <p className="settings-note">{desktop?'La retirada exige la contraseña de verificación en dos pasos de tu cuenta de Telegram: escríbela aquí, WRGram la entrega a Telegram solo para esta operación y no la guarda.':'La retirada abre Fragment con tu cuenta y exige la contraseña de verificación en dos pasos en un diálogo nativo: WRGram la entrega a TDLib y no la guarda.'} El tipo de cambio a dólares es el que publica Telegram y solo se muestra como referencia.</p>
+    <p className="settings-note">{asksPassword?'La retirada exige la contraseña de verificación en dos pasos de tu cuenta de Telegram: escríbela aquí, WRGram la entrega a Telegram solo para esta operación y no la guarda.':'La retirada abre Fragment con tu cuenta y exige la contraseña de verificación en dos pasos en un diálogo nativo: WRGram la entrega a TDLib y no la guarda.'} El tipo de cambio a dólares es el que publica Telegram y solo se muestra como referencia.</p>
     <p className="settings-note"><ExternalLink size={13}/> Fragment y la cuenta de anuncios se abren fuera de WRGram, tras la confirmación nativa de enlace.</p>
   </div>;
 }
 
-export function StarsWallet({state}:{state:State}){
+export function StarsWallet({state,openUrl}:{state:State;openUrl?(url:string):void}){
   const [tab,setTab]=useState<Tab>('movements');
   if(!state.ready)return <p className="settings-note">Inicia sesión para consultar tu cartera real de Telegram Stars.</p>;
   const wallet=state.wallet;
   return <div className="stars-wallet">
     <header className="stars-balance"><span className="stars-balance-icon"><Star/></span><div><strong>{starCount(wallet?.stars||0)} Stars</strong><small>Saldo de tu cuenta de Telegram{wallet?.premium?' · Telegram Premium activo':''}</small></div><Coins size={20}/></header>
     <nav className="settings-subnav" aria-label="Cartera de Stars">{TABS.map(([id,label])=><button type="button" key={id} aria-pressed={tab===id} onClick={()=>setTab(id)}>{label}</button>)}</nav>
-    {tab==='movements'?<StarsMovements/>:tab==='subscriptions'?<StarsSubscriptions/>:tab==='topup'?<StarsTopUp/>:<StarsRevenue/>}
+    {tab==='movements'?<StarsMovements/>:tab==='subscriptions'?<StarsSubscriptions openUrl={openUrl}/>:tab==='topup'?<StarsTopUp/>:<StarsRevenue openUrl={openUrl}/>}
   </div>;
 }

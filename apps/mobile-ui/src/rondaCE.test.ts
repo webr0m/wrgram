@@ -320,6 +320,6 @@ describe('ronda CE · las agujas de las capas tocadas', () => {
     expect(snapshot).toHaveLength(554);
     expect(policy.split(/\r?\n/)).toHaveLength(63);
     expect(model.split(/\r?\n/)).toHaveLength(202);
-    expect(contract.split(/\r?\n/)).toHaveLength(251);
+    expect(contract.split(/\r?\n/)).toHaveLength(257);
   });
 });

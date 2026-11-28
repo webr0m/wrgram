@@ -60,7 +60,7 @@ public sealed partial class TelegramService
         if (_client?.User == null || !_media.TryGetFile(id, out var path, out var mime))
             throw new BridgeException("Descarga primero el archivo.");
         var extension = Path.GetExtension(_media.NameOf(id) ?? "").ToLowerInvariant();
-        if (archive && mime != "application/zip" && extension is not (".zip" or ".cbz" or ".jar"))
+        if (archive && mime != "application/zip" && extension is not (".zip" or ".epub" or ".cbz" or ".jar"))
             throw new BridgeException("Este archivo no usa el formato ZIP.");
         if (!archive && !mime.StartsWith("text/", StringComparison.OrdinalIgnoreCase)
             && mime is not ("application/json" or "application/xml")

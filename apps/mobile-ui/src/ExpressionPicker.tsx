@@ -1,6 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { ArrowLeft, Bookmark, Clock, Film, LoaderCircle, Search, ShieldCheck, Smile, Sparkles, Sticker, X } from 'lucide-react';
-import { native, request } from './bridge';
+import { request } from './bridge';
 import type { Catalog, CatalogItem, EmojiPackDetail, EmojiPackPage, EmojiStatusOption, Media } from './contract';
 import { CustomEmoji } from './CustomEmoji';
 import { EMOJI_GROUPS, findEmojis } from './emoji';
@@ -119,7 +119,7 @@ function TileArt({item,fallback}:{item:CatalogItem;fallback:string}) {
   return item.preview?<img className="gif-preview" src={item.preview} alt="" loading="lazy" decoding="async"/>:<PackArt media={item.media} emoji={fallback}/>;
 }
 
-export default function ExpressionPicker({ready,premium,canSendMedia,close,selectEmoji,select}:{ready:boolean;premium:boolean;canSendMedia:boolean;close():void;selectEmoji(emoji:string,customId?:string):void;select(item:CatalogItem):void}) {
+export default function ExpressionPicker({ready,premium,canSendMedia,giphyNative,close,selectEmoji,select}:{ready:boolean;premium:boolean;canSendMedia:boolean;giphyNative:boolean;close():void;selectEmoji(emoji:string,customId?:string):void;select(item:CatalogItem):void}) {
   const [tab,setTab]=useState<Tab>('emoji');
   const [group,setGroup]=useState(0);
   const [premiumEmoji,setPremiumEmoji]=useState(false);
@@ -132,7 +132,7 @@ export default function ExpressionPicker({ready,premium,canSendMedia,close,selec
   const search=query.trim();
   const giphy=tab==='gif'&&gifSource==='giphy';
   const gifNeedsConsent=tab==='gif'&&!!search&&!(giphy?giphyConsent:consent);
-  const catalog=useResults<Catalog>('catalog',{tab,query:search,setId,source:tab==='gif'?gifSource:''},tab!=='emoji'&&ready&&native&&canSendMedia&&!gifNeedsConsent,search?300:0);
+  const catalog=useResults<Catalog>('catalog',{tab,query:search,setId,source:tab==='gif'?gifSource:''},tab!=='emoji'&&ready&&canSendMedia&&!gifNeedsConsent,search?300:0);
   useEffect(()=>{if(tab==='sticker'&&catalog.value?.sets)setStickerSets(catalog.value.sets);},[tab,catalog.value]);
 
   function switchTab(next:Tab) {
@@ -153,7 +153,7 @@ export default function ExpressionPicker({ready,premium,canSendMedia,close,selec
       <button type="button" className="icon-button" aria-label="Cerrar selector" onClick={close}><X size={18}/></button>
     </header>
     <label className="picker-search"><Search size={16}/><input aria-label={placeholders[tab]} placeholder={giphy?'Buscar GIF en Giphy…':placeholders[tab]} value={query} maxLength={tab==='emoji'?64:100} onChange={event=>setQuery(event.target.value)}/>{query&&<button type="button" aria-label="Borrar búsqueda" onClick={()=>setQuery('')}><X size={16}/></button>}</label>
-    {tab==='gif'&&<div className="expression-sections" aria-label="Fuente de GIF">
+    {tab==='gif'&&giphyNative&&<div className="expression-sections" aria-label="Fuente de GIF">
       {gifSources.map(([id,label])=><button type="button" key={id} aria-pressed={gifSource===id} onClick={()=>setGifSource(id)}>{label}</button>)}
     </div>}
     {tab==='emoji'?<>
@@ -184,7 +184,7 @@ export default function ExpressionPicker({ready,premium,canSendMedia,close,selec
             {item.premium&&<span className="expression-premium" aria-hidden="true"><Sparkles size={12}/></span>}
           </button>;
         })}
-      </div>:<PickerStatus {...catalog}>{!canSendMedia?'Este chat no permite enviar GIF o stickers.':!native?'Conecta tu cuenta en Android para ver tus GIF y stickers.':search?'No hay resultados para esta búsqueda.':giphy?'Giphy no devolvió GIF destacados.':'Aquí aparecerán tus GIF guardados.'}</PickerStatus>}
+      </div>:<PickerStatus {...catalog}>{!canSendMedia?'Este chat no permite enviar GIF o stickers.':search?'No hay resultados para esta búsqueda.':giphy?'Giphy no devolvió GIF destacados.':'Aquí aparecerán tus GIF guardados.'}</PickerStatus>}
     </>}
   </section>;
 }

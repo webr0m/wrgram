@@ -5,15 +5,23 @@ import { describe, expect, it } from 'vitest';
 const contract = readFileSync(fileURLToPath(new URL('./contract.ts', import.meta.url)), 'utf8');
 const state = readFileSync(fileURLToPath(new URL('../../../packages/telegram/src/web-state.ts', import.meta.url)), 'utf8');
 
+/** Comentarios tachados, no borrados: una cita `NativeSnapshot.java:22` dentro de un bloque `/** *\/` es prosa,
+ *  pero el recorrido por caracteres la leía como la clave `java:` y el contrato se quejaba de un campo inexistente. */
+const sinComentarios = (source: string): string =>
+  source
+    .replace(/\/\*[\s\S]*?\*\//g, bloque => bloque.replace(/[^\s]/g, ' '))
+    .replace(/^\s*\/\/.*$/gm, linea => linea.replace(/[^\s]/g, ' '));
+
 /** Claves de nivel cero de **todas** las apariciones de `interface X`, respetando los objetos anidados y las
  *  declaraciones que ocupan una sola línea (el `State` gordo de `contract.ts:210` es una). */
 function topLevelKeys(name: string, source: string): string[] {
   const keys: string[] = [];
-  for (const match of source.matchAll(new RegExp(`interface ${name} \\{`, 'g'))) {
+  const texto = sinComentarios(source);
+  for (const match of texto.matchAll(new RegExp(`interface ${name} \\{`, 'g'))) {
     let index = (match.index ?? 0) + match[0].length;
     let depth = 1;
-    while (index < source.length) {
-      const char = source[index];
+    while (index < texto.length) {
+      const char = texto[index];
       if (char === '{' || char === '[' || char === '(') { depth++; index++; continue; }
       if (char === '}' || char === ']' || char === ')') {
         depth--; index++;
@@ -21,7 +29,7 @@ function topLevelKeys(name: string, source: string): string[] {
         continue;
       }
       if (depth > 1) { index++; continue; }
-      const ident = /^([a-zA-Z_$][\w$]*)\??[:(]/.exec(source.slice(index));
+      const ident = /^([a-zA-Z_$][\w$]*)\??[:(]/.exec(texto.slice(index));
       if (ident) { keys.push(ident[1]); index += ident[0].length; continue; }
       index++;
     }

@@ -166,7 +166,7 @@ export function UserMenu({state,run,desktop=false,openDataFolder,openProfile,ope
       <Row icon={<Film/>} label="Crear historia de vídeo" detail="MP4 de 1 a 60 segundos, hasta 20 MB" onClick={()=>openStory('video')}/>
       <Row icon={<Archive/>} label="Álbumes de historias" detail="Crea, ordena y administra historias guardadas" onClick={openArchive}/>
       <Row icon={<ShieldCheck/>} label="Sesiones activas" detail="Dispositivos conectados a tu cuenta" onClick={openSessions}/>
-      <Row icon={<Plus/>} label="Añadir cuenta" detail="Hasta tres cuentas en este dispositivo" onClick={addAccount}/>
+      {state.platform!=='web'&&<Row icon={<Plus/>} label="Añadir cuenta" detail="Hasta tres cuentas en este dispositivo" onClick={addAccount}/>}
     </section>
 
     <section className="account-menu-section">

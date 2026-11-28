@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { createHttpPort, shouldInstallHttpPort } from './httpPort';
+import { storedAppearance } from './web-appearance'; import { securityFrame } from './web-security';
 
 const answer = (body: unknown) => ({ ok: true, json: async () => body });
 
@@ -75,7 +76,7 @@ describe('la sesión de la pantalla de acceso', () => {
     port.onmessage = event => heard.push(event.data);
     await port.postMessage(JSON.stringify({ id: '1', method: 'state', params: {} }));
     expect(fetchImpl).toHaveBeenCalledWith('/api/v1/telegram/session', expect.objectContaining({ method: 'GET', credentials: 'same-origin' }));
-    expect(JSON.parse(heard[0])).toEqual({ id: '1', result: WELCOME });
+    expect(JSON.parse(heard[0])).toEqual({ id: '1', result: { ...WELCOME, appearance: storedAppearance() } });
     expect(fetchImpl.mock.calls.filter(call => call[0] === '/api/v1/telegram/rpc')).toHaveLength(0);
     port.close();
   });
@@ -89,7 +90,8 @@ describe('la sesión de la pantalla de acceso', () => {
     await port.postMessage(JSON.stringify({ id: '2', method: 'state', params: {} }));
     await port.postMessage(JSON.stringify({ id: '3', method: 'state', params: {} }));
     expect(fetchImpl.mock.calls.filter(call => call[0] === '/api/v1/telegram/session')).toHaveLength(1);
-    expect(JSON.parse(heard[1]).result).toEqual({ ready: true, auth: 'code' });
+    // `NativeSnapshot.java:42`: el fotograma de estado lleva también WR IA, que en el navegador arranca sin comprobar y la puerta de los complementos, que en el navegador cuelga de la cuenta; el bloqueo, medido en `rondaEC.test.ts`, es del aparato y pisa lo que venga del rpc.
+    expect(JSON.parse(heard[1]).result).toEqual({ ready: true, auth: 'code', appearance: storedAppearance(), permissions: { notes: false, replies: false }, security: securityFrame(), assistant: { state: 'Sin comprobar', ready: false, busy: false, consent: false, error: '', turns: [] } });
     port.close();
   });
   it('«connect» abre la sesión y enseña el paso que Telegram está pidiendo', async () => {
@@ -106,6 +108,24 @@ describe('la sesión de la pantalla de acceso', () => {
     expect(JSON.parse(heard[0])).toEqual({ id: '4', result: true });
     expect(JSON.parse(heard[1])).toEqual({ event: 'state', state: { consent: true, auth: 'phone' } });
     port.close();
+  });
+  it('«connect» enseña la puerta de edad cuando el servidor trae el recibo cerrado', async () => {
+    // `NativeBridge.java:166` corta el puente antes de escribir un número; en la web lo dice `/session`,
+    // que es la única ruta que existe cuando todavía no hay nada que el muro pueda proteger.
+    const heard: string[] = [];
+    const fetchImpl = vi.fn(async () => answer({ enabled: true, active: true, auth: { enabled: true, active: true, step: 'phone' },
+      access: { checked: true, allowed: false, blocked: false, expiresAt: 0 } }));
+    const port = createHttpPort({ fetchImpl, SourceImpl: FakeSource });
+    port.onmessage = event => heard.push(event.data);
+    await port.postMessage(JSON.stringify({ id: '4', method: 'connect', params: {} }));
+    expect(JSON.parse(heard[1])).toEqual({ event: 'state', state: { consent: true, auth: 'phone', access: { checked: true, allowed: false, blocked: false, expiresAt: 0 } } });
+    // Un cuerpo que no trae el recibo no lo inventa: la pantalla se queda con el marco que ya tenía.
+    const oido: string[] = [];
+    const sinRecibo = createHttpPort({ fetchImpl: vi.fn(async () => answer({ enabled: true, active: true, auth: { step: 'phone' }, access: { allowed: 'sí' } })), SourceImpl: FakeSource });
+    sinRecibo.onmessage = event => oido.push(event.data);
+    await sinRecibo.postMessage(JSON.stringify({ id: '5', method: 'connect', params: {} }));
+    expect(JSON.parse(oido[1])).toEqual({ event: 'state', state: { consent: true, auth: 'phone' } });
+    port.close(); sinRecibo.close();
   });
   it('«logout» cierra la sesión y devuelve la pantalla de acceso', async () => {
     const heard: string[] = [];
@@ -182,7 +202,9 @@ describe('el stream de avisos vive con la sesión', () => {
     port.onmessage = event => heard.push(event.data);
     await port.postMessage(JSON.stringify({ id: '1', method: 'connect', params: {} }));
     FakeSource.opened[antes].emit(JSON.stringify({ type: 'auth', auth: { enabled: true, active: true, step: 'code' } }));
-    expect(JSON.parse(heard[heard.length - 1])).toEqual({ event: 'state', state: { auth: 'code' } });
+    expect(JSON.parse(heard[heard.length - 1])).toEqual({ event: 'state', state: { auth: 'code', qrImage: '' } }); // La clave viaja siempre: vacía borra el fotograma que quedó del paso anterior.
+    FakeSource.opened[antes].emit(JSON.stringify({ type: 'auth', auth: { enabled: true, active: true, step: 'qr', qrImage: 'data:image/png;base64,iVBOR' } }));
+    expect(JSON.parse(heard[heard.length - 1])).toEqual({ event: 'state', state: { auth: 'qr', qrImage: 'data:image/png;base64,iVBOR' } });
     port.close();
   });
   it('«logout» cierra el stream para que la sesión anterior no siga avisando', async () => {

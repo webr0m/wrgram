@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import worker, { type Env } from './index';
 
@@ -199,7 +200,91 @@ describe('proxy de cuentas hacia el túnel', () => {
     expect(await (await worker.fetch(new Request(`${origin}/api/health`), environment())).json())
       .toMatchObject({ telegram: 'demo' });
     const body = await (await worker.fetch(new Request(`${origin}/api/health`), environment(tunel))).json() as Record<string, unknown>;
-    expect(body).toMatchObject({ telegram: 'rpc', methods: 11 });
+    // La cifra la lee `scripts/check-web-parity.mjs` de la lista real; aquí se pide al mismo sitio en lugar de
+    // anclar un número que caduca cada ronda. Se cuenta el nombre completo, no solo el formado por dos tramos:
+    // `state`, `typing` y `authenticate` no llevan punto y una RegExp que lo exija devolvería tres menos.
+    const rpc = readFileSync(new URL('../../api/src/telegram/rpc.ts', import.meta.url), 'utf8');
+    const lista = /export const WEB_METHODS = \[([\s\S]*?)\] as const/.exec(rpc)?.[1] ?? '';
+    const nombres = [...lista.matchAll(/'([a-zA-Z.]+)'/g)].map(match => match[1]);
+    expect(nombres).toEqual(expect.arrayContaining(['state', 'typing', 'authenticate']));
+    expect(body).toMatchObject({ telegram: 'rpc', methods: nombres.length });
     expect(JSON.stringify(await (await worker.fetch(new Request(`${origin}/api/health`), environment())).json())).not.toContain('methods');
+  });
+  it('transporta una miniatura binaria con la cookie propia, con caché privada y sin cookie de Access', async () => {
+    const bytes = new Uint8Array([255, 216, 255, 224, 1, 2, 3]);
+    const headers = new Headers({ 'content-type': 'image/jpeg', vary: 'Cookie' });
+    headers.append('set-cookie', 'CF_Authorization=token-de-maquina; Secure; HttpOnly; Path=/');
+    const transport = vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response(bytes, { headers }));
+    const response = await worker.fetch(new Request(`${origin}/api/v1/telegram/media/20`, { headers: { cookie: 'wrgram_tg=fixture' } }), environment(tunel));
+    expect(String(transport.mock.calls[0][0])).toBe('https://tg.example/v1/telegram/media/20');
+    expect((transport.mock.calls[0][1] as { headers: Headers }).headers.get('cookie')).toBe('wrgram_tg=fixture');
+    expect(new Uint8Array(await response.arrayBuffer())).toEqual(bytes);
+    expect(response.headers.get('content-type')).toBe('image/jpeg');
+    expect(response.headers.get('cache-control')).toBe('private, max-age=604800, immutable');
+    expect(response.headers.get('vary')).toBe('Cookie');
+    expect(response.headers.getSetCookie()).toEqual([]);
+  });
+});
+
+/** Ronda EE: el dictado del modo duplex, servido por el borde con el audio crudo del navegador. */
+function dictado(mime = 'audio/webm', bytes = 4096, headers: Record<string, string> = {}) {
+  return new Request(`${origin}/api/v1/assistant/transcribe`, {
+    method: 'POST',
+    headers: { 'Content-Type': mime, ...headers },
+    body: new Uint8Array(bytes),
+  });
+}
+
+describe('el dictado del modo duplex en el borde', () => {
+  it('no oye nada mientras la generación esté apagada', async () => {
+    const transport = vi.spyOn(globalThis, 'fetch');
+    const response = await worker.fetch(dictado(), environment({ GROQ_API_KEY: 'test-not-a-real-secret' }));
+    expect(response.status).toBe(503);
+    expect(await response.text()).not.toContain('test-not-a-real-secret');
+    expect(transport).not.toHaveBeenCalled();
+  });
+  it('rechaza el viaje que no trae audio y el método que no sube nada', async () => {
+    const env = environment({ WRGRAM_AI_ENABLED: 'true', GROQ_API_KEY: 'test' });
+    expect((await worker.fetch(dictado('application/json'), env)).status).toBe(415);
+    expect((await worker.fetch(new Request(`${origin}/api/v1/assistant/transcribe`), env)).status).toBe(405);
+    expect((await worker.fetch(dictado('audio/webm', 4096, { origin: 'https://other.example' }), env)).status).toBe(403);
+    expect((await worker.fetch(dictado(), { ...env, WRGRAM_AI_LIMITER: { limit: async () => ({ success: false }) } })).status).toBe(429);
+  });
+  it('corta la subida pasada los cuatro megas del contrato sin leerla entera', async () => {
+    const transport = vi.spyOn(globalThis, 'fetch');
+    const env = environment({ WRGRAM_AI_ENABLED: 'true', GROQ_API_KEY: 'test' });
+    const respuesta = await worker.fetch(dictado('audio/webm', 8, { 'content-length': '5242880' }), env);
+    expect(respuesta.status).toBe(413);
+    expect(await respuesta.json()).toMatchObject({ message: 'El dictado supera los cuatro megabytes del viaje web.' });
+    expect(transport).not.toHaveBeenCalled();
+  });
+  it('envía el audio al modelo de dictado y devuelve solo texto', async () => {
+    const transport = vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response(JSON.stringify({ text: '  apaga la luz  ' })));
+    const response = await worker.fetch(dictado(), environment({ WRGRAM_AI_ENABLED: 'true', GROQ_API_KEY: 'test' }));
+    expect(await response.json()).toEqual({ text: 'apaga la luz', provider: 'groq' });
+    expect(response.headers.get('cache-control')).toBe('no-store');
+    expect(String(transport.mock.calls[0][0])).toBe('https://api.groq.com/openai/v1/audio/transcriptions');
+    const init = transport.mock.calls[0][1] as { body: FormData; headers: Record<string, string> };
+    expect(init.headers.Authorization).toBe('Bearer test');
+    expect((init.body.get('file') as File).type).toBe('audio/webm');
+    expect((init.body.get('model') as string)).toBe('openai/whisper-large-v3-turbo');
+  });
+  it('usa el modelo que configure el miniPC y no deja la clave en la respuesta', async () => {
+    const transport = vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response(JSON.stringify({ text: 'hola' })));
+    const env = environment({ WRGRAM_AI_ENABLED: 'true', GROQ_API_KEY: 'test', WRGRAM_GROQ_STT_MODEL: 'whisper-large-v3' });
+    const response = await worker.fetch(dictado('audio/mp4'), env);
+    expect(await response.text()).not.toContain('test');
+    const init = transport.mock.calls[0][1] as { body: FormData };
+    expect(init.body.get('model')).toBe('whisper-large-v3');
+    expect((init.body.get('file') as File).name).toBe('dictado.m4a');
+  });
+  it('cuenta el cuerpo real cuando el navegador no avisa el tamaño', async () => {
+    const transport = vi.spyOn(globalThis, 'fetch');
+    const env = environment({ WRGRAM_AI_ENABLED: 'true', GROQ_API_KEY: 'test' });
+    const grande = new Request(`${origin}/api/v1/assistant/transcribe`, { method: 'POST', headers: { 'Content-Type': 'audio/webm' }, body: new Uint8Array(4 * 1024 * 1024 + 1) });
+    expect((await worker.fetch(grande, env)).status).toBe(413);
+    expect(transport).not.toHaveBeenCalled();
+    const vacio = new Request(`${origin}/api/v1/assistant/transcribe`, { method: 'POST', headers: { 'Content-Type': 'audio/webm' }, body: new Uint8Array(0) });
+    expect((await worker.fetch(vacio, env)).status).toBe(400);
   });
 });

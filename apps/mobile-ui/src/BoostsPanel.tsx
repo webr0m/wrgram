@@ -152,7 +152,7 @@ function BoostLevelsTab({ chat }: { chat: Chat }) {
   </div>;
 }
 
-export function BoostsPanel({ chat, chats = [] }: { chat: Chat; chats?: Chat[] }) {
+export function BoostsPanel({ chat, chats = [], openUrl }: { chat: Chat; chats?: Chat[]; openUrl?(url: string): void }) {
   const allTabs: [Tab, string][] = chat.type === 'channel'
     ? [['status', 'Impulsos'], ['slots', 'Tus espacios'], ['levels', 'Niveles'], ['revenue', 'Ingresos del canal']]
     : [['status', 'Impulsos'], ['slots', 'Tus espacios'], ['levels', 'Niveles']];
@@ -163,7 +163,7 @@ export function BoostsPanel({ chat, chats = [] }: { chat: Chat; chats?: Chat[] }
     <header className="boost-head"><span className="boost-head-icon"><Rocket/></span><div><strong>Impulsos de Telegram</strong><small>{chat.title}</small></div></header>
     {!chat.supported && <p className="settings-note"><TriangleAlert size={15}/>WRGram no abre este chat, pero Telegram sí informa sus impulsos.</p>}
     <nav className="settings-subnav" aria-label="Impulsos">{tabs.map(([id, label]) => <button type="button" key={id} aria-pressed={tab === id} onClick={() => setTab(id)}>{label}</button>)}</nav>
-    {tab === 'status' ? <BoostStatusTab chat={chat}/> : tab === 'slots' ? <BoostSlotsTab chat={chat} chats={chats}/> : tab === 'levels' ? <BoostLevelsTab chat={chat}/> : <StarsRevenue chatId={chat.id}/>}
+    {tab === 'status' ? <BoostStatusTab chat={chat}/> : tab === 'slots' ? <BoostSlotsTab chat={chat} chats={chats}/> : tab === 'levels' ? <BoostLevelsTab chat={chat}/> : <StarsRevenue chatId={chat.id} openUrl={openUrl}/>}
     <p className="settings-note boost-foot">Los impulsos usan tu suscripción real de Telegram Premium; WRGram no cobra ni vende impulsos. Cada aplicación queda registrada en Telegram, que es quien la muestra en el canal.</p>
   </div>;
 }

@@ -29,7 +29,7 @@ function useLiveLocation(expiresAt:number) {
   return expiresAt>0&&endedAt!==expiresAt&&expiresAt*1000>Date.now();
 }
 
-function LocationCard({message,run}:{message:Message;run?:Run}) {
+function LocationCard({message,run,openUrl}:{message:Message;run?:Run;openUrl?(url:string):void}) {
   const location=message.extra;
   const live=useLiveLocation(location?.kind==='location'?location.expiresAt??0:0);
   const [stopping,setStopping]=useState(false);
@@ -39,12 +39,16 @@ function LocationCard({message,run}:{message:Message;run?:Run}) {
   // final; Windows solo escribe el final porque no tuvo rastreador. La pantalla no lo distingue —lo que ve es la
   // bandera `canStop` que cada capa calcula con la misma regla.
   const stop=async()=>{setStopping(true);try{await run?.('location.live.stop',{id:message.id});}finally{setStopping(false);}};
+  // En Android el puente abre el mapa y devuelve un `true` que aquí no pinta nada; en la web el brazo devuelve la
+  // dirección y la pantalla la entrega al embudo de enlaces, que es lo único que puede abrir una ventana.
+  const open=async()=>{const answer=run?await run<{action?:string;url?:string}>('message.location.open',{id:message.id}):undefined;
+    if(answer?.action==='link'&&answer.url)openUrl?.(answer.url);};
   return <Card icon={live?<Radio size={19}/>:<MapPin size={19}/>} title={location.title}>
     {location.address&&<p dir="auto">{location.address}</p>}
     {location.latitude!==undefined&&location.longitude!==undefined&&<small dir="ltr">{location.latitude.toFixed(5)}, {location.longitude.toFixed(5)}</small>}
     {location.live&&<small role="status">{live?'Ubicación en vivo activa':'La ubicación dejó de actualizarse'}</small>}
     {!hasPoint&&<small>Coordenadas no disponibles.</small>}
-    {hasPoint&&location.canOpen&&run&&<button type="button" className="text-button" onClick={()=>void run('message.location.open',{id:message.id})}>Abrir en el mapa</button>}
+    {hasPoint&&location.canOpen&&run&&openUrl&&<button type="button" className="text-button" onClick={()=>void open()}>Abrir en el mapa</button>}
     {location.canStop&&run&&<button type="button" className="text-button" disabled={stopping} onClick={()=>void stop()}>{stopping?'Dejando de compartir…':'Dejar de compartir'}</button>}
   </Card>;
 }
@@ -82,11 +86,11 @@ function AnimatedEmoji({message,run}:{message:Message;run?:Run}) {
     : <span className="message-emoji-art" role="img" aria-label={extra.emoji}>{content}</span>;
 }
 
-export function MessageExtraCard({message,run,openUser,openStory,text}:{message:Message;run?:Run;openUser?(id:string):void;openStory?():void;text:ReactNode}) {
+export function MessageExtraCard({message,run,openUser,openStory,openUrl,text}:{message:Message;run?:Run;openUser?(id:string):void;openStory?():void;openUrl?(url:string):void;text:ReactNode}) {
   const extra=message.extra;
   if(!extra)return null;
   switch(extra.kind){
-    case 'location':return <LocationCard message={message} run={run}/>;
+    case 'location':return <LocationCard message={message} run={run} openUrl={openUrl}/>;
     case 'contact':return <ContactCard message={message} run={run} openUser={openUser}/>;
     case 'animatedEmoji':return <AnimatedEmoji message={message} run={run}/>;
     case 'dice':return <Card icon={<span aria-hidden="true">{extra.emoji}</span>} title={extra.stake?'Dado con apuesta':'Lanzamiento'}>

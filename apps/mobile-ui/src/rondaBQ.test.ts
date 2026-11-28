@@ -275,8 +275,12 @@ describe('ronda BQ · crear enlace de invitación también en Windows', () => {
     // `account.phone.check`, `account.phone.resend` — `BridgePolicy.java:57`, despachadas en `NativeBridge.java:566-568`),
     // y las dejó pendientes en el andamio (`desktopScope.ts:100`) porque el host las niega por su nombre
     // (`TelegramService.cs:154`): 170 vivos y 125 pendientes, contados sobre las dos listas.
+    // La DE sumó la suya: el feed de canales tiene brazo web y android pero ninguno en Windows, y el andamio
+    // lo modela solo para la plataforma que lo atiende. Son 128 pendientes desde entonces.
     const available = new Set(DESKTOP_AVAILABLE.flatMap(claim => claim.methods));
     const pending = new Set(DESKTOP_PENDING.flatMap(claim => claim.methods));
+    expect(pending.has('feed.channels')).toBe(true);
+    expect(available.has('feed.channels')).toBe(false);
     for (const method of ['message.readDate', 'message.viewers']) {
       expect(policy).toContain(`"${method}"`);
       expect(scope).toContain(`'${method}'`);
@@ -289,8 +293,8 @@ describe('ronda BQ · crear enlace de invitación también en Windows', () => {
       expect(available.has(method)).toBe(false);
       expect(pending.has(method)).toBe(true);
     }
-    expect(available.size).toBe(170);
-    expect(pending.size).toBe(125);
+    expect(available.size).toBe(171);
+    expect(pending.size).toBe(130);
     expect([...available].filter(method => pending.has(method))).toEqual([]);
     expect(preview).toContain("if (method === 'chat.invite') {");
     ordered(preview, "if (method === 'chat.invite')", "if (method === 'chat.invitelinks')");

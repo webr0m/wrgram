@@ -281,6 +281,8 @@ describe('ronda BR · la tarjeta del enlace y su botón también en Windows', ()
     // `account.phone.check`, `account.phone.resend` — `BridgePolicy.java:57`, despachadas en `NativeBridge.java:566-568`),
     // y las dejó pendientes en el andamio (`desktopScope.ts:100`) porque el host las niega por su nombre
     // (`TelegramService.cs:154`): 170 vivos y 125 pendientes, contados sobre las dos listas.
+    // La DE cableó `feed.channels` en el puente web y copió el recorrido de Android; en Windows la clave sigue sin
+    // brazo —`feed` no aparece en ningún archivo del host—, así que la línea nueva la deja pendiente: 170 y 126.
     const available = new Set(DESKTOP_AVAILABLE.flatMap(claim => claim.methods));
     const pending = new Set(DESKTOP_PENDING.flatMap(claim => claim.methods));
     for (const method of ['message.readDate', 'message.viewers']) {
@@ -295,8 +297,8 @@ describe('ronda BR · la tarjeta del enlace y su botón también en Windows', ()
       expect(available.has(method)).toBe(false);
       expect(pending.has(method)).toBe(true);
     }
-    expect(available.size).toBe(170);
-    expect(pending.size).toBe(125);
+    expect(available.size).toBe(171);
+    expect(pending.size).toBe(130);
     expect([...available].filter(method => pending.has(method))).toEqual([]);
   });
 });

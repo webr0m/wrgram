@@ -414,13 +414,14 @@ describe('ronda CI · las citas de los archivos de la ronda', () => {
     // Veinticuatro más, repartidas entre los fondos de la CH-A y el aviso `UpdateDefaultBackground` de la CH-A2, que
     // además sumó nueve a la sesión y cuatro a la instantánea. Once más: ocho por las dos ramas del despacho que la
     // CH-B cableó en Windows y tres por leer los dos huecos del fondo al entrar. La CT y la presentación por
-    // pestañas desplazaron código sin mover las agujas. Medido hoy con `split(/\r?\n/).length`: el puente conserva
-    // la vacía final (5579), el despacho de Windows queda en 4307 y el aviso de alcance en 119.
+    // pestañas desplazaron código sin mover las agujas. La DE añade cinco líneas al aviso: la fila del feed con su
+    // comentario, que pasa de 123 a 131 con la familia del emoji animado. Medido hoy con `split(/\r?\n/).length`: el puente conserva la vacía final
+    // (5602) y el despacho de Windows queda en 4312.
     expect(service).toHaveLength(4312);
     expect(parity).toHaveLength(1217);
     expect(links).toHaveLength(118);
     expect(java).toHaveLength(5602);
     expect(panel).toHaveLength(68);
-    expect(scope).toHaveLength(123);
+    expect(scope).toHaveLength(135);
   });
 });

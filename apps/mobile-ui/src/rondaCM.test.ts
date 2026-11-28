@@ -15,7 +15,7 @@ import { DESKTOP_NAMED_IN_SCAFFOLD, desktopGapRefusal, desktopGenericRefusal } f
  * este puente trabaja desde la ronda AE, y `NativeBridge.java:5397` devuelve `null` cuando sale vacía —que es como
  * TDLib entiende «sin descripción», no una cadena vacía— . La pantalla manda la suya en `BatchPanels.tsx:94`, recortada
  * a mano en el `textarea` de `BatchPanels.tsx:100`, y el borrador la lleva declarada en
- * `BatchPanels.tsx:63`; el compositor la enchufa al puente sin renombrarla en `App.tsx:1178`, que manda el borrador
+ * `BatchPanels.tsx:63`; el compositor la enchufa al puente sin renombrarla en `App.tsx:1190`, que manda el borrador
  * entero como mandaba la pregunta.
  *
  * Windows no puede con ella, y no por pereza: contado sobre el ensamblado empaquetado, ni `TL.Poll` ni
@@ -25,10 +25,10 @@ import { DESKTOP_NAMED_IN_SCAFFOLD, desktopGapRefusal, desktopGenericRefusal } f
  * guarda en `TelegramService.cs:2533`, la última del envío, detrás de la del cierre. Al leer, el hueco se declara
  * igual: `TelegramService.cs:2955` pone `Description` en vacío porque la librería no lo trae nunca.
  *
- * El andamio copia la misma decisión, con la misma frase: `preview.ts:1065` es la negativa con nombre y
- * `preview.ts:1123` la guarda, que va detrás de las diez compartidas porque en Android no existe; por eso solo se
- * alcanza bajo escritorio, como marca `preview.ts:2511`. La fila que deja un envío de escritorio sigue saliendo con
- * la descripción vacía —`preview.ts:1133`—, que es la única verdad posible mientras no haya campo donde ponerla.
+ * El andamio copia la misma decisión, con la misma frase: `preview.ts:1112` es la negativa con nombre y
+ * `preview.ts:1170` la guarda, que va detrás de las diez compartidas porque en Android no existe; por eso solo se
+ * alcanza bajo escritorio, como marca `preview.ts:2594`. La fila que deja un envío de escritorio sigue saliendo con
+ * la descripción vacía —`preview.ts:1180`—, que es la única verdad posible mientras no haya campo donde ponerla.
  *
  * Lo que la ronda NO cerró, dicho en vez de tapado: el medio por opción. TDLib lo pide en
  * `TdApi.InputPollOption.media` y MTProto en `TL.InputPollAnswer.media`, así que en las dos capas es construible, pero
@@ -267,16 +267,16 @@ describe('ronda CM · las citas de los archivos de la ronda', () => {
     'DesktopPoll.cs:344': 'public static bool HasDescription(string? raw)',
     'TelegramService.cs:2533': 'if (DesktopPoll.HasDescription(Str(args, "description")))',
     'TelegramService.cs:2955': 'Description = "",',
-    'preview.ts:1065': "noDescription: 'La biblioteca de escritorio no tiene campo",
-    'preview.ts:1123': "if (String(params.description ?? '').trim()) throw new Error(POLL_REFUSALS.noDescription);",
-    'preview.ts:1133': "question: question.slice(0, POLL_SHOWN_QUESTION), description: '',",
-    'preview.ts:2511': "if (method === 'poll.send' && state.platform === 'desktop')",
+    'preview.ts:1112': "noDescription: 'La biblioteca de escritorio no tiene campo",
+    'preview.ts:1170': "if (String(params.description ?? '').trim()) throw new Error(POLL_REFUSALS.noDescription);",
+    'preview.ts:1180': "question: question.slice(0, POLL_SHOWN_QUESTION), description: '',",
+    'preview.ts:2594': "if (method === 'poll.send' && state.platform === 'desktop')",
     'BatchPanels.tsx:38': '{poll.description&&<p className="poll-description">',
     'BatchPanels.tsx:63': 'export interface PollDraft {question:string;description:string;',
     'BatchPanels.tsx:94': 'description:description.trim()',
     'BatchPanels.tsx:100': '!desktop&&<label className="field-label">Descripción (opcional)',
     'contract.ts:124': 'description:string',
-    'App.tsx:1178': "run<boolean>('poll.send',{...draft",
+    'App.tsx:1190': "run<boolean>('poll.send',{...draft",
   };
 
   /** Los trozos que la ronda tocó, con el mismo recorte que usan CF, CB, BM y BY. */
@@ -369,15 +369,18 @@ describe('ronda CM · las citas de los archivos de la ronda', () => {
     // envío— y no tocó ninguna de las demás capas de esta hoja; doce más, los dos ayudantes de la ronda CW-D.
     // Veinticuatro más, repartidas entre los fondos de la CH-A y el aviso `UpdateDefaultBackground` de la CH-A2, y
     // cuatro en la instantánea con el `appearance` que publica los dos huecos. Once más: ocho por las dos ramas del
-    // despacho que la CH-B cableó en Windows y tres por leer los dos huecos del fondo al entrar. Medido hoy: puente
-    // en 5579, despacho en 4307, andamio en 3395 y `App.tsx` en 1593.
+    // despacho que la CH-B cableó en Windows y tres por leer los dos huecos del fondo al entrar. La ronda DB sumó
+    // setenta y seis al andamio: tres con la línea de despacho y el comentario que dice por qué esas dos pantallas
+    // se quedaban sin datos, y setenta y tres con la torre de la contraseña, escrita debajo de la puerta de
+    // `desktopGap.ts` para no modelar delante de ella lo que el host de Windows todavía no atiende. Medido hoy:
+    // puente en 5602, despacho en 4312, andamio en 3735 y `App.tsx` en 1606.
     expect(java).toHaveLength(5602);
     expect(snapshot).toHaveLength(554);
     expect(service).toHaveLength(4312);
     expect(pollCs).toHaveLength(500);
-    expect(contract).toHaveLength(251);
+    expect(contract).toHaveLength(257);
     expect(batch).toHaveLength(351);
-    expect(preview).toHaveLength(3437);
-    expect(app).toHaveLength(1594);
+    expect(preview).toHaveLength(3788);
+    expect(app).toHaveLength(1606);
   });
 });

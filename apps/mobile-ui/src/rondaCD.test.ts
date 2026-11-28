@@ -273,8 +273,8 @@ describe('ronda CD · el aviso de alcance y el andamio', () => {
 
 describe('ronda CD · las citas escritas', () => {
   const anchors: Record<string, string> = {
-    'App.tsx:1117': '{props.allowCustom&&<button className="reaction-all"',
-    'App.tsx:1303': "request<{premium:boolean}>('premium.state')",
+    'App.tsx:1127': '{props.allowCustom&&<button className="reaction-all"',
+    'App.tsx:1315': "request<{premium:boolean}>('premium.state')",
     'NativeBridge.java:4432': 'private void premiumState(Answer a){',
     'NativeBridge.java:4419': 'result.put("allowCustom',
     'contract.ts:102': 'export interface PremiumStatus',

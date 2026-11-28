@@ -123,7 +123,7 @@ describe('cartera de Stars en la interfaz', () => {
   it('cuelga la cartera de Ajustes y exige una sesión real antes de mostrar datos', () => {
     const settings = ui('SettingsPage.tsx');
     expect(settings).toContain("import { StarsWallet } from './StarsPanels';");
-    expect(settings).toContain('<StarsWallet state={state}/>');
+    expect(settings).toContain('<StarsWallet state={state} openUrl={openUrl}/>');
     expect(settings).toContain("{id:'stars',title:'Telegram Stars'");
     expect(panels).toContain('if(!state.ready)return');
     expect(panels).toContain('Inicia sesión para consultar tu cartera real de Telegram Stars.');

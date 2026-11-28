@@ -262,10 +262,10 @@ describe('ronda BE · las tres capas dicen las mismas frases de los permisos', (
     // explican por qué en Windows esto era un «falta el cable» y no un «falta la petición».
     expect(cable).toContain('BridgePolicy.java:25');
     // La cita de la pantalla también está viva, y ya no necesita la tabla manual: el cable escribe el número de
-    // hoy y la aguja es que esa línea siga siendo la del botón. A02 movió `App.tsx` una línea y el cable dice 1273.
+    // hoy y la aguja es que esa línea siga siendo la del botón. A02 movió `App.tsx` una línea, la tanda CM dos más y el cable dice 1285.
     const cited = Number(/App\.tsx:(\d+)/.exec(cable)?.[1] ?? -1);
     expect(cited).toBeGreaterThan(0);
-    expect(cited).toBe(1273);
+    expect(cited).toBe(1285);
     expect(app.split('\n')[cited - 1], `App.tsx:${cited}`).toContain('onClick={()=>openGroupPermissions(active)}');
   });
 });

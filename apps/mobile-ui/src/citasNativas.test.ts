@@ -21,7 +21,7 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
  * La tabla se reimprime con `.tools/c315-tabla.mjs` y se injerta con `.tools/c315-injerta.mjs --aplicar` después de
  * cualquier tanda que mueva líneas del puente; el injertador es el que ajusta las tres agujas de cuenta de abajo.
  *
- * El enlace con número en la etiqueta es la otra clase que ningún cribado de palabras ve: `[App.tsx:1252](#L572)`
+ * El enlace con número en la etiqueta es la otra clase que ningún cribado de palabras ve: `[App.tsx:1259](#L572)`
  * dice dos cosas distintas y las dos salen bien en cualquier búsqueda. La última comprobación obliga a que la
  * etiqueta y la ancla coincidan, a que la ruta exista y a que el número quepa en el archivo apuntado.
  */
@@ -42,9 +42,24 @@ const hosts: [string, string][] = [
     .map((name): [string, string] => [`ui/${name}`, text(`./${name}`)]),
 ];
 
-/** Las claves que despacha la línea citada, medidas el 20 de noviembre de 2026, línea por línea. */
+/** Las claves que despacha la línea citada, medidas el 20 de noviembre de 2026, línea por línea; las cuatro de arriba
+ *  las añadió la DR, que es la tanda que escribió la puerta de edad en el puente web. */
 const cables: Record<number, string[]> = {
+  499: ['access.countries'],
+  500: ['access.declare'],
+  505: ['access.terms'],
+  506: ['access.privacy'],
+  511: ['chat.secret'],
+  512: ['apps.list'],
+  513: ['apps.profile'],
+  514: ['apps.open'],
+  515: ['apps.chat'],
+  520: ['notifications.status'],
+  521: ['notifications.enable'],
+  522: ['notifications.disable'],
   525: ['app.background'],
+  527: ['authenticate'],
+  533: ['logout'],
   534: ['account.profile'],
   535: ['chat.profile'],
   538: ['profile.related'],
@@ -61,6 +76,13 @@ const cables: Record<number, string[]> = {
   551: ['account.sessions'],
   552: ['privacy.get'],
   553: ['privacy.blocked'],
+  // La familia de la contraseña de dos pasos, citada por la torre que `preview.ts` modeló en la ronda DB.
+  556: ['password.state'],
+  557: ['password.set'],
+  558: ['password.email.set'],
+  559: ['password.email.check'],
+  560: ['password.email.resend'],
+  561: ['password.email.cancel'],
   562: ['privacy.autoDelete'],
   565: ['chat.autoDelete.set'],
   566: ['account.phone.change'],
@@ -69,6 +91,7 @@ const cables: Record<number, string[]> = {
   569: ['account.session.revoke'],
   573: ['contacts.list'],
   574: ['contacts.search'],
+  575: ['contacts.import'],
   579: ['contacts.add', 'contacts.remove'],
   580: ['contacts.open'],
   583: ['groups.members'],
@@ -82,15 +105,48 @@ const cables: Record<number, string[]> = {
   598: ['chat.username'],
   600: ['chat.info'],
   601: ['chat.info.set'],
+  602: ['groups.events'],
   609: ['folders.link'],
   610: ['folders.links.list'],
   611: ['folders.links.edit'],
+  // La rama con la que la barra del hilo sale del tema (ronda DL), medida el 26 de noviembre sobre `NativeBridge.java`.
+  622: ['forum.close'],
+  // Las diez ramas de la cola de descargas, medidas el 26 de noviembre al portar `DownloadsPolicy.java` (ronda DI).
+  629: ['downloads.status'],
+  630: ['downloads.pause'],
+  631: ['downloads.queue'],
+  632: ['downloads.item.pause'],
+  633: ['downloads.item.cancel'],
+  634: ['downloads.item.remove'],
+  635: ['downloads.item.add'],
+  636: ['downloads.presets'],
+  637: ['downloads.rules'],
+  638: ['downloads.rules.set'],
+  // Las nueve ramas de la cartera de Stars: la DW cerró el bloque añadiendo las cinco que faltaban, porque un
+  // `case` sin fila es una línea del puente que ningún documento puede citar.
+  663: ['stars.transactions'],
+  664: ['stars.subscriptions'],
+  665: ['stars.subscription.cancel'],
+  666: ['stars.subscription.resume'],
+  667: ['stars.subscription.reuse'],
+  668: ['stars.options'],
+  669: ['stars.revenue'],
+  670: ['stars.ads.url'],
+  671: ['stars.withdraw'],
+  // Los dos botones del aviso —reintentar y cerrar el mensaje—, medidos el 26 de noviembre (ronda DL).
+  690: ['retry'],
+  691: ['error.clear'],
+  // El panel de aspecto escribe en las preferencias del aparato y lee la paleta del sistema (ronda DS).
+  692: ['appearance'],
+  693: ['appearance.systemPalette'],
   696: ['chat.stories'],
   697: ['chat.invite'],
   699: ['story.open'],
   700: ['message.story.open'],
+  701: ['message.emoji.play'],
   702: ['message.location.open'],
   703: ['story.close'],
+  723: ['chats.search'],
   727: ['chat.find'],
   728: ['telegram.link'],
   732: ['chat.archive'],
@@ -98,6 +154,12 @@ const cables: Record<number, string[]> = {
   735: ['chat.defaultSilent'],
   744: ['groups.add.info'],
   746: ['history.byDate'],
+  // Las tres ventanas de la ronda DM: la misma línea que abre el tramo es la que lo nombra.
+  747: ['history.older'],
+  748: ['history.newer'],
+  749: ['history.refresh'],
+  // Con el ajuste de aspecto apagado el puente contesta sin mover nada (`httpPort.ts`, ronda DS).
+  750: ['typing'],
   751: ['send.text'],
   752: ['messages.forward'],
   756: ['calls.list'],
@@ -109,6 +171,7 @@ const cables: Record<number, string[]> = {
   767: ['chat.request.answer'],
   768: ['scheduled.list'],
   771: ['scheduled.delete'],
+  775: ['message.album'],
   777: ['message.readDate', 'message.viewers'],
   786: ['message.properties'],
   787: ['message.link'],
@@ -118,17 +181,58 @@ const cables: Record<number, string[]> = {
   801: ['emojiStatus.state'],
   803: ['emojiStatus.set'],
   812: ['bot.status'],
+  // La DJ cita las once ramas de los bots propios: las dos de la tarjeta y las nueve que firman o deshacen.
+  813: ['bot.publish.available'],
   814: ['inbox.tabs'],
   815: ['inbox.tabs.set'],
+  // La DE añadió la fila del feed al registro de validación, que señala la rama por la que Android la despacha.
+  816: ['feed.channels'],
+  820: ['bot.father'],
+  821: ['bot.save'],
+  822: ['bot.forget'],
+  823: ['bot.publish'],
   824: ['bot.posts'],
+  825: ['bot.edit'],
+  826: ['bot.delete'],
+  827: ['bot.pin'],
+  828: ['bot.unpin'],
   832: ['chat.bot.remove'],
   834: ['message.edit', 'message.edit.caption', 'message.delete', 'message.copy', 'message.forward'],
   835: ['message.edit.media'],
   839: ['catalog'],
+  // La DO cita las dos ramas del selector: la que lista y la que gasta la clave (`NativeBridge.java:839-840`).
+  840: ['send.catalog'],
+  // La DH cita las dos ramas del archivo: la que baja y la que reanuda lo que cayó.
+  841: ['media.load'],
+  // La EO devuelve `media.open` a la web, pero por su brazo de navegador: la línea sigue siendo el `Intent` de Android.
+  842: ['media.open'],
+  843: ['media.text'],
+  844: ['media.archive'],
+  846: ['media.retry'],
+  847: ['media.export'],
   848: ['attachment.pick'],
   852: ['attachment.album'],
   861: ['location.live.start'],
   862: ['location.live.stop'],
+  // Las tres ramas de la nota de voz, citadas por la ronda DK al portar `startVoice`/`finishVoice`/`cancelVoice` al navegador.
+  863: ['voice.start'],
+  864: ['voice.finish'],
+  865: ['voice.cancel'],
+  // Las cuatro ramas del caché, citadas por la ronda DV al portar `CachePolicy.java` y `TelegramCache.java` al gateway.
+  876: ['storage.status'],
+  877: ['storage.details'],
+  878: ['storage.settings'],
+  879: ['storage.optimize'],
+  // La puerta de los complementos y sus tres notas locales, citadas por la ronda EB.
+  880: ['plugin.permission'],
+  881: ['notes.read', 'notes.write', 'notes.clear'],
+  // Las tres ramas del asistente, citadas por la ronda EA al portar `AssistantController.java` al navegador:
+  // ninguna pasa por el rpc del miniPC porque el servicio no lleva sesión de Telegram.
+  882: ['assistant.status'],
+  883: ['assistant.consent'],
+  884: ['assistant.send'],
+  // La rama que la ronda EA dejó sin declarar a propósito: abre la pantalla nativa de las notas cifradas.
+  886: ['native.assistant'],
   887: ['attachment.recents', 'attachment.photos.permission', 'attachment.photo', 'attachment.recents.close', 'composer.focus', 'groups.stats', 'share.import'],
   3894: ['findPhone', 'p2p', 'noPaidMessages', 'savedMusic', 'starGiftsAutoSave'],
   4281: ['canReply', 'canReadMessages', 'canDeleteSentMessages', 'canDeleteAllMessages', 'canEditName', 'canEditBio', 'canEditProfilePhoto', 'canEditUsername', 'canViewGiftsAndStars', 'canSellGifts', 'canChangeGiftSettings', 'canTransferAndUpgradeGifts', 'canTransferStars'],
@@ -136,6 +240,10 @@ const cables: Record<number, string[]> = {
   5017: ['installed'],
   5022: ['search'],
   5029: ['featured'],
+  5587: ['bot.menu.open'],
+  570: ['security.lock'],
+  571: ['security.timeout'],
+  572: ['security.lockNow'],
 };
 
 /** Las claves que hoy abre la línea `NNN` del puente. */
@@ -177,9 +285,9 @@ describe('citas nativas · el despacho de Android, medido por línea', () => {
     expect(huerfanas, 'citas nuevas sobre el despacho: re-ancla o reimprime la tabla').toEqual([]);
   });
 
-  it('la tabla tiene sus noventa y dos filas medidas', () => {
-    expect(Object.keys(cables).length).toBe(92);
-    expect(cited.size).toBeGreaterThanOrEqual(538); // 542 antes del re-anclaje de CU: las apariciones no cambian, solo se juntan números que apuntan a la misma línea
+  it('la tabla tiene sus ciento setenta y nueve filas medidas', () => {
+    expect(Object.keys(cables).length).toBe(179);
+    expect(cited.size).toBeGreaterThanOrEqual(566); // 588 con el aviso y el hilo de la DL; 586 con las tres ramas de voz de la DK; 581 con la familia de bots de la DJ: las apariciones no cambian, solo se juntan números que apuntan a la misma línea
   });
 
   it('ninguna cita señala fuera del archivo', () => {

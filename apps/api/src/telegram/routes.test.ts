@@ -1,12 +1,13 @@
-import { mkdir, mkdtemp, rm } from 'node:fs/promises';
+import { mkdir, mkdtemp, readdir, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { buildApp } from '../app';
 import type { TelegramWebConfig } from './config';
 import { hashSessionToken, TelegramSessionManager } from './sessions';
-import type { TdlibSession } from './tdlib';
+import { TelegramGatewayError, type TdlibSession } from './tdlib';
 import type { TelegramWebGateway } from './routes';
+import { WebUploadStore } from './web-uploads';
 
 const config: TelegramWebConfig = {
   apiId: 1,
@@ -21,8 +22,9 @@ const config: TelegramWebConfig = {
   dbKey: null,
 };
 
-function fakeSession() {
+function fakeSession(directory = tmpdir()) {
   const auth = { enabled: true, active: true, step: 'phone' as const };
+  let uploads: WebUploadStore | undefined; let ageOk = true; // El muro de `NativeBridge.java:166`: las pruebas lo levantan y lo bajan con `denyAge()`.
   const session = {
     lastSeen: Date.now(),
     authSnapshot: () => auth,
@@ -31,6 +33,8 @@ function fakeSession() {
     dispose: vi.fn(async () => undefined),
     loginPhone: vi.fn(async () => ({ ...auth, step: 'code' as const, codeType: 'SMS', codeLength: 5 })),
     loginCode: vi.fn(async () => ({ ...auth, step: 'password' as const })),
+    loginEmail: vi.fn(async () => ({ ...auth, step: 'emailCode' as const, emailPattern: 'r*_@d***.com', codeLength: 6 })),
+    loginEmailCode: vi.fn(async () => ({ ...auth, step: 'ready' as const, accountId: '42', displayName: 'Ana' })),
     loginPassword: vi.fn(async () => ({ ...auth, step: 'ready' as const, accountId: '42', displayName: 'Ana' })),
     getChats: vi.fn(async () => ({ items: [], nextCursor: null })),
     getMessages: vi.fn(async () => ({ items: [], nextCursor: null })),
@@ -47,7 +51,8 @@ function fakeSession() {
     readActive: vi.fn(async () => ({ chats: [] })),
     sendText: vi.fn(async () => ({ messages: [] })),
     setActiveTyping: vi.fn(async () => undefined),
-    streamCount: 0,
+    streamCount: 0, readWebMedia: vi.fn(async (_id: number): Promise<{ bytes?: Buffer; path?: string; mime: string; size?: number }> => ({ bytes: Buffer.from([255, 216, 255, 224]), mime: 'image/jpeg' })),
+    uploads: () => (uploads ??= new WebUploadStore(join(directory, 'fake-session'))), age: () => ({ allowed: () => ageOk, state: () => ({ checked: true, allowed: ageOk, blocked: false, expiresAt: 0 }) }), denyAge: () => { ageOk = false; },
   };
   return session as unknown as TdlibSession & typeof session;
 }
@@ -61,7 +66,7 @@ async function enabledApp(opciones: { persist?: boolean; webOrigin?: string } = 
   const persist = opciones.persist === true;
   const directory = await mkdtemp(join(tmpdir(), 'wrgram-routes-'));
   directories.push(directory);
-  const session = fakeSession();
+  const session = fakeSession(directory);
   const webConfig: TelegramWebConfig = persist
     ? { ...config, dataDir: directory, webOrigin: opciones.webOrigin, persist: true, dbKey: 's'.repeat(24) }
     : { ...config, dataDir: directory, webOrigin: opciones.webOrigin };
@@ -156,6 +161,48 @@ describe('rutas web de Telegram', () => {
     await app.close();
   });
 
+  // Ronda EJ: `/v1/telegram/login/email` y `/login/email-code` son las dos rutas que faltaban para que el
+  // acceso por correo tuviera por aquí el mismo camino que ya tiene por el rpc.
+  it('las dos rutas de correo normalizan y aceptan lo que acepta el puente', async () => {
+    const { app, session } = await enabledApp();
+    const cookie = await createCookie(app);
+    const malFormado = await app.inject({
+      method: 'POST', url: '/v1/telegram/login/email',
+      headers: { cookie, 'x-wrgram-client': 'web' },
+      payload: { email: 'rocio' },
+    });
+    expect(malFormado.statusCode).toBe(400);
+    expect(malFormado.json()).toMatchObject({ message: 'Escribe una dirección de correo válida.' });
+    expect(session.loginEmail).not.toHaveBeenCalled();
+
+    const enviado = await app.inject({
+      method: 'POST', url: '/v1/telegram/login/email',
+      headers: { cookie, 'x-wrgram-client': 'web' },
+      payload: { email: ' RoCio@Dominio.COM ' },
+    });
+    expect(enviado.statusCode).toBe(200);
+    expect(enviado.json().auth).toMatchObject({ step: 'emailCode', emailPattern: 'r*_@d***.com', codeLength: 6 });
+    expect(session.loginEmail).toHaveBeenCalledWith('rocio@dominio.com');
+
+    const vacio = await app.inject({
+      method: 'POST', url: '/v1/telegram/login/email-code',
+      headers: { cookie, 'x-wrgram-client': 'web' },
+      payload: { code: '   ' },
+    });
+    expect(vacio.statusCode).toBe(400);
+    expect(vacio.json()).toMatchObject({ message: 'Escribe el código que recibiste por correo.' });
+
+    const confirmad = await app.inject({
+      method: 'POST', url: '/v1/telegram/login/email-code',
+      headers: { cookie, 'x-wrgram-client': 'web' },
+      payload: { code: ' 4KD92 ' },
+    });
+    expect(confirmad.statusCode).toBe(200);
+    expect(confirmad.json().auth.step).toBe('ready');
+    expect(session.loginEmailCode).toHaveBeenCalledWith('4KD92');
+    await app.close();
+  });
+
   it('valida mensajes y no acepta chat IDs arbitrarios', async () => {
     const { app } = await enabledApp();
     const cookie = await createCookie(app);
@@ -184,10 +231,10 @@ describe('rutas web de Telegram', () => {
     const negado = await app.inject({
       method: 'POST', url: '/v1/telegram/rpc',
       headers: { cookie, 'x-wrgram-client': 'web' },
-      payload: { id: '7', method: 'gifts.catalog', params: {} },
+      payload: { id: '7', method: 'attachment.pick', params: {} },
     });
     expect(negado.statusCode).toBe(400);
-    expect(negado.json()).toEqual({ id: '7', error: '«gifts.catalog» no está disponible en el cliente web.', name: 'metodo_no_implementado' });
+    expect(negado.json()).toEqual({ id: '7', error: '«attachment.pick» no está disponible en el cliente web.', name: 'metodo_no_implementado' });
     const servido = await app.inject({
       method: 'POST', url: '/v1/telegram/rpc',
       headers: { cookie, 'x-wrgram-client': 'web' },
@@ -229,5 +276,180 @@ describe('rutas web de Telegram', () => {
     expect(descartado.json()).toEqual({ enabled: true, active: false });
     expect(sinPersistir.session.resume).not.toHaveBeenCalled();
     await sinPersistir.app.close();
+  });
+});
+
+describe('miniaturas web con la cookie de la cuenta', () => {
+  it('no sirve imágenes sin sesión y no consulta un archivo en ese caso', async () => {
+    const { app, session } = await enabledApp();
+    const response = await app.inject({ method: 'GET', url: '/v1/telegram/media/20' });
+    expect(response.statusCode).toBe(401);
+    expect(session.readWebMedia).not.toHaveBeenCalled();
+    expect(response.headers['cache-control']).toBe('no-store');
+    await app.close();
+  });
+  it('devuelve bytes de imagen sin exponer rutas y cacheables solo en el navegador', async () => {
+    const { app, session } = await enabledApp();
+    const cookie = await createCookie(app);
+    const response = await app.inject({ method: 'GET', url: '/v1/telegram/media/20', headers: { cookie } });
+    expect(response.statusCode).toBe(200);
+    expect(response.rawPayload).toEqual(Buffer.from([255, 216, 255, 224]));
+    expect(response.headers['content-type']).toBe('image/jpeg');
+    expect(response.headers['cache-control']).toBe('private, max-age=604800, immutable');
+    expect(response.headers['cross-origin-resource-policy']).toBe('same-origin');
+    expect(response.headers['x-content-type-options']).toBe('nosniff');
+    expect(session.readWebMedia).toHaveBeenCalledWith(20);
+    await app.close();
+  });
+  it('ningún identificador fuera de rango llega al puente', async () => {
+    const { app, session } = await enabledApp();
+    const cookie = await createCookie(app);
+    const response = await app.inject({ method: 'GET', url: '/v1/telegram/media/9999999999', headers: { cookie } });
+    expect(response.statusCode).toBe(400);
+    expect(session.readWebMedia).not.toHaveBeenCalled();
+    await app.close();
+  });
+  // `NativeMediaStore.response` (`NativeMediaStore.java:154-172`) sirve el archivo desde su copia en disco y
+  // respeta la raya que pida el WebView; el visor de PDF del navegador no puede leer un archivo si no puede
+  // pedir su final, y bufferizarlo entero en el proceso sería tumbar el miniPC por cada pestaña abierta.
+  it('un documento sale como flujo con rangos y sin enseñar su ruta', async () => {
+    const { app, session, directory } = await enabledApp();
+    const body = Buffer.from('%PDF-1.4 · documento de prueba con bytes suficientes para pedir un rango del medio.');
+    const file = join(directory, 'informe.pdf');
+    await writeFile(file, body);
+    session.readWebMedia.mockResolvedValue({ path: file, mime: 'application/pdf', size: body.length });
+    const cookie = await createCookie(app);
+    const completo = await app.inject({ method: 'GET', url: '/v1/telegram/media/41', headers: { cookie } });
+    expect(completo.statusCode).toBe(200);
+    expect(completo.headers['accept-ranges']).toBe('bytes');
+    expect(completo.headers['content-length']).toBe(String(body.length));
+    expect(completo.headers['content-type']).toBe('application/pdf');
+    expect(completo.rawPayload).toEqual(body);
+    expect(JSON.stringify(completo.headers)).not.toContain(directory);
+    const parcial = await app.inject({ method: 'GET', url: '/v1/telegram/media/41', headers: { cookie, range: 'bytes=5-9' } });
+    expect(parcial.statusCode).toBe(206);
+    expect(parcial.headers['content-range']).toBe(`bytes 5-9/${body.length}`);
+    expect(parcial.headers['content-length']).toBe('5');
+    expect(parcial.rawPayload).toEqual(body.subarray(5, 10));
+    const final = await app.inject({ method: 'GET', url: '/v1/telegram/media/41', headers: { cookie, range: 'bytes=-20' } });
+    expect(final.statusCode).toBe(206);
+    expect(final.rawPayload).toEqual(body.subarray(body.length - 20));
+    const fuera = await app.inject({ method: 'GET', url: '/v1/telegram/media/41', headers: { cookie, range: `bytes=${body.length + 40}-` } });
+    expect(fuera.statusCode).toBe(416);
+    expect(fuera.headers['content-range']).toBe(`bytes */${body.length}`);
+    await app.close();
+  });
+  it('un documento sin copia descargada se niega con la frase de Android, no con una ruta', async () => {
+    const { app, session } = await enabledApp();
+    session.readWebMedia.mockRejectedValue(new TelegramGatewayError(503, 'Descarga primero el archivo.'));
+    const cookie = await createCookie(app);
+    const response = await app.inject({ method: 'GET', url: '/v1/telegram/media/41', headers: { cookie } });
+    expect(response.statusCode).toBe(503);
+    expect(response.json()).toEqual({ message: 'Descarga primero el archivo.' });
+    await app.close();
+  });
+});
+
+describe('subida de archivos desde la web', () => {
+  const jpeg = Buffer.from([255, 216, 255, 224, 0, 16, 74, 70, 73, 70, 0, 1, 1, 0, 0, 1]);
+  const headers = (cookie: string, extra: Record<string, string> = {}) => ({
+    cookie, 'x-wrgram-client': 'web', 'content-type': 'application/octet-stream', ...extra,
+  });
+
+  it('devuelve el vale y guarda las bytes sin enseñar la ruta', async () => {
+    const { app, directory } = await enabledApp();
+    const cookie = await createCookie(app);
+    const response = await app.inject({
+      method: 'POST', url: '/v1/telegram/upload', payload: jpeg,
+      headers: headers(cookie, {
+        'x-wrgram-name': encodeURIComponent('foto de playa.jpg'),
+        'x-wrgram-mime': 'application/x-msdownload',
+        'x-wrgram-width': '1600', 'x-wrgram-height': '900',
+      }),
+    });
+    expect(response.statusCode).toBe(200);
+    const body = response.json();
+    // El tipo manda sobre lo declarado: un exe renombrado no cuela la clase.
+    expect(body).toMatchObject({ name: 'foto de playa.jpg', mime: 'image/jpeg', kind: 'photo', size: jpeg.length, width: 1600, height: 900 });
+    expect(response.body).not.toContain(directory);
+    const files = await readdir(join(directory, 'fake-session', 'uploads'));
+    expect(files).toEqual([`${body.token}.jpg`]);
+    await app.close();
+  });
+
+  it('la nota de voz entra por sus dos cabeceras y sale de la clase voz', async () => {
+    const { app, directory } = await enabledApp();
+    const cookie = await createCookie(app);
+    const m4a = Buffer.concat([Buffer.from([0, 0, 0, 32]), Buffer.from('ftypM4A ', 'ascii'), Buffer.alloc(2_048, 4)]);
+    const ok = await app.inject({
+      method: 'POST', url: '/v1/telegram/upload', payload: m4a,
+      headers: headers(cookie, {
+        'x-wrgram-name': encodeURIComponent('Nota de voz.m4a'), 'x-wrgram-mime': 'audio/mp4',
+        'x-wrgram-voice': '1', 'x-wrgram-duration': '9', 'x-wrgram-waveform': 'Hgs=',
+      }),
+    });
+    expect(ok.statusCode).toBe(200);
+    expect(ok.json()).toMatchObject({ kind: 'voiceNote', mime: 'audio/mp4', duration: 9, name: 'Nota de voz.m4a' });
+    // La forma viaja hasta TDLib pero no hace falta devolvérsela al navegador: la midió él.
+    expect(ok.json()).not.toHaveProperty('waveform');
+    expect(await readdir(join(directory, 'fake-session', 'uploads'))).toEqual([`${ok.json().token}.m4a`]);
+    // Un webm del `MediaRecorder` de Chrome no es nota de voz: se rebate en la subida, no al enviar.
+    const webm = await app.inject({
+      method: 'POST', url: '/v1/telegram/upload', payload: m4a,
+      headers: headers(cookie, { 'x-wrgram-mime': 'video/webm', 'x-wrgram-voice': '1' }),
+    });
+    expect(webm.statusCode).toBe(400);
+    expect(webm.json().message).toMatch(/OGG\/Opus, MP3 o M4A/);
+    await app.close();
+  });
+
+  it('exige el cliente web y una sesión antes de escribir en el disco', async () => {
+    const { app } = await enabledApp();
+    const cookie = await createCookie(app);
+    expect((await app.inject({ method: 'POST', url: '/v1/telegram/upload', payload: jpeg, headers: { 'content-type': 'application/octet-stream' } })).statusCode).toBe(403);
+    expect((await app.inject({ method: 'POST', url: '/v1/telegram/upload', payload: jpeg, headers: headers('wrgram_tg=nope') })).statusCode).toBe(401);
+    // Un cuerpo que no son bytes se rebate: la ruta no reinterpreta un json como archivo.
+    const json = await app.inject({ method: 'POST', url: '/v1/telegram/upload', payload: JSON.stringify({ hola: 1 }), headers: headers(cookie, { 'content-type': 'application/json' }) });
+    expect(json.statusCode).toBe(400);
+    expect(json.json().message).toMatch(/bytes/);
+    await app.close();
+  });
+
+  it('un archivo vacío no reserva sitio', async () => {
+    const { app, directory } = await enabledApp();
+    const cookie = await createCookie(app);
+    const response = await app.inject({ method: 'POST', url: '/v1/telegram/upload', payload: Buffer.alloc(0), headers: headers(cookie) });
+    expect(response.statusCode).toBe(400);
+    await app.close();
+    expect(await readdir(join(directory, 'fake-session')).catch(() => [])).toEqual([]);
+  });
+
+  it('el muro de edad cierra el contenido y deja abiertos los seis de la puerta', async () => {
+    const { app, session } = await enabledApp();
+    const cookie = await createCookie(app);
+    const json = { 'content-type': 'application/json' };
+    // Las rutas de sesión no llevan verbo, así que entregan el recibo en el cuerpo (`httpPort.ts` lo mira).
+    expect((await app.inject({ method: 'GET', url: '/v1/telegram/session', headers: headers(cookie) })).json())
+      .toMatchObject({ access: { checked: true, allowed: true, blocked: false, expiresAt: 0 } });
+    session.denyAge();
+    // `NativeBridge.java:166` corta el puente entero: sin recibo no hay lista, ni historial, ni bytes de un archivo.
+    for (const url of ['/v1/telegram/chats', '/v1/telegram/chats/100/messages', '/v1/telegram/media/9', '/v1/telegram/updates']) {
+      const answer = await app.inject({ method: 'GET', url, headers: headers(cookie) });
+      expect([url, answer.statusCode]).toEqual([url, 403]);
+      expect(answer.json().message).toBe('Completa primero la comprobación regional de edad y residencia.');
+    }
+    // Entrar en Telegram también está detrás del muro: `access.declare` es de los seis y el número no.
+    const login = await app.inject({ method: 'POST', url: '/v1/telegram/login/phone', payload: JSON.stringify({ phone: '+34600111222' }), headers: headers(cookie, json) });
+    expect(login.statusCode).toBe(403);
+    const upload = await app.inject({ method: 'POST', url: '/v1/telegram/upload', payload: jpeg, headers: headers(cookie) });
+    expect(upload.statusCode).toBe(403);
+    // Con el muro abajo la sesión sigue contando el recibo y `/rpc` pasa los seis de `:120`.
+    expect((await app.inject({ method: 'GET', url: '/v1/telegram/session', headers: headers(cookie) })).json())
+      .toMatchObject({ access: { allowed: false } });
+    const countries = await app.inject({ method: 'POST', url: '/v1/telegram/rpc', payload: JSON.stringify({ id: '1', method: 'access.countries', params: {} }), headers: headers(cookie, json) });
+    expect(countries.json().result).toHaveLength(249);
+    const chats = await app.inject({ method: 'POST', url: '/v1/telegram/rpc', payload: JSON.stringify({ id: '2', method: 'chat.open', params: { id: '100' } }), headers: headers(cookie, json) });
+    expect(chats.statusCode).toBe(403);
+    await app.close();
   });
 });

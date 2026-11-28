@@ -1,15 +1,20 @@
 import { useEffect, useRef, useState, type KeyboardEvent, type RefObject } from 'react';
 import { Bot, ChevronRight, Grid2X2, List, LoaderCircle } from 'lucide-react';
 import { request, snapshot } from './bridge';
-import type { State, TextEntity } from './contract';
+import type { MiniAppLaunch, State, TextEntity } from './contract';
 import type { RichEditor } from './RichComposer';
 import { MAX_ENTITIES, MAX_LENGTH } from './richDraft';
 import { commandQuery, commandText, insertCommand, matchingCommands, type BotCommand, type BotCommandInfo } from './botCommands';
 import './bot-composer.css';
 
-export function useBotComposer({state,text,entities,editor,change}:{
+/** La frase con la que Android avisa antes de soltar la identidad del usuario a la Mini App (`NativeBridge.java:5570`). */
+export const MINI_APP_CONSENT = 'Telegram compartirá tu identificador, nombre y datos públicos con la Mini App de este bot.';
+
+export function useBotComposer({state,text,entities,editor,change,confirm,openUrl}:{
   state:State;text:string;entities:TextEntity[];editor:RefObject<RichEditor|null>;
   change(text:string,entities:TextEntity[],start:number,end?:number):void;
+  confirm(title:string,body:string,ok:string,run:()=>void):void;
+  openUrl(url:string):void;
 }) {
   const chat=state.chats.find(item=>item.id===state.active);
   const group=chat?.type==='group';
@@ -68,12 +73,25 @@ export function useBotComposer({state,text,entities,editor,change}:{
     }
   }
 
-  async function openApp(){
+  async function launchApp(){
     if(launching===scope||!info?.menu)return;
     setLaunching(scope);setLaunchError(undefined);
-    try{await request('bot.menu.open',{id:state.active});}
+    try{
+      const answer=await request<Partial<MiniAppLaunch>>('bot.menu.open',{id:state.active});
+      // Android no devuelve una dirección: lanza su `MiniAppActivity` y contesta `true` (`NativeBridge.java:1223-1225`).
+      if(answer?.action==='link'&&answer.url)openUrl(answer.url);
+    }
     catch(error){if(liveScope.current===scope)setLaunchError({scope,text:error instanceof Error?error.message:'No se pudo abrir la Mini App.'});}
     finally{setLaunching(previous=>previous===scope?'':previous);}
+  }
+
+  function openApp(){
+    if(launching===scope||!info?.menu)return;
+    // El aviso de `NativeBridge.java:5569-5570`, que en Android pinta el puente y recuerda por cuenta y bot
+    // (`botMenuConsent`, `:5567`). En la web no hay puente que lo muestre ni preferencia donde guardarlo, así que la
+    // pantalla lo repite en cada lanzamiento: más estricto que Android y sin fingir un consentimiento no leído.
+    if(state.platform==='web')confirm(`Abrir ${chat?.title??'Mini App'}`,MINI_APP_CONSENT,'Abrir Mini App',()=>void launchApp());
+    else void launchApp();
   }
 
   const error=enabled&&result?.scope===scope?result.error:undefined;
@@ -88,8 +106,8 @@ export function useBotComposer({state,text,entities,editor,change}:{
         </span><ChevronRight size={15}/>
       </button>)}
     </div>}
-    {info&&(info.commands.length>0||info.menu&&state.platform==='android')&&<div className="bot-composer-tools">
-      {info.menu&&state.platform==='android'&&<button type="button" className="bot-miniapp-button" disabled={launching===scope}
+    {info&&(info.commands.length>0||info.menu)&&<div className="bot-composer-tools">
+      {info.menu&&<button type="button" className="bot-miniapp-button" disabled={launching===scope}
         onClick={()=>void openApp()}>{launching===scope?<LoaderCircle size={16} className="spin"/>:<Grid2X2 size={16}/>}<span>{info.menu.text||'Abrir Mini App'}</span></button>}
       {info.commands.length>0&&<button type="button" aria-label="Comandos del bot" aria-expanded={expanded}
         onMouseDown={event=>event.preventDefault()} onClick={()=>{setOpened(expanded?'':scope);setDismissed(expanded?lookup:'');}}><List size={16}/><span>Comandos</span></button>}

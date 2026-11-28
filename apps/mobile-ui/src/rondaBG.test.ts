@@ -214,7 +214,7 @@ describe('ronda BG · las cuatro capas dicen lo mismo de la cola de ingreso', ()
     expect(count('Solicitudes de ingreso (${active.requests})', app)).toBe(1);
     expect(count('Solicitudes de ingreso (${chat.requests})', app)).toBe(1);
     expect(sheet).not.toContain('chat.requests');
-    expect(app).toContain('{requests&&<JoinRequestsPanel chat={requests} accountId={state.selfId} close={()=>setRequests(undefined)}/>}');
+    expect(app).toContain('{requests&&<JoinRequestsPanel chat={requests} accountId={state.selfId} ask={confirm} close={()=>setRequests(undefined)}/>}');
     expect(panel).toContain("request<JoinRequestPage>('chat.requests', marker ? { id: chat.id, cursor: marker } : { id: chat.id })");
     expect(panel).toContain("request<boolean>('chat.request.answer', { id: chat.id, userId: item.userId, approve, accountId })");
     // El panel deduplica por persona y fecha, y solo sigue un marcador que la propia página anunció.

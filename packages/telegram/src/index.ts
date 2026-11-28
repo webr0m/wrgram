@@ -4,3 +4,4 @@ export * from './messages';
 export * from './store';
 export * from './web-protocol';
 export * from './web-state';
+export * from './web-media';

@@ -37,6 +37,8 @@ const anchors: Record<number, string> = {
   // El brazo de silencio por defecto que la ronda CJ cita en la fila X06 del mapa.
   224: '"chat.defaultSilent" => SetDefaultSilent(args),',
   226: '"chat.join" =>',
+  // La DJ cita el único brazo de bot que Windows tiene, el de comandos, para decir que no tiene la familia.
+  248: '"bot.commands" => await BotCommandsAsync(args),',
   259: '"profile.sender" =>',
   276: '"groups.permissions.get" =>',
   284: '"groups.stats" =>',
@@ -75,6 +77,9 @@ const anchors: Record<number, string> = {
   // El brazo de crear el enlace y la primera línea de los tres pegados de la ronda CI, citados en su bullet.
   448: '"folders.link" => await FolderLinkAsync(args),',
   450: '"folders.links.list" => await FolderLinksListAsync(args),',
+  458: '"stars.transactions" => await StarsTransactionsAsync(args),',
+  // Las siete ramas de la cola de descargas (ronda DI), citadas como rango en el bullet de la ronda.
+  467: '"downloads.status" => await DownloadsStatusAsync(),',
   477: '"contacts.list" =>',
   483: '"contacts.open" =>',
   487: '"contacts.add" =>',
@@ -86,6 +91,8 @@ const anchors: Record<number, string> = {
   507: '"backgrounds.list" => await BackgroundsListAsync(args),',
   508: '"background.set" => await BackgroundSetAsync(args),',
   513: '_ => throw new BridgeException',
+  // Las tres agujas del almacén que la ronda DH cita para decir que Windows ya las empujaba antes que la web.
+  523: '_state.MediaReady = _media.ReadyIds();',
   // La línea que la visera de historias (ronda BZ) cita para decir que `selfId` viaja sin prefijo, que es la forma
   // con la que la pantalla reconoce al autor de la propia historia.
   603: '_state.SelfId = user.id.ToString();',
@@ -225,6 +232,8 @@ const anchors: Record<number, string> = {
   3798: 'var id = "u" + user.id;',
   3815: 'var id = "g" + chat.ID;',
   3828: 'var id = "c" + channel.ID;',
+  // Ronda DL: el espejo del host sabe que un canal es foro (`TelegramService.cs:3838`) y no abre sus temas.
+  3838: 'IsForum = (channel.flags & Channel.Flags.forum) != 0,',
   3839: 'Username = channel.MainUsername',
   3873: 'private ChatEntry RequireEntry(string id)',
   3879: 'return "@" + user.MainUsername',
@@ -270,8 +279,8 @@ const anchors: Record<number, string> = {
 /** La última línea de cada rango citado; la primera la lleva la tabla de arriba. */
 const rangeEnds = new Map<number, number>([
   [178, 181], [276, 277], [322, 323], [389, 399],
-  [416, 417], [422, 423], [426, 429], [430, 433], [450, 452],
-  [477, 479], [487, 488], [1246, 1261], [1465, 1469],
+  [416, 417], [422, 423], [426, 429], [430, 433], [450, 452], [458, 466], [467, 473],
+  [477, 479], [487, 488], [523, 525], [1246, 1261], [1465, 1469],
   [1627, 1631], [1651, 1654], [3195, 3225], [3388, 3390],
   [3665, 3669], [3898, 3900],
 ]);
@@ -286,8 +295,11 @@ const ends: Record<number, string> = {
   429: 'sigue sin brazo',
   433: '"story.close" =>',
   452: '"folders.links.delete" => await FolderLinkChangeAsync(args, delete: true),',
+  466: '"stars.ads.url" => await StarsAdsUrlAsync(args),',
+  473: '"downloads.item.remove" => await DownloadItemRemoveAsync(args),',
   479: '"share.contact" =>',
   488: '"contacts.remove" =>',
+  525: '_state.MediaFailed = _media.FailedIds();',
   1261: '}',
   3225: 'forward = forwardable',
   3390: 'MessageMediaVenue venue => venue.geo',

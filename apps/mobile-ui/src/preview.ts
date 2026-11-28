@@ -1,5 +1,5 @@
-import { EMPTY, type AddResult, type BlockedSender, type Chat, type ChatMembership, type CallLogEntry, type CallLogPage, type CommunityStats, type Contact, type ForumTopicInfo, type GlobalSearch, type GroupAdminRights, type GroupMember, type GroupPermissions, type InviteLink, type JoinRequest, type Media, type Message, type PhoneCodeInfo, type Poll, type ReactionOption, type RosterMember, type SafetyNotice, type SafetySignal, type SavedFilter, type ScopePatch, type ScopeSettings, type State, type StoryAlbum, type TextEntity } from './contract';
-import { acceptState, snapshot } from './bridge'; import { previewDeviceGallery } from './previewDeviceGallery';
+import { EMPTY, type AddResult, type BlockedSender, type Catalog, type Chat, type ChatMembership, type CallLogEntry, type CallLogPage, type CommunityStats, type Contact, type ForumTopicInfo, type GlobalSearch, type GroupAdminRights, type GroupMember, type GroupPermissions, type InviteLink, type JoinRequest, type Media, type Message, type PasswordState, type PhoneCodeInfo, type Poll, type ReactionOption, type RosterMember, type SafetyNotice, type SafetySignal, type SavedFilter, type ScopePatch, type ScopeSettings, type State, type StoryAlbum, type TextEntity } from './contract';
+import { acceptState, snapshot } from './bridge'; import { previewDeviceGallery } from './previewDeviceGallery'; import { feedRows, type FeedPost } from './channelFeedModel';
 import { normalizeSearch } from './inboxModel';
 import { CHAT_SENDER, REJECTIONS, hasBand, problem } from './messageSearch';
 import { effective, patchProblem, pendingChanges } from './scopeSettings';
@@ -8,7 +8,7 @@ import { ADD_REJECTIONS, batchProblem, fitsLong, forwardProblem, positiveId } fr
 import { MEMBERSHIP_UNSUPPORTED } from './membership';
 import { BAN_ACTIONS, ROSTER_NOTES, ROSTER_STATUS, ROSTER_UNKNOWN_NAME, banishProblem, rosterInvitedName, rosterManage, rosterMatches, rosterNote, rosterQueryProblem, rosterRemaining } from './groupRoster';
 import { BAD_RECIPIENT, MOMENTS, SELF_RECIPIENT, UNSUPPORTED, community, eligible } from './chatOwnership';
-import { DESKTOP_MEMBER_REFUSALS, desktopMemberFilterProblem, desktopMemberQueryProblem, isSupergroupOrChannel } from './desktopMembers';import { STATS_REFUSALS } from './groupStats';
+import { DESKTOP_MEMBER_REFUSALS, desktopMemberFilterProblem, desktopMemberQueryProblem, isSupergroupOrChannel } from './desktopMembers';import { STATS_REFUSALS } from './groupStats';import { ADMIN_EVENT_REFUSALS, adminEventSample } from './adminEvents';
 import { CHAT_USERNAME_REFUSALS, type ChatUsernameFixture } from './chatUsernames';
 import { GROUP_PERMISSION_KEYS, GROUP_PERMISSION_REFUSALS, allowedPermissions, applyPermissions, completePermissions, permissionsDto, type GroupPermissionsFixture } from './groupPermissions';
 import { PRIVACY_KEYS, PRIVACY_MAX_KEY, PRIVACY_MAX_VALUE, PRIVACY_REFUSALS, mergePrivacy, privacyIds, privacyProblem, projectPrivacy, shapedIds, shapedText, type PrivacyRule } from './privacySettings';
@@ -129,7 +129,7 @@ function applyChatUsername(entry:ChatUsernameFixture, username:string) {
  * en la tabla se arranca en cero, igual que un chat recién creado.
  *
  * Los chats secretos no tienen fila aquí, y no hace falta: la pantalla no abre el ajuste sobre uno en ninguna de las
- * dos capas (`App.tsx:904` y `:988`), así que las dos frases con las que Android los niega (`:1364` y `:1388`) no
+ * dos capas (`App.tsx:914` y `:988`), así que las dos frases con las que Android los niega (`:1364` y `:1388`) no
  * tienen por dónde alcanzarse. Es el mismo motivo por el que la ronda AN dejó fuera del andamio la de las encuestas.
  */
 const autoDeleteFixtures: Record<string, number> = { '12': AUTO_DELETE_DAY, '14': 7 * AUTO_DELETE_DAY, '18': 30 * AUTO_DELETE_DAY };
@@ -767,6 +767,53 @@ function desktopScheduledWrite(params: Record<string, unknown>, state: State, ki
   return true;
 }
 /**
+ * Las cuatro peticiones de la bandeja en la capa web, con el orden del api (`web-operations.ts`): la conversación
+ * abierta antes de leer, la hora cortada antes de pedir nada, y la fila buscada en la lista que acaba de volver de
+ * Telegram —la misma cadena de `withScheduledMessage` (`NativeBridge.java:227-239`) que la ronda EU copió—. Dos
+ * diferencias con el host de Windows, y las dos son suyas: aquí «cuando se conecte» sí se acepta, porque Android lo
+ * escribe (`NativeBridge.java:218`), y ninguna fila se reconstruye, así que no hay contenido que el puente no sepa
+ * volver a mandar: `editMessageSchedulingState` deja la misma fila con su hora nueva.
+ */
+function webScheduledTarget(params: Record<string, unknown>, state: State) {
+  const id = String(params.id);
+  if (!state.chats.some(chat => chat.id === id)) throw new Error(FOLDER_REFUSALS.loaded);
+  if (id !== state.active) throw new Error(SCHEDULED_REFUSALS.changed);
+  return id;
+}
+function webScheduledList(params: Record<string, unknown>, state: State) {
+  const target = webScheduledTarget(params, state);
+  return scheduledTray.filter(message => message.chatId === target).map(message => ({ ...message, reactions: [...message.reactions] }));
+}
+function webScheduledWrite(params: Record<string, unknown>, state: State, kind: 'now' | 'at' | 'drop') {
+  const target = webScheduledTarget(params, state);
+  const id = desktopScheduledId(params);
+  const online = kind === 'at' && params.online === true;
+  let epoch = 0;
+  if (kind === 'at' && !online) {
+    epoch = Number(params.at) || 0;
+    const now = Math.floor(Date.now() / 1000);
+    if (epoch === 0 || epoch < now + 5 || epoch > now + 367 * 86400) throw new Error(FORWARD_REFUSALS.range);
+  }
+  const index = scheduledTray.findIndex(message => message.chatId === target && message.id === id && Boolean(message.scheduledAt || message.scheduledOnline || message.scheduledRepeat));
+  if (index < 0) throw new Error(SCHEDULED_REFUSALS.gone);
+  if (kind !== 'drop' && scheduledTray[index].scheduledRepeat) throw new Error(SCHEDULED_REFUSALS.recurring);
+  const row = scheduledTray[index];
+  if (kind === 'at') {
+    scheduledTray.splice(index, 1, online ? { ...row, scheduledOnline: true, scheduledAt: undefined, scheduledRepeat: undefined, repeatPeriod: undefined }
+      : { ...row, scheduledAt: epoch, scheduledOnline: undefined });
+    return true;
+  }
+  scheduledTray.splice(index, 1);
+  if (kind === 'drop') return true;
+  const now = Math.floor(Date.now() / 1000);
+  const sent: Message = { ...row, id: String(Math.max(0, ...poolOf(row.chatId).map(message => Number(message.id) || 0)) + 1),
+    date: now, scheduledAt: undefined, scheduledOnline: undefined, scheduledRepeat: undefined, repeatPeriod: undefined,
+    checklist: undefined, status: 'sent', edited: false, reactions: [] };
+  scheduledSent.push(sent);
+  acceptState({ ...state, messages: [...state.messages, sent] });
+  return true;
+}
+/**
  * Las cinco negaciones del adjunto en Windows, copiadas carácter a carácter de `DesktopAttachment.cs`. Cuatro son
  * las que Android ya dice en `NativeBridge` —el selector que falta, el tope de la cuenta, la conversación cambiada y
  * el envío sin confirmar—; `notPrepared` es la única que añade este puente, porque allí un vale que no está en el
@@ -1317,11 +1364,11 @@ const CONTACT_WRITE_REFUSALS = {
   notAddable: 'Esta cuenta no se puede agregar como contacto.',
 };
 /**
- * `contacts.add` y `contacts.remove` (`:1839`, un solo método de Android para las dos claves), modeladas como lo que
+ * `contacts.add` y `contacts.remove` (`NativeBridge.java:1883`, un solo método de Android para las dos claves), modeladas como lo que
  * son: tres guardas y un cambio de marca. El orden es el del brazo de Windows, que a su vez es el de Java —la
  * conversación cargada, la forma del chat, la persona con su bot y su cuenta propia— y detrás los dos «no hace nada»
  * que la pantalla ya sabe leer: quitar a quien no está y añadir a quien ya está devuelven `false` sin tocar el
- * estado, y `App.tsx:761` no repinta la ficha con un `false`. El cuadro de confirmar no está aquí porque el andamio
+ * estado, y `App.tsx:771` no repinta la ficha con un `false`. El cuadro de confirmar no está aquí porque el andamio
  * no abre ventanas, igual que `designUnblockSender` declaró lo mismo para el desbloqueo: cancelar responde `false`,
  * así que la vista queda idéntica al camino corto.
  */
@@ -1374,6 +1421,8 @@ const LOCATION_REFUSALS = {
   protected: 'Esta ubicación solo se puede ver dentro de este chat.',
   gone: 'La ubicación ya no está disponible.',
 };
+/** `NativeBridge.java:425`: la base del mapa con la que las tres capas escriben la misma dirección. */
+const MAPS_QUERY = 'https://www.google.com/maps/search/?api=1&query=';
 /**
  * `message.location.open`, con las tres negaciones del brazo en su orden —fila, protección, coordenadas—. La de la
  * fila ausente es la misma frase que la bandeja de álbumes y de encuestas, así que se referencia en lugar de
@@ -1402,6 +1451,19 @@ function desktopOpenLocation(params: Record<string, unknown>, state: State): boo
     Number.isFinite(latitude) && Number.isFinite(longitude) && Math.abs(latitude) <= 90 && Math.abs(longitude) <= 180;
   if (!valid) throw new Error(LOCATION_REFUSALS.gone);
   return true;
+}
+/**
+ * La misma orden en la web, que no puede abrir el mapa: `NativeBridge.java:425` construye la dirección con el
+ * orden latitud,longitud y `ExternalLinks.open` la saca fuera; aquí el puente entrega esa dirección y la pantalla
+ * la pasa al embudo de enlaces. Las dos negativas son las del brazo, en el mismo orden: primero la salida cerrada.
+ */
+function webOpenLocation(params: Record<string, unknown>, state: State): { action: 'link'; url: string } {
+  const row = state.messages.find(message => message.id === String(params.id ?? ''));
+  if (!row) throw new Error(POLL_REFUSALS.gone);
+  const extra = row.extra;
+  if (extra?.kind === 'location' && extra.canOpen !== true) throw new Error(LOCATION_REFUSALS.protected);
+  if (!extra || extra.kind !== 'location' || extra.latitude === undefined || extra.longitude === undefined) throw new Error(LOCATION_REFUSALS.gone);
+  return { action: 'link', url: `${MAPS_QUERY}${extra.latitude},${extra.longitude}` };
 }
 const HISTORY_DATE_REFUSALS = {
   history: 'Este historial no admite saltos por fecha.',
@@ -1786,12 +1848,19 @@ function joinCursorProblem(marker: string): boolean {
 export async function designRequest(method: string, params: Record<string, unknown>) { if(['attachment.recents','attachment.recents.close','attachment.photos.permission','attachment.photo','composer.focus'].includes(method))return previewDeviceGallery(method,params,snapshot(),p=>desktopAttachmentPick(p,snapshot()));
   const state = snapshot();
   if (method === 'bot.commands') { const chat=state.chats.find(item=>item.id===state.active); const bots=chat?.bot?[chat]:chat?.type==='group'?state.chats.filter(item=>item.bot):[]; return {chatId:state.active,commands:bots.flatMap(bot=>['start','help','settings'].map(name=>({name,description:name==='help'?'Ayuda del bot':name==='settings'?'Configurar el bot':'Iniciar el bot',botId:bot.id,botName:bot.title,username:bot.username||'sample_bot'}))),...(chat?.bot?{menu:{text:'Abrir Mini App',kind:'main'}}:{})}; }
-  if (method === 'bot.menu.open') return true;
   // La puerta de la ronda BK, delante de todo lo demás: en `platform=desktop` el andamio no modela una clave que el
   // host de Windows no atiende, porque un dato sintético encima de una pantalla de escritorio es exactamente la
   // mentira que el aviso «ALCANCE DE ESTA BETA» lleva rondas negando. Las seis claves que ya se niegan por su nombre
   // la saltan y siguen diciendo su frase, que explica qué petición falta.
   if (state.platform === 'desktop') { const gap = desktopGapRefusal(method); if (gap) throw new Error(gap); }
+  // La ronda DP: las cinco órdenes de la familia de Mini Apps, modeladas con las seis identidades de
+  // `BuiltInApps.java:16-21` y las mismas negativas que responde el api (`web-builtapps.ts`). Detrás de la puerta de
+  // escritorio a propósito: Windows no tiene contenedor donde lanzar nada (`desktopScope.ts:103`).
+  if (method === 'apps.list') return designAppsList();
+  if (method === 'apps.profile') return designAppProfile(String(params.app ?? ''));
+  if (method === 'apps.chat') { designBuiltInApp(String(params.app ?? '')); return true; }
+  if (method === 'apps.open') return designAppOpen(String(params.app ?? ''));
+  if (method === 'bot.menu.open') return designBotMenu(state, String(params.id ?? state.active)); if (method === 'groups.events') return designAdminLog(state, String(params.id ?? state.active));
   if (method === 'appearance') { acceptState({ ...state, appearance: { ...state.appearance, ...params } }); return true; }
   // El perfil propio se lee del estado mutable de arriba, porque es el mismo que escriben las tres órdenes de
   // debajo: un andamio que responde `true` a un cambio y luego muestra el valor viejo enseña una pantalla falsa.
@@ -1882,10 +1951,14 @@ export async function designRequest(method: string, params: Record<string, unkno
   if (method === 'history.byDate') return designHistoryDate(params, state);
   if (method === 'chat.saved') return designRequest('chat.open', { id:'1' });
   if (method === 'chats.search') {
-    const scope = params.scope === 'public' ? 1 : 0;
-    const query = normalizeSearch(String(params.query || ''));
-    // Las dos filas de siempre siguen filtrando por alcance; las tres de resultados de ingreso se
-    // encuentran por título, que es como una persona llega a ellas desde la barra de búsqueda.
+    // El andamio copia las dos reglas del puente: el texto se recorta y por debajo del mínimo —3 el público,
+    // 2 el de cuenta— la pantalla ya no pregunta, y un alcance que no es ninguno de los dos se rechaza
+    // (`NativeBridge.java:3234-3238`). Las dos filas de siempre siguen filtrando por alcance; las tres de
+    // resultados de ingreso se encuentran por título, que es como una persona llega a ellas desde la barra.
+    const scope = params.scope === 'public' ? 1 : params.scope === 'account' ? 0 : -1;
+    if (scope < 0) return [];
+    const query = normalizeSearch(String(params.query ?? '').trim());
+    if (query.length < (scope === 1 ? 3 : 2)) return [];
     const pool = [...lookupChats, ...lookupFixtures];
     return pool.filter((chat, index) => (index > 1 || index === scope) && normalizeSearch(chat.title + ' ' + (chat.username ?? '')).includes(query));
   }
@@ -1929,7 +2002,7 @@ export async function designRequest(method: string, params: Record<string, unkno
   }
   if (method === 'chat.request.answer') {
     joinCommunity(params, state);
-    // `:3563`: la cuenta que contesta ya no es la que abrió la cola → `false` y la pantalla no oye un error.
+    // `NativeBridge.java:3616`: la cuenta que contesta ya no es la que abrió la cola → `false` y la pantalla no oye un error.
     if (typeof params.accountId === 'string' && params.accountId !== state.selfId) return false;
     const desktop = state.platform === 'desktop';
     const userId = typeof params.userId === 'string' ? params.userId : '';
@@ -2160,8 +2233,9 @@ export async function designRequest(method: string, params: Record<string, unkno
   if (method === 'message.edit' && state.platform === 'desktop') return desktopEdit(params, state, false);
   if (method === 'message.edit.caption' && state.platform === 'desktop') return desktopEdit(params, state, true);
   // Abrir el mapa también entra por la puerta de Windows: en Android lo resuelve la activity con el intent de
-  // `openMessageLocation`, y aquí solo hay espejo del host.
+  // `openMessageLocation`, y aquí solo hay espejo del host. En la web el brazo no abre nada: entrega la dirección.
   if (method === 'message.location.open' && state.platform === 'desktop') return desktopOpenLocation(params, state);
+  if (method === 'message.location.open' && state.platform === 'web') return webOpenLocation(params, state);
   // Las dos escrituras de reacción entran por la puerta de Windows con el orden del host. En Android las atiende
   // TDLib y el espejo no tiene con qué, así que siguen cayendo en la negativa del final.
   if (method === 'message.react' && state.platform === 'desktop') return desktopReact(params, state, false);
@@ -2188,6 +2262,9 @@ export async function designRequest(method: string, params: Record<string, unkno
   if (method === 'contacts.sync.status') return syncState;
   if (method === 'contacts.sync.set') { syncState = { ...syncState, enabled: Boolean(params.value) }; return syncState; }
   if (method === 'contacts.sync.now') { syncState = { ...syncState, last: Math.floor(Date.now()/1000), matched: 12, imported: 24, skipped: false, error: '' }; return syncState; }
+  // La pantalla de contraseña y la de correo (`SettingsPage.tsx:80`, `RecoveryEmailSettings.tsx:21`) ya llamaban a
+  // estas cinco órdenes antes de que el andamio las conociera, así que en la vista de diseño se quedaban sin datos.
+  if (method === 'password.state' || method === 'password.set' || method.startsWith('password.email.')) return designPassword(method, params, state);
   let offered: GroupAdminRights | undefined;
   if (method === 'groups.members' || method === 'groups.members.page') {
     // El espejo de `DesktopGroupMembers` con el orden de su cable (`DesktopGroupRosterFlow.GroupMembersAsync`):
@@ -2488,6 +2565,12 @@ export async function designRequest(method: string, params: Record<string, unkno
   if (method === 'scheduled.sendNow' && state.platform === 'desktop') return desktopScheduledWrite(params, state, 'now');
   if (method === 'scheduled.reschedule' && state.platform === 'desktop') return desktopScheduledWrite(params, state, 'at');
   if (method === 'scheduled.delete' && state.platform === 'desktop') return desktopScheduledWrite(params, state, 'drop');
+  // La ronda EU baja la bandeja al fotograma web: las cuatro peticiones tienen ahora brazos en el api, así que el
+  // andamio las modela por su cuenta en vez de dejarlas caer en la puerta genérica.
+  if (method === 'scheduled.list' && state.platform === 'web') return webScheduledList(params, state);
+  if (method === 'scheduled.sendNow' && state.platform === 'web') return webScheduledWrite(params, state, 'now');
+  if (method === 'scheduled.reschedule' && state.platform === 'web') return webScheduledWrite(params, state, 'at');
+  if (method === 'scheduled.delete' && state.platform === 'web') return webScheduledWrite(params, state, 'drop');
   // Elegir un archivo, enviarlo y descartarlo vuelve a Windows con sus tres brazos. En Android los resuelve
   // TDLib contra el selector del sistema y el espejo no tiene con qué elegir, así que se queda con la negativa
   // de siempre.
@@ -2537,7 +2620,11 @@ export async function designRequest(method: string, params: Record<string, unkno
   if (method === 'background.set' && !designCloudColors(params)) return designBackgroundSet(params, state);
   if (method === 'background.set' && state.platform === 'desktop') throw new Error(CLOUD_REFUSALS.noCreate);
   if (method === 'calls.list') return designCallPage(params, state);
-  if (method === 'chats.list' || method === 'error.clear') return true;
+  if (method === 'chats.list' || method === 'error.clear') return true;  if (method === 'feed.channels') return designFeed(state);
+  // Las dos del selector de expresiones (ronda DO): `catalog` lista y `send.catalog` gasta la clave que se mintó
+  // arriba, con las mismas cuatro negativas del brazo para que la pantalla las pueda ver sin cuenta.
+  if (method === 'catalog') return designCatalog(params, state);
+  if (method === 'send.catalog') return designCatalogSend(params, state);
   throw new Error('Vista sintética: esta acción requiere una cuenta real en Android. No se ha enviado nada.');
 }
 
@@ -2635,7 +2722,8 @@ function liveShareOf(state: State) {
  * Lo que `startLiveLocation` contesta desde `livePermissionResult` (`NativeBridge.java:4867`): la fila escrita con su
  * `id`, su `chatId` y el instante en que deja de renovarse, en segundos de epoch como `LiveLocationPolicy.expiresAt` (`LiveLocationPolicy.java:87-90`). El andamio
  * no simula el sensor ni el diálogo nativo de confirmación; pinta la tarjeta que queda después de aceptar, que es lo
- * que la pantalla necesita para enseñar el botón «Dejar de compartir».
+ * que la pantalla necesita para enseñar el botón «Dejar de compartir». Desde la ronda DN la coordenada puede venir
+ * en la orden —en la web la lee el navegador, no el puente—, y cuando no viene se pinta la de siempre.
  */
 function designLiveLocationStart(params: Record<string, unknown>, state: State): LiveStart {
   const period = Number(params.period);
@@ -2643,13 +2731,19 @@ function designLiveLocationStart(params: Record<string, unknown>, state: State):
   // abierta antes de que `NativeBridge.java:4831` mire el periodo, así que con las dos cosas malas a la vez la
   // pantalla tiene que oír «Ya estás compartiendo…» y no la cota de duración.
   if (liveShareOf(state)) throw new Error(LIVE_REFUSALS.already);
+  // La pantalla ofrece los cuatro botes de `LiveLocationPolicy.java:29` y el andamio se rige por esa lista, que es
+  // lo que el menú puede mandar; el puente web acepta la cota de `:61-63`, y `rondaDN.test.ts` lo dice.
   if (!LIVE_DURATIONS.some(item => item.period === period)) throw new Error(LIVE_REFUSALS.badPeriod);
   const now = Math.floor(Date.now() / 1000);
+  const latitude = Number(params.latitude), longitude = Number(params.longitude);
+  const point = Number.isFinite(latitude) && Number.isFinite(longitude)
+    && Math.abs(latitude) <= 90 && Math.abs(longitude) <= 180
+    ? { latitude, longitude } : { latitude: 40.416775, longitude: -3.70379 };
   const sent: Message = {
     id: String(Math.max(0, ...poolOf(state.active).map(message => Number(message.id) || 0)) + 1),
     chatId: state.active, sender: 'Tú', text: '', date: now,
     outgoing: true, status: 'sent', edited: false, reactions: [],
-    extra: { kind: 'location', title: 'Ubicación en vivo', address: '', latitude: 40.416775, longitude: -3.70379,
+    extra: { kind: 'location', title: 'Ubicación en vivo', address: '', latitude: point.latitude, longitude: point.longitude,
       live: true, expiresAt: now + period, canOpen: true, canStop: true },
   };
   sentLive.push(sent);
@@ -3081,7 +3175,7 @@ function designUnblockSender(params: Record<string, unknown>, state: State): boo
 /**
  * `profileBlock` (`NativeBridge.java:1303-1310`), que es la otra mitad del mismo hueco: la ficha ya publicaba `blocked`
  * desde la ronda BA y su botón seguía sin puente. Aquí están las tres guardas de Java en su orden —forma del chat,
- * cuenta propia, valor— y ninguna ventana de confirmar, porque la abre la pantalla (`App.tsx:761-764`) y no el puente.
+ * cuenta propia, valor— y ninguna ventana de confirmar, porque la abre la pantalla (`App.tsx:771-771`) y no el puente.
  */
 function designProfileBlock(params: Record<string, unknown>, state: State): boolean {
   const id = String(params.id ?? '');
@@ -3433,4 +3527,261 @@ function desktopShareImport(params: Record<string, unknown>, state: State) {
   }
   desktopOutbox.push(...staged);
   return staged.map(item => ({ token: item.token, name: item.name, size: item.size, mime: item.mime }));
+}
+
+// Las cinco órdenes de la contraseña de dos pasos (`NativeBridge.java:556-561`) juegan aquí los dos papeles: las
+// guardas del puente, que son las únicas con frase propia, y el servidor que recuerda la contraseña y el correo
+// confirmado. Lo que Telegram contesta —si la contraseña actual acierta o si el código de seis caracteres es el
+// que envió— es la red, y aquí no hay red, así que la escritura se acepta y se pinta el estado que el puente
+// proyectaría, igual que `desktopAlbumSend` declara que su cuarta negativa es un fallo de red y la deja estar.
+// Debajo de `designRequest` y no al lado de `designContactWrite` por la puerta de `desktopGap.ts:90-96`: en
+// escritorio estas cinco están declaradas pendiente y el andamio no puede modelarlas antes de que la puerta las niegue.
+const SAFETY_REFUSALS = {
+  email: 'Escribe un correo de recuperación válido.',                             // `NativeBridge.java:1340`
+  code: 'Escribe el código recibido por correo.',                                 // `NativeBridge.java:1355`
+  noPassword: 'Establece primero la contraseña de dos pasos.',                     // `NativeBridge.java:1345`
+  nothingPending: 'No hay un correo pendiente de verificar. Actualiza el estado.', // `NativeBridge.java:1356`
+  remove: 'Confirma que quieres quitar la contraseña de dos pasos.',              // `NativeBridge.java:252`
+};
+// La misma forma que `BridgePolicy.recoveryEmail` de la capa nueva, que sale del `Pattern` de Java: sin espacios ni
+// caracteres de control, un `@` y algo a cada lado.
+const EMAIL_SHAPE = /^[^ \x00-\x1f\x7f@]+@[^ \x00-\x1f\x7f@]+$/;
+const twoStep = { password: '', hint: '', email: '' };
+let twoStepPending: { email: string; pattern: string } | null = null;
+/**
+ * La máscara que `passwordDto` (`NativeBridge.java:241`) copia de `email_address_pattern`: la fabrica TDLib, no el
+ * cliente, y `RecoveryEmailSettings.java:106` solo la lee. El andamio la dibuja aquí porque es él quien hace de
+ * servidor, y la deja intacta al pintar: una pantalla que recortara el correo por su cuenta sería una segunda
+ * fuente de verdad sobre un dato que ya llega anonimizado.
+ */
+function designEmailPattern(value: string): string {
+  const [local = '', domain = ''] = value.split('@');
+  const [host = '', ...rest] = domain.split('.');
+  const stars = (text: string) => '*'.repeat(Math.max(1, text.length - 1));
+  return `${local.slice(0, 1)}${stars(local)}@${host.slice(0, 1)}${stars(host)}${rest.length ? `.${rest.join('.')}` : ''}`;
+}
+function designPasswordDto(): PasswordState {
+  return {
+    hasPassword: twoStep.password !== '', hint: twoStep.hint.slice(0, 64), hasRecoveryEmail: twoStep.email !== '',
+    hasPassport: false, pendingReset: 0,
+    ...(twoStepPending ? { recoveryEmailPattern: twoStepPending.pattern, recoveryCodeLength: 6 } : {}),
+  };
+}
+/**
+ * `password.state` es la única lectura del molde, como en el puente (`NativeBridge.java:556` llama a `passwordState`,
+ * que es `passwordDto`). Las cuatro escrituras comparten el orden de Java: la cuenta dueña, el campo con su tope, el
+ * estado leído, la condición previa y recién entonces el cambio. En «set» la condición es tener contraseña puesta; en
+ * las otras tres, tener un correo pendiente. La cuenta dueña se niega con la frase que ya presta `autoDelete.ts:35`,
+ * porque en Java es una sola constante para toda la casa (`AccountSafetyPolicy.java:11`).
+ */
+function designPassword(method: string, params: Record<string, unknown>, state: State): PasswordState {
+  const field = (value: unknown, max: number) => String(value ?? '').slice(0, max);
+  if (method === 'password.state') return designPasswordDto();
+  if (method === 'password.set') {
+    const next = field(params.next, 256), hint = field(params.hint, 64).trim();
+    if (!next && !params.confirmRemove) throw new Error(SAFETY_REFUSALS.remove);
+    twoStep.password = next;
+    twoStep.hint = hint;
+    return designPasswordDto();
+  }
+  // `NativeBridge.java:249` solo pide sesión abierta; las cuatro del correo sí comparan la cuenta dueña
+  // (`NativeBridge.java:1339`).
+  if (!autoDeleteOwned(params.accountId, state.selfId)) throw new Error(AUTO_DELETE_REFUSALS.wrongAccount);
+  if (method === 'password.email.set') {
+    const email = field(params.email, 254).trim();
+    if (!EMAIL_SHAPE.test(email)) throw new Error(SAFETY_REFUSALS.email);
+    if (!twoStep.password) throw new Error(SAFETY_REFUSALS.noPassword);
+    if (email === twoStep.email) twoStepPending = null;
+    else twoStepPending = { email, pattern: designEmailPattern(email) };
+    return designPasswordDto();
+  }
+  if (!twoStepPending) throw new Error(SAFETY_REFUSALS.nothingPending);
+  if (method === 'password.email.check') {
+    if (!field(params.code, 64).trim()) throw new Error(SAFETY_REFUSALS.code);
+    twoStep.email = twoStepPending.email;
+    twoStepPending = null;
+  } else if (method === 'password.email.cancel') twoStepPending = null;
+  return designPasswordDto();
+}
+
+/**
+ * `feed.channels` (ronda DE): las tres últimas publicaciones de cada canal de la bandeja, juntas y de más
+ * nueva a más vieja. El andamio modela la forma que proyecta el puente —cinco claves, los dos identificadores
+ * en texto y el pie recortado con los puntos de `NativeBridge.java:4328`— y sus dos reglas de junta: ordenar
+ * antes de recortar (`:4320-4321`) y tirar la publicación cuyo canal ya no está en la lista (`:4325-4326`).
+ *
+ * Lo que no modela es el recorrido: Android abre veinticinco búsquedas encadenadas (`:4334`) y aquí no hay
+ * Telegram al que preguntar, así que los canales salen de la bandeja sintética y las publicaciones de la tabla
+ * de abajo. Un canal sin publicación no produce fila, igual que en el puente.
+ */
+const DESIGN_FEED_POSTS: Record<string, FeedPost[]> = {
+  '22': [
+    { messageId: '9101', text: 'Nueva barra inferior y temas del sistema', date: serviceSeed - 3 * 3600 },
+    { messageId: '9102', text: 'Fondos nublados, tira de reacciones y miniaturas nítidas en la web', date: serviceSeed - 26 * 3600 },
+    { messageId: '9103', text: 'Feed de canales: tus últimas publicaciones, juntas en una sola lista', date: serviceSeed - 51 * 3600 },
+  ],
+};
+
+function designFeed(state: State) {
+  return feedRows(state.chats, DESIGN_FEED_POSTS);
+}
+
+/**
+ * Las filas del selector de expresiones (ronda DO). El andamio no tiene cuenta, así que no puede listar nada de
+ * Telegram: lo que reproduce es la forma que devuelve el brazo —`{items,sets}` con la clave opaca que minte el
+ * puente (`NativeCatalog.java:111`)— y las negativas que ese brazo dice por su nombre, que son las que la pantalla
+ * tiene que saber pintar. Los identificadores de pack son números largos en texto porque así viajan también en las
+ * dos capas reales.
+ */
+const CATALOG_PACKS = [
+  { id: '9001000000000101', title: 'Gatos de la casa', emoji: '🐱' },
+  { id: '9001000000000102', title: 'Flechas naranjas', emoji: '➡️' },
+];
+/** `premium` es la marca de `StickerFullTypeRegular.premiumAnimation` (`NativeCatalog.java:65`). */
+const CATALOG_STICKERS = [
+  { pack: '9001000000000101', emoji: '🐱' }, { pack: '9001000000000101', emoji: '😹' },
+  { pack: '9001000000000101', emoji: '🐟', premium: true },
+  { pack: '9001000000000102', emoji: '➡️' }, { pack: '9001000000000102', emoji: '↩️' },
+  { pack: '', emoji: '🎉', favorites: true }, { pack: '', emoji: '✨', premium: true },
+];
+const CATALOG_GIFS = ['Gato saludando', 'Flecha girando', 'Confeti'];
+const CATALOG_REFUSALS = {
+  account: 'Conecta tu cuenta para cargar el catálogo real.',
+  selector: 'Selector no disponible.',
+  premium: 'Este catálogo requiere Telegram Premium.',
+  badPack: 'Pack no válido.',
+  notInstalled: 'El pack debe estar instalado en tu cuenta.',
+  giphy: 'El catálogo de Giphy está disponible en Android, que es donde se descarga el archivo.',
+  stale: 'Selección caducada o envío no permitido en este chat.',
+};
+let catalogKeys = new Map<string, { label: string; name: string; premium: boolean; chat: string; gif: boolean }>();
+
+const catalogMedia = (kind: 'sticker' | 'video', name: string, mime: string): Media => ({
+  id: 0, ready: false, kind, mime, name, size: 0, minithumbnail: '/bots/snake.jpg',
+});
+
+/** `NativeCatalog.list:24-53` con las cinco ramas de `loadStickers:77-90` y sus tres negativas. */
+function designCatalog(params: Record<string, unknown>, state: State): Catalog {
+  if (!state.ready) throw new Error(CATALOG_REFUSALS.account);
+  const tab = String(params.tab ?? '');
+  const query = String(params.query ?? '').trim();
+  const set = String(params.setId ?? '').trim();
+  const source = String(params.source ?? '');
+  const premium = state.wallet?.premium === true;
+  if (tab === 'sticker') {
+    const installed = new Set(CATALOG_PACKS.map(pack => pack.id));
+    let rows = CATALOG_STICKERS;
+    if (query) rows = rows.filter(row => row.emoji.includes(query) || CATALOG_PACKS.some(pack => pack.id === row.pack && pack.title.toLowerCase().includes(query.toLowerCase())));
+    else if (set === 'premium') { if (!premium) throw new Error(CATALOG_REFUSALS.premium); rows = rows.filter(row => row.premium); }
+    else if (set === 'favorites') rows = rows.filter(row => row.favorites);
+    else if (!set) rows = rows.filter(row => !row.premium);
+    else {
+      if (!/^[1-9][0-9]{0,19}$/.test(set)) throw new Error(CATALOG_REFUSALS.badPack);
+      if (!installed.has(set)) throw new Error(CATALOG_REFUSALS.notInstalled);
+      rows = rows.filter(row => row.pack === set);
+    }
+    return {
+      items: rows.slice(0, 100).map(row => {
+        const label = row.emoji ? `Sticker ${row.emoji}` : 'Sticker';
+        const key = `catalog-${catalogKeys.size + 1}`;
+        catalogKeys.set(key, { label, name: row.emoji, premium: !!row.premium, chat: state.active, gif: false });
+        return { key, label, emoji: row.emoji, premium: !!row.premium, media: catalogMedia('sticker', label, 'image/webp') };
+      }),
+      sets: CATALOG_PACKS.map(pack => ({ ...pack, thumbnail: catalogMedia('sticker', pack.title, 'image/webp') })),
+    };
+  }
+  if (tab === 'gif') {
+    if (source === 'giphy') {
+      // Android sí la atiende (`NativeCatalog.java:43`); la web se niega porque el archivo se bajaría al disco del
+      // miniPC por encargo del navegador. El andamio pinta las dos ramas para que se vea la diferencia.
+      if (state.platform === 'web') throw new Error(CATALOG_REFUSALS.giphy);
+      const gifs = CATALOG_GIFS.filter(name => !query || name.toLowerCase().includes(query.toLowerCase()));
+      return { items: gifs.map(name => ({ key: mintGif(name, state), label: 'GIF', preview: '/bots/snake.jpg' })) };
+    }
+    const names = query ? CATALOG_GIFS.filter(name => name.toLowerCase().includes(query.toLowerCase())) : CATALOG_GIFS;
+    return { items: names.slice(0, 100).map(name => ({ key: mintGif(name, state), label: 'GIF', media: catalogMedia('video', name, 'video/mp4') })) };
+  }
+  throw new Error(CATALOG_REFUSALS.selector);
+}
+
+function mintGif(name: string, state: State): string {
+  const key = `catalog-${catalogKeys.size + 1}`;
+  catalogKeys.set(key, { label: 'GIF', name, premium: false, chat: state.active, gif: true });
+  return key;
+}
+
+/**
+ * `NativeCatalog.send:113-132`: la clave tiene que existir, seguir en el chat donde se listó y el chat tiene que
+ * poder escribir. Lo que el andamio no puede fingir es el archivo: la fila que echa al historial lleva la miniatura
+ * sintética, no un GIF de Telegram.
+ */
+function designCatalogSend(params: Record<string, unknown>, state: State): boolean {
+  const key = String(params.key ?? '');
+  const picked = catalogKeys.get(key);
+  if (!picked || picked.chat !== state.active || !state.canSend) throw new Error(CATALOG_REFUSALS.stale);
+  if (picked.premium && state.wallet?.premium !== true) throw new Error(CATALOG_REFUSALS.premium);
+  const now = Math.floor(Date.now() / 1000);
+  acceptState({
+    ...state,
+    messages: [...state.messages, {
+      id: String(Math.max(0, ...poolOf(state.active).map(message => Number(message.id) || 0)) + 1),
+      chatId: state.active, sender: 'Tú', text: '', date: now, outgoing: true, status: 'sent',
+      edited: false, reactions: [],
+      media: catalogMedia(picked.gif ? 'video' : 'sticker', picked.name, picked.gif ? 'video/mp4' : 'image/webp'),
+    }],
+  });
+  return true;
+}
+
+/**
+ * Las seis apps propias, copiadas de `BuiltInApps.java:16-21` —la categoría en minúscula, tal como la escribió el
+ * desarrollador— y proyectadas con la marca `builtIn` de `json():24`. El andamio no llama a Telegram: modela lo que
+ * responde el api (`web-builtapps.ts:28`) y la dirección con la que TDLib contestaría a `openWebApp`, que es la forma
+ * canónica con la que Telegram publica el botón de menú de un bot.
+ */
+const MINI_APPS = [
+  { id: 'groupbutler', username: 'GroupButlerEsp_bot', name: 'Group Butler Español', description: 'Administración de grupos.', category: 'grupos' },
+  { id: 'antiu', username: 'antiubot', name: 'AntiU', description: 'Control de grupos contra bots y usuarios automatizados.', category: 'grupos' },
+  { id: 'compressor', username: 'anycompressorbot', name: 'Any Compressor', description: 'Compresión de archivos en distintos formatos.', category: 'archivos' },
+  { id: 'shorten', username: 'WRShorten_bot', name: 'WR Shorten', description: 'Acortador de URLs.', category: 'enlaces' },
+  { id: 'downloads', username: 'mutidlprobot', name: 'MultiDL Pro', description: 'Descargas de archivos y medios con autorización del titular.', category: 'archivos' },
+  { id: 'snake', username: 'Wrsnakebot', name: 'WR Snake', description: 'Juego Snake mediante Mini App.', category: 'juegos' },
+] as const;
+
+/** `BuiltInApps.require:23`: el identificador que no está en la lista se niega con su frase, no con una propia. */
+export function designBuiltInApp(id: string) {
+  const app = MINI_APPS.find(item => item.id === id);
+  if (!app) throw new Error('Unknown built-in app');
+  return app;
+}
+/** `NativeBridge.java:512`: los cinco campos de la tarjeta y la marca de `json():24`, en su orden. */
+function designAppsList() { return MINI_APPS.map(app => ({ ...app, builtIn: true })); }
+/** `:513`: la tarjeta del bot, de la que el panel pinta solo `photo` (`BetaPanels.tsx:21`); el resto viaja por nombre. */
+function designAppProfile(id: string): { id: string; title: string; photo: Media } {
+  const app = designBuiltInApp(id);
+  return {
+    id: String(7_100_000_000_000 + MINI_APPS.indexOf(app)), title: app.name,
+    photo: { id: 0, ready: false, kind: 'image', mime: 'image/jpeg', name: app.name, size: 0, minithumbnail: `/bots/${app.id}.jpg` },
+  };
+}
+/** `:514`: la dirección que el puente metería en su `MiniAppActivity`; aquí se abre con el navegador. */
+function designAppOpen(id: string) { return { action: 'link', url: `https://t.me/${designBuiltInApp(id).username}/app` }; }
+/** `:5587` → `openBotMenu:5527`: solo el chat privado del bot abierto tiene menú que lanzar. */
+function designBotMenu(current: State, chatId: string) {
+  const chat = current.chats.find(item => item.id === chatId);
+  if (!chat || chat.type !== 'private' || !chat.bot) throw new Error('Abre el chat privado del bot para usar su Mini App.');
+  return { action: 'link', url: `https://t.me/${chat.username || 'sample_bot'}/app` };
+}
+
+/**
+ * `NativeBridge.java:2301`: el blanco es la conversación que se tiene delante, la forma manda antes de preguntar a
+ * Telegram y lo que sale son las filas ya proyectadas. El andamio no modela el `chatEventLog` crudo porque la
+ * pantalla compartida (`App.tsx:391`) espera `{id,date,title,description}`: eso es justamente lo que el brazo del
+ * gateway no hacía hasta la ronda DQ.
+ */
+function designAdminLog(current: State, chatId: string) {
+  const chat = current.chats.find(item => item.id === chatId);
+  if (!chat) throw new Error(FOLDER_REFUSALS.loaded);
+  if (!isSupergroupOrChannel(chat)) throw new Error(ADMIN_EVENT_REFUSALS.notCommunity);
+  return adminEventSample();
 }

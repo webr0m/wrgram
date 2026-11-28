@@ -183,7 +183,7 @@ describe('ronda AR · el puente, medido con la vista de diseño', () => {
   });
 
   it('la pantalla solo ofrece el mapa con punto y permiso', () => {
-    expect(count('{hasPoint&&location.canOpen&&run&&<button', card)).toBe(1);
+    expect(count('{hasPoint&&location.canOpen&&run&&openUrl&&<button', card)).toBe(1);
     expect(count('>Abrir en el mapa</button>', card)).toBe(1);
     expect(count('{!hasPoint&&<small>Coordenadas no disponibles.</small>}', card)).toBe(1);
     expect(card).toContain("const hasPoint=location.latitude!==undefined&&location.longitude!==undefined;");

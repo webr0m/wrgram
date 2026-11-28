@@ -516,7 +516,8 @@ describe('controles visibles coherentes con lo que hace el nativo',()=>{
   it('describe los permisos reales de las Mini Apps sin negar funciones ya implementadas',()=>{
     expect(panels).not.toContain('Esta beta no concede cámara, micrófono, ubicación');
     expect(panels).not.toContain('sin almacenamiento web persistente, pagos, solicitudes de teléfono');
-    expect(panels).toContain('Cámara, micrófono, ubicación y portapapeles solo se activan tras tu confirmación y el permiso de Android');
+    expect(panels).toContain('Cámara, micrófono, ubicación y portapapeles solo se activan tras tu confirmación y el permiso de {web?\'tu navegador\':\'Android\'}');
+    expect(panels).toContain('<AppDetail app={app} web={state.platform===\'web\'}');
     expect(panels).toContain('se envía al bot como un contacto en el chat de Telegram, nunca al sitio web');
     expect(panels).toContain('El almacenamiento de la Mini App es persistente y está separado por cuenta y bot');
     expect(panels).toContain('Sin pagos con factura ni exportación de descargas blob');

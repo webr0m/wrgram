@@ -225,8 +225,10 @@ describe('ronda BS · Giphy como fuente aparte, servida por nuestro borde', () =
     expect(picker).toContain("'La búsqueda llega a los servidores de WRGram y de ahí a Giphy con calificación pg-13. Ni tu IP ni tu cuenta de Telegram viajan hasta Giphy.'");
     expect(picker).toContain("{giphy?'Permitir búsqueda en Giphy':'Permitir búsqueda de GIF'}");
     expect(picker).toContain('onClick={()=>{if(giphy)setGiphyConsent(true);else setConsent(true);}}');
-    // La guarda del consentimiento entra en el predicado de la consulta, no como un `if` de pantalla.
-    expect(pickerLine(135)).toContain('tab!==\'emoji\'&&ready&&native&&canSendMedia&&!gifNeedsConsent');
+    // La guarda del consentimiento entra en el predicado de la consulta, no como un `if` de pantalla. La ronda DO
+    // quitó `native` de ese predicado: el catálogo ya no es exclusivo del puente, el gateway lo sirve con
+    // `catalog`/`send.catalog`, así que la lista se pide también desde el navegador.
+    expect(pickerLine(135)).toContain('tab!==\'emoji\'&&ready&&canSendMedia&&!gifNeedsConsent');
     // Las sugerencias de siempre son del bot de Telegram: con Giphy activado desaparecen.
     expect(picker).toContain("{tab==='gif'&&gifSource==='telegram'&&canSendMedia&&<div className=\"sticker-sets expression-packs\" aria-label=\"Colecciones de GIF\">");
     expect(count('gifSuggestions.map', picker)).toBe(1);
@@ -293,8 +295,11 @@ describe('ronda BS · Giphy como fuente aparte, servida por nuestro borde', () =
     expect(count('"catalog"', service)).toBe(0);
     expect(cited).not.toContain('catalog');
     expect(cited).not.toContain('send.catalog');
-    // El selector no promete nada sin puente: la pantalla de Giphy nace de `native`, y en escritorio esa puerta es la
-    // misma que ya estaba cerrada antes de la ronda.
-    expect(pickerLine(187)).toContain("!native?'Conecta tu cuenta en Android para ver tus GIF y stickers.'");
+    // Con la ronda DO el navegador sí tiene catálogo —`catalog` y `send.catalog` en el gateway—, así que lo que
+    // sigue siendo exclusivo de Android es Giphy, y la puerta se mide por su nombre propio: el mando de fuente solo
+    // se pinta con `giphyNative`, y la pantalla lo apaga fuera del WebView.
+    expect(pickerLine(156)).toContain('{tab===\'gif\'&&giphyNative&&<div className="expression-sections" aria-label="Fuente de GIF">');
+    expect(app).toContain('giphyNative={!web}');
+    expect(picker).not.toContain('Conecta tu cuenta en Android para ver tus GIF y stickers.');
   });
 });

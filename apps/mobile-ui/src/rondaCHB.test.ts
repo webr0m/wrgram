@@ -552,13 +552,14 @@ describe('ronda CH-B · las citas de los archivos de la ronda', () => {
       ['CloudBackgrounds.tsx', panel.length], ['AppearanceSettings.tsx', appearance.length],
       ['desktopScope.ts', scope.length], ['preview.ts', preview.length], ['Program.cs', probe.length],
     ];
-    // El despacho de Windows se mide hoy en 4312 líneas, y el alcance y el andamio subieron con A02 a 123 y
-    // 3437; las otras ocho entradas no se movieron.
+    // El despacho de Windows se mide hoy en 4312 líneas y el alcance llega a 131 con la familia de la DU. El andamio llega a 3788: a las
+    // once del registro de actividad de la DQ se sumaron las cincuenta y tres de la ronda EU —la diana de la bandeja,
+    // su lista, su escritura y sus cuatro rutas, más las tres filas programadas del fotograma—; las otras ocho entradas no se movieron.
     expect(medidas).toEqual([
       ['DesktopBackgrounds.cs', 213], ['DesktopBackgroundsFlow.cs', 110], ['TelegramService.cs', 4312],
       ['DesktopState.cs', 760], ['AccountBackgrounds.java', 215], ['cloud-backgrounds.ts', 97],
-      ['CloudBackgrounds.tsx', 144], ['AppearanceSettings.tsx', 379], ['desktopScope.ts', 123],
-      ['preview.ts', 3437], ['Program.cs', 293],
+      ['CloudBackgrounds.tsx', 144], ['AppearanceSettings.tsx', 379], ['desktopScope.ts', 135],
+      ['preview.ts', 3788], ['Program.cs', 293],
     ]);
   });
 });

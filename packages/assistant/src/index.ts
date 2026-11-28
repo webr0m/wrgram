@@ -1,5 +1,5 @@
 /** Contrato portable: sin DOM de interfaz, Telegram ni acceso a sus sesiones. */
-export const ASSISTANT_LIMITS = { prompt: 4000, history: 10, response: 12000, notes: 50 } as const;
+export const ASSISTANT_LIMITS = { prompt: 4000, history: 10, response: 12000, notes: 50, audio: 4194304 } as const;
 export type AssistantProviderId = 'groq' | 'ollama';
 
 export interface AssistantMessage {
@@ -44,7 +44,7 @@ export interface PersonalNote {
 export interface AssistantProvider {
   readonly id: AssistantProviderId;
   status(): Promise<AssistantStatus>;
-  chat(request: AssistantRequest, signal?: AbortSignal): Promise<AssistantResponse>;
+  chat(request: AssistantRequest, signal?: AbortSignal): Promise<AssistantResponse>; transcribe?(bytes: Uint8Array<ArrayBuffer>, mime: string, signal?: AbortSignal): Promise<string>; // Ronda EE: la voz se oye en el servidor, no en el aparato. Sin brazo de STT el método no existe y la ruta lo dice.
 }
 
 export function parseNoteProposal(value: unknown): NoteProposal | null {

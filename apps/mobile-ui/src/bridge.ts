@@ -7,20 +7,20 @@ let initialRequest: Promise<void> | undefined;
 const listeners = new Set<() => void>();
 let serial = 0;
 const pending = new Map<string, { resolve(value: unknown): void; reject(error: Error): void; timer: ReturnType<typeof setTimeout> }>();
-export const native = !!window.WRGramNative;
+export const native = typeof window !== 'undefined' && !!window.WRGramNative; // El módulo también se carga en Node con las pruebas del puerto, donde no hay ventana.
 let designTransport: ((method: string, params: Record<string, unknown>) => Promise<unknown>) | undefined;
 export function installDesignTransport(transport: typeof designTransport) { if (import.meta.env.DEV) designTransport = transport; }
 export function acceptState(next: State) { state = next; for (const listener of listeners) listener(); }
 export const subscribe = (listener: () => void) => { listeners.add(listener); return () => { listeners.delete(listener); }; };
 export const snapshot = () => state;
 // El nativo deja la respuesta pendiente mientras la persona está en un selector del sistema,
-// la cámara, un permiso de Android o un diálogo de confirmación: 35 s no es un plazo real.
+// la cámara, un permiso de Android o un diálogo de confirmación: 35 s no es un plazo real —y `voice.finish` sube además las bytes de la toma.
 const USER_DRIVEN = new Set([
   'attachment.pick', 'attachment.camera', 'attachment.album', 'attachment.videoNote', 'attachment.videoNote.record', 'attachment.photos.permission',
   'account.photo.pick', 'account.photo.delete', 'chat.photo.pick', 'chat.photo.delete', 'media.export', 'bot.menu.open',
   'story.create.photo', 'story.create.video',
   'contacts.import', 'contacts.add', 'contacts.sync.set', 'contacts.sync.now',
-  'share.location', 'location.live.start', 'voice.start', 'bot.button', 'security.lock',
+  'share.location', 'location.live.start', 'voice.start', 'voice.finish', 'bot.button', 'security.lock',
   'folders.link', 'folders.join', 'folders.links.edit',
   'chat.invite', 'chat.subscription.create', 'chat.transfer', 'groups.member.ban', 'groups.member.unban', 'groups.member.restrict',
   // Cambiar el nombre o la descripción de una comunidad se pregunta en un `Dialogs` nativo antes de
@@ -53,8 +53,8 @@ const USER_DRIVEN = new Set([
 ]);
 const STORAGE_SCAN = new Set(['storage.details', 'storage.optimize']); const IMPORT_COPY = new Set(['attachment.pick', 'attachment.album', 'share.import']); // Copiar gigas al almacén privado puede pasar de los 300 s del diálogo.
 // Cada fase nativa de CT puede tardar 25 s: propiedades, lectura/lectores e hidratación concurrente.
-const READ_RECEIPT = new Set(['message.readDate', 'message.viewers']);
-export const requestTimeoutMs = (method: string) => IMPORT_COPY.has(method) ? 900000 : READ_RECEIPT.has(method) ? 120000 : USER_DRIVEN.has(method) ? 300000 : STORAGE_SCAN.has(method) ? 130000 : 35000;
+const READ_RECEIPT = new Set(['message.readDate', 'message.viewers']); const CHANNEL_FEED = new Set(['feed.channels']); const BOT_API = new Set(['bot.save', 'bot.publish', 'bot.edit', 'bot.pin', 'bot.unpin']); // El feed recorre hasta 25 canales y cada búsqueda puede ser un viaje de red aparte; las de bot además hacen un viaje HTTPS al servicio de la Bot API desde el gateway, y `BotApi.java:33-36` le da 10 s de conexión y 15 de lectura con dos viajes por orden.
+export const requestTimeoutMs = (method: string) => IMPORT_COPY.has(method) ? 900000 : READ_RECEIPT.has(method) ? 120000 : USER_DRIVEN.has(method) ? 300000 : CHANNEL_FEED.has(method) ? 120000 : STORAGE_SCAN.has(method) ? 130000 : BOT_API.has(method) ? 120000 : 35000;
 export function request<T = unknown>(method: string, params: Record<string, unknown> = {}): Promise<T> {
   return sendRequest(method, params, requestTimeoutMs(method));
 }
@@ -109,7 +109,7 @@ export function refreshInitialState(): Promise<void> {
   return initialRequest;
 }
 
-if (window.WRGramNative) {
+if (typeof window !== 'undefined' && window.WRGramNative) { // El puerto web se importa también en Node (`httpPort.test.ts`), donde no hay ventana que instalar.
   window.WRGramNative.onmessage = event => {
     try {
       const data = JSON.parse(event.data);

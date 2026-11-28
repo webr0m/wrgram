@@ -145,7 +145,7 @@ describe('publicar en chats con un bot propio', () => {
     const picker = app.split('function ChatBotPicker').pop()?.split('\nfunction ')[0] || '';
     expect(picker).toContain('type="password"');
     expect(picker).toContain('maxLength={128}');
-    expect(picker).toContain('WRGram lo cifra con la clave de esta cuenta en tu teléfono, no lo vuelve a mostrar y solo lo envía a api.telegram.org');
+    expect(picker).toContain("WRGram lo cifra con la clave de esta cuenta {web?'en el servidor de WRGram':'en tu teléfono'}, no lo vuelve a mostrar y solo lo envía a api.telegram.org");
     expect(picker).toContain("run<GroupMember[]>('groups.members',{id:chat.id})");
     expect(picker).toContain('value.filter(member=>member.bot)');
     expect(picker).toContain('Requiere ser administrador');

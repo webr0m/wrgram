@@ -49,7 +49,7 @@ export const DESKTOP_AVAILABLE: readonly ScopeClaim[] = [
   { label: 'historias leídas: bandeja, perfil, abrir y cerrar', methods: ['chat.stories', 'story.open', 'message.story.open', 'story.close'] },
   { label: 'traducir y transcribir', methods: ['message.translate', 'message.transcribe', 'message.transcribe.rate'] },
   { label: 'unirse, salir y abrir enlaces de invitación y el enlace de un mensaje', methods: ['chat.join', 'chat.leave', 'telegram.link', 'link.open', 'message.link'] },
-  { label: 'cartera de Stars y sus suscripciones', methods: ['stars.options', 'stars.revenue', 'stars.transactions', 'stars.withdraw', 'stars.subscriptions', 'stars.subscription.cancel', 'stars.subscription.resume', 'stars.subscription.reuse'] },
+  { label: 'cartera de Stars y sus suscripciones', methods: ['stars.options', 'stars.revenue', 'stars.transactions', 'stars.withdraw', 'stars.subscriptions', 'stars.subscription.cancel', 'stars.subscription.resume', 'stars.subscription.reuse', 'stars.ads.url'] },
   { label: 'respuestas rápidas de Telegram Business', methods: ['business.quick.list', 'business.quick.add', 'business.quick.edit', 'business.quick.delete', 'business.quick.name', 'business.quick.send', 'business.quick.messages'] },
   { label: 'tema, tipografía y fondo', methods: ['appearance'] },
   // La ronda BY cableó las once claves de la familia. Dos matices van en la propia etiqueta, porque son lo que
@@ -100,7 +100,7 @@ export const DESKTOP_PENDING: readonly ScopeClaim[] = [
   { label: 'cambiar el número de teléfono con la sesión abierta', methods: ['account.phone.change', 'account.phone.check', 'account.phone.resend'] },
   { label: 'acceso por QR, reenvío del código y varias cuentas en el equipo', methods: ['authenticate.qr', 'auth.resend', 'accounts.add', 'accounts.switch'] },
   { label: 'notificaciones push, llamadas y WR IA', methods: ['notifications.enable', 'notifications.disable', 'call.open', 'calls.list', 'assistant.send', 'assistant.status', 'native.assistant'] },
-  { label: 'Mini Apps, bots y el resto de Telegram Business', methods: ['apps.open', 'apps.list', 'apps.chat', 'bot.father', 'bot.status', 'bot.publish', 'business.hours', 'business.greeting', 'business.away', 'business.location', 'business.links.list', 'business.bot.get', 'business.start'] },
+  { label: 'Mini Apps, bots y el resto de Telegram Business', methods: ['apps.open', 'apps.list', 'apps.chat', 'apps.profile', 'bot.menu.open', 'bot.father', 'bot.status', 'bot.publish', 'business.hours', 'business.greeting', 'business.away', 'business.location', 'business.links.list', 'business.bot.get', 'business.start'] },
   { label: 'ventajas y límites de Premium, regalos y pagos con Stars', methods: ['premium.features', 'premium.limit', 'gifts.catalog', 'gifts.send', 'gifts.received', 'payments.stars.prepare', 'payments.stars.confirm'] },
   { label: 'bloqueo local de la app, caché y proxies', methods: ['security.lock', 'security.timeout', 'security.lockNow', 'storage.status', 'storage.details', 'storage.settings', 'storage.optimize', 'proxy.list', 'proxy.add', 'proxy.enable'] },
   { label: 'listas de tareas, traducción automática del chat y etiquetas de Guardados', methods: ['checklist.add', 'checklist.send', 'chat.autotranslate', 'chat.translatable', 'saved.tags', 'saved.tag.label', 'saved.topics.pin', 'saved.search'] },
@@ -115,6 +115,18 @@ export const DESKTOP_PENDING: readonly ScopeClaim[] = [
   // sirve archivos —no pide permisos— porque `PermissionRequested` no aparece en ninguno. Sin sensor que leer no hay
   // punto que enviar, y la ronda CB lo negó por su nombre en vez de dejarlo caer en el rechazo genérico del `switch`.
   { label: 'compartir una ubicación desde el equipo, fija o en directo', methods: ['share.location', 'location.live.start'] },
+  // La ronda DE cableó el feed para el puente web (`rpc.ts`) y Android ya lo armaba en `NativeBridge.java:4306-4339`.
+  // En Windows la clave no tiene brazo: `feed` no aparece en ningún archivo del host, así que cae en el
+  // `_ => throw` genérico del despacho. No falta una librería —`messages.search` y la lista de chats sí los tiene—,
+  // falta el recorrido de 25 búsquedas y su junta, que aquí nadie ha escrito.
+  { label: 'el feed de últimas publicaciones de tus canales', methods: ['feed.channels'] },
+  // El emoji animado toca en Android (`NativeBridge.java:396-408`) y en la web (ronda DU, `rpc.ts`); el host de
+  // Windows no escribe ese nombre en ningún `case`, así que la carta se pinta pero tocarla cae en su `_ => throw`.
+  { label: 'el efecto del emoji animado al tocarlo', methods: ['message.emoji.play'] },
+  // La puerta de los complementos la escribe cada capa en su aparato: Android con `plugin.permission` sobre sus
+  // preferencias (`NativeBridge.java:880`) y el navegador en su almacén local (ronda EB, `web-plugins.ts`). En Windows
+  // el nombre no aparece en ningún `case`, así que allí el panel se queda en «Activar con permisos» para siempre.
+  { label: 'conceder los permisos de las herramientas locales', methods: ['plugin.permission'] },
 ];
 
 export const DESKTOP_AVAILABLE_TEXT = 'Disponible: ' + DESKTOP_AVAILABLE.map(claim => claim.label).join(', ') + '.';

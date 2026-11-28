@@ -2,7 +2,7 @@ import { createHttpPort, shouldInstallHttpPort } from './httpPort';
 
 function installWebPort(): boolean {
   if (!shouldInstallHttpPort({ hasNative: !!window.WRGramNative, pathname: location.pathname, search: location.search })) return false;
-  window.WRGramNative = createHttpPort();
+  window.WRGRAM_MEDIA_BASE = `${location.origin}/api/v1/telegram`; window.WRGramNative = createHttpPort();
   return true;
 }
 

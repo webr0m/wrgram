@@ -340,8 +340,13 @@ describe('ronda BD · la foto de la comunidad, cruzada con las tres capas', () =
     // Y en Android la segunda entrada aparece solo donde hay imagen que quitar, que es la guarda de `:1776`.
     expect(android).toContain(`community(chat)&&chat.photo&&<MenuItem icon={<Trash2/>} label="${drop}"`);
     for (const branch of [windows, android]) {
-      expect(branch).toContain("void run<boolean>('chat.photo.pick',{id:chat.id})");
+      expect(branch).toContain('setDialog(undefined);changeChatPhoto(chat)');
     }
+    // La orden por plataforma vive ahora en el helper: al host nativo le llega el chat y al web, además, el vale
+    // de la foto que el navegador eligió. Las dos formas siguen siendo literal, no una cadena construida.
+    const helper = app.split('\n').find(row => row.includes('function changeChatPhoto(chat:Chat)')) ?? '';
+    expect(helper).toContain("void run<boolean>('chat.photo.pick',{ id: chat.id })");
+    expect(helper).toContain("void run<boolean>('chat.photo.pick',{id:chat.id,token})");
     expect(android).toContain("void run<boolean>('chat.photo.delete',{id:chat.id})");
   });
 

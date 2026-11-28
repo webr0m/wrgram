@@ -1,4 +1,4 @@
-import { validateAssistantRequest, type AssistantStatus } from '@wrgram/assistant';
+import { ASSISTANT_LIMITS, validateAssistantRequest, type AssistantStatus } from '@wrgram/assistant';
 import { GroqProvider, ProviderError } from '@wrgram/ai-providers';
 import { BUILTIN_PLUGINS } from '@wrgram/plugin-sdk';
 
@@ -7,7 +7,7 @@ export interface Env {
   WRGRAM_AI_LIMITER: { limit(options: { key: string }): Promise<{ success: boolean }> };
   WRGRAM_GIF_LIMITER: { limit(options: { key: string }): Promise<{ success: boolean }> };
   GROQ_API_KEY?: string;
-  WRGRAM_GROQ_MODEL?: string;
+  WRGRAM_GROQ_MODEL?: string; WRGRAM_GROQ_STT_MODEL?: string; // Ronda EE: el modelo que oye el dictado, si es que alguien lo configura.
   WRGRAM_AI_ENABLED?: string;
   GIPHY_API_KEY?: string;
   TG_TUNNEL_URL?: string;
@@ -114,7 +114,7 @@ async function gifMedia(url: URL): Promise<Response> {
 const TG_ROUTES = '/api/v1/telegram/';
 // Cantidad de brazos que sirve `WEB_METHODS` en apps/api. La treceava criba (`.tools/web-rpc.mjs`) compara
 // este número con la lista real: `/api/health` no puede prometer una cifra que el servidor ya no tenga.
-const TG_METODOS = 11;
+const TG_METODOS = 354; // Uno más que en la ronda EH: `share.import` (ronda EI), que deja de ser el único nombre de la ronda CO sin brazo en el puente web.
 
 // Las rutas de cuenta no las resuelve este Worker: viven en el TDLib del miniPC, detrás del túnel. Se
 // reenvía tal cual (cuerpo y transmisión inclusives) y sólo se cambian las credenciales de máquina:
@@ -135,7 +135,10 @@ async function telegramProxy(request: Request, url: URL, env: Env): Promise<Resp
     method: request.method, headers: peticion, body: request.method === 'POST' ? request.body : undefined, redirect: 'manual',
   });
   const respuesta = new Headers(answer.headers); respuesta.delete('set-cookie'); for (const cookie of answer.headers.getSetCookie()) if (!/^CF_Authorization=/i.test(cookie.trimStart())) respuesta.append('Set-Cookie', cookie);
-  respuesta.set('Cache-Control', 'no-store');
+  // Las imágenes se piden muchas veces (lista virtualizada, volver a abrir el chat) y su id ya es la
+  // clave del contenido: sólo esa ruta se cachea, y en el navegador del visitante, no en un caché compartido.
+  const esImagen = request.method === 'GET' && url.pathname.startsWith(`${TG_ROUTES}media/`);
+  respuesta.set('Cache-Control', esImagen && answer.ok ? 'private, max-age=604800, immutable' : 'no-store');
   respuesta.set('X-Accel-Buffering', 'no');
   respuesta.set('X-Content-Type-Options', 'nosniff');
   return new Response(answer.body, { status: answer.status, headers: respuesta });
@@ -157,23 +160,23 @@ export default {
     // Giphy se consulta desde aquí: la clave y el origen de Giphy nunca aparecen en el cliente.
     if (path === '/api/v1/gifs/search') return request.method === 'GET' ? await gifSearch(request, url, env) : json({ message: 'Método no permitido.' }, 405);
     if (path.startsWith(GIF_MEDIA)) return request.method === 'GET' ? await gifMedia(url) : json({ message: 'Método no permitido.' }, 405);
-    if (!['/api/v1/assistant/status', '/api/v1/assistant/chat'].includes(path)) return json({ message: 'Ruta no disponible.' }, 404);
+    if (!['/api/v1/assistant/status', '/api/v1/assistant/chat', '/api/v1/assistant/transcribe'].includes(path)) return json({ message: 'Ruta no disponible.' }, 404); // Ronda EE: la tercera ruta es el dictado del modo duplex.
 
-    const provider = new GroqProvider({ apiKey: env.GROQ_API_KEY ?? '', model: env.WRGRAM_GROQ_MODEL ?? 'openai/gpt-oss-20b' });
+    const provider = new GroqProvider({ apiKey: env.GROQ_API_KEY ?? '', model: env.WRGRAM_GROQ_MODEL ?? 'openai/gpt-oss-20b', sttModel: env.WRGRAM_GROQ_STT_MODEL });
     const enabled = env.WRGRAM_AI_ENABLED === 'true' && Boolean(env.GROQ_API_KEY);
     if (path.endsWith('/status') && request.method === 'GET') {
       if (!enabled) return json({ state: 'not-configured', provider: 'groq', model: provider.model, pricing: 'free-tier', deployment: 'public-alpha' } satisfies AssistantStatus);
       return json({ ...await provider.status(), deployment: 'public-alpha' });
     }
-    if (!path.endsWith('/chat') || request.method !== 'POST') return json({ message: 'Método no permitido.' }, 405);
+    if (!/\/(chat|transcribe)$/.test(path) || request.method !== 'POST') return json({ message: 'Método no permitido.' }, 405); // Ronda EE: el dictado entra por POST, como la conversación.
     if (!enabled) return json({ message: 'WR IA está integrada, pero aún no habilitada en esta instalación pública. Falta configurar el acceso seguro y la clave de Groq.' }, 503);
     // Protección inicial por IP; aproximada por ubicación. No sustituye autenticación ni un presupuesto global.
     const { success } = await env.WRGRAM_AI_LIMITER.limit({ key: `wrgram:${request.headers.get('cf-connecting-ip') ?? 'unknown'}` });
     if (!success) return json({ message: 'Demasiadas solicitudes. Espera un minuto antes de reintentar.' }, 429);
-    const origin = request.headers.get('origin');
+    const origin = request.headers.get('origin'); const audio = path.endsWith('/transcribe'); // Ronda EE: el brazo del dictado se toma aquí, antes de mirar el cuerpo.
     if (origin && origin !== url.origin) return json({ message: 'Origen no permitido.' }, 403);
-    if (!request.headers.get('content-type')?.toLowerCase().startsWith('application/json')) return json({ message: 'Se requiere application/json.' }, 415);
-    try {
+    const tipo = (request.headers.get('content-type') ?? '').toLowerCase(); if (audio ? !tipo.startsWith('audio/') : !tipo.startsWith('application/json')) return json({ message: audio ? 'El dictado llega como audio del micrófono, no como JSON.' : 'Se requiere application/json.' }, 415);
+    try { if (audio) return await oir(request, provider); // Ronda EE: el dictado no pasa por `readBody`, que es JSON y de ciento noventa y seis kilobytes.
       const data = await readBody(request);
       if (!validateAssistantRequest(data)) return json({ message: 'Revisa el consentimiento y la instrucción propia.' }, 400);
       if (data.provider !== 'groq') return json({ message: 'Esta instalación usa Groq. Actualiza el estado y acepta el aviso del proveedor.' }, 409);
@@ -184,3 +187,42 @@ export default {
     }
   },
 };
+
+/**
+ * Ronda EE: el dictado del modo duplex, servido desde el borde. El cuerpo entra crudo —el navegador ya tiene las
+ * bytes del `MediaRecorder`— y sale texto, nunca audio: aquí no hay modelo que hable, la voz la pone quien escucha.
+ * Si el proveedor no tiene brazo de reconocimiento se responde la negativa antes de leer una sola byte, para no
+ * cobrarle a nadie una subida que de todos modos no se va a usar.
+ */
+async function oir(request: Request, provider: GroqProvider): Promise<Response> {
+  if (!provider.transcribe) return json({ message: 'Este proveedor de IA no transcribe audio en WRGram, así que el modo duplex no puede oír.' }, 503);
+  try {
+    const mime = (request.headers.get('content-type') ?? '').split(';')[0].trim().toLowerCase();
+    return json({ text: await provider.transcribe(await oirBytes(request), mime, request.signal), provider: 'groq' });
+  } catch (error) {
+    if (error instanceof ProviderError) return json({ message: error.message }, error.statusCode);
+    return json({ message: 'No se pudo completar la solicitud de IA.' }, 503);
+  }
+}
+
+/** Cuatro megas contados mientras llegan: pasado el techo se cancela el lector, igual que hace `readBody` con los ciento noventa y seis suyos. */
+async function oirBytes(request: Request): Promise<Uint8Array<ArrayBuffer>> {
+  const max = ASSISTANT_LIMITS.audio;
+  if (Number(request.headers.get('content-length') ?? 0) > max) throw new ProviderError('El dictado supera los cuatro megabytes del viaje web.', 413);
+  const reader = request.body?.getReader();
+  if (!reader) throw new ProviderError('No llegó ningún audio que oír.', 400);
+  const trozos: Uint8Array[] = [];
+  let size = 0;
+  while (true) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    size += value.byteLength;
+    if (size > max) { await reader.cancel(); throw new ProviderError('El dictado supera los cuatro megabytes del viaje web.', 413); }
+    trozos.push(value);
+  }
+  if (!size) throw new ProviderError('No llegó ningún audio que oír.', 400);
+  const bytes = new Uint8Array(size);
+  let cursor = 0;
+  for (const trozo of trozos) { bytes.set(trozo, cursor); cursor += trozo.byteLength; }
+  return bytes;
+}

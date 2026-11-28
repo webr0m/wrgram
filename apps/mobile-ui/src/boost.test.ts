@@ -144,7 +144,7 @@ describe('impulsos en la interfaz', () => {
 
   it('ancla el panel al chat desde el menú y desde la ficha de perfil', () => {
     expect(app).toContain("import { BoostsPanel } from './BoostsPanel';");
-    expect(app).toContain('function openBoosts(chat:Chat){setDialog({title:`Impulsos · ${chat.title}`,body:<BoostsPanel chat={chat} chats={state.chats}/>});}');
+    expect(app).toContain('function openBoosts(chat:Chat){setDialog({title:`Impulsos · ${chat.title}`,body:<BoostsPanel chat={chat} chats={state.chats} openUrl={openUrl}/>});}');
     expect(app).toContain('{(active.supergroup===true||active.type==="channel")&&<MenuItem icon={<Rocket/>} label="Impulsos del chat" onClick={()=>openBoosts(active)}/>}');
     expect(app).toMatch(/case 'boost':\s+if\(result\.chatId\)\{[^}]*openBoosts\(boostTarget\(result\.chatId,result\.title\|\|'',result\.channel===true\)\)/);
     // Desde la ronda AB el enlace viaja con el resultado: si Windows devuelve una invitación, la
@@ -161,8 +161,10 @@ describe('impulsos en la interfaz', () => {
   });
 
   it('muestra el ingreso del canal con el mismo chatId que usan los métodos de Stars', () => {
-    expect(panel).toContain('<StarsRevenue chatId={chat.id}/>');
-    expect(ui('StarsPanels.tsx')).toContain('export function StarsRevenue({chatId}:{chatId?:string}){');
+    // Desde la DW el panel también recibe `openUrl`: sin él, el enlace de Fragment y el de la cuenta de anuncios
+    // se leían en la pestaña de ingresos del canal y no se abrían.
+    expect(panel).toContain('<StarsRevenue chatId={chat.id} openUrl={openUrl}/>');
+    expect(ui('StarsPanels.tsx')).toContain('export function StarsRevenue({chatId,openUrl}:{chatId?:string;openUrl?(url:string):void}){');
     expect(ui('StarsPanels.tsx')).toContain('const owner=chatId?{id:chatId}:{};');
     expect(panel).toContain("chat.type === 'channel'");
   });

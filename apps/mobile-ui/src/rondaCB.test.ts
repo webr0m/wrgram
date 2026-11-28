@@ -586,6 +586,9 @@ describe('ronda CB · las citas de los archivos de la ronda', () => {
     // sueltas: están medidas en la tabla de arriba como citas con nombre.
     'LiveLocationPolicy.java:100': 'public static String label(int period)',
     'LiveLocationPolicy.java:111': '}',
+    // La DN dejó escrito en el andamio que el menú sigue `DURATIONS` mientras el cable sigue la cota.
+    'LiveLocationPolicy.java:61': 'public static boolean validPeriod(',
+    'LiveLocationPolicy.java:63': '}',
     'TdApi.java:35709': 'between 60 and 86400',
     'TdApi.java:46978': '1-360; 0 if unknown',
     'TdApi.java:46982': 'in meters (0-100000)',

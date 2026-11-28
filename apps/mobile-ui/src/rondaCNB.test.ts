@@ -20,7 +20,7 @@ import { readFileSync } from 'node:fs';
  * de opciones corta antes (`TelegramService.cs:2505`), luego caducidad del vale (`TelegramService.cs:2516`) con su
  * tipo de archivo (la línea siguiente), luego el todo o nada y solo después el texto de cada opción y las repetidas. Ese orden es el del brazo de Android, medido hoy: la validación del vale —cuenta, chat y tipo de archivo— en `NativeBridge.java:4783`, el todo o nada en `NativeBridge.java:4784` y el montaje con la foto en `NativeBridge.java:4786`.
  * El todo o nada no es un capricho de esta capa: Telegram no admite una encuesta con fotos en tres opciones y la
- * cuarta vacía, y la frase es la misma carácter a carácter en Java, C# y el espejo (`preview.ts:1111`). Las dos
+ * cuarta vacía, y la frase es la misma carácter a carácter en Java, C# y el espejo (`preview.ts:1158`). Las dos
  * subidas —`upload.saveFilePart` dentro de `UploadFileAsync` y ese mismo archivo vuelta a `messages.uploadMedia`— van
  * dentro del `try` y detrás de la última negativa, para no pagar una subida por una encuesta ya rechazada: el mismo
  * orden que el álbum de la ronda AL.
@@ -32,9 +32,9 @@ import { readFileSync } from 'node:fs';
  * con el nombre de la opción (`TelegramService.cs:2985`), la misma palabra que pone Android en
  * `NativeSnapshot.java:435`.
  *
- * En la pantalla el botón ya no se apaga en escritorio (`App.tsx:1178`): lo que queda fuera es el chat sin abrir y
+ * En la pantalla el botón ya no se apaga en escritorio (`App.tsx:1190`): lo que queda fuera es el chat sin abrir y
  * el que no es comunidad. El andamio copia la decisión entera —las tres negativas nuevas, su orden, y la fila espejo
- * que deja el medio sin escribir cuando no hay vale (`preview.ts:1145`)—, y el nombre con el que se pinta la foto
+ * que deja el medio sin escribir cuando no hay vale (`preview.ts:1192`)—, y el nombre con el que se pinta la foto
  * está escrito una sola vez en cada capa. Lo que manda la pantalla es un array paralelo con huecos vacíos\n * (`BatchPanels.tsx:94`), que es lo que las dos capas leen por posición. Lo que sigue sin medio es la encuesta que monta el\n * teclado de un bot: ese
  * brazo no recibe adjuntos y esta compuerta lo comprueba para que no se cueza como si estuviera hecho.
  *
@@ -347,9 +347,9 @@ describe('ronda CN-B · las citas de los archivos de la ronda', () => {
     'NativeBridge.java:4784': 'if(!images.isEmpty()&&images.size()!=values.length())',
     'NativeBridge.java:4786': 'images.isEmpty()?null:new TdApi.InputPollMediaPhoto',
     'BatchPanels.tsx:94': "media:pictures.map(item=>item||'')",
-    'preview.ts:1111': 'if (files.length > 0 && files.length !== options.length)',
-    'preview.ts:1145': 'media: files.length === 0 ? undefined',
-    'App.tsx:1178': 'images={active!==undefined&&community(active)}',
+    'preview.ts:1158': 'if (files.length > 0 && files.length !== options.length)',
+    'preview.ts:1192': 'media: files.length === 0 ? undefined',
+    'App.tsx:1190': 'images={active!==undefined&&community(active)}',
   };
 
   /** Las citas que solo son únicas dentro de su bloque, con el bloque medido por contenido. */
@@ -431,9 +431,9 @@ describe('ronda CN-B · las citas de los archivos de la ronda', () => {
     expect(registry).toHaveLength(281);
     expect(java).toHaveLength(5602);
     expect(snapshot).toHaveLength(554);
-    expect(preview).toHaveLength(3437);
+    expect(preview).toHaveLength(3788);
     expect(batch).toHaveLength(351);
-    expect(app).toHaveLength(1594);
-    expect(contract).toHaveLength(251);
+    expect(app).toHaveLength(1606);
+    expect(contract).toHaveLength(257);
   });
 });
