@@ -48,3 +48,6 @@ apps/desktop/**/obj/
 # Salidas locales de las pruebas de Vitest
 .vitest/
 apps/mobile-ui/.tools/
+
+# Salida de `tsc --incremental`: no es fuente.
+*.tsbuildinfo
