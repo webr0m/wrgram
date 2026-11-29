@@ -31,10 +31,10 @@ function isMedia(value: unknown): value is WebMedia {
     && typeof node.kind === 'string' && MEDIA_KINDS.has(node.kind);
 }
 /**
- * Techo de nodos que el borde recorre por valor. No lo fija una respuesta concreta —una página de 200 chats con su
- * foto, su borrador y su retrato ronda los tres millar— sino el tamaño por encima del cual recorrer deja de ser
- * barato comparado con serializar lo que se va a responder. Lo que se queda fuera no se registra, y el coste de
- * quedarse fuera es un 404: por eso el techo va por encima de lo que la interfaz es capaz de pintar de una vez.
+ * Techo de nodos que el borde recorre por valor, medido sobre la proyección de verdad (`rondaVIII.test.ts`): el
+ * fotograma cuesta tres nodos por fila de chat, cuatro por mensaje y nueve de base, así que incluso forzando la
+ * lista al doble de su tope —mil chats y la ventana de 300 llena— son 4.282, la quinta parte del techo. Lo que hoy
+ * deja ids fuera no es este corte: es la ventana de los 4.000 de `allowed`, que desde la VII desaloja por uso.
  */
 const TREE_NODES = 20_000;
 

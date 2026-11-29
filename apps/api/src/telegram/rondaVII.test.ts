@@ -116,7 +116,7 @@ describe('ronda VII · la documentación, medida contra el archivo que describe'
     expect(torre).toContain('el criterio del desalojo y la puerta del flujo vivo (ronda VII)');
     expect(torre).toContain('Antes de VII, el bloque más reciente sube al gateway el registro de archivos en el borde de la respuesta (ronda VI).');
     expect(torre).toContain('Antes de VI, el bloque más reciente sube al gateway la proyección con la que Android serializa los impulsos (ronda V).');
-    expect(plan).toContain('## Ampliación hasta la ronda VII');
+    expect(plan).toContain('## Ampliación hasta la ronda VIII');
     expect(plan).toContain('VII tampoco sube ningún método: cierra las dos deudas que la VI dejó medidas.');
     expect(valid).toContain('### Ronda VII web · la ventana desaloja por uso y el flujo vivo tiene su puerta · 29 de noviembre de 2026');
   });

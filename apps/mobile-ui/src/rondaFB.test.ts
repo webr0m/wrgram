@@ -258,7 +258,7 @@ describe('ronda FB · lo que quedó escrito', () => {
     expect(validacion.indexOf('### Despliegue de la ronda FB')).toBeLessThan(validacion.indexOf('### Despliegue de la ronda FA'));
     expect(capas).toContain('la tarjeta del eslabón (ronda FB)');
     expect(capas).toContain('Antes de FB, el bloque más reciente sube al gateway la chapa de procedencia');
-    expect(plan).toContain('## Ampliación hasta la ronda VII');
+    expect(plan).toContain('## Ampliación hasta la ronda VIII');
     expect(plan).toContain('EZ, FA, FB, FC, FD, FE, FF, GG, HH, II, III, IV, V, VI) añadieron bloques enteros');
   });
 

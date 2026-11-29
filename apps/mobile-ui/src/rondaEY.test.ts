@@ -267,7 +267,7 @@ describe('ronda EY · las fichas', () => {
     expect(validacion.indexOf('### Ronda EY web')).toBeLessThan(validacion.indexOf('### Despliegue de la ronda EX'));
     expect(capas).toContain('la línea con la que Android nombra los contenidos sin pie de foto (ronda EY)');
     expect(capas).toContain('Antes de EY, la ronda EX baja a la fila del chat');
-    expect(plan).toContain('## Ampliación hasta la ronda VII');
+    expect(plan).toContain('## Ampliación hasta la ronda VIII');
     expect(plan).toContain('EW, EX, EY, EZ, FA, FB, FC, FD, FE, FF, GG, HH, II, III, IV, V, VI) añadieron bloques enteros');
     expect(plan).toContain('EY baja a la fila del chat la línea con la que Android nombra los contenidos que no tienen pie de foto.');
   });

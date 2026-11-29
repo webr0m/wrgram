@@ -78,7 +78,7 @@ carpetas, foros, historias, negocio, pagos/Stars/regalos y funciones nativas
 que necesitan alternativa web. No se han ocultado devolviendo éxito.
 Tampoco se ha desplegado este bloque ni hecho un nuevo commit.
 
-## Ampliación hasta la ronda VII
+## Ampliación hasta la ronda VIII
 
 El corte 1 publicaba 64 RPC. `node scripts/check-web-parity.mjs` mide hoy
 **354 RPC**, veintiséis funciones del navegador, dos rutas de sesión y cinco `null`
@@ -219,6 +219,22 @@ por identificador, cada id nacía con su destino escrito—. El arreglo va al ú
 `send` del SSE (`routes.ts:413`) registra el payload, salvo el `type:'state'`, que caminó su árbol al construirse en
 `stateSnapshot` (`tdlib.ts:652`) y volver a recorrerlo pondría siempre los ids del fotograma al final de la cola, que
 es justo lo que hay que evitar cuando la ventana se llena.
+
+VIII tampoco sube ningún método, y esta vez no sube ni una línea de recorrido: mide la deuda que la VII dejó escrita y
+la encuentra inalcanzable. El techo de `TREE_NODES` (`web-images.ts:39`) corta el DFS del borde a 20.000 nodos y avisa
+poco —lo que no cabe simplemente no se registra y vale un 404—, así que lo que había que saber era cuántos nodos camina de
+verdad el fotograma más grande. Medido con las proyecciones de verdad (`mapTdChat`/`mapTdMessage` dentro de
+`WebChatStore`, `project()` y su espejo sin techo en `rondaVIII.test.ts`): tres nodos por fila de chat, cuatro por
+mensaje, nueve de estado base. Mil chats con la ventana de trescientos mensajes llena —el doble de lo que una lista
+carga— caminan **4.282** nodos con **1.187** multimedia, la quinta parte del techo, y el borde los registra todos.
+Habrían hecho falta **6.263** filas, doce veces el `MAX = 500` de `tdlib.ts:1783`, para que el corte decidiera algo. La
+frase que la VI dejó en el comentario («una página de 200 chats … ronda los tres millar») no era cierta ni por asomo:
+doscientas filas son seiscientos nodos. El comentario dice ahora la medida. Lo que sí desborda es la otra puerta, los
+**4.000** de `allowed` que VII heredó del puente: a mil chats el fotograma trae 4.338 identificadores y caen 338, todos
+de la ventana de mensajes y ninguno de la lista, porque el recorrido camina las claves al revés de su orden y los arrays
+de atrás adelante —la cola de lo último que se ve abre la lista de desalojo—. No se invierte: con el desalojo por uso de
+VII ese desempate solo condena ids que nadie pidió, y la prueba lo comprueba (cuarenta vueltas al mismo fotograma no
+mueven la cabecera; un `read` de ese id, sí). A quinientas filas, el tope real, el fotograma cabe entero: 2.338 de 4.000.
 
 ES sube a la fila del chat la identidad con la que Telegram deja escribir y baja al fotograma la lectura de un tema que otro dispositivo ya leyó. Android saca el chip del `messageSenderId` que guarda su fila (`NativeSnapshot.java:119`) y lo pinta en una barra que la pestaña publicada ya tiene escrita (`App.tsx:1281`); `mapTdChat` no proyectaba ninguna de las tres claves, así que en un foro anónimo el chip no aparecía nunca aunque el mismo `chat.message_sender_id` sí se lee para abrir el panel de identidades (`web-operations.ts:2278`). El nombre no viaja en el aviso —Android lo resuelve contra su cache de usuarios y pide el perfil si falta (`TdSession.java:1310-1316`)—, así que lo resuelve la sesión web por su cuenta (`tdlib.ts:318`, `:1629`) con las tres respuestas del puente, y el brazo del aviso (`:1304`) re-taíza la fila cuando el perfil llega: fusionar un campo no basta aquí porque la web reconstruye cada fila desde el `chat` de TDLib en cada fotograma. `updateForumTopic` (`:1267`) hace en `WebChatStore.topicRead` (`web-store.ts:174-189`) lo que `TdSession.java:406-410` en su historial del tema: subir la frontera, callar el contador al alcanzar el último mensaje y quitar el divisor solo cuando se cruzó. Se quedan sin oír, con motivo, los brazos que en la web no tienen fila donde vivir: `is_pinned` del tema (la fila del tema no proyecta fijado), el temporal de `:393-396` (`chat.autoDelete` vuelve a `getChat` en cada apertura, `web-operations.ts:1350-1351`), el fondo de `:318` (la piel de la pestaña es CSS del navegador) y las cifras de cola de `:314-316` (un disco del aparato; lo que la pantalla pidió ya llega por `updateFileDownloads`).
 

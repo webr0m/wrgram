@@ -148,7 +148,7 @@ describe('ronda EV · las fichas', () => {
     expect(validacion.indexOf('### Despliegue de la ronda EV')).toBeLessThan(validacion.indexOf('### Despliegue de la ronda EU'));
     expect(capas).toContain('la marca de agenda que la pestaña ya sabía leer (ronda EV)');
     expect(capas).toContain('Antes de EV, la ronda EU baja a la bandeja de programados');
-    expect(plan).toContain('## Ampliación hasta la ronda VII');
+    expect(plan).toContain('## Ampliación hasta la ronda VIII');
     expect(plan).toContain('ET, EU, EV, EW, EX, EY, EZ, FA, FB, FC, FD, FE, FF, GG, HH, II, III, IV, V, VI) añadieron bloques enteros');
   });
 

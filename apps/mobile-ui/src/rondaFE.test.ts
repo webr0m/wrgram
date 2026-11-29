@@ -437,7 +437,7 @@ describe('ronda FE · lo que quedó escrito', () => {
     // FF subió delante de FE en la misma ficha de capas: la frase de FE gana su prefijo, no se borra.
     expect(capas).toContain('Antes de FF, el bloque más reciente sube al gateway las dos fichas que cerraban el fotograma (ronda FE):');
     expect(capas).toContain('Antes de FE, el bloque más reciente sube al gateway la ficha de la multimedia de pago (ronda FD):');
-    expect(plan).toContain('## Ampliación hasta la ronda VII');
+    expect(plan).toContain('## Ampliación hasta la ronda VIII');
     expect(plan).toContain('EZ, FA, FB, FC, FD, FE, FF, GG, HH, II, III, IV, V, VI) añadieron bloques enteros');
     expect(plan).toContain('FE baja al gateway las dos fichas que quedaban en el fotograma, `gift` e `invoice`.');
   });

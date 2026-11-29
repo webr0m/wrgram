@@ -252,7 +252,7 @@ describe('ronda II · lo que quedó escrito', () => {
     expect(validacion.indexOf('### Despliegue de la ronda II')).toBeLessThan(validacion.indexOf('### Despliegue de la ronda HH'));
     expect(capas).toContain('la criba barre el árbol (ronda II)');
     expect(capas).toContain('Antes de II, el bloque más reciente');
-    expect(plan).toContain('## Ampliación hasta la ronda VII');
+    expect(plan).toContain('## Ampliación hasta la ronda VIII');
     expect(plan).toContain('EZ, FA, FB, FC, FD, FE, FF, GG, HH, II, III, IV, V, VI) añadieron bloques enteros');
   });
 

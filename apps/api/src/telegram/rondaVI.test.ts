@@ -195,7 +195,7 @@ describe('ronda VI · la documentación, medida contra el archivo que describe',
   it('la torre cede el turno a la ronda que acaba de subir', () => {
     expect(torre).toContain('Antes de VII, el bloque más reciente sube al gateway el registro de archivos en el borde de la respuesta (ronda VI).');
     expect(torre).toContain('Antes de VI, el bloque más reciente sube al gateway la proyección con la que Android serializa los impulsos (ronda V).');
-    expect(plan).toContain('## Ampliación hasta la ronda VII');
+    expect(plan).toContain('## Ampliación hasta la ronda VIII');
     expect(valid).toContain('### Ronda VI web · la lista blanca se llena en la puerta, no en la proyección · 28 de noviembre de 2026');
   });
 

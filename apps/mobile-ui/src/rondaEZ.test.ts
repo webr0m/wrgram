@@ -235,7 +235,7 @@ describe('ronda EZ · lo que quedó escrito', () => {
     expect(validacion.indexOf('### Despliegue de la ronda EZ')).toBeLessThan(validacion.indexOf('### Despliegue de la ronda EY'));
     expect(capas).toContain('el hilo de comentarios de un post de canal (ronda EZ)');
     expect(capas).toContain('Antes de EZ, el bloque más reciente baja a la fila del chat');
-    expect(plan).toContain('## Ampliación hasta la ronda VII');
+    expect(plan).toContain('## Ampliación hasta la ronda VIII');
     expect(plan).toContain('EW, EX, EY, EZ, FA, FB, FC, FD, FE, FF, GG, HH, II, III, IV, V, VI) añadieron bloques enteros');
   });
 
