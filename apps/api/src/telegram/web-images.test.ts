@@ -189,6 +189,15 @@ describe('ronda DF · los documentos que la sesión publicó', () => {
     expect(await store.localBytes(30, bytes.length + 40, 8)).toEqual(Buffer.alloc(0));
     expect(await store.localSize(30)).toBe(bytes.length);
   });
+
+  it('un documento anunciado sigue sirviendo después de salir de allowed', async () => {
+    const { store } = await docsFixture();
+    expect(await store.prepare(30)).toBe(true);
+    expect(store.advertiseReadyIds(store.readyIds())).toEqual([30]);
+    for (let id = 1000; id < 5000; id += 1) store.remember({ id, ready: false, mime: 'image/jpeg', kind: 'image', name: 'Foto', size: 8 });
+    expect(store.docInfo(30)).toEqual({ mime: 'application/pdf', name: 'informe.pdf', limit: WEB_DOC_LIMIT });
+    expect((await store.stream(30)).mime).toBe('application/pdf');
+  });
 });
 
 describe('ronda DG · vídeo, audio y sticker animado salen por la tubería de archivos', () => {
@@ -472,5 +481,96 @@ describe('ronda DH · las tres listas del almacén y el reintento del puente', (
       for (let ciclo = 0; ciclo < 3; ciclo += 1) await vi.advanceTimersByTimeAsync(8_000);
       expect(store.failedIds()).toEqual([300]);
     } finally { vi.useRealTimers(); }
+  });
+});
+
+describe('mediaReady · leases de publicación', () => {
+  const media = (id: number): WebMedia => ({ id, ready: true, mime: 'image/jpeg', kind: 'image', name: `Foto ${id}`, size: 8 });
+  const internals = (store: WebImageStore) => store as unknown as {
+    allowed: Set<number>;
+    publishedReady: Map<number, { doc?: { mime: string; name: string; limit: number }; expiresAt: number }>;
+  };
+  const llena = (store: WebImageStore, desde: number) => store.rememberTree({ chats: Array.from({ length: 4000 }, (_, i) => media(desde + i)) });
+
+  it('un id anunciado sobrevive a su expulsión de allowed y se sirve', async () => {
+    const { store, bytes } = await fixture();
+    store.rememberTree({ chats: Array.from({ length: 4000 }, (_, i) => media(i + 1)) });
+    const anunciados = store.advertiseReadyIds(store.readyIds());
+    const objetivo = anunciados[0];
+    llena(store, 4001);
+    expect(internals(store).allowed.has(objetivo)).toBe(false);
+    expect(await store.read(objetivo)).toEqual({ bytes, mime: 'image/jpeg' });
+  });
+
+  it('no convierte en lease un id arbitrario ni uno que no estaba listo', async () => {
+    const { store, invoke } = await fixture();
+    store.remember(media(20));
+    store.remember({ ...media(30), ready: false });
+    expect(store.advertiseReadyIds([20, 30, 999, '21', 0])).toEqual([20]);
+    await expect(store.read(999)).rejects.toMatchObject({ statusCode: 404 });
+    expect(invoke).not.toHaveBeenCalled();
+  });
+
+  it('una miniatura anunciada y repetida como variante conserva su lease', async () => {
+    const { store, bytes } = await fixture();
+    const miniatura = media(10);
+    store.rememberTree({ media: { ...media(20), thumbnail: miniatura, variants: [{ id: 10, width: 90, height: 60, size: 8 }] } });
+    expect(store.advertiseReadyIds(store.readyIds())).toEqual(expect.arrayContaining([10, 20]));
+    llena(store, 1000);
+    expect(internals(store).allowed.has(10)).toBe(false);
+    expect(await store.read(10)).toEqual({ bytes, mime: 'image/jpeg' });
+  });
+
+  it('current no caduca y sigue autorizando aunque deje de estar en allowed', async () => {
+    const { store, bytes } = await fixture();
+    store.remember(media(20));
+    store.advertiseReadyIds(store.readyIds());
+    llena(store, 1000);
+    vi.useFakeTimers();
+    try {
+      vi.setSystemTime(Date.now() + 60 * 60_000);
+      expect(await store.read(20)).toEqual({ bytes, mime: 'image/jpeg' });
+    } finally { vi.useRealTimers(); }
+  });
+
+  it('grace se refresca al leer y caduca cinco minutos después del último acceso', async () => {
+    const { store, bytes } = await fixture();
+    vi.useFakeTimers();
+    try {
+      vi.setSystemTime(0);
+      store.remember(media(20));
+      store.advertiseReadyIds(store.readyIds());
+      llena(store, 1000);
+      store.advertiseReadyIds(store.readyIds());
+      await vi.advanceTimersByTimeAsync(4 * 60_000);
+      expect(await store.read(20)).toEqual({ bytes, mime: 'image/jpeg' });
+      await vi.advanceTimersByTimeAsync(2 * 60_000);
+      expect(await store.read(20)).toEqual({ bytes, mime: 'image/jpeg' });
+      await vi.advanceTimersByTimeAsync(5 * 60_000 + 1);
+      await expect(store.read(20)).rejects.toMatchObject({ statusCode: 404 });
+    } finally { vi.useRealTimers(); }
+  });
+
+  it('el cupo de 8.000 conserva current y descarta antes la grace más antigua', async () => {
+    const { store } = await fixture();
+    for (const desde of [1, 4001, 8001]) {
+      llena(store, desde);
+      store.advertiseReadyIds(store.readyIds());
+    }
+    const leases = internals(store).publishedReady;
+    expect(leases.size).toBe(8000);
+    expect(leases.has(1)).toBe(false);
+    expect(leases.get(4001)?.expiresAt).not.toBe(Infinity);
+    expect(leases.get(8001)?.expiresAt).toBe(Infinity);
+    expect(leases.get(12000)?.expiresAt).toBe(Infinity);
+  });
+
+  it('dispose retira las leases y un id expulsado vuelve a ser 404', async () => {
+    const { store } = await fixture();
+    store.remember(media(20));
+    store.advertiseReadyIds(store.readyIds());
+    llena(store, 1000);
+    store.dispose();
+    await expect(store.read(20)).rejects.toMatchObject({ statusCode: 404 });
   });
 });

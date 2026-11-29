@@ -396,7 +396,7 @@ describe('ronda FF · las fichas', () => {
       ['web-operations.ts', '../../api/src/telegram/web-operations.ts', operaciones, 5181, 346756],
       ['web-operations.test.ts', '../../api/src/telegram/web-operations.test.ts', pruebaBrazo.split('\n'), 4757, 335211],
       ['web-media.ts', '../../../packages/telegram/src/web-media.ts', multimedia, 361, 22393],
-      ['tdlib.ts', '../../api/src/telegram/tdlib.ts', mapa, 2385, 151580],
+      ['tdlib.ts', '../../api/src/telegram/tdlib.ts', mapa, 2385, 151809],
       ['web-state.ts', '../../../packages/telegram/src/web-state.ts', estado, 326, 27014],
     ];
     for (const [nombre, ruta, filas, renglones, peso] of medidas) {

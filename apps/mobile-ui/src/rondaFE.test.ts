@@ -374,7 +374,7 @@ describe('ronda FE · las fichas', () => {
       ['web-gift.test.ts', '../../api/src/telegram/web-gift.test.ts', pruebaRegalo.split('\n'), 190, 9369],
       ['web-invoice.ts', '../../api/src/telegram/web-invoice.ts', factura, 62, 4316],
       ['web-invoice.test.ts', '../../api/src/telegram/web-invoice.test.ts', pruebaFactura.split('\n'), 172, 9107],
-      ['tdlib.ts', '../../api/src/telegram/tdlib.ts', mapa, 2385, 151580],
+      ['tdlib.ts', '../../api/src/telegram/tdlib.ts', mapa, 2385, 151809],
       ['web-state.ts', '../../../packages/telegram/src/web-state.ts', estado, 326, 27014],
     ];
     for (const [nombre, ruta, filas, renglones, peso] of medidas) {
@@ -460,7 +460,7 @@ describe('ronda FE · lo que quedó escrito', () => {
     const bloques: [string, string, number, number, number?][] = [
       ['apps/api/src/telegram/web-gift.ts', '../../api/src/telegram/web-gift.ts', 68, 4_429],
       ['apps/api/src/telegram/web-invoice.ts', '../../api/src/telegram/web-invoice.ts', 62, 4_316],
-      ['apps/api/src/telegram/tdlib.ts', '../../api/src/telegram/tdlib.ts', 2_362, 149_929, 151_580],
+      ['apps/api/src/telegram/tdlib.ts', '../../api/src/telegram/tdlib.ts', 2_362, 149_929, 151_809],
       ['packages/telegram/src/web-state.ts', '../../../packages/telegram/src/web-state.ts', 326, 27_014],
     ];
     for (const [nombre, ruta, renglones, peso, despues] of bloques) {

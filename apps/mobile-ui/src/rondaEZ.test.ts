@@ -176,7 +176,7 @@ describe('ronda EZ · las fichas', () => {
     // Los renglones se cuentan sobre el texto normalizado; los bytes, sobre el archivo tal como sube el zip.
     const medidas: [string, string, string[], number, number][] = [
       ['web-thread.ts', '../../api/src/telegram/web-thread.ts', modulo, 74, 5395],
-      ['tdlib.ts', '../../api/src/telegram/tdlib.ts', mapa, 2385, 151580],
+      ['tdlib.ts', '../../api/src/telegram/tdlib.ts', mapa, 2385, 151809],
       // FF escribió sus dos guardas encima de `:3150` y `:3153`: los renglones no se movieron, el peso sí.
       ['web-operations.ts', '../../api/src/telegram/web-operations.ts', operaciones, 5181, 346756], // HH escribió sus comentarios encima de los renglones de siempre.
       ['web-state.ts', '../../../packages/telegram/src/web-state.ts', estado, 326, 27014],
@@ -257,7 +257,7 @@ describe('ronda EZ · lo que quedó escrito', () => {
     expect(cuenta(validacion, '### Despliegue de la ronda EZ ·'), 'la ficha del viaje').toBe(1);
     const bloques: [string, string, number, number, number?][] = [
       ['apps/api/src/telegram/web-thread.ts', '../../api/src/telegram/web-thread.ts', 74, 5_395],
-      ['apps/api/src/telegram/tdlib.ts', '../../api/src/telegram/tdlib.ts', 2362, 148_047, 151_580],
+      ['apps/api/src/telegram/tdlib.ts', '../../api/src/telegram/tdlib.ts', 2362, 148_047, 151_809],
       ['apps/api/src/telegram/web-operations.ts', '../../api/src/telegram/web-operations.ts', 5141, 339_526, 346_756],
       ['packages/telegram/src/web-state.ts', '../../../packages/telegram/src/web-state.ts', 326, 24_852, 27_014],
     ];

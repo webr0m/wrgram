@@ -263,16 +263,16 @@ describe('las agujas de la ronda', () => {
     expect(imagenes, 'la cifra que la VI escribió sin medir ya no está').not.toContain('ronda los tres millar');
     expect(imagenes).toContain('4.282');
     expect(imagenes).toContain('la ventana de los 4.000 de `allowed`');
-    // Cuatro renglones de comentario y ni uno más: `touch` sigue donde la ficha de la VII lo cita, en 346-350.
-    for (const n of [34, 35, 36, 37]) expect(filas(imagenes)[n - 1], `el comentario oculta el renglón ${n}`).toMatch(/^ \* \S/);
-    linea(filas(imagenes), 38, ' */');
-    linea(filas(imagenes), 39, 'const TREE_NODES = 20_000;');
-    linea(filas(imagenes), 346, 'private touch(id: number): boolean {');
+    // Cuatro renglones de comentario y ni uno más: `touch` sigue siendo la cola de acceso.
+    for (const n of [38, 39, 40, 41]) expect(filas(imagenes)[n - 1], `el comentario oculta el renglón ${n}`).toMatch(/^ \* \S/);
+    linea(filas(imagenes), 42, ' */');
+    linea(filas(imagenes), 43, 'const TREE_NODES = 20_000;');
+    linea(filas(imagenes), 399, 'private touch(id: number): boolean {');
   });
 
-  it('ninguna de las tres puertas se movió', () => {
+  it('las tres puertas siguen en el borde de publicación', () => {
     linea(filas(rutas), 383, 'session.publishMedia(value);');
-    linea(filas(rutas), 413, "if ((payload as { type?: unknown } | undefined)?.type !== 'state') session.publishMedia(payload);");
+    linea(filas(rutas), 413, "session.publishMedia(event?.type === 'state' ? event.state : payload);");
     expect(cuenta(rutas, 'session.publishMedia('), 'dos: el rpc y el flujo vivo').toBe(2);
     linea(filas(mapa), 652, 'this.images().rememberTree(state);');
     expect(imagenes).toContain('if (!this.touch(item.id)) this.allowed.add(item.id);');

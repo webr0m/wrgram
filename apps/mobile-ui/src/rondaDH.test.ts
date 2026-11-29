@@ -122,14 +122,14 @@ describe('el reintento: sin parámetros del visitante y con su recuento', () => 
     expect(mapa).toContain('retryMedia: () => { const retried = this.images().retry(); this.pushState(); return retried; },');
     expect(brazos).toContain('retryMedia?(): number;');
     expect(imagenes).toContain('retry(): number {');
-    expect(imagenes).toContain('const reanudada = this.docs.has(id) ? this.prepare(id) : this.read(id);');
+    expect(imagenes).toContain('const reanudada = this.docInfo(id) ? this.prepare(id) : this.read(id);');
   });
   it('android reanuda con las dos órdenes que ya tenía, no con una nueva', () => {
     linea(puente, '841', 'case "media.load":requireAccount();media.load(p.getInt("id")');
     linea(puente, '846', 'media.load(mediaId,ignored->{},ignored->{});');
     // El par de caminos web es el mismo: documento por `prepare` (`tdlib.ts:2232`), foto por `read` (`web-images.ts:83`).
     expect(mapa).toContain('if (store.docInfo(id)) await store.prepare(id); else await this.readWebImage(id);');
-    expect(imagenes).toContain('const reanudada = this.docs.has(id) ? this.prepare(id) : this.read(id);');
+    expect(imagenes).toContain('const reanudada = this.docInfo(id) ? this.prepare(id) : this.read(id);');
   });
 });
 
@@ -155,7 +155,7 @@ describe('entrar y salir de cada lista, línea por línea', () => {
       'if (size > ceiling) { this.discard(id); throw new TelegramGatewayError(413,',  // `:97`
       'if (this.ordered.has(id)) return false;',  // `:100`
       'catch (error) { this.discard(id); throw error; }',  // `:105`
-      'this.ordered.delete(id);\n    if (!this.allowed.has(id)) return;\n    this.failed.add(id);',  // `:72`, `:80`
+      'this.ordered.delete(id);\n    if (!this.hasAuthorization(id)) return;\n    this.failed.add(id);',  // `:72`, `:80`
     ]) expect(imagenes, aguja.slice(0, 40)).toContain(aguja);
   });
 });

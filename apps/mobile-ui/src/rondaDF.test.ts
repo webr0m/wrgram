@@ -263,7 +263,7 @@ describe('ronda DF · el visitante no nombra caminos ni tallas', () => {
   });
 
   it('lo que la vista lee son ids que la proyección publicó, nunca los escritos por el visitante', () => {
-    expect(imagenes).toContain("if (!Number.isInteger(id) || id <= 0 || !this.touch(id)) throw new TelegramGatewayError(404, 'Archivo no autorizado por esta vista.');");
+    expect(imagenes).toContain("if (!Number.isInteger(id) || id <= 0 || !this.authorize(id)) throw new TelegramGatewayError(404, 'Archivo no autorizado por esta vista.');");
     expect(imagenes).toContain("if ('kind' in item && item.kind !== 'image') {");
     expect(imagenes).toContain('this.docs.set(item.id, { mime: item.mime, name: item.name, limit: Number(item.downloadLimit) || WEB_DOC_LIMIT });');
     // El encierro sigue siendo el directorio de archivos de la sesión.

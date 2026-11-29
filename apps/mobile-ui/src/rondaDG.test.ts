@@ -211,7 +211,7 @@ describe('ronda DG · los techos salen de la fila proyectada', () => {
   it('el techo viaja con la fila y el gateway lo lee de ahí', () => {
     expect(proyeccion).toContain("downloadLimit: kind === 'image' ? WEB_IMAGE_LIMIT : mime === TGS_MIME ? WEB_STICKER_LIMIT : WEB_DOC_LIMIT,");
     expect(imagenes).toContain("this.docs.set(item.id, { mime: item.mime, name: item.name, limit: Number(item.downloadLimit) || WEB_DOC_LIMIT });");
-    expect(imagenes).toContain('private ceiling(id: number): number { return this.docs.get(id)?.limit ?? WEB_IMAGE_LIMIT; }');
+    expect(imagenes).toContain('private ceiling(id: number): number { return this.docInfo(id)?.limit ?? WEB_IMAGE_LIMIT; }');
     expect(imagenes.split('const ceiling = this.ceiling(id);').length - 1).toBe(1);
     expect(imagenes).toContain('await this.onDisk(id, info.limit)');
     expect(imagenes.split('this.onDisk(id, this.ceiling(id))').length - 1).toBe(2);
@@ -241,7 +241,7 @@ describe('ronda DG · los techos salen de la fila proyectada', () => {
 
   it('el registro está acotado con el mismo tope que `NativeMediaStore.register`', () => {
     expect(lineaJava(almacen, '58'), 'NativeMediaStore.java:58').toContain('while(known.size()>4000)');
-    expect(imagenes).toContain('while (this.allowed.size > 4000) {');
+    expect(imagenes).toContain('while (this.allowed.size > ALLOWED_MAX) {');
     expect(lineaJava(almacen, '56'), 'NativeMediaStore.java:56').toContain('synchronized JSONObject register(TdApi.File original,String mime,String kind,String name)');
   });
 });

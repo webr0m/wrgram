@@ -9,12 +9,16 @@ const MAX_DOWNLOADS = 8;
 /** Cola máxima de espera. Un `<img>` rebotado con 429 no se reintenta nunca: el hueco queda en blanco. */
 const MAX_WAITING = 64;
 const MAX_PENDING = 200;
+const ALLOWED_MAX = 4000;
+const PUBLISHED_READY_MAX = ALLOWED_MAX * 2;
+const READY_GRACE_MS = 5 * 60_000;
 /** `NativeMediaStore.java:126`: cada ocho segundos el puente mira si la descarga movió bytes. */
 const STALL_WINDOW = 8_000;
 /** `NativeMediaStore.java:121`: tres ventanas seguidas sin avance y el archivo pasa a la lista de fallos. */
 const STALL_CHECKS = 3;
 
 interface Waiting { resolve(): void }
+interface PublishedReady { doc?: { mime: string; name: string; limit: number }; expiresAt: number }
 
 /** Las cinco clases que `WebMedia` anuncia: lo que no es una de ellas no es un archivo que la vista pueda pedir. */
 const MEDIA_KINDS = new Set(['image', 'video', 'audio', 'file', 'sticker']);
@@ -48,6 +52,7 @@ const TREE_NODES = 20_000;
 export class WebImageStore {
   private readonly allowed = new Set<number>();
   private readonly ready = new Set<number>();
+  private readonly publishedReady = new Map<number, PublishedReady>();
   private readonly failed = new Set<number>();
   private readonly docs = new Map<number, { mime: string; name: string; limit: number }>();
   /** `NativeMediaStore.java:36`: ids cuya descarga ya se ordenó a TDLib y cuyo aviso aún no llega. */
@@ -76,12 +81,59 @@ export class WebImageStore {
       if ('ready' in item && item.ready === true) this.ready.add(item.id);
     }
     // Un registro acotado: los ids se pueden volver a conceder al proyectar una página.
-    while (this.allowed.size > 4000) {
+    while (this.allowed.size > ALLOWED_MAX) {
       const oldest = this.allowed.values().next().value!;
       this.allowed.delete(oldest); this.ready.delete(oldest); this.docs.delete(oldest); this.failed.delete(oldest); this.ordered.delete(oldest); this.watching.delete(oldest); this.lastBytes.delete(oldest); this.idle.delete(oldest);
     }
   }
   readyIds(): number[] { return [...this.ready].filter(id => this.allowed.has(id)); }
+  /** Un id anunciado puede sobrevivir a su expulsión de allowed mientras el navegador todavía puede pedirlo. */
+  advertiseReadyIds(ids: readonly unknown[]): number[] {
+    const now = Date.now();
+    const current = new Set<number>();
+    for (const value of ids) {
+      if (typeof value === 'number' && Number.isInteger(value) && value > 0 && this.ready.has(value) && this.allowed.has(value)) current.add(value);
+    }
+    const demoted: number[] = [];
+    for (const [id, lease] of this.publishedReady) {
+      if (lease.expiresAt !== Infinity && lease.expiresAt <= now) this.publishedReady.delete(id);
+      else if (lease.expiresAt === Infinity && !current.has(id)) demoted.push(id);
+    }
+    for (const id of demoted) {
+      const lease = this.publishedReady.get(id)!;
+      this.publishedReady.delete(id);
+      this.publishedReady.set(id, { ...lease, expiresAt: now + READY_GRACE_MS });
+    }
+    for (const id of current) {
+      const doc = this.docs.get(id);
+      this.publishedReady.delete(id);
+      this.publishedReady.set(id, { doc: doc ? { ...doc } : undefined, expiresAt: Infinity });
+    }
+    for (const [id, lease] of this.publishedReady) {
+      if (this.publishedReady.size <= PUBLISHED_READY_MAX) break;
+      if (lease.expiresAt !== Infinity) this.publishedReady.delete(id);
+    }
+    return [...current];
+  }
+  private liveLease(id: number, refresh = false): PublishedReady | undefined {
+    const lease = this.publishedReady.get(id);
+    if (!lease) return undefined;
+    const now = Date.now();
+    if (lease.expiresAt !== Infinity && lease.expiresAt <= now) { this.publishedReady.delete(id); return undefined; }
+    if (!refresh || lease.expiresAt === Infinity) return lease;
+    const renewed = { ...lease, expiresAt: now + READY_GRACE_MS };
+    this.publishedReady.delete(id); this.publishedReady.set(id, renewed);
+    return renewed;
+  }
+  private authorize(id: number): boolean {
+    if (!Number.isInteger(id) || id <= 0) return false;
+    if (this.allowed.has(id)) { this.touch(id); this.liveLease(id, true); return true; }
+    return this.liveLease(id, true) !== undefined;
+  }
+  private hasAuthorization(id: number): boolean {
+    return Number.isInteger(id) && id > 0 && (this.allowed.has(id) || this.liveLease(id) !== undefined);
+  }
+  dispose(): void { this.publishedReady.clear(); }
   /**
    * Lo que Android hace en cada proyección —`NativeMediaStore.register` (`NativeMediaStore.java:56`), con sus treinta
    * llamadas repartidas en veintitrés de `NativeSnapshot.java`, seis de `NativeBridge.java` y una de
@@ -112,9 +164,9 @@ export class WebImageStore {
    * el archivo aparece en disco (`:78`) o se da por perdido (`:72`, `:80`). Aquí lo forman las promesas de `pending`
    * —las fotos, porque `read` comparte una sola descarga por id— y los documentos que `prepare` ya ordenó.
    */
-  loadingIds(): number[] { return [...new Set([...this.pending.keys(), ...this.ordered])].filter(id => this.allowed.has(id)); }
+  loadingIds(): number[] { return [...new Set([...this.pending.keys(), ...this.ordered])].filter(id => this.hasAuthorization(id)); }
   /** `NativeMediaStore.failedIds` (`NativeMediaStore.java:92`): la lista que reanuda `media.retry`. */
-  failedIds(): number[] { return [...this.failed].filter(id => this.allowed.has(id)); }
+  failedIds(): number[] { return [...this.failed].filter(id => this.hasAuthorization(id)); }
   /**
    * `NativeBridge.java:846`: reanuda cada archivo que esta sesión dio por fallido y devuelve cuántos se volvieron a
    * pedir. No espera los bytes: Android pasa dos callbacks vacíos a `media.load` y el `updateFile` los anuncia, así
@@ -126,8 +178,8 @@ export class WebImageStore {
     const ids = this.failedIds();
     for (const id of ids) {
       this.failed.delete(id);
-      const reanudada = this.docs.has(id) ? this.prepare(id) : this.read(id);
-      reanudada.catch(() => { if (this.allowed.has(id)) this.failed.add(id); });
+      const reanudada = this.docInfo(id) ? this.prepare(id) : this.read(id);
+      reanudada.catch(() => { if (this.hasAuthorization(id)) this.failed.add(id); });
     }
     return ids.length;
   }
@@ -140,7 +192,7 @@ export class WebImageStore {
    */
   observe(file: TdValue): boolean {
     const id = Number(file?.id);
-    if (!Number.isInteger(id) || !this.allowed.has(id)) return false;
+    if (!Number.isInteger(id) || !this.hasAuthorization(id)) return false;
     // `NativeMediaStore.java:70`: una transferencia activa no es un fallo. Se desmarca y se espera al siguiente
     // aviso, que es lo que evita que la tarjeta oficie «reintentar» mientras Telegram sigue bajando.
     if (file?.local?.is_downloading_active === true) { this.failed.delete(id); return false; }
@@ -154,7 +206,7 @@ export class WebImageStore {
     return true;
   }
   read(id: number): Promise<{ bytes: Buffer; mime: string }> {
-    if (!Number.isInteger(id) || !this.touch(id)) return Promise.reject(new TelegramGatewayError(404, 'Imagen no disponible para esta sesión.'));
+    if (!Number.isInteger(id) || !this.authorize(id)) return Promise.reject(new TelegramGatewayError(404, 'Imagen no disponible para esta sesión.'));
     const existing = this.pending.get(id);
     if (existing) return existing;
     if (this.pending.size >= MAX_PENDING) return Promise.reject(new TelegramGatewayError(429, 'Hay demasiadas imágenes en descarga. Espera un momento.'));
@@ -179,7 +231,8 @@ export class WebImageStore {
    * esa clase de archivo se bajó, y viene de la misma proyección.
    */
   docInfo(id: number): { mime: string; name: string; limit: number } | undefined {
-    return Number.isInteger(id) && id > 0 ? this.docs.get(id) : undefined;
+    if (!Number.isInteger(id) || id <= 0) return undefined;
+    return this.docs.get(id) ?? this.liveLease(id, true)?.doc;
   }
   /**
    * `NativeMediaStore.load` (`NativeMediaStore.java:93-106`): el id tiene que haber salido ya de una proyección, el
@@ -191,7 +244,7 @@ export class WebImageStore {
    * `mediaReady`.
    */
   async prepare(id: number): Promise<boolean> {
-    if (!Number.isInteger(id) || id <= 0 || !this.touch(id)) throw new TelegramGatewayError(404, 'Archivo no autorizado por esta vista.');
+    if (!Number.isInteger(id) || id <= 0 || !this.authorize(id)) throw new TelegramGatewayError(404, 'Archivo no autorizado por esta vista.');
     if (this.ready.has(id)) { this.failed.delete(id); return true; }
     const file = await this.invoke({ _: 'getFile', file_id: id });
     const size = Math.max(Number(file.size) || 0, Number(file.expected_size) || 0);
@@ -253,7 +306,7 @@ export class WebImageStore {
    * (`NativeMediaStore.java:61`) o los 64 MB del documento. Se lee de la fila proyectada, nunca de lo que pida el
    * visitante, y por eso la misma llamada sirve un `.mp4` y un `.tgs` sin que nadie tenga que recordar sus cifras.
    */
-  private ceiling(id: number): number { return this.docs.get(id)?.limit ?? WEB_IMAGE_LIMIT; }
+  private ceiling(id: number): number { return this.docInfo(id)?.limit ?? WEB_IMAGE_LIMIT; }
   /**
    * `NativeMediaStore.java:97`: lo que no cabe en su techo queda marcado como fallido, que es lo único que lo hace
    * visible en `mediaFailed` y, desde ahí, en la lista que reanuda `media.retry`. Las dos salidas malas de un archivo
@@ -263,7 +316,7 @@ export class WebImageStore {
    */
   private discard(id: number): void {
     this.ordered.delete(id);
-    if (!this.allowed.has(id)) return;
+    if (!this.hasAuthorization(id)) return;
     this.failed.add(id);
     // `NativeBridge.java:841`: en Android la orden caída responde con su aviso; aquí la lista viaja con el snapshot,
     // así que lo que cambia sin que nadie lo pida —la vigilancia del estancamiento— tiene que pedir el repintado.
@@ -289,7 +342,7 @@ export class WebImageStore {
    * pide el archivo con `media.load` antes de ofrecer ninguna vista.
    */
   private async onDisk(id: number, ceiling: number): Promise<string> {
-    if (!Number.isInteger(id) || id <= 0 || !this.touch(id)) throw new TelegramGatewayError(404, 'Archivo no autorizado por esta vista.');
+    if (!Number.isInteger(id) || id <= 0 || !this.authorize(id)) throw new TelegramGatewayError(404, 'Archivo no autorizado por esta vista.');
     const file = await this.invoke({ _: 'getFile', file_id: id });
     const size = Math.max(Number(file.size) || 0, Number(file.expected_size) || 0);
     if (size > ceiling) throw new TelegramGatewayError(413, `Este archivo supera el límite de descarga de esta versión (${Math.floor(ceiling / (1024 * 1024))} MB).`);

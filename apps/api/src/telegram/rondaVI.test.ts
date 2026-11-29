@@ -172,7 +172,9 @@ describe('el borde está donde sale la respuesta', () => {
   });
 
   it('la sesión expone el registro y el fotograma del SSE pasa por él', () => {
-    expect(linea(mapaFilas, 649, 'publishMedia(value: unknown): void { this.images().rememberTree(value); }')).toContain('NativeMediaStore.java:56');
+    const borde = linea(mapaFilas, 649, 'publishMedia(value: unknown): void {');
+    expect(borde).toContain('NativeMediaStore.java:56');
+    expect(borde).toContain('advertiseReadyIds');
     const fotograma = linea(mapaFilas, 652, 'this.images().rememberTree(state);');
     expect(fotograma, 'el fotograma se recorre entero, con su chapa y su bloque rico').not.toContain('for (const chat of state.chats)');
     expect(fotograma).toContain('mediaReady: this.images().readyIds()');

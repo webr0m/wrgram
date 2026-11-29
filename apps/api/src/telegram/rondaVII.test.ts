@@ -102,11 +102,10 @@ describe('el desalojo es por uso, como el mapa de acceso del puente', () => {
     expect(puente).toContain('while(known.size()>4000){int id=known.keySet().iterator().next();known.remove(id);');
     expect(imagenes).toContain('private touch(id: number): boolean {');
     expect(imagenes).toContain('this.allowed.delete(id); this.allowed.add(id);');
-    expect(cuenta(imagenes, '!this.touch(id)')).toBe(3);
-    // Las siete `allowed.has` que quedan son las tres listas del puente (`ready.containsKey`, `downloading`,
-    // `failed`), las dos guardas pasivas (`updateFile` y el descarte), la del `retry` y la del propio `touch`: mirar
-    // una lista no salva un archivo del corte de `:58`, así que ninguna de las siete se convierte en acceso.
-    expect(cuenta(imagenes, 'this.allowed.has(id)')).toBe(7);
+    expect(cuenta(imagenes, '!this.authorize(id)')).toBe(3);
+    // Los cuatro `allowed.has` son la proyección de `readyIds`, el filtro de `advertiseReadyIds`, la rama rápida de
+    // `authorize` y el propio `touch`: solo `touch` mueve la cola. `authorize` además consulta las leases publicadas.
+    expect(cuenta(imagenes, 'this.allowed.has(id)')).toBe(4);
     expect(imagenes).toContain('if (!this.touch(item.id)) this.allowed.add(item.id);');
   });
 });
@@ -154,10 +153,10 @@ describe('la tercera puerta: el flujo vivo', () => {
     expect(await autorizado(778), 'la fila del chat también viaja en el aviso').toBe(true);
   });
 
-  it('el SSE registra lo que escribe, salvo el fotograma que ya se caminó', () => {
+  it('el SSE publica las leases del fotograma y registra los avisos', () => {
     const rutasFilas = filas(rutas);
     linea(rutasFilas, 407, 'const send = (payload: unknown) => {');
-    linea(rutasFilas, 413, "if ((payload as { type?: unknown } | undefined)?.type !== 'state') session.publishMedia(payload);");
+    linea(rutasFilas, 413, "session.publishMedia(event?.type === 'state' ? event.state : payload);");
     expect(linea(rutasFilas, 419, 'const unsubscribe = session.subscribe(send);'), 'el registro va antes de entregar el frame').not.toContain('raw.write');
     linea(mapa.split('\n'), 652, 'this.images().rememberTree(state);');
     expect(cuenta(rutas, 'session.publishMedia('), 'dos puertas: el rpc y el flujo').toBe(2);
