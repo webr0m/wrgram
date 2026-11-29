@@ -66,7 +66,7 @@ export class WebImageStore {
     if (!media) return;
     for (const item of [media, media.thumbnail, ...(media.variants ?? [])]) {
       if (!item || !Number.isInteger(item.id) || item.id <= 0) continue;
-      this.allowed.add(item.id);
+      if (!this.touch(item.id)) this.allowed.add(item.id);
       // El mime de una foto se lee de sus bytes al servirla; lo demás sale por la tubería de archivos con el mime
       // que anunció Telegram —vídeo, audio, documento y sticker animado, que es un ZIP de Lottie— y con el techo
       // que la proyección trajo encima (`WEB_STICKER_LIMIT`, `NativeMediaStore.java:61`).
@@ -154,7 +154,7 @@ export class WebImageStore {
     return true;
   }
   read(id: number): Promise<{ bytes: Buffer; mime: string }> {
-    if (!Number.isInteger(id) || !this.allowed.has(id)) return Promise.reject(new TelegramGatewayError(404, 'Imagen no disponible para esta sesión.'));
+    if (!Number.isInteger(id) || !this.touch(id)) return Promise.reject(new TelegramGatewayError(404, 'Imagen no disponible para esta sesión.'));
     const existing = this.pending.get(id);
     if (existing) return existing;
     if (this.pending.size >= MAX_PENDING) return Promise.reject(new TelegramGatewayError(429, 'Hay demasiadas imágenes en descarga. Espera un momento.'));
@@ -191,7 +191,7 @@ export class WebImageStore {
    * `mediaReady`.
    */
   async prepare(id: number): Promise<boolean> {
-    if (!Number.isInteger(id) || id <= 0 || !this.allowed.has(id)) throw new TelegramGatewayError(404, 'Archivo no autorizado por esta vista.');
+    if (!Number.isInteger(id) || id <= 0 || !this.touch(id)) throw new TelegramGatewayError(404, 'Archivo no autorizado por esta vista.');
     if (this.ready.has(id)) { this.failed.delete(id); return true; }
     const file = await this.invoke({ _: 'getFile', file_id: id });
     const size = Math.max(Number(file.size) || 0, Number(file.expected_size) || 0);
@@ -289,7 +289,7 @@ export class WebImageStore {
    * pide el archivo con `media.load` antes de ofrecer ninguna vista.
    */
   private async onDisk(id: number, ceiling: number): Promise<string> {
-    if (!Number.isInteger(id) || id <= 0 || !this.allowed.has(id)) throw new TelegramGatewayError(404, 'Archivo no autorizado por esta vista.');
+    if (!Number.isInteger(id) || id <= 0 || !this.touch(id)) throw new TelegramGatewayError(404, 'Archivo no autorizado por esta vista.');
     const file = await this.invoke({ _: 'getFile', file_id: id });
     const size = Math.max(Number(file.size) || 0, Number(file.expected_size) || 0);
     if (size > ceiling) throw new TelegramGatewayError(413, `Este archivo supera el límite de descarga de esta versión (${Math.floor(ceiling / (1024 * 1024))} MB).`);
@@ -333,6 +333,20 @@ export class WebImageStore {
     if (!mime) throw new TelegramGatewayError(415, 'El archivo no es una imagen compatible.');
     this.ready.add(id); this.failed.delete(id);
     return { bytes, mime };
+  }
+  /**
+   * El mapa del puente es `new LinkedHashMap<>(32,.75f,true)` (`NativeMediaStore.java:32`): **orden de acceso**. El
+   * `known.put` de un id ya registrado (`:57`) y los dos `known.get` del camino de servicio —`load` (`:94`) y la
+   * vigilancia del estancamiento (`:117`)— pasan el id al final de la cola, y el desalojo de `:58` corta por la
+   * cabecera, o sea por el menos usado. Un `Set` de JS pierde esa mitad: `add` de un número que ya estaba no lo
+   * reordena, así que aquí lo mueven el alta repetida y cada lectura de `read`, `prepare` y `onDisk`. Sin esto la
+   * ventana de 4.000 desalojaba por orden de alta: ni el re-registro ni la lectura devolvían el puesto. Medido sobre
+   * el almacén: 90 frames con su página de 90 ids cortaban 140 veces 70 archivos que seguían en pantalla; con `touch`, cero.
+   */
+  private touch(id: number): boolean {
+    if (!this.allowed.has(id)) return false;
+    this.allowed.delete(id); this.allowed.add(id);
+    return true;
   }
 }
 function imageMime(bytes: Buffer): string | undefined {

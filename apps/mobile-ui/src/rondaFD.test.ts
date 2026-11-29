@@ -362,7 +362,7 @@ describe('ronda FD · lo que quedó escrito', () => {
     expect(capas).toContain('Antes de FE, el bloque más reciente sube al gateway la ficha de la multimedia de pago (ronda FD):');
     expect(capas).toContain('Antes de FD, el bloque más reciente sube al gateway la chapa del álbum (ronda FC):');
     expect(capas).toContain('De las tres claves que FC dejó pendientes baja `paidMedia`');
-    expect(plan).toContain('## Ampliación hasta la ronda VI');
+    expect(plan).toContain('## Ampliación hasta la ronda VII');
     expect(plan).toContain('EZ, FA, FB, FC, FD, FE, FF, GG, HH, II, III, IV, V, VI) añadieron bloques enteros');
     expect(plan).toContain('FD baja al gateway la ficha de la multimedia de pago');
   });

@@ -431,7 +431,7 @@ describe('ronda FF · lo que quedó escrito', () => {
     expect(validacion.indexOf('### Despliegue de la ronda FE')).toBeLessThan(validacion.indexOf('### Despliegue de la ronda FD'));
     expect(capas).toContain('las guardas del cambio de medio (ronda FF)');
     expect(capas).toContain('Antes de FF, el bloque más reciente');
-    expect(plan).toContain('## Ampliación hasta la ronda VI');
+    expect(plan).toContain('## Ampliación hasta la ronda VII');
     expect(plan).toContain('EZ, FA, FB, FC, FD, FE, FF, GG, HH, II, III, IV, V, VI) añadieron bloques enteros');
   });
 

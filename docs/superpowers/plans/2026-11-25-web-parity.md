@@ -78,7 +78,7 @@ carpetas, foros, historias, negocio, pagos/Stars/regalos y funciones nativas
 que necesitan alternativa web. No se han ocultado devolviendo éxito.
 Tampoco se ha desplegado este bloque ni hecho un nuevo commit.
 
-## Ampliación hasta la ronda VI
+## Ampliación hasta la ronda VII
 
 El corte 1 publicaba 64 RPC. `node scripts/check-web-parity.mjs` mide hoy
 **354 RPC**, veintiséis funciones del navegador, dos rutas de sesión y cinco `null`
@@ -200,6 +200,25 @@ miniPC rebotó **2.455** peticiones con 404 contra 18 servidas, con **254** de l
 nunca llegaron a servirse. El arreglo no reparte `remember()` entre las proyecciones: va al borde por donde sale la
 respuesta —`session.publishMedia` en `routes.ts:383` y `stateSnapshot` en `tdlib.ts:652`—, que camina el valor ya
 proyectado (`web-images.ts:96-109`), da de alta cada nodo con forma de multimedia y deja fuera lo que no la cumple.
+
+VII tampoco sube ningún método: cierra las dos deudas que la VI dejó medidas. La primera es el criterio del desalojo.
+El techo ya era el del puente —4.000 identificadores—, pero no la política: `NativeMediaStore.known` es un
+`LinkedHashMap<>(32,.75f,true)` (`NativeMediaStore.java:32`), de **orden de acceso**, así que su `known.put` de un id
+repetido (`:57`) y los dos `known.get` del camino de servicio (`:94`, `:117`) pasan la entrada al final de la cola y el
+corte de `:58` deja ir la menos usada; `WebImageStore.allowed` era un `Set` que desalojaba por orden de alta y ninguna
+lectura lo reordenaba: medido sobre el almacén, noventa frames con su página de noventa ids cortaban 140 veces 70
+archivos que seguían en pantalla. Se copia el comportamiento del mapa, no su tipo: `touch` (`web-images.ts:346-350`) mueve el id y lo llama el alta repetida
+(`:69`) más las tres guardas del servicio —`read` (`:157`), `prepare` (`:194`) y `onDisk` (`:292`)—, mientras las siete
+`allowed.has` que quedan siguen siendo `contains`/`keySet`, porque mirar una lista no es usar un archivo. La segunda
+deuda era la tercera salida sin borde: el flujo vivo. `handleNewMessage` (`tdlib.ts:1637`) y `handleEdited` (`:1651`)
+anuncian `{ type:'message', message, chat }` montados con `mapTdMessage`/`mapTdChat`, y el fotograma que viaja con el
+aviso sale de `store.project()` (`web-store.ts:444-473`), que solo trae la lista activa y la ventana del chat activo:
+lo anunciado de un chat que no se está mirando llegaba a la pestaña sin pasar por ninguna de las dos puertas, y el
+censo del log completo lo mostraba con su firma —718 peticiones posteriores al borde, 560 con 404 y **0** transiciones
+por identificador, cada id nacía con su destino escrito—. El arreglo va al único sitio por donde ya salía todo: la
+`send` del SSE (`routes.ts:413`) registra el payload, salvo el `type:'state'`, que caminó su árbol al construirse en
+`stateSnapshot` (`tdlib.ts:652`) y volver a recorrerlo pondría siempre los ids del fotograma al final de la cola, que
+es justo lo que hay que evitar cuando la ventana se llena.
 
 ES sube a la fila del chat la identidad con la que Telegram deja escribir y baja al fotograma la lectura de un tema que otro dispositivo ya leyó. Android saca el chip del `messageSenderId` que guarda su fila (`NativeSnapshot.java:119`) y lo pinta en una barra que la pestaña publicada ya tiene escrita (`App.tsx:1281`); `mapTdChat` no proyectaba ninguna de las tres claves, así que en un foro anónimo el chip no aparecía nunca aunque el mismo `chat.message_sender_id` sí se lee para abrir el panel de identidades (`web-operations.ts:2278`). El nombre no viaja en el aviso —Android lo resuelve contra su cache de usuarios y pide el perfil si falta (`TdSession.java:1310-1316`)—, así que lo resuelve la sesión web por su cuenta (`tdlib.ts:318`, `:1629`) con las tres respuestas del puente, y el brazo del aviso (`:1304`) re-taíza la fila cuando el perfil llega: fusionar un campo no basta aquí porque la web reconstruye cada fila desde el `chat` de TDLib en cada fotograma. `updateForumTopic` (`:1267`) hace en `WebChatStore.topicRead` (`web-store.ts:174-189`) lo que `TdSession.java:406-410` en su historial del tema: subir la frontera, callar el contador al alcanzar el último mensaje y quitar el divisor solo cuando se cruzó. Se quedan sin oír, con motivo, los brazos que en la web no tienen fila donde vivir: `is_pinned` del tema (la fila del tema no proyecta fijado), el temporal de `:393-396` (`chat.autoDelete` vuelve a `getChat` en cada apertura, `web-operations.ts:1350-1351`), el fondo de `:318` (la piel de la pestaña es CSS del navegador) y las cifras de cola de `:314-316` (un disco del aparato; lo que la pantalla pidió ya llega por `updateFileDownloads`).
 

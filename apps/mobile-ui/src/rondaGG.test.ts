@@ -260,7 +260,7 @@ describe('ronda GG · lo que quedó escrito', () => {
     expect(validacion.indexOf('### Despliegue de la ronda FF')).toBeLessThan(validacion.indexOf('### Despliegue de la ronda FE'));
     expect(capas).toContain('las reglas de la búsqueda (ronda GG)');
     expect(capas).toContain('Antes de GG, el bloque más reciente');
-    expect(plan).toContain('## Ampliación hasta la ronda VI');
+    expect(plan).toContain('## Ampliación hasta la ronda VII');
     expect(plan).toContain('EZ, FA, FB, FC, FD, FE, FF, GG, HH, II, III, IV, V, VI) añadieron bloques enteros');
   });
 

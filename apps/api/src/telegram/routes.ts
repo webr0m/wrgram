@@ -405,6 +405,12 @@ export async function registerTelegramWebRoutes(app: FastifyInstance, gateway: T
     raw.flushHeaders?.();
     raw.write('retry: 5000\n\n');
     const send = (payload: unknown) => {
+      // La tercera puerta del borde: el flujo vivo. El `type:'message'` y el `type:'edited'` llevan proyecciones con
+      // multimedia que el fotograma no proyecta —`store.project()` solo trae la lista activa y la ventana del chat
+      // activo—, y por aquí pasa todo lo que sale del SSE. El `type:'state'` ya caminó su árbol al construirse en
+      // `stateSnapshot` (`tdlib.ts:652`), así que no se vuelve a recorrer: registrarlo dos veces por fotograma
+      // pondría siempre los ids del estado al final de la cola y desalojaría antes los del aviso.
+      if ((payload as { type?: unknown } | undefined)?.type !== 'state') session.publishMedia(payload);
       if (raw.writableEnded || raw.destroyed) return;
       raw.write(`data: ${JSON.stringify(payload)}\n\n`);
     };

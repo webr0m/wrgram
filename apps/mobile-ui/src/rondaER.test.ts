@@ -157,7 +157,7 @@ describe('ronda ER · las fichas', () => {
   it('la ronda está escrita donde se lee', () => {
     expect(cuenta(validacion, 'Ronda ER web ·'), 'el bloque de la ronda en validación').toBe(1);
     expect(validacion).toContain('Despliegue de la ronda ER ·');
-    expect(plan).toContain('## Ampliación hasta la ronda VI');
+    expect(plan).toContain('## Ampliación hasta la ronda VII');
     expect(plan).toContain('EM, EN, EO, EP, EQ, ER, ES, ET, EU, EV, EW, EX, EY, EZ, FA, FB, FC, FD, FE, FF, GG, HH, II, III, IV, V, VI) añadieron bloques enteros');
   });
 });

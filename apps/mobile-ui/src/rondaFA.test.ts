@@ -273,7 +273,7 @@ describe('ronda FA · lo que quedó escrito', () => {
     expect(capas).toContain('la chapa de procedencia de un reenvío (ronda FA)');
     expect(capas).toContain('Antes de FA, el bloque más reciente sube al gateway el hilo de comentarios');
     expect(capas).toContain('el hilo de comentarios de un post de canal (ronda EZ)');
-    expect(plan).toContain('## Ampliación hasta la ronda VI');
+    expect(plan).toContain('## Ampliación hasta la ronda VII');
     expect(plan).toContain('EW, EX, EY, EZ, FA, FB, FC, FD, FE, FF, GG, HH, II, III, IV, V, VI) añadieron bloques enteros');
   });
 

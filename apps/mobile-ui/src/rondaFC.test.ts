@@ -300,7 +300,7 @@ describe('ronda FC · lo que quedó escrito', () => {
     expect(capas).toContain('Antes de FD, el bloque más reciente sube al gateway la chapa del álbum (ronda FC):');
     expect(capas).toContain('Antes de FC, el bloque más reciente sube al gateway la tarjeta del eslabón (ronda FB):');
     expect(capas).toContain('De las cuatro claves que FB dejó pendientes baja `albumId`');
-    expect(plan).toContain('## Ampliación hasta la ronda VI');
+    expect(plan).toContain('## Ampliación hasta la ronda VII');
     expect(plan).toContain('EZ, FA, FB, FC, FD, FE, FF, GG, HH, II, III, IV, V, VI) añadieron bloques enteros');
     expect(plan).toContain('FC baja al gateway la chapa del álbum y su lista de textos');
   });

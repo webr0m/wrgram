@@ -303,7 +303,7 @@ describe('ronda EX · las fichas', () => {
     expect(validacion.indexOf('### Ronda EX web')).toBeLessThan(validacion.indexOf('### Despliegue de la ronda EX'));
     expect(capas).toContain('la línea con la que Android nombra sus **83** mensajes de sistema (ronda EX)');
     expect(capas).toContain('Antes de EX, la ronda EW baja a la fila del mensaje');
-    expect(plan).toContain('## Ampliación hasta la ronda VI');
+    expect(plan).toContain('## Ampliación hasta la ronda VII');
     expect(plan).toContain('EV, EW, EX, EY, EZ, FA, FB, FC, FD, FE, FF, GG, HH, II, III, IV, V, VI) añadieron bloques enteros');
     expect(plan).toContain('EX baja a la fila del chat la línea con la que Android nombra sus **83** mensajes de sistema.');
   });
