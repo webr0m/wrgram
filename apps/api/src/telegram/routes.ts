@@ -441,9 +441,9 @@ export async function registerTelegramWebRoutes(app: FastifyInstance, gateway: T
     if (!/^[1-9]\d{0,9}$/.test(value) || Number(value) > 2147483647) return reply.code(400).send({ message: 'Imagen no válida.' });
     try {
       const image = await session.readWebMedia(Number(value));
-      // El id de archivo es la clave del contenido y Telegram asigna uno nuevo cuando la foto cambia:
-      // sin esta cabecera cada repintado de la lista vuelve a leer el disco del servidor.
-      reply.header('Cache-Control', 'private, max-age=604800, immutable');
+      // El id pertenece a la instancia de TDLib y la autorización se comprueba en cada petición.
+      // La caché HTTP no debe devolver contenido antiguo al reutilizar un id tras reiniciar.
+
       // Un documento sale como flujo: su tamaño ya se midió en el disco de la sesión, y guardar 64 MB en la
       // memoria del proceso por cada petición sería la forma más rápida de tumbar el gateway.
       if (image.path) {

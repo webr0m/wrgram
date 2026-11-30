@@ -348,7 +348,7 @@ describe('miniaturas web con la cookie de la cuenta', () => {
     expect(response.statusCode).toBe(200);
     expect(response.rawPayload).toEqual(Buffer.from([255, 216, 255, 224]));
     expect(response.headers['content-type']).toBe('image/jpeg');
-    expect(response.headers['cache-control']).toBe('private, max-age=604800, immutable');
+    expect(response.headers['cache-control']).toBe('no-store');
     expect(response.headers['cross-origin-resource-policy']).toBe('same-origin');
     expect(response.headers['x-content-type-options']).toBe('nosniff');
     expect(session.readWebMedia).toHaveBeenCalledWith(20);

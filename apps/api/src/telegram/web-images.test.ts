@@ -74,7 +74,7 @@ describe('archivos de imagen privados por sesión', () => {
     expect(await store.read(20)).toEqual({ bytes, mime: 'image/jpeg' });
     expect(store.readyIds()).toContain(20);
   });
-  it.each(['profile_photos', 'thumbnails'])('sirve la caché de TDLib en database/%s', async cache => {
+  it.each(['profile_photos', 'thumbnails', 'stickers', 'stories'])('sirve la caché de TDLib en database/%s', async cache => {
     const { store, invoke, dir, bytes } = await fixture();
     const destination = join(dir, 'database', cache);
     await mkdir(destination, { recursive: true });

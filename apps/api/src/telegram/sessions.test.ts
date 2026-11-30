@@ -231,6 +231,30 @@ describe('persistencia y revivificación de sesiones', () => {
     await manager.close();
   });
 
+  it('cierra una sesión persistida antes de que otro pedido pueda reabrirla', async () => {
+    const dir = await mkdtemp(join(tmpdir(), 'wrgram-persist-'));
+    directories.push(dir);
+    const session = fakeSession({ enabled: true, active: true, step: 'ready' });
+    const sessionDir = join(dir, 'sessions', hashSessionToken(cookieViva));
+    session.dispose.mockImplementation(async () => {
+      await rm(sessionDir, { recursive: true, force: true });
+      return undefined;
+    });
+    const factory = vi.fn(() => session);
+    const manager = new TelegramSessionManager({ ...config, dataDir: dir, persist: true, dbKey: secreto }, { factory });
+    await manager.init();
+    await baseEnDisco(dir);
+    try {
+      await expect(Promise.all([manager.destroy(cookieViva), manager.resolve(cookieViva, '127.0.0.1')]))
+        .resolves.toEqual([true, null]);
+      expect(factory).toHaveBeenCalledOnce();
+      expect(session.resume).toHaveBeenCalledOnce();
+      expect(session.dispose).toHaveBeenCalledWith({ purge: true });
+    } finally {
+      await manager.close();
+    }
+  });
+
   it('al caducar deja la base autorizada y tira la que no llegó a autenticarse', async () => {
     const dir = await mkdtemp(join(tmpdir(), 'wrgram-persist-'));
     directories.push(dir);

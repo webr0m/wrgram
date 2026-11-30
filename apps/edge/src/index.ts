@@ -133,12 +133,12 @@ async function telegramProxy(request: Request, url: URL, env: Env): Promise<Resp
   }
   const answer = await fetch(destino, {
     method: request.method, headers: peticion, body: request.method === 'POST' ? request.body : undefined, redirect: 'manual',
-  });
+  }).catch(() => undefined);
+  if (!answer || (answer.status >= 300 && answer.status < 400)) return json({ message: 'El servidor de cuentas no está accesible ahora.' }, 503);
   const respuesta = new Headers(answer.headers); respuesta.delete('set-cookie'); for (const cookie of answer.headers.getSetCookie()) if (!/^CF_Authorization=/i.test(cookie.trimStart())) respuesta.append('Set-Cookie', cookie);
-  // Las imágenes se piden muchas veces (lista virtualizada, volver a abrir el chat) y su id ya es la
-  // clave del contenido: sólo esa ruta se cachea, y en el navegador del visitante, no en un caché compartido.
-  const esImagen = request.method === 'GET' && url.pathname.startsWith(`${TG_ROUTES}media/`);
-  respuesta.set('Cache-Control', esImagen && answer.ok ? 'private, max-age=604800, immutable' : 'no-store');
+  // También en multimedia: ni la URL ni el id son una identidad duradera del contenido.
+  // Cada lectura de contenido privado debe llegar al gateway para validar la sesión.
+  respuesta.set('Cache-Control', 'no-store');
   respuesta.set('X-Accel-Buffering', 'no');
   respuesta.set('X-Content-Type-Options', 'nosniff');
   return new Response(answer.body, { status: answer.status, headers: respuesta });

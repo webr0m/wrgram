@@ -274,6 +274,7 @@ describe('WR IA en el navegador', () => {
     servicio({ status: { body: { state: 'ready', provider: 'groq', model: 'gpt', pricing: 'free-tier' } } });
     const fetchImpl = vi.fn(async (url: string, init: Record<string, unknown> = {}) => {
       if (String(url).endsWith('/session')) return { json: async () => ({ enabled: true, active: true, access: { checked: true, allowed: true, blocked: false, expiresAt: 0 } }) };
+      if (String(url).endsWith('/session/logout')) return { json: async () => ({ ok: true }) };
       if (String(init.method) === 'POST') return { json: async () => ({ id: init.body ? JSON.parse(String(init.body)).id : '1', result: { selfId: '7', chats: [] } }) };
       return { json: async () => ({ enabled: true, active: true }) };
     });

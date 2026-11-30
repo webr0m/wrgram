@@ -88,14 +88,14 @@ export function createHttpPort(options: HttpPortOptions = {}): NativePort & { cl
         if (request.method === 'connect') {
           const session = await postJson(SESSION_URL);
           probe = null;
-          if (session.enabled === false) { deliver({ id: request.id, error: reason(session) }); return; }
+          if (session.active !== true || session.enabled !== true) { deliver({ id: request.id, error: session.enabled === false ? reason(session) : gatewayMessage(session) }); return; }
           if (accessOf(session).access?.allowed !== false) ensureStream();
           deliver({ id: request.id, result: true });
           deliver({ event: 'state', state: { consent: true, auth: step(session), ...accessOf(session) } });
           return;
         }
         if (request.method === 'logout') {
-          await postJson(LOGOUT_URL);
+          const response = await postJson(LOGOUT_URL); if (response.ok !== true) { deliver({ id: request.id, error: gatewayMessage(response) }); return; }
           probe = null; clearAssistant(); clearPushNote(); pluginAccount(''); callaDuplex(); // `NativeBridge.java:533`: cerrar sesión tira también la conversación con WR IA, que vive en la memoria del navegador, y la nota con la que el equipo explicó la última negativa de registro.
           closeStream();
           deliver({ id: request.id, result: true });
@@ -106,7 +106,7 @@ export function createHttpPort(options: HttpPortOptions = {}): NativePort & { cl
         }
         if (request.method === 'state') {
           const session = await sessionProbe();
-          if (session.enabled === false) { deliver({ id: request.id, error: reason(session) }); return; }
+          if (session.enabled !== true || typeof session.active !== 'boolean') { deliver({ id: request.id, error: session.enabled === false ? reason(session) : gatewayMessage(session) }); return; }
           if (session.active !== true) { deliver({ id: request.id, result: { ...WELCOME, appearance: storedAppearance() } }); return; }
           if (accessOf(session).access?.allowed !== false) ensureStream();
         }
@@ -138,11 +138,11 @@ export function createHttpPort(options: HttpPortOptions = {}): NativePort & { cl
       method: 'POST',
       headers: WEB_HEADERS,
       body: JSON.stringify({ id, method, params }),
-    });
+    }).then(answer => rpcAnswer(id, answer));
   }
   async function fetchJson(url: string, init: Record<string, unknown>): Promise<Record<string, unknown>> {
     const response = await send(url, { ...init, credentials: 'same-origin' });
-    return await response.json() as Record<string, unknown>;
+    return responseBody(await response.json());
   }
   async function postJson(url: string): Promise<Record<string, unknown>> {
     return await fetchJson(url, { method: 'POST', headers: WEB_HEADERS, body: '{}' });
@@ -214,3 +214,20 @@ async function completeBrowserResult(method: string, answer: Record<string, unkn
 
 /** El duplex se suelta sin traer el puente por delante: `web-boot` tiene que instalar el puerto antes de que `bridge` se evalúe. */
 const callaDuplex = () => { void import('./web-assistant-voice').then(m => m.callaAssistantVoice(), () => undefined); };
+
+function responseBody(body: unknown): Record<string, unknown> {
+  if (!body || typeof body !== 'object' || Array.isArray(body)) throw new TypeError('Respuesta inesperada del gateway');
+  return body as Record<string, unknown>;
+}
+
+function gatewayMessage(response: Record<string, unknown>): string {
+  return typeof response.message === 'string' && response.message
+    ? response.message
+    : 'El servidor web no confirmó la operación.';
+}
+
+function rpcAnswer(id: string, response: Record<string, unknown>): Record<string, unknown> {
+  if (response.id === id && ('result' in response || typeof response.error === 'string')) return response;
+  // Las guardas del gateway pueden responder antes del despacho RPC.
+  return { id, error: gatewayMessage(response) };
+}

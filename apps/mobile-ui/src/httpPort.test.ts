@@ -39,6 +39,17 @@ describe('puerto http', () => {
     await port.postMessage(JSON.stringify({ id: '2', method: 'gifts.catalog', params: {} }));
     expect(JSON.parse(heard[0])).toEqual({ id: '2', error: 'no está disponible', name: 'metodo_no_implementado' });
   });
+  it('entrega al puente los errores HTTP que el gateway devuelve sin id', async () => {
+    const port = createHttpPort({
+      fetchImpl: vi.fn().mockResolvedValue(answer({ message: 'No hay una sesión web activa.' })),
+      SourceImpl: FakeSource,
+    });
+    const heard = vi.fn();
+    port.onmessage = heard;
+    await port.postMessage(JSON.stringify({ id: '2', method: 'chats.list', params: {} }));
+    expect(heard).toHaveBeenCalledWith({ data: JSON.stringify({ id: '2', error: 'No hay una sesión web activa.' }) });
+    port.close();
+  });
   it('convierte el state del SSE en el evento que aplica el puente', async () => {
     const heard: string[] = [];
     const fetchImpl = vi.fn(async () => answer({ enabled: true, active: true, auth: { step: 'phone' } }));
@@ -86,9 +97,9 @@ describe('la sesión de la pantalla de acceso', () => {
   });
   it('con sesión activa el estado sigue viniendo del rpc y la sonda no se repite', async () => {
     const heard: string[] = [];
-    const fetchImpl = vi.fn(async (url: string) => answer(url === '/api/v1/telegram/session'
+    const fetchImpl = vi.fn(async (url: string, init?: Record<string, unknown>) => answer(url === '/api/v1/telegram/session'
       ? { enabled: true, active: true, auth: { enabled: true, active: true, step: 'code' } }
-      : { id: '2', result: { ready: true, auth: 'code' } }));
+      : { id: JSON.parse(String(init?.body)).id, result: { ready: true, auth: 'code' } }));
     const port = createHttpPort({ fetchImpl, SourceImpl: FakeSource });
     port.onmessage = event => heard.push(event.data);
     await port.postMessage(JSON.stringify({ id: '2', method: 'state', params: {} }));
@@ -111,6 +122,19 @@ describe('la sesión de la pantalla de acceso', () => {
     }));
     expect(JSON.parse(heard[0])).toEqual({ id: '4', result: true });
     expect(JSON.parse(heard[1])).toEqual({ event: 'state', state: { consent: true, auth: 'phone' } });
+    port.close();
+  });
+  it('muestra el límite del gateway sin abrir el flujo ni simular la creación de una sesión', async () => {
+    const before = FakeSource.opened.length;
+    const port = createHttpPort({
+      fetchImpl: vi.fn().mockResolvedValue(answer({ message: 'Hay demasiadas sesiones web activas.' })),
+      SourceImpl: FakeSource,
+    });
+    const heard = vi.fn();
+    port.onmessage = heard;
+    await port.postMessage(JSON.stringify({ id: '6', method: 'connect', params: {} }));
+    expect(heard).toHaveBeenCalledExactlyOnceWith({ data: JSON.stringify({ id: '6', error: 'Hay demasiadas sesiones web activas.' }) });
+    expect(FakeSource.opened).toHaveLength(before);
     port.close();
   });
   it('«connect» enseña la puerta de edad cuando el servidor trae el recibo cerrado', async () => {
@@ -267,6 +291,21 @@ describe('el stream de avisos vive con la sesión', () => {
     await port.postMessage(JSON.stringify({ id: '2', method: 'logout', params: {} }));
     expect(FakeSource.opened[antes].closed).toBe(true);
     expect(FakeSource.opened).toHaveLength(antes + 1);
+    port.close();
+  });
+  it('mantiene la sesión y el flujo cuando el servidor rechaza el cierre', async () => {
+    const before = FakeSource.opened.length;
+    const fetchImpl = vi.fn()
+      .mockResolvedValueOnce(answer({ enabled: true, active: true }))
+      .mockResolvedValueOnce(answer({ message: 'El gateway no pudo cerrar la sesión.' }));
+    const port = createHttpPort({ fetchImpl, SourceImpl: FakeSource });
+    const heard = vi.fn();
+    port.onmessage = heard;
+    await port.postMessage(JSON.stringify({ id: '1', method: 'connect', params: {} }));
+    heard.mockClear();
+    await port.postMessage(JSON.stringify({ id: '2', method: 'logout', params: {} }));
+    expect(heard).toHaveBeenCalledExactlyOnceWith({ data: JSON.stringify({ id: '2', error: 'El gateway no pudo cerrar la sesión.' }) });
+    expect(FakeSource.opened[before].closed).toBe(false);
     port.close();
   });
 });

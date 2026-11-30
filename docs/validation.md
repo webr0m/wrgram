@@ -7,6 +7,8 @@
 
 ## Ejecutado
 
+- **30 de noviembre de 2026 · auditoría de sesiones y multimedia web.** Las negativas HTTP sin ID ahora llegan al puente como errores del pedido correcto. Crear y cerrar una sesión requieren confirmación del gateway. Tras reiniciar el miniPC, el cierre explícito reabre la sesión persistida para revocarla y purgarla, sin permitir que un pedido concurrente la reabra después. Las respuestas privadas de multimedia vuelven a validarse en el gateway en cada solicitud y el navegador ya puede leer los medios autorizados en las cachés de stickers e historias de TDLib. Si el túnel falla o Access devuelve una redirección, el Worker responde con un error JSON.
+
 - **30 de noviembre de 2026 · rutas de avatares y miniaturas en el miniPC.** La primera prueba con el bundle `index-B2MboN3z` registró 41 respuestas 404 pese a que los archivos estaban autorizados y listos. El miniPC tenía los avatares y las miniaturas en `database/profile_photos` y `database/thumbnails`. El gateway solo permitía rutas bajo `files`. La corrección sigue resolviendo la ruta real, comprueba que el archivo esté dentro de una de las tres carpetas de la sesión y conserva la autorización por ID. Las pruebas reproducen ambos directorios de caché y rechazan tanto el archivo de base de datos como un enlace a otra sesión.
   - **Producción.** Gateway `c635894` activo en el miniPC y bundle `index-B2MboN3z.js` servido por la versión Cloudflare `dc3b1c23-ce15-4e5d-9731-f748ee630d0f`. En la segunda prueba hubo 46 respuestas 200 de 48 peticiones de multimedia. Las dos restantes fueron un 409 y un 404 por un ID sin autorización en el almacén. La sonda sin cookie devolvió 401. El propietario confirmó que las miniaturas volvieron a verse en la vista afectada.
 

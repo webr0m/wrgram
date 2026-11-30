@@ -73,7 +73,7 @@ export class TelegramSessionManager {
       await rm(join(this.config.dataDir, 'sessions'), { recursive: true, force: true }).catch(() => undefined);
     }
     await mkdir(join(this.config.dataDir, 'sessions'), { recursive: true, mode: 0o700 });
-    this.timer = setInterval(() => { void this.sweep(); }, 60_000);
+    this.timer = setInterval(() => { void this.withCreateLock(() => this.sweep()); }, 60_000);
     this.timer.unref();
   }
 
@@ -137,12 +137,13 @@ export class TelegramSessionManager {
     if (known) return known;
     if (this.closed || !this.config.persist || !token) return null;
     const tokenHash = hashSessionToken(token);
-    if (!existsSync(join(this.config.dataDir, 'sessions', tokenHash, 'database'))) return null;
+    const database = join(this.config.dataDir, 'sessions', tokenHash, 'database');
+    if (!existsSync(database)) return null;
     return this.withCreateLock(async () => {
       await this.sweep();
       const hit = this.sessions.get(tokenHash);
       if (hit) { hit.session.lastSeen = Date.now(); return hit.session; }
-      if (!this.capacityFree(ip)) return null;
+      if (this.closed || !this.capacityFree(ip) || !existsSync(database)) return null;
       const session = this.factory(tokenHash);
       try {
         await session.open();
@@ -172,11 +173,28 @@ export class TelegramSessionManager {
   async destroy(token: string | null | undefined): Promise<boolean> {
     if (!token) return false;
     const hash = hashSessionToken(token);
-    const entry = this.sessions.get(hash);
-    if (!entry) return false;
-    this.sessions.delete(hash);
-    await entry.session.dispose({ purge: true });
-    return true;
+    return this.withCreateLock(async () => {
+      const entry = this.sessions.get(hash);
+      if (entry) {
+        this.sessions.delete(hash);
+        await entry.session.dispose({ purge: true });
+        return true;
+      }
+      // Tras reiniciar, una sesión persistida solo vive en disco hasta que llega su cookie.
+      if (!this.config.persist || !existsSync(join(this.config.dataDir, 'sessions', hash, 'database'))) return false;
+      const session = this.factory(hash);
+      try {
+        await session.open();
+        if ((await session.resume()).step === 'starting') {
+          throw new TelegramGatewayError(503, 'Telegram todavía está recuperando la sesión. Vuelve a intentar cerrarla.');
+        }
+      } catch (error) {
+        await session.dispose({ purge: false }).catch(() => undefined);
+        throw error;
+      }
+      await session.dispose({ purge: true });
+      return true;
+    });
   }
 
   /**

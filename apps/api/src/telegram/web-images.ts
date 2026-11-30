@@ -322,14 +322,14 @@ export class WebImageStore {
     // así que lo que cambia sin que nadie lo pida —la vigilancia del estancamiento— tiene que pedir el repintado.
     this.changed?.();
   }
-  /** TDLib guarda las miniaturas y los avatares en cachés separadas dentro de database. */
+  /** TDLib también almacena medios proyectados en cachés específicas dentro de database. */
   private async located(file: TdValue): Promise<string | undefined> {
     const raw = typeof file?.local?.path === 'string' ? file.local.path : '';
     if (!raw) return undefined;
     try {
       const root = await realpath(this.directory);
       const path = await realpath(raw);
-      const mediaDirectories = ['files', join('database', 'profile_photos'), join('database', 'thumbnails')];
+      const mediaDirectories = ['files', ...['profile_photos', 'thumbnails', 'stickers', 'stories'].map(name => join('database', name))];
       if (!mediaDirectories.some(directory => isInside(join(root, directory), path))) return undefined;
       return (await stat(path)).isFile() ? path : undefined;
     } catch { return undefined; }

@@ -210,7 +210,7 @@ describe('proxy de cuentas hacia el túnel', () => {
     expect(body).toMatchObject({ telegram: 'rpc', methods: nombres.length });
     expect(JSON.stringify(await (await worker.fetch(new Request(`${origin}/api/health`), environment())).json())).not.toContain('methods');
   });
-  it('transporta una miniatura binaria con la cookie propia, con caché privada y sin cookie de Access', async () => {
+  it('transporta la miniatura binaria sin almacenarla ni enviar la cookie de Access', async () => {
     const bytes = new Uint8Array([255, 216, 255, 224, 1, 2, 3]);
     const headers = new Headers({ 'content-type': 'image/jpeg', vary: 'Cookie' });
     headers.append('set-cookie', 'CF_Authorization=token-de-maquina; Secure; HttpOnly; Path=/');
@@ -220,9 +220,20 @@ describe('proxy de cuentas hacia el túnel', () => {
     expect((transport.mock.calls[0][1] as { headers: Headers }).headers.get('cookie')).toBe('wrgram_tg=fixture');
     expect(new Uint8Array(await response.arrayBuffer())).toEqual(bytes);
     expect(response.headers.get('content-type')).toBe('image/jpeg');
-    expect(response.headers.get('cache-control')).toBe('private, max-age=604800, immutable');
+    expect(response.headers.get('cache-control')).toBe('no-store');
     expect(response.headers.get('vary')).toBe('Cookie');
     expect(response.headers.getSetCookie()).toEqual([]);
+  });
+  it('traduce un fallo del túnel o un redirect de Access a un error JSON de WRGram', async () => {
+    vi.spyOn(globalThis, 'fetch')
+      .mockRejectedValueOnce(new TypeError('Failed to fetch'))
+      .mockResolvedValueOnce(Response.redirect('https://access.example/login', 302));
+    for (const attempt of [1, 2]) {
+      const response = await worker.fetch(new Request(`${origin}/api/v1/telegram/session?attempt=${attempt}`), environment(tunel));
+      expect(response.status).toBe(503);
+      expect(response.headers.has('location')).toBe(false);
+      expect(await response.json()).toMatchObject({ message: 'El servidor de cuentas no está accesible ahora.' });
+    }
   });
 });
 
