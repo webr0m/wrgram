@@ -349,4 +349,13 @@ describe('la ficha de la ronda', () => {
     expect(ejecutado).toContain('web-albums.ts');
     expect(ejecutado).toContain('int64');
   });
+
+  it('la verificación con la sesión real queda escrita con sus medidas', () => {
+    expect(validacion).toContain('### Verificación de la ronda FH con la sesión real del titular · los packs cargan, los álbumes responden y la historia de vídeo se queda fuera · 30 de noviembre de 2026');
+    expect(validacion).toContain('la verificación real del lote FH');
+    expect(validacion).toContain('106455274147020814');
+    expect(validacion).toContain('story.albums.list');
+    expect(validacion).toContain('Este formato de historia todavía no está disponible.');
+    expect(validacion).toContain('visibilityState: hidden');
+  });
 });
