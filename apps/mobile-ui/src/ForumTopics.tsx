@@ -17,7 +17,7 @@ export function ForumTopics({chat,run,version,manage,create}:{chat:Chat;run:Run;
   useEffect(()=>{
     let cancelled=false;
     setBusy(true);
-    void run<ForumTopicInfo[]>('forum.topics',{id:chat.id}).then(value=>{if(!cancelled)setTopics(value??[]);}).finally(()=>{if(!cancelled)setBusy(false);});
+    void run<ForumTopicInfo[]>('forum.topics',{id:chat.id}).then(value=>{if(!cancelled)setTopics(Array.isArray(value)?value:[]);}).finally(()=>{if(!cancelled)setBusy(false);});
     return()=>{cancelled=true;};
   },[chat.id,version]);
   async function open(topic:ForumTopicInfo){

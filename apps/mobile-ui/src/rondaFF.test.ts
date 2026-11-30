@@ -249,7 +249,7 @@ describe('el brazo web, con las guardas puestas', () => {
 
   it('el brazo case sigue abierto en el renglón de siempre', () => {
     linea(operaciones, 3189, "case 'message.edit.media': {");
-    expect(operaciones.length - 1, 'los renglones de web-operations.ts').toBe(5181);
+    expect(operaciones.length - 1, 'los renglones de web-operations.ts').toBe(5230); // FJ escribe la lista de temas del foro por debajo del `:3189`.
     expect(operaciones[3198]).toContain("throw new TelegramGatewayError(502, 'Telegram no confirmó la edición.')");
     expect(operaciones[3199]).toContain('await context.uploads?.().drop(upload.token);');
   });
@@ -393,8 +393,8 @@ describe('ronda FF · las fichas', () => {
     const medidas: [string, string, string[], number, number][] = [
       ['web-media-edit.ts', '../../api/src/telegram/web-media-edit.ts', modulo, 95, 7021],
       ['web-media-edit.test.ts', '../../api/src/telegram/web-media-edit.test.ts', pruebaModulo.split('\n'), 142, 8368],
-      ['web-operations.ts', '../../api/src/telegram/web-operations.ts', operaciones, 5181, 346884],
-      ['web-operations.test.ts', '../../api/src/telegram/web-operations.test.ts', pruebaBrazo.split('\n'), 4770, 336386], // FI: la historia de vídeo se abre; la negativa se queda con `storyContentUnsupported`.
+      ['web-operations.ts', '../../api/src/telegram/web-operations.ts', operaciones, 5230, 350050], // FJ: la proyección de los temas del foro cierra el archivo.
+      ['web-operations.test.ts', '../../api/src/telegram/web-operations.test.ts', pruebaBrazo.split('\n'), 4805, 339658], // FI: la historia de vídeo se abre; la negativa se queda con `storyContentUnsupported`. FJ: la lista de temas se prueba por debajo de la aguja de `:3617`.
       ['web-media.ts', '../../../packages/telegram/src/web-media.ts', multimedia, 372, 23366], // FI: `storyVideoMedia` cierra el archivo.
       ['tdlib.ts', '../../api/src/telegram/tdlib.ts', mapa, 2385, 151848],
       ['web-state.ts', '../../../packages/telegram/src/web-state.ts', estado, 326, 27014],
@@ -450,7 +450,7 @@ describe('ronda FF · lo que quedó escrito', () => {
   it('la ficha del viaje mide los tres archivos que subieron', () => {
     const bloques: [string, string, number, number, number?, number?][] = [
       ['apps/api/src/telegram/web-media-edit.ts', '../../api/src/telegram/web-media-edit.ts', 95, 7_021],
-      ['apps/api/src/telegram/web-operations.ts', '../../api/src/telegram/web-operations.ts', 5_141, 340_746, 339_971, 346_884],
+      ['apps/api/src/telegram/web-operations.ts', '../../api/src/telegram/web-operations.ts', 5_141, 340_746, 339_971, 350_050], // FJ: lo que pesa el árbol hoy.
       ['packages/telegram/src/web-media.ts', '../../../packages/telegram/src/web-media.ts', 361, 22_202, 22_182, 23_366], // FI: lo que pesa el árbol hoy; HH midió 22_393.
     ];
     for (const [nombre, ruta, renglones, peso, antes, despues] of bloques) {

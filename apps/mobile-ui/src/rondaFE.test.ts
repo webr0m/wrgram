@@ -384,9 +384,9 @@ describe('ronda FE · las fichas', () => {
     expect(numero(4429)).toBe('4.429');
     expect(numero(151580)).toBe('151.580');
     expect(numero(27014)).toBe('27.014');
-    // El brazo del cobro no se tocó en la ronda: sigue en su renglón de siempre.
-    expect(operaciones.length - 1, 'web-operations.ts').toBe(5181);
-    expect(bytes('../../api/src/telegram/web-operations.ts'), 'web-operations.ts en bytes').toBe(346884);
+    // El brazo del cobro no se tocó en la ronda: sigue en su renglón de siempre. FJ: el archivo creció por detrás, con la lista de temas del foro.
+    expect(operaciones.length - 1, 'web-operations.ts').toBe(5230);
+    expect(bytes('../../api/src/telegram/web-operations.ts'), 'web-operations.ts en bytes').toBe(350050);
   });
 
   it('las seis claves que dejó la ronda EZ bajan todas', () => {

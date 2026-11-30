@@ -2639,7 +2639,7 @@ async function dispatchWebOperation(context: WebOperationContext, method: string
     case 'forum.topics': {
       const target = panelChat(context, params);
       const result = await invoke({ _: 'getForumTopics', chat_id: target, query: text(params.query ?? '', 100, true), offset_date: integer(params.offsetDate, 0, 2147483647, 0), offset_message_id: integer(params.offsetMessage, 0, Number.MAX_SAFE_INTEGER, 0), offset_forum_topic_id: integer(params.offsetTopic, 0, Number.MAX_SAFE_INTEGER, 0), limit: integer(params.limit, 1, 100, 50) });
-      return result;
+      return await forumTopicsDto(context, result); // sale la lista del puente, no el `forumTopics` de TDLib: ver `forumTopicsDto` al final del archivo.
     }
     case 'poll.voters': {
       const target = chatId(context, params), at = messageId(params.id);
@@ -5178,4 +5178,53 @@ async function joinRequestAnswer(context: WebOperationContext, params: TdValue):
   context.joinQueue = undefined;
   await context.refreshChat(target);
   return true;
+}
+
+/**
+ * `forumTopics` de `NativeBridge.java:2349-2354`: lo que el puente contesta es la lista de temas ya nombrada, no el
+ * `forumTopics` de TDLib. La rama web devolvía el objeto pelado y `<ForumTopics>` (`ForumTopics.tsx:29`) itera y
+ * ordena esa lista, así que el `sort` reventaba contra un objeto y la pestaña entera se quedaba en negro: sin borde
+ * de error en la interfaz compartida, lo que lanza durante el pintado desmonta el árbol. La guarda de `:2342-2348`
+ * («Los temas solo existen en foros de supergrupos.», «Este chat no es un foro.») sigue sin traducción: TDLib ya
+ * falla la llamada y el `run` de la interfaz se traga el rechazo.
+ *
+ * Lo que se copia de `:2352` es el contenido de la fila, llave por llave: caen los temas sin `info` y los
+ * `isHidden`; un nombre en blanco se llama «Tema general»; `iconColor` va siempre que hay icono y `iconEmoji` solo
+ * cuando el identificador no es cero; `readInbox` es cadena, como el `Long.toString` del puente. Bajo el último
+ * mensaje, `lastText` es `NativeSnapshot.caption:481-494` pasado por `limit:552` a ciento veinte —en el gateway ese
+ * cuerpo lo hace `extractContent`, el mismo que ya escribe el `preview` de la lista de chats en `:543`—, `date` el
+ * `date` del mensaje y `lastSender` «Tú» si es saliente, si no lo que dice `senderName`, que es el espejo de
+ * `session.senderName`. Dos temas del mismo autor comparten su `getUser`: la clave es el remitente, no el tema.
+ */
+async function forumTopicsDto(context: WebOperationContext, result: TdValue): Promise<TdValue[]> {
+  const topics = (Array.isArray(result.topics) ? result.topics : []).filter((topic: TdValue) => topic?.info && topic.info.is_hidden !== true);
+  const nombres = new Map<string, Promise<string>>();
+  const nombre = (sender: TdValue | undefined): Promise<string> => {
+    const clave = `${sender?._ ?? ''}:${sender?.user_id ?? sender?.chat_id ?? ''}`;
+    if (!nombres.has(clave)) nombres.set(clave, senderName(context, sender));
+    return nombres.get(clave) as Promise<string>;
+  };
+  return Promise.all(topics.map(async (topic: TdValue): Promise<TdValue> => {
+    const info = topic.info, icon = info.icon, last = topic.last_message, titulo = String(info.name ?? '');
+    const fila: TdValue = {
+      id: Number(info.forum_topic_id) || 0,
+      name: titulo.trim() === '' ? 'Tema general' : titulo,
+      closed: info.is_closed === true,
+      general: info.is_general === true,
+      pinned: topic.is_pinned === true,
+      unread: Number(topic.unread_count) || 0,
+      readInbox: String(topic.last_read_inbox_message_id ?? 0),
+    };
+    if (icon) {
+      fila.iconColor = Number(icon.color) || 0;
+      const emoji = String(icon.custom_emoji_id ?? '0');
+      if (emoji !== '0') fila.iconEmoji = emoji;
+    }
+    if (last) {
+      fila.lastText = recorta(extractContent(last.content).text, 120);
+      fila.date = Number(last.date) || 0;
+      fila.lastSender = last.is_outgoing === true ? 'Tú' : await nombre(last.sender_id);
+    }
+    return fila;
+  }));
 }

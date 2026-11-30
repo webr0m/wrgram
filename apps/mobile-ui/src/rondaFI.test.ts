@@ -178,8 +178,8 @@ describe('las dos pruebas de `apps/api`: la negativa deja de ser el contrato', (
     linea(pruebaOperaciones, 3612, "it('una historia que no es foto ni vídeo se niega con la frase de Android y no se marca como vista'");
     expect(tramo(pruebaOperaciones, 3612, 3617)).toContain("rejects.toThrow('Este formato de historia todavía no está disponible.')");
     expect(tramo(pruebaOperaciones, 3612, 3617)).toContain("expect(veces(invoke, 'openStory')).toBe(0);");
-    expect(pruebaOperaciones.length - 1).toBe(4_770);
-    expect(bytes(`${apiDir}web-operations.test.ts`)).toBe(336_386);
+    expect(pruebaOperaciones.length - 1).toBe(4_805); // FI cerró en 4.770 renglones y 336.386 bytes; FJ prueba la lista de temas por debajo de la aguja de `:3617`.
+    expect(bytes(`${apiDir}web-operations.test.ts`)).toBe(339_658);
     for (const at of [956, 3_201, 3_581]) expect(pruebaOperaciones[at - 1], `la aguja posicional de :${at} se movió`).toBeTruthy();
   });
 });

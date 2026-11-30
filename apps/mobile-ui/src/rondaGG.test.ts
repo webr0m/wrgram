@@ -223,8 +223,8 @@ describe('ronda GG · las fichas', () => {
     const medidas: [string, string, string[], number, number][] = [
       ['web-search.ts', '../../api/src/telegram/web-search.ts', modulo, 78, 5182],
       ['web-search.test.ts', '../../api/src/telegram/web-search.test.ts', pruebaModulo.split('\n'), 130, 6653],
-      ['web-operations.ts', '../../api/src/telegram/web-operations.ts', operaciones, 5181, 346884],
-      ['web-operations.test.ts', '../../api/src/telegram/web-operations.test.ts', pruebaBrazo.split('\n'), 4770, 336386], // FI: la historia de vídeo se abre, la prueba cambia de número.
+      ['web-operations.ts', '../../api/src/telegram/web-operations.ts', operaciones, 5230, 350050], // FJ: la proyección de los temas del foro cierra el archivo.
+      ['web-operations.test.ts', '../../api/src/telegram/web-operations.test.ts', pruebaBrazo.split('\n'), 4805, 339658], // FI: la historia de vídeo se abre, la prueba cambia de número. FJ: la lista de temas se prueba por debajo.
       ['tdlib.ts', '../../api/src/telegram/tdlib.ts', mapa, 2385, 151848],
       ['web-media-edit.ts', '../../api/src/telegram/web-media-edit.ts', [], 95, 7021],
       ['web-state.ts', '../../../packages/telegram/src/web-state.ts', [], 326, 27014],
@@ -279,7 +279,7 @@ describe('ronda GG · lo que quedó escrito', () => {
   it('la ficha del viaje mide los tres archivos que subieron', () => {
     const bloques: [string, string, number, number, number?, number?][] = [
       ['apps/api/src/telegram/web-search.ts', '../../api/src/telegram/web-search.ts', 78, 5_182],
-      ['apps/api/src/telegram/web-operations.ts', '../../api/src/telegram/web-operations.ts', 5_141, 342_181, 340_746, 346_884], // FH volvió a escribir encima, sin mover un renglón.
+      ['apps/api/src/telegram/web-operations.ts', '../../api/src/telegram/web-operations.ts', 5_141, 342_181, 340_746, 350_050], // FH volvió a escribir encima, sin mover un renglón; FJ añade los temas del foro al final.
       // III añadió veintitrés renglones de aviso de grupo encima de la aguja `chatKnown`: lo que subió GG queda
       // congelado en su ficha y la sexta columna es el peso del árbol hoy.
       ['apps/api/src/telegram/tdlib.ts', '../../api/src/telegram/tdlib.ts', 2_362, 150_072, 149_929, 151_848],

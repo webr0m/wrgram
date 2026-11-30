@@ -4768,3 +4768,38 @@ describe('la búsqueda global, con sus dos guardas y su título de conversación
     await expect(fuera.op({ query: 'hola', global: true, filter: 'pinned' })).rejects.toThrow(/Filtro de búsqueda no válido/);
   });
 });
+
+describe('la lista de temas del foro sale nombrada, como la del puente', () => {
+  /** `NativeBridge.java:2352` arma la fila llave por llave; aquí llega el `forumTopics` de TDLib sin tocar. */
+  const foro = () => vi.fn(async (query: Record<string, any>) => {
+    if (query._ === 'getForumTopics') return {
+      _: 'forumTopics', topics: [
+        { _: 'forumTopic', is_pinned: true, unread_count: 4, last_read_inbox_message_id: 4412, info: { _: 'forumTopicInfo', forum_topic_id: 1, name: '', is_general: true, is_closed: false, icon: { _: 'forumTopicIcon', color: 0, custom_emoji_id: 0 } }, last_message: { _: 'message', id: 40, date: 1_763_999_000, sender_id: { _: 'messageSenderUser', user_id: '9' }, content: { _: 'messageSticker', sticker: { emoji: '👍' } } } },
+        { _: 'forumTopic', unread_count: 2, last_read_inbox_message_id: 4450, info: { _: 'forumTopicInfo', forum_topic_id: 2, name: 'Diseño', icon: { _: 'forumTopicIcon', color: 49882, custom_emoji_id: '106455274147020814' } }, last_message: { _: 'message', id: 88, date: 1_764_000_000, sender_id: { _: 'messageSenderUser', user_id: '9' }, content: { _: 'messageText', text: { text: 'Cerramos el borrador mañana' } } } },
+        { _: 'forumTopic', unread_count: 0, last_read_inbox_message_id: 0, info: { _: 'forumTopicInfo', forum_topic_id: 3, name: 'Avisos', is_closed: true }, last_message: { _: 'message', id: 91, date: 1_764_000_900, is_outgoing: true, content: { _: 'messagePhoto', caption: { text: { text: 'x'.repeat(135) } } } } },
+        { _: 'forumTopic', info: { _: 'forumTopicInfo', forum_topic_id: 4, name: 'Oculto', is_hidden: true } },
+      ],
+    };
+    if (query._ === 'getUser') return { _: 'user', id: '9', first_name: 'Ana', last_name: 'Pérez' };
+    return { _: 'ok' };
+  });
+
+  it('son las filas del puente, no el objeto de TDLib', async () => {
+    const invoke = foro();
+    const lista = await executeWebOperation(fixture({ invoke }).context, 'forum.topics', { id: '555' });
+    // `<ForumTopics>` itera y ordena lo que recibe: un objeto en vez de la lista desmonta el árbol y la pestaña se queda en negro.
+    expect(Array.isArray(lista)).toBe(true);
+    expect(lista).toEqual([
+      { id: 1, name: 'Tema general', closed: false, general: true, pinned: true, unread: 4, readInbox: '4412', iconColor: 0, lastText: '👍', date: 1_763_999_000, lastSender: 'Ana Pérez' },
+      { id: 2, name: 'Diseño', closed: false, general: false, pinned: false, unread: 2, readInbox: '4450', iconColor: 49882, iconEmoji: '106455274147020814', lastText: 'Cerramos el borrador mañana', date: 1_764_000_000, lastSender: 'Ana Pérez' },
+      { id: 3, name: 'Avisos', closed: true, general: false, pinned: false, unread: 0, readInbox: '0', lastText: `${'x'.repeat(120)}…`, date: 1_764_000_900, lastSender: 'Tú' },
+    ]);
+    expect(veces(invoke, 'getUser'), 'dos temas del mismo autor comparten su lectura de la persona').toBe(1);
+  });
+
+  it('un resultado sin temas se queda en lista vacía', async () => {
+    const vacio = vi.fn(async (query: Record<string, any>) => (query._ === 'getForumTopics' ? { _: 'forumTopics' } : { _: 'ok' }));
+    await expect(executeWebOperation(fixture({ invoke: vacio }).context, 'forum.topics', { id: '555' })).resolves.toEqual([]);
+  });
+});
+
