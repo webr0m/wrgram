@@ -18,7 +18,7 @@ const STALL_WINDOW = 8_000;
 const STALL_CHECKS = 3;
 
 interface Waiting { resolve(): void }
-interface PublishedReady { doc?: { mime: string; name: string; limit: number }; expiresAt: number }
+type PublishedMedia = { doc?: { mime: string; name: string; limit: number }; ready: boolean }; interface PublishedReady extends PublishedMedia { expiresAt: number }
 
 /** Las cinco clases que `WebMedia` anuncia: lo que no es una de ellas no es un archivo que la vista pueda pedir. */
 const MEDIA_KINDS = new Set(['image', 'video', 'audio', 'file', 'sticker']);
@@ -86,18 +86,18 @@ export class WebImageStore {
       this.allowed.delete(oldest); this.ready.delete(oldest); this.docs.delete(oldest); this.failed.delete(oldest); this.ordered.delete(oldest); this.watching.delete(oldest); this.lastBytes.delete(oldest); this.idle.delete(oldest);
     }
   }
-  readyIds(): number[] { return [...this.ready].filter(id => this.allowed.has(id)); }
+  readyIds(): number[] { const now = Date.now(); const ids = new Set<number>(); for (const id of this.ready) if (this.allowed.has(id)) ids.add(id); for (const [id, lease] of this.publishedReady) if (lease.ready && (lease.expiresAt === Infinity || lease.expiresAt > now)) ids.add(id); return [...ids]; }
   /** Un id anunciado puede sobrevivir a su expulsión de allowed mientras el navegador todavía puede pedirlo. */
   advertiseReadyIds(ids: readonly unknown[]): number[] {
     const now = Date.now();
     const current = new Set<number>();
     for (const value of ids) {
-      if (typeof value === 'number' && Number.isInteger(value) && value > 0 && this.ready.has(value) && this.allowed.has(value)) current.add(value);
+      if (typeof value === 'number' && Number.isInteger(value) && value > 0 && ((this.ready.has(value) && this.allowed.has(value)) || (this.publishedReady.get(value)?.ready === true && this.publishedReady.get(value)?.expiresAt === Infinity))) current.add(value);
     }
     const demoted: number[] = [];
     for (const [id, lease] of this.publishedReady) {
       if (lease.expiresAt !== Infinity && lease.expiresAt <= now) this.publishedReady.delete(id);
-      else if (lease.expiresAt === Infinity && !current.has(id)) demoted.push(id);
+      else if (lease.expiresAt === Infinity && lease.ready && !current.has(id)) demoted.push(id);
     }
     for (const id of demoted) {
       const lease = this.publishedReady.get(id)!;
@@ -107,7 +107,7 @@ export class WebImageStore {
     for (const id of current) {
       const doc = this.docs.get(id);
       this.publishedReady.delete(id);
-      this.publishedReady.set(id, { doc: doc ? { ...doc } : undefined, expiresAt: Infinity });
+      this.publishedReady.set(id, { doc: doc ? { ...doc } : undefined, ready: true, expiresAt: Infinity });
     }
     for (const [id, lease] of this.publishedReady) {
       if (this.publishedReady.size <= PUBLISHED_READY_MAX) break;
@@ -146,17 +146,17 @@ export class WebImageStore {
   rememberTree(value: unknown): number {
     if (typeof value !== 'object' || value === null) return 0;
     const stack: unknown[] = [value];
-    const walked = new Set<object>();
+    const walked = new Set<object>(); const published = new Map<number, PublishedMedia>();
     let nodes = 0;
     let found = 0;
     while (stack.length > 0 && nodes < TREE_NODES) {
       const node = stack.pop();
       if (typeof node !== 'object' || node === null || walked.has(node)) continue;
       walked.add(node); nodes += 1;
-      if (isMedia(node)) { this.remember(node); found += 1; continue; }
+      if (isMedia(node)) { this.remember(node); found += 1; this.collectPublishedMedia(node, published); continue; }
       for (const child of Array.isArray(node) ? node : Object.values(node)) stack.push(child);
     }
-    return found;
+    this.advertiseMediaIds(published); return found;
   }
   /**
    * `NativeMediaStore.loadingIds` (`NativeMediaStore.java:91`): lo que la sesión tiene en vuelo. En Android es el
@@ -400,6 +400,40 @@ export class WebImageStore {
     if (!this.allowed.has(id)) return false;
     this.allowed.delete(id); this.allowed.add(id);
     return true;
+  }
+  beginStatePublication(): void {
+    const now = Date.now();
+    for (const [id, lease] of this.publishedReady) {
+      if (lease.expiresAt === Infinity) {
+        this.publishedReady.delete(id);
+        this.publishedReady.set(id, { ...lease, expiresAt: now + READY_GRACE_MS });
+      } else if (lease.expiresAt <= now) this.publishedReady.delete(id);
+    }
+    this.trimPublishedReady();
+  }
+  private collectPublishedMedia(media: WebMedia, target: Map<number, PublishedMedia>): void {
+    for (const item of [media, media.thumbnail, ...(media.variants ?? [])]) {
+      if (!item || !Number.isInteger(item.id) || item.id <= 0) continue;
+      const previous = target.get(item.id);
+      const doc = 'kind' in item && item.kind !== 'image' ? { mime: item.mime, name: item.name, limit: Number(item.downloadLimit) || WEB_DOC_LIMIT } : undefined;
+      const ready = 'ready' in item && item.ready === true;
+      target.set(item.id, { doc: doc ?? previous?.doc, ready: ready || previous?.ready === true });
+    }
+  }
+  private advertiseMediaIds(media: ReadonlyMap<number, PublishedMedia>): void {
+    for (const [id, info] of media) {
+      const previous = this.publishedReady.get(id);
+      const doc = info.doc ?? previous?.doc;
+      this.publishedReady.delete(id);
+      this.publishedReady.set(id, { doc: doc ? { ...doc } : undefined, ready: info.ready || previous?.ready === true, expiresAt: Infinity });
+    }
+    this.trimPublishedReady();
+  }
+  private trimPublishedReady(): void {
+    for (const [id, lease] of this.publishedReady) {
+      if (this.publishedReady.size <= PUBLISHED_READY_MAX) break;
+      if (lease.expiresAt !== Infinity) this.publishedReady.delete(id);
+    }
   }
 }
 function imageMime(bytes: Buffer): string | undefined {

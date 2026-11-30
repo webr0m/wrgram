@@ -110,11 +110,12 @@ describe('el borde registra lo que la proyección anunció', () => {
     expect(await servible(54), 'una clave que `WebMedia` no declara no autoriza nada').toBe(false);
   });
 
-  it('el techo de identificadores sigue siendo el de Android', async () => {
+  it('el techo de identificadores sigue siendo el de Android y lo anunciado conserva lease', async () => {
     const { store, servible } = await puerta();
     store.rememberTree({ lote: Array.from({ length: 4001 }, (_, index) => ({ media: foto(index + 100) })) });
     // La pila sale por el final, así que el cuatro mil uno entra el primero y es el primero que expulsa el techo.
-    expect(await servible(4100), 'el más antiguo salió cuando entró el cuatro mil uno').toBe(false);
+    expect((store as unknown as { allowed: Set<number> }).allowed.has(4100)).toBe(false);
+    expect(await servible(4100), 'el id expulsado sigue anunciado por esta publicación').toBe(true);
     expect(await servible(100), 'el último en entrar es el que queda').toBe(true);
     expect(await servible(101)).toBe(true);
   });

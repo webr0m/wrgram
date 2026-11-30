@@ -198,6 +198,15 @@ describe('ronda DF · los documentos que la sesión publicó', () => {
     expect(store.docInfo(30)).toEqual({ mime: 'application/pdf', name: 'informe.pdf', limit: WEB_DOC_LIMIT });
     expect((await store.stream(30)).mime).toBe('application/pdf');
   });
+
+  it('un documento no listo anunciado en el estado conserva su metadata tras el corte', async () => {
+    const { store, invoke } = await docsFixture({ onDisk: false });
+    store.beginStatePublication();
+    store.rememberTree({ lote: [...Array.from({ length: 4000 }, (_, index) => ({ media: { id: 1000 + index, ready: false, mime: 'image/jpeg', kind: 'image', name: 'Foto', size: 8 } })), { media: { id: 30, ready: false, mime: 'application/pdf', kind: 'file', name: 'informe.pdf', size: 4096, downloadLimit: WEB_DOC_LIMIT } }] });
+    expect(store.docInfo(30)).toEqual({ mime: 'application/pdf', name: 'informe.pdf', limit: WEB_DOC_LIMIT });
+    expect(await store.prepare(30)).toBe(false);
+    expect(invoke.mock.calls.some(([query]) => query._ === 'downloadFile' && query.file_id === 30)).toBe(true);
+  });
 });
 
 describe('ronda DG · vídeo, audio y sticker animado salen por la tubería de archivos', () => {
@@ -488,7 +497,7 @@ describe('mediaReady · leases de publicación', () => {
   const media = (id: number): WebMedia => ({ id, ready: true, mime: 'image/jpeg', kind: 'image', name: `Foto ${id}`, size: 8 });
   const internals = (store: WebImageStore) => store as unknown as {
     allowed: Set<number>;
-    publishedReady: Map<number, { doc?: { mime: string; name: string; limit: number }; expiresAt: number }>;
+    publishedReady: Map<number, { doc?: { mime: string; name: string; limit: number }; ready: boolean; expiresAt: number }>;
   };
   const llena = (store: WebImageStore, desde: number) => store.rememberTree({ chats: Array.from({ length: 4000 }, (_, i) => media(desde + i)) });
 
@@ -518,7 +527,46 @@ describe('mediaReady · leases de publicación', () => {
     expect(store.advertiseReadyIds(store.readyIds())).toEqual(expect.arrayContaining([10, 20]));
     llena(store, 1000);
     expect(internals(store).allowed.has(10)).toBe(false);
+    expect(store.readyIds()).toContain(10);
     expect(await store.read(10)).toEqual({ bytes, mime: 'image/jpeg' });
+  });
+
+  it('un estado que desborda conserva la marca de ready antes del desalojo', async () => {
+    const { store, bytes } = await fixture();
+    store.beginStatePublication();
+    store.rememberTree({ lote: [...Array.from({ length: 4000 }, (_, index) => ({ media: media(1000 + index) })), { media: media(10) }] });
+    expect(internals(store).allowed.has(10)).toBe(false);
+    expect(store.readyIds()).toContain(10);
+    expect(await store.read(10)).toEqual({ bytes, mime: 'image/jpeg' });
+  });
+
+  it('una variante o miniatura no lista anunciada en el estado sobrevive al corte de 4.000', async () => {
+    const { store, bytes } = await fixture();
+    const miniatura = { ...media(10), ready: false };
+    store.beginStatePublication();
+    store.rememberTree({ media: { ...media(20), ready: false, thumbnail: miniatura, variants: [{ id: 10, width: 90, height: 60, size: 8 }] } });
+    llena(store, 1000);
+    expect(internals(store).allowed.has(10)).toBe(false);
+    expect(store.readyIds()).not.toContain(10);
+    expect(await store.read(10)).toEqual({ bytes, mime: 'image/jpeg' });
+    expect(await store.read(20)).toEqual({ bytes, mime: 'image/jpeg' });
+    await expect(store.read(999)).rejects.toMatchObject({ statusCode: 404 });
+  });
+
+  it('un estado nuevo caduca la miniatura no lista que ya no publica', async () => {
+    const { store, bytes } = await fixture();
+    vi.useFakeTimers();
+    try {
+      vi.setSystemTime(0);
+      store.beginStatePublication();
+      store.rememberTree({ media: { ...media(20), ready: false, thumbnail: { ...media(10), ready: false } } });
+      llena(store, 1000);
+      expect(await store.read(10)).toEqual({ bytes, mime: 'image/jpeg' });
+      store.beginStatePublication();
+      store.rememberTree({});
+      await vi.advanceTimersByTimeAsync(5 * 60_000 + 1);
+      await expect(store.read(10)).rejects.toMatchObject({ statusCode: 404 });
+    } finally { vi.useRealTimers(); }
   });
 
   it('current no caduca y sigue autorizando aunque deje de estar en allowed', async () => {
@@ -540,13 +588,16 @@ describe('mediaReady · leases de publicación', () => {
       vi.setSystemTime(0);
       store.remember(media(20));
       store.advertiseReadyIds(store.readyIds());
+      store.beginStatePublication();
       llena(store, 1000);
       store.advertiseReadyIds(store.readyIds());
+      expect(store.readyIds()).toContain(20);
       await vi.advanceTimersByTimeAsync(4 * 60_000);
       expect(await store.read(20)).toEqual({ bytes, mime: 'image/jpeg' });
       await vi.advanceTimersByTimeAsync(2 * 60_000);
       expect(await store.read(20)).toEqual({ bytes, mime: 'image/jpeg' });
       await vi.advanceTimersByTimeAsync(5 * 60_000 + 1);
+      expect(store.readyIds()).not.toContain(20);
       await expect(store.read(20)).rejects.toMatchObject({ statusCode: 404 });
     } finally { vi.useRealTimers(); }
   });
@@ -554,6 +605,7 @@ describe('mediaReady · leases de publicación', () => {
   it('el cupo de 8.000 conserva current y descarta antes la grace más antigua', async () => {
     const { store } = await fixture();
     for (const desde of [1, 4001, 8001]) {
+      store.beginStatePublication();
       llena(store, desde);
       store.advertiseReadyIds(store.readyIds());
     }

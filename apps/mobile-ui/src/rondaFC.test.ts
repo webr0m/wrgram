@@ -239,7 +239,7 @@ describe('ronda FC · las fichas', () => {
     const medidas: [string, string, string[], number, number][] = [
       ['web-album.ts', '../../api/src/telegram/web-album.ts', modulo, 97, 6814],
       ['web-album.test.ts', '../../api/src/telegram/web-album.test.ts', pruebas.split('\n'), 161, 8954],
-      ['tdlib.ts', '../../api/src/telegram/tdlib.ts', mapa, 2385, 151809],
+      ['tdlib.ts', '../../api/src/telegram/tdlib.ts', mapa, 2385, 151848],
       // FF añadió dos guardas en `:3150` y `:3153` sin mover ningún renglón: la aguja sigue en 5.141, el peso subió.
       ['web-operations.ts', '../../api/src/telegram/web-operations.ts', operaciones, 5181, 346756],
       ['web-state.ts', '../../../packages/telegram/src/web-state.ts', estado, 326, 27014],
@@ -322,7 +322,7 @@ describe('ronda FC · lo que quedó escrito', () => {
     expect(cuenta(validacion, '### Despliegue de la ronda FC ·'), 'la ficha del viaje').toBe(1);
     const bloques: [string, string, number, number, number, number?][] = [
       ['apps/api/src/telegram/web-album.ts', '../../api/src/telegram/web-album.ts', 97, 6_814, 6_814],
-      ['apps/api/src/telegram/tdlib.ts', '../../api/src/telegram/tdlib.ts', 2362, 149_133, 149_000, 151_809],
+      ['apps/api/src/telegram/tdlib.ts', '../../api/src/telegram/tdlib.ts', 2362, 149_133, 149_000, 151_848],
       ['apps/api/src/telegram/web-operations.ts', '../../api/src/telegram/web-operations.ts', 5141, 339_971, 339_526, 346_756],
       ['packages/telegram/src/web-state.ts', '../../../packages/telegram/src/web-state.ts', 326, 25_770, 25_496, 27_014],
     ];
