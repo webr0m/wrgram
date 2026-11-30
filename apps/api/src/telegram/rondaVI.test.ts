@@ -222,7 +222,7 @@ describe('ronda VI · la documentación, medida contra el archivo que describe',
     const [linea] = salida.split('\n').filter(l => l.startsWith('Paridad web:'));
     // La ronda VI no añadió ni un nombre ni una llamada: cerró una fuga dentro de los brazos que ya existían.
     expect(linea).toContain('RPC=354, navegador=26, sesión=2, host-null=5, invocados-literales=325, pendientes=13, nombrados-sin-brazo=14');
-    expect(linea).toContain('806 llamadas en 41 archivos (448 tipos, 278 verbos de 1076)');
+    expect(linea).toContain('807 llamadas en 41 archivos (448 tipos, 278 verbos de 1076)'); // FK: el `getSupergroup` de la guarda del foro.
     expect(torre).toContain('**804 llamadas en 40 archivos (448 tipos, 278 verbos de 1076)**');
   });
 });

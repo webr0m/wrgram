@@ -1510,8 +1510,8 @@ describe('identidad con la que se escribe', () => {
 
 describe('los paneles leen el chat que reciben', () => {
   it('un panel abierto desde otra ficha no usa la conversación activa', async () => {
-    const mirar = vi.fn(async (query: Record<string, any>) => (query._ === 'getForumTopics' ? { _: 'forumTopics', topics: [] } : { _: 'ok' }));
-    const { context } = fixture({ invoke: mirar });
+    const mirar = vi.fn(async (query: Record<string, any>) => (query._ === 'getForumTopics' ? { _: 'forumTopics', topics: [] } : query._ === 'getSupergroup' ? { _: 'supergroup', id: '55', is_forum: true } : { _: 'ok' }));
+    const { context } = fixture({ invoke: mirar, chatOf: async (chatId: string) => ({ _: 'chat', id: chatId, type: { _: 'chatTypeSupergroup', supergroup_id: '55' } }) });
     await executeWebOperation(context, 'forum.topics', { id: '555', limit: 50 });
     expect(sent(mirar, 'getForumTopics').chat_id).toBe('555');
     const seguridad = fixture();
@@ -4525,8 +4525,8 @@ describe('la ronda DL: el tema abierto mueve los envíos y la barra', () => {
   });
   it('forum.open pide el tema a Telegram y le entrega la ventana a la sesión', async () => {
     const openTopic = vi.fn(async () => undefined);
-    const { context, invoke } = fixture({ openTopic });
-    invoke.mockResolvedValue({ _: 'forumTopic', info: { _: 'forumTopicInfo', chat_id: '100', forum_topic_id: 7, name: 'Diseño', is_closed: false } });
+    const { context, invoke } = fixture({ openTopic, chatOf: async (chatId: string) => ({ _: 'chat', id: chatId, type: { _: 'chatTypeSupergroup', supergroup_id: '55' } }) });
+    invoke.mockImplementation(async (query: Record<string, any>) => (query._ === 'getSupergroup' ? { _: 'supergroup', id: '55', is_forum: true } : { _: 'forumTopic', info: { _: 'forumTopicInfo', chat_id: '100', forum_topic_id: 7, name: 'Diseño', is_closed: false } }));
     expect(await executeWebOperation(context, 'forum.open', { id: '100', topicId: 7 })).toEqual({ id: 7, name: 'Diseño', closed: false });
     // `NativeBridge.java:2358`: primero el `getForumTopic`, y solo después `session.openTopic(topic)`.
     expect(invoke).toHaveBeenCalledWith({ _: 'getForumTopic', chat_id: '100', forum_topic_id: 7 });
@@ -4534,14 +4534,14 @@ describe('la ronda DL: el tema abierto mueve los envíos y la barra', () => {
   });
   it('forum.open no abre un tema que Telegram no devolvió', async () => {
     const openTopic = vi.fn(async () => undefined);
-    const { context } = fixture({ openTopic });
+    const { context } = fixture({ openTopic, chatOf: async (chatId: string) => ({ _: 'chat', id: chatId, type: { _: 'chatTypeSupergroup', supergroup_id: '55' } }) });
     await expect(executeWebOperation(context, 'forum.open', { id: '100', topicId: 7 })).rejects.toThrow();
     expect(openTopic).not.toHaveBeenCalled();
   });
   it('renombrar, cerrar y borrar avisan a la barra del tema', async () => {
     const touchTopic = vi.fn(async () => undefined);
-    const { context, invoke } = fixture({ touchTopic });
-    invoke.mockResolvedValue({ _: 'ok' });
+    const { context, invoke } = fixture({ touchTopic, chatOf: async (chatId: string) => ({ _: 'chat', id: chatId, type: { _: 'chatTypeSupergroup', supergroup_id: '55' } }) });
+    invoke.mockImplementation(async (query: Record<string, any>) => (query._ === 'getSupergroup' ? { _: 'supergroup', id: '55', is_forum: true } : { _: 'ok' }));
     await executeWebOperation(context, 'forum.rename', { id: '100', topicId: 7, name: 'Off-topic' });
     expect(invoke).toHaveBeenCalledWith({ _: 'editForumTopic', chat_id: '100', forum_topic_id: 7, name: 'Off-topic' });
     expect(touchTopic).toHaveBeenCalledWith('100', 7, { name: 'Off-topic' });
@@ -4781,12 +4781,12 @@ describe('la lista de temas del foro sale nombrada, como la del puente', () => {
       ],
     };
     if (query._ === 'getUser') return { _: 'user', id: '9', first_name: 'Ana', last_name: 'Pérez' };
-    return { _: 'ok' };
+    return query._ === 'getSupergroup' ? { _: 'supergroup', id: '55', is_forum: true } : { _: 'ok' };
   });
 
   it('son las filas del puente, no el objeto de TDLib', async () => {
     const invoke = foro();
-    const lista = await executeWebOperation(fixture({ invoke }).context, 'forum.topics', { id: '555' });
+    const lista = await executeWebOperation(fixture({ invoke, chatOf: async (chatId: string) => ({ _: 'chat', id: chatId, type: { _: 'chatTypeSupergroup', supergroup_id: '55' } }) }).context, 'forum.topics', { id: '555' });
     // `<ForumTopics>` itera y ordena lo que recibe: un objeto en vez de la lista desmonta el árbol y la pestaña se queda en negro.
     expect(Array.isArray(lista)).toBe(true);
     expect(lista).toEqual([
@@ -4798,8 +4798,46 @@ describe('la lista de temas del foro sale nombrada, como la del puente', () => {
   });
 
   it('un resultado sin temas se queda en lista vacía', async () => {
-    const vacio = vi.fn(async (query: Record<string, any>) => (query._ === 'getForumTopics' ? { _: 'forumTopics' } : { _: 'ok' }));
-    await expect(executeWebOperation(fixture({ invoke: vacio }).context, 'forum.topics', { id: '555' })).resolves.toEqual([]);
+    const vacio = vi.fn(async (query: Record<string, any>) => (query._ === 'getForumTopics' ? { _: 'forumTopics' } : query._ === 'getSupergroup' ? { _: 'supergroup', id: '55', is_forum: true } : { _: 'ok' }));
+    await expect(executeWebOperation(fixture({ invoke: vacio, chatOf: async (chatId: string) => ({ _: 'chat', id: chatId, type: { _: 'chatTypeSupergroup', supergroup_id: '55' } }) }).context, 'forum.topics', { id: '555' })).resolves.toEqual([]);
+  });
+});
+
+describe('la guarda del foro es la del puente', () => {
+  /** `NativeBridge.java:2342-2348`: sin supergrupo con `is_forum`, ninguno de los ocho brazos llega a Telegram. */
+  const ocho = ['forum.topics', 'forum.create', 'forum.rename', 'forum.closed', 'forum.delete', 'forum.pin', 'forum.order', 'forum.open'];
+  const escribe = ['createForumTopic', 'editForumTopic', 'toggleForumTopicIsClosed', 'deleteForumTopic', 'toggleForumTopicIsPinned', 'setPinnedForumTopics'];
+  const foro = async (chatId: string) => ({ _: 'chat', id: chatId, type: { _: 'chatTypeSupergroup', supergroup_id: '55' } });
+  const privado = async (chatId: string) => ({ _: 'chat', id: chatId, type: { _: 'chatTypePrivate', user_id: '9' } });
+
+  it('lo que no es supergrupo se niega antes de preguntar el foro', async () => {
+    const invoke = vi.fn(async (_query: Record<string, any>) => ({ _: 'ok' }));
+    const { context } = fixture({ invoke, chatOf: privado });
+    for (const method of ocho) {
+      await expect(executeWebOperation(context, method, { id: '555', topicId: 7, name: 'Recados', topicIds: [7] })).rejects.toThrow(/Los temas solo existen en foros de supergrupos\./);
+    }
+    expect(veces(invoke, 'getSupergroup'), 'el supergrupo ni se pregunta si el chat ya no lo es').toBe(0);
+    for (const verbo of escribe) expect(veces(invoke, verbo), `${verbo} no puede escribirse fuera de un foro`).toBe(0);
+  });
+
+  it('un supergrupo sin modo foro se niega con la segunda frase', async () => {
+    const invoke = vi.fn(async (query: Record<string, any>) => (query._ === 'getSupergroup' ? { _: 'supergroup', id: '55', is_forum: false } : { _: 'ok' }));
+    const { context } = fixture({ invoke, chatOf: foro });
+    await expect(executeWebOperation(context, 'forum.topics', { id: '555' })).rejects.toThrow(/Este chat no es un foro\./);
+    await expect(executeWebOperation(context, 'forum.create', { id: '555', name: 'Recados' })).rejects.toThrow(/Este chat no es un foro\./);
+    expect(veces(invoke, 'getForumTopics')).toBe(0);
+    expect(veces(invoke, 'createForumTopic')).toBe(0);
+    expect(sent(invoke, 'getSupergroup')).toEqual({ _: 'getSupergroup', supergroup_id: '55' });
+  });
+
+  it('el foro pasa: primero el supergrupo, después el tema', async () => {
+    const invoke = vi.fn(async (query: Record<string, any>) => (query._ === 'getSupergroup'
+      ? { _: 'supergroup', id: '55', is_forum: true }
+      : query._ === 'getForumTopic' ? { _: 'forumTopic', info: { _: 'forumTopicInfo', chat_id: '555', forum_topic_id: 7, name: 'Diseño', is_closed: false } } : { _: 'ok' }));
+    const { context } = fixture({ invoke, chatOf: foro });
+    expect(await executeWebOperation(context, 'forum.open', { id: '100', topicId: 7 })).toEqual({ id: 7, name: 'Diseño', closed: false });
+    const orden = invoke.mock.calls.map(([query]) => query._);
+    expect(orden.indexOf('getSupergroup'), 'la guarda va delante del tema').toBeLessThan(orden.indexOf('getForumTopic'));
   });
 });
 

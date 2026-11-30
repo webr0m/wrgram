@@ -342,7 +342,7 @@ describe('ronda V · la documentación, medida contra el archivo que describe', 
     const salida = execFileSync(process.execPath, [fileURLToPath(new URL('../../../../scripts/check-web-parity.mjs', import.meta.url))], { encoding: 'utf8' });
     const [linea] = salida.split('\n').filter(l => l.startsWith('Paridad web:'));
     expect(linea).toContain('RPC=354, navegador=26, sesión=2, host-null=5, invocados-literales=325, pendientes=13, nombrados-sin-brazo=14');
-    expect(linea).toContain('806 llamadas en 41 archivos (448 tipos, 278 verbos de 1076)');
+    expect(linea).toContain('807 llamadas en 41 archivos (448 tipos, 278 verbos de 1076)'); // FK: el `getSupergroup` de la guarda del foro.
     expect(torre).toContain('**804 llamadas en 40 archivos (448 tipos, 278 verbos de 1076)**');
     expect(torre).toContain('**803** con **448** tipos y **278** verbos que cerraron IV');
   });

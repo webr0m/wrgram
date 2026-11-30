@@ -174,7 +174,7 @@ describe('ronda II · la lista del cotejo', () => {
 describe('ronda II · los números que la criba ahora ve', () => {
   it('el árbol completa lo que la lista prometía', () => {
     expect(llaman.length, 'archivos del gateway con llamadas TDLib').toBe(26);
-    expect(llaman.reduce((total, ruta) => total + llamadasDe(texto(ruta)), 0), 'llamadas `_:` del árbol').toBe(806);
+    expect(llaman.reduce((total, ruta) => total + llamadasDe(texto(ruta)), 0), 'llamadas `_:` del árbol').toBe(807); // la FK sube el `getSupergroup` de la guarda del foro
     for (const ruta of llaman) expect(lista, `${ruta} no está en la lista`).toContain(ruta);
   });
 
@@ -275,7 +275,7 @@ describe('ronda II · lo que quedó escrito', () => {
 
 describe('ronda II · la pantalla y el gateway no se tocan', () => {
   it('II escribe sobre el portón: ningún archivo desplegado cambió de renglón', () => {
-    expect(texto('apps/api/src/telegram/web-operations.ts').split('\n').length - 1).toBe(5_230); // II congeló 5.181; FJ añade la lista de temas del foro al final del archivo.
+    expect(texto('apps/api/src/telegram/web-operations.ts').split('\n').length - 1).toBe(5_247); // II congeló 5.181; FJ añade la lista de temas del foro al final del archivo. La FK añade `forumChat` al final
     // II no borró nada del portón, pero III escribió veintitrés renglones de aviso de grupo encima, así que la
     // medida que conserva su sentido es el piso: el archivo no perdió ni un renglón de los que II dejó.
     expect(texto('apps/api/src/telegram/tdlib.ts').split('\n').length - 1).toBeGreaterThanOrEqual(2_362);

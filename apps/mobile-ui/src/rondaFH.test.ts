@@ -233,8 +233,8 @@ describe('el módulo nuevo: `web-albums.ts`', () => {
 describe('el despacho delega sin mover un renglón', () => {
   it('la importación entra en el renglón 11, que ya era una hilera de imports', () => {
     linea(operaciones, 11, "import { storyAlbum } from './web-albums';");
-    expect(operaciones.length - 1, 'web-operations.ts no creció con FH').toBe(5230); // FH cerró en 5.181 renglones y 346.884 bytes; FJ escribe la lista de temas del foro por debajo.
-    expect(bytes(`${apiDir}web-operations.ts`)).toBe(350_050);
+    expect(operaciones.length - 1, 'web-operations.ts no creció con FH').toBe(5247); // FH cerró en 5.181 renglones y 346.884 bytes; FJ escribe la lista de temas del foro por debajo. La FK escribe la guarda del foro por debajo
+    expect(bytes(`${apiDir}web-operations.ts`)).toBe(351_433); // la FK añade la guarda del foro
   });
 
   it('los nueve brazos son cinco renglones cada uno, de `:3144` a `:3188`', () => {

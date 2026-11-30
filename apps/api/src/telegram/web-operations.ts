@@ -2637,7 +2637,7 @@ async function dispatchWebOperation(context: WebOperationContext, method: string
       return { selected: contacts.length, matched: importMatched(result.user_ids ?? []) };
     }
     case 'forum.topics': {
-      const target = panelChat(context, params);
+      const target = await forumChat(context, params); // `NativeBridge.java:2350`: la lista va detrás de la guarda del foro.
       const result = await invoke({ _: 'getForumTopics', chat_id: target, query: text(params.query ?? '', 100, true), offset_date: integer(params.offsetDate, 0, 2147483647, 0), offset_message_id: integer(params.offsetMessage, 0, Number.MAX_SAFE_INTEGER, 0), offset_forum_topic_id: integer(params.offsetTopic, 0, Number.MAX_SAFE_INTEGER, 0), limit: integer(params.limit, 1, 100, 50) });
       return await forumTopicsDto(context, result); // sale la lista del puente, no el `forumTopics` de TDLib: ver `forumTopicsDto` al final del archivo.
     }
@@ -2848,13 +2848,13 @@ async function dispatchWebOperation(context: WebOperationContext, method: string
       return true;
     }
     case 'forum.create': {
-      const target = panelChat(context, params);
+      const target = await forumChat(context, params);
       const name = text(params.name, 128);
       const result = await invoke({ _: 'createForumTopic', chat_id: target, name, icon: { _: 'forumTopicIcon', color: 0x6FB9F0, custom_emoji_id: '0' } });
       return { id: result.forum_topic_id, name: result.name };
     }
     case 'forum.rename': {
-      const target = panelChat(context, params), topicId = integer(params.topicId, 1, 2147483647);
+      const target = await forumChat(context, params), topicId = integer(params.topicId, 1, 2147483647);
       const name = text(params.name, 128);
       await invoke({ _: 'editForumTopic', chat_id: target, forum_topic_id: topicId, name });
       // `NativeBridge.java:2366` → `topicRenamed` (`TdSession.java:994`): la barra del tema abierto se renombra
@@ -2863,14 +2863,14 @@ async function dispatchWebOperation(context: WebOperationContext, method: string
       await context.refreshChat(target); return true;
     }
     case 'forum.closed': {
-      const target = panelChat(context, params), topicId = integer(params.topicId, 1, 2147483647);
+      const target = await forumChat(context, params), topicId = integer(params.topicId, 1, 2147483647);
       const closed = boolean(params.value, true);
       await invoke({ _: 'toggleForumTopicIsClosed', chat_id: target, forum_topic_id: topicId, is_closed: closed });
       await context.touchTopic?.(target, topicId, { closed });
       await context.refreshChat(target); return true;
     }
     case 'forum.delete': {
-      const target = panelChat(context, params), topicId = integer(params.topicId, 1, 2147483647);
+      const target = await forumChat(context, params), topicId = integer(params.topicId, 1, 2147483647);
       await invoke({ _: 'deleteForumTopic', chat_id: target, forum_topic_id: topicId });
       // `NativeBridge.java:2374` → `topicDeleted` (`TdSession.java:995-999`): borrar el tema abierto devuelve la
       // pantalla al foro; dejarla dentro sería un hilo que Telegram ya no tiene.
@@ -2878,12 +2878,12 @@ async function dispatchWebOperation(context: WebOperationContext, method: string
       await context.refreshChat(target); return true;
     }
     case 'forum.pin': {
-      const target = panelChat(context, params), topicId = integer(params.topicId, 1, 2147483647);
+      const target = await forumChat(context, params), topicId = integer(params.topicId, 1, 2147483647);
       await invoke({ _: 'toggleForumTopicIsPinned', chat_id: target, forum_topic_id: topicId, is_pinned: boolean(params.value, true) });
       await context.refreshChat(target); return true;
     }
     case 'forum.order': {
-      const target = panelChat(context, params);
+      const target = await forumChat(context, params);
       const ids = Array.isArray(params.topicIds) ? params.topicIds.map((x: unknown) => integer(x, 1, 2147483647)) : [];
       await invoke({ _: 'setPinnedForumTopics', chat_id: target, forum_topic_ids: ids });
       await context.refreshChat(target); return true;
@@ -2891,7 +2891,7 @@ async function dispatchWebOperation(context: WebOperationContext, method: string
     case 'forum.open': {
       // `NativeBridge.java:2355-2359`: primero el tema, y solo si Telegram lo devuelve y la conversación sigue
       // siendo la abierta se cambia la ventana. Android abre antes el chat (`:2357`); aquí el panel no se abre de otro.
-      const target = panelChat(context, params), topicId = integer(params.topicId, 1, 2147483647);
+      const target = await forumChat(context, params), topicId = integer(params.topicId, 1, 2147483647);
       const result = await invoke({ _: 'getForumTopic', chat_id: target, forum_topic_id: topicId });
       if (!result.info?.forum_topic_id) invalid('Telegram no devolvió este tema.');
       if (context.activeId() !== target) invalid('La conversación cambió.');
@@ -5184,9 +5184,9 @@ async function joinRequestAnswer(context: WebOperationContext, params: TdValue):
  * `forumTopics` de `NativeBridge.java:2349-2354`: lo que el puente contesta es la lista de temas ya nombrada, no el
  * `forumTopics` de TDLib. La rama web devolvía el objeto pelado y `<ForumTopics>` (`ForumTopics.tsx:29`) itera y
  * ordena esa lista, así que el `sort` reventaba contra un objeto y la pestaña entera se quedaba en negro: sin borde
- * de error en la interfaz compartida, lo que lanza durante el pintado desmonta el árbol. La guarda de `:2342-2348`
- * («Los temas solo existen en foros de supergrupos.», «Este chat no es un foro.») sigue sin traducción: TDLib ya
- * falla la llamada y el `run` de la interfaz se traga el rechazo.
+ * de error en la interfaz compartida, lo que lanza durante el pintado desmonta el árbol: eso lo cubre la ronda FK
+ * con `ErrorBoundary.tsx`. La guarda de `:2342-2348` («Los temas solo existen en foros de supergrupos.», «Este chat
+ * no es un foro.») la trae la misma FK: vive en `forumChat`, al final del archivo, y la llaman los ocho brazos.
  *
  * Lo que se copia de `:2352` es el contenido de la fila, llave por llave: caen los temas sin `info` y los
  * `isHidden`; un nombre en blanco se llama «Tema general»; `iconColor` va siempre que hay icono y `iconEmoji` solo
@@ -5227,4 +5227,21 @@ async function forumTopicsDto(context: WebOperationContext, result: TdValue): Pr
     }
     return fila;
   }));
+}
+
+/**
+ * `forumChat` de `NativeBridge.java:2342-2348`, la guarda que la ronda FJ dejó escrita. Los ocho brazos de `forum.*`
+ * del puente pasan por ella antes de tocar Telegram y la rama web no pasaba por ninguno: un chat privado, un canal
+ * o un supergrupo sin modo foro llegaban igual a `getForumTopics`, TDLib devolvía su error y el panel se quedaba
+ * esperando. El chat se lee de la sesión con `chatOf` —el `session.chat(id)` del puente, el mismo de `:536` y
+ * `:3253`—; el `is_forum` no viene en el chat, así que se pide el `supergroup` que ya piden `:861`, `:1017` y
+ * `:4046`. Las dos frases son literales de `:2344` y `:2346`, y el error sale como 400 por `invalid`.
+ */
+async function forumChat(context: WebOperationContext, params: TdValue): Promise<string> {
+  const target = panelChat(context, params);
+  const chat = (await context.chatOf?.(target)) ?? {};
+  if (chat.type?._ !== 'chatTypeSupergroup') invalid('Los temas solo existen en foros de supergrupos.');
+  const group = await context.invoke({ _: 'getSupergroup', supergroup_id: String(chat.type.supergroup_id) }).catch(() => undefined);
+  if (!group || group.is_forum !== true) invalid('Este chat no es un foro.');
+  return target;
 }

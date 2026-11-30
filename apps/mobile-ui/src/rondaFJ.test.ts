@@ -23,8 +23,8 @@ import type { Chat } from './contract';
  * **Qué se copia.** La fila de `NativeBridge.java:2352`, llave por llave: caen los temas sin `info` y los
  * `isHidden`; el nombre en blanco es «Tema general»; `iconColor` va con el icono y `iconEmoji` solo si el
  * identificador no es cero; `readInbox` es cadena; `lastText` es `NativeSnapshot.caption:481-494` pasado por
- * `limit:552` a ciento veinte; `lastSender` es «Tú» o lo que dice `senderName`. Se queda sin portar la guarda de
- * `forumChat:2342-2348`, que en la web resuelve TDLib con su propio rechazo y el `run` de la interfaz se lo traga.
+ * `limit:552` a ciento veinte; `lastSender` es «Tú» o lo que dice `senderName`. Se quedó sin portar la guarda de
+ * `forumChat:2342-2348`, que en la web resolvía TDLib con su propio rechazo —la trajo la ronda FK a `forumChat:5240`—.
  */
 
 const texto = (path: string) => readFileSync(new URL(path, import.meta.url), 'utf8').replace(/\r\n/g, '\n');
@@ -77,17 +77,17 @@ describe('el puente: la lista que Android arma en `forumTopics`', () => {
     expect(instantanea.length - 1, 'NativeSnapshot.java cambió de renglón').toBe(553);
   });
 
-  it('la guarda del foro sigue siendo del puente: en la web la pone TDLib', () => {
+  it('la guarda del foro era del puente y la FK la baja al gateway', () => {
     linea(puente, 2344, 'if(!(chat.type instanceof TdApi.ChatTypeSupergroup))throw new IllegalArgumentException("Los temas solo existen en foros de supergrupos.")');
     linea(puente, 2346, 'if(group==null||!group.isForum)throw new IllegalArgumentException("Este chat no es un foro.")');
-    expect(veces(operaciones.join('\n'), "invalid('Este chat no es un foro.')"), 'la guarda del puente sigue sin portarse: solo la nombra el comentario').toBe(0);
+    expect(veces(operaciones.join('\n'), "invalid('Este chat no es un foro.')"), 'FJ midió cero: la FK escribió `forumChat` al final del archivo').toBe(1);
   });
 });
 
 describe('el gateway: la proyección vive al final del archivo', () => {
   it('el brazo llama a la proyección sin mover ningún renglón', () => {
     linea(operaciones, 2639, "case 'forum.topics': {");
-    linea(operaciones, 2640, 'const target = panelChat(context, params);');
+    linea(operaciones, 2640, 'const target = await forumChat(context, params)'); // FK: el brazo pasa por la guarda del puente.
     linea(operaciones, 2642, 'return await forumTopicsDto(context, result);');
     expect(veces(operaciones.join('\n'), 'return await forumTopicsDto(context, result);'), 'una sola llamada').toBe(1);
     linea(operaciones, 5199, 'async function forumTopicsDto(context: WebOperationContext, result: TdValue): Promise<TdValue[]> {');
@@ -101,8 +101,8 @@ describe('el gateway: la proyección vive al final del archivo', () => {
   });
 
   it('pesa lo medido, y las citas por renglón del portón siguen en su sitio', () => {
-    expect(operaciones.length - 1).toBe(5230);
-    expect(bytes(`${apiDir}web-operations.ts`)).toBe(350_050);
+    expect(operaciones.length - 1).toBe(5247); // FK: 17 renglones de `forumChat` por debajo de la última aguja citada.
+    expect(bytes(`${apiDir}web-operations.ts`)).toBe(351_433);
     // La proyección se escribió por debajo de la última aguja citada (`:3189` de la FF) y `forum.open` conserva su renglón.
     linea(operaciones, 2891, "case 'forum.open': {");
     linea(operaciones, 3189, "case 'message.edit.media': {");
@@ -170,21 +170,21 @@ describe('la prueba del gateway: la forma ya no es ciega', () => {
     expect(tramo(pruebaOperaciones, 4772, 4805)).toContain("lastText: `${'x'.repeat(120)}…`, date: 1_764_000_900, lastSender: 'Tú' },");
     expect(tramo(pruebaOperaciones, 4772, 4805)).toContain("expect(veces(invoke, 'getUser'), 'dos temas del mismo autor comparten su lectura de la persona').toBe(1);");
     expect(tramo(pruebaOperaciones, 4772, 4805)).toContain('.resolves.toEqual([])');
-    expect(pruebaOperaciones.length - 1).toBe(4_805);
-    expect(bytes(`${apiDir}web-operations.test.ts`)).toBe(339_658);
+    expect(pruebaOperaciones.length - 1).toBe(4_843); // FK: tres pruebas de la guarda, 38 renglones.
+    expect(bytes(`${apiDir}web-operations.test.ts`)).toBe(343_807); // la FK añade la guarda del foro
     for (const at of [956, 3_201, 3_581, 3_599, 3_612]) expect(pruebaOperaciones[at - 1], `la aguja posicional de :${at} se movió`).toBeTruthy();
   });
 
   it('la prueba del panel sigue midiendo el enrutado, y son dos llamadas distintas', () => {
     linea(pruebaOperaciones, 1515, "await executeWebOperation(context, 'forum.topics', { id: '555', limit: 50 });");
-    expect(veces(pruebaOperaciones.join('\n'), "executeWebOperation(context, 'forum.topics'")).toBe(1);
-    expect(veces(pruebaOperaciones.join('\n'), "'forum.topics'")).toBe(3); // el enrutado del panel, la lista de la forma y su vacío
+    expect(veces(pruebaOperaciones.join('\n'), "executeWebOperation(context, 'forum.topics'")).toBe(2); // FK: a la del enrutado se suma la de la guarda, en `:4826`
+    expect(veces(pruebaOperaciones.join('\n'), "'forum.topics'")).toBe(5); // FJ contó tres: enrutado, forma y vacío; la FK añade la lista de la guarda y su negativa
   });
 });
 
-describe('la deuda que FJ deja escrita', () => {
-  it('apps/mobile-ui sigue sin borde de error: lo que lanza en el pintado desmonta la pestaña', () => {
-    expect(veces(arranque, 'ErrorBoundary'), 'si alguien añade el borde, esta aguja se re-ancla').toBe(0);
+describe('la deuda que FJ deja escrita y la FK cierra', () => {
+  it('apps/mobile-ui tenía borde de error a partir de la FK: la aguja se re-ancló', () => {
+    expect(veces(arranque, 'ErrorBoundary'), 'FJ midió cero; la FK lo monta en el arranque').toBe(4);
     expect(arranque).toContain('createRoot(document.getElementById(\'root\')!).render(');
     expect(texto('../../../apps/web/src/components/ErrorBoundary.tsx')).toContain('class ErrorBoundary');
   });
@@ -201,8 +201,9 @@ describe('la ficha: el negro de los foros queda documentado', () => {
 
   it('docs/web-tdlib.md cuenta la ronda encima de la de FI y anota las dos deudas', () => {
     expect(torre).toContain('(ronda FJ)');
-    expect(torre.indexOf('El bloque más reciente baja al gateway la proyección de la lista de temas del foro (ronda FJ)')).toBeLessThan(torre.indexOf('Antes de FJ, el bloque más reciente sube al gateway la segunda rama'));
-    expect(torre.indexOf('El bloque más reciente baja al gateway la proyección')).toBeGreaterThan(-1);
+    // La FK re-ancla estas dos: la frase propia baja a «Antes de FK, el bloque…» y la nueva cabecera es la de la guarda.
+    expect(torre.indexOf('Antes de FK, el bloque más reciente baja al gateway la proyección de la lista de temas del foro (ronda FJ)')).toBeLessThan(torre.indexOf('Antes de FJ, el bloque más reciente sube al gateway la segunda rama'));
+    expect(torre.indexOf('Antes de FK, el bloque más reciente baja al gateway la proyección')).toBeGreaterThan(-1);
     expect(torre).toContain('Antes de FJ, el bloque más reciente sube al gateway la segunda rama');
     expect(torre).toContain('borde de error');
     expect(torre).toContain('forumChat');

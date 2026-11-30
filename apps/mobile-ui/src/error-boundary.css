@@ -1,0 +1,6 @@
+.panel-fatal{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:30px;background:var(--canvas);color:var(--text);text-align:center}
+.panel-fatal h1{margin:0;font-size:calc(19px * var(--ui-scale,1));font-weight:650;letter-spacing:-.01em}
+.panel-fatal p{margin:0;max-width:46ch;font-size:calc(14px * var(--ui-scale,1));line-height:1.45;color:var(--muted)}
+.panel-fatal-detail{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:calc(12px * var(--ui-scale,1));word-break:break-word;color:var(--muted);opacity:.85}
+.panel-fatal button{margin-top:6px;padding:10px 18px;border:1px solid var(--gold-line);border-radius:10px;background:var(--surface);color:var(--text);font-size:calc(14px * var(--ui-scale,1));cursor:pointer}
+.panel-fatal button:hover{border-color:var(--accent);color:var(--accent)}

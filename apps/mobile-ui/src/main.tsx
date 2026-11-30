@@ -2,6 +2,7 @@ import './web-boot';
 import React from 'react';
 import { createRoot } from 'react-dom/client';
 import { App } from './App';
+import { ErrorBoundary } from './ErrorBoundary';
 import './style.css';
 import './audit-fixes.css';
 import './visual-polish.css';
@@ -18,4 +19,4 @@ if (import.meta.env.DEV && new URLSearchParams(location.search).get('preview') =
   const platform = shell === 'desktop' || shell === 'android' || shell === 'web' ? shell : fixture.platform;
   acceptState({ ...fixture, platform }); installDesignTransport(designRequest);
 }
-createRoot(document.getElementById('root')!).render(<React.StrictMode><App /></React.StrictMode>);
+createRoot(document.getElementById('root')!).render(<React.StrictMode><ErrorBoundary><App /></ErrorBoundary></React.StrictMode>);
