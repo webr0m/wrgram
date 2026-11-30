@@ -89,8 +89,8 @@ describe('el gateway: la guarda portada', () => {
     linea(operaciones, 5199, 'async function forumTopicsDto(context: WebOperationContext, result: TdValue): Promise<TdValue[]> {');
     linea(operaciones, 2891, "case 'forum.open': {");
     linea(operaciones, 3189, "case 'message.edit.media': {");
-    expect(operaciones.length - 1).toBe(5247);
-    expect(bytes(`${apiDir}web-operations.ts`)).toBe(351_433);
+    expect(operaciones.length - 1).toBe(5294); // FL: las dos proyecciones de Premium se escribieron por debajo de `forumChat`.
+    expect(bytes(`${apiDir}web-operations.ts`)).toBe(354_175);
   });
 
   it('cada frase del puente tiene su literal, uno por frase', () => {
@@ -145,8 +145,8 @@ describe('la prueba del gateway: las dos negativas y el paso', () => {
     expect(tramo(prueba, 4806, 4843)).toContain("expect(veces(invoke, verbo), `${verbo} no puede escribirse fuera de un foro`).toBe(0);");
     expect(tramo(prueba, 4806, 4843)).toContain("expect(veces(invoke, 'createForumTopic')).toBe(0);");
     expect(tramo(prueba, 4806, 4843)).toContain("orden.indexOf('getSupergroup'), 'la guarda va delante del tema'");
-    expect(prueba.length - 1).toBe(4_843);
-    expect(bytes(`${apiDir}web-operations.test.ts`)).toBe(343_807);
+    expect(prueba.length - 1).toBe(4_916); // FL: el bloque de Premium entra por debajo del de la guarda.
+    expect(bytes(`${apiDir}web-operations.test.ts`)).toBe(348_796);
   });
 
   it('la lista del foro ya no se prueba a ciegas: el enrutado sigue siendo una llamada', () => {
@@ -170,7 +170,7 @@ describe('el portón y las fichas', () => {
     const ejecutado = validacion.split('## Ejecutado')[1]!.split('\n## ')[0]!;
     expect(ejecutado).toContain('(ronda FK)');
     expect(torre).toContain('(ronda FK)');
-    expect(torre.indexOf('El bloque más reciente baja al gateway la guarda de `forumChat` y el borde de error de la interfaz (ronda FK)')).toBeLessThan(torre.indexOf('Antes de FK, el bloque más reciente baja al gateway la proyección de la lista de temas del foro (ronda FJ)'));
+    expect(torre.indexOf('Antes de FL, el bloque más reciente baja al gateway la guarda de `forumChat` y el borde de error de la interfaz (ronda FK)')).toBeLessThan(torre.indexOf('Antes de FK, el bloque más reciente baja al gateway la proyección de la lista de temas del foro (ronda FJ)')); // FL: la guarda cede el turno; la aguja se re-ancla a la frase nueva, no se afloja.
     // La hoja de deudas deja de prometerlas: la frase con que FJ abrió su bullet ya no está.
     expect(torre).toContain('sus dos deudas quedan cerradas con la FK');
     expect(veces(torre, 'dos deudas siguen escritas'), 'la deuda no sigue escrita').toBe(0);

@@ -313,8 +313,8 @@ describe('ronda FD · las fichas', () => {
     expect(numero(151580)).toBe('151.580');
     expect(numero(27014)).toBe('27.014');
     // El brazo del cobro no se tocó en la ronda: sigue en su renglón de siempre. // FJ: el archivo creció por detrás, con la lista de temas del foro.
-    expect(operaciones.length - 1, 'web-operations.ts').toBe(5247); // la FK escribe la guarda del foro por debajo
-    expect(bytes('../../api/src/telegram/web-operations.ts'), 'web-operations.ts en bytes').toBe(351433); // la FK añade la guarda del foro
+    expect(operaciones.length - 1, 'web-operations.ts').toBe(5294); // la FK escribe la guarda del foro por debajo y la FL las dos proyecciones de Premium
+    expect(bytes('../../api/src/telegram/web-operations.ts'), 'web-operations.ts en bytes').toBe(354175); // FL: la FK añade la guarda del foro y la FL 2.742 bytes de Premium
   });
 
   it('las dos claves de la fila que FD dejó pendientes ya bajan', () => {

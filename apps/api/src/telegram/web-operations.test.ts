@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { executeWebOperation, type WebOperationContext } from './web-operations';
 import type { WebUpload, WebUploadStore } from './web-uploads';
 import type { WebSearchFilterStore } from './web-settings'; import { MEDIA_ALBUM_TYPE, MEDIA_CHANGED, MEDIA_NOT_MEDIA, MEDIA_REFUSED } from './web-media-edit'; // las cuatro frases con las que la FF corta el cambio de medio
-import { MEMBERSHIP_ACCOUNT, MEMBERSHIP_BLOCKED, MEMBERSHIP_INSIDE, MEMBERSHIP_OUTSIDE, MEMBERSHIP_UNKNOWN, MEMBERSHIP_UNSUPPORTED } from './web-members';
+import { MEMBERSHIP_ACCOUNT, MEMBERSHIP_BLOCKED, MEMBERSHIP_INSIDE, MEMBERSHIP_OUTSIDE, MEMBERSHIP_UNKNOWN, MEMBERSHIP_UNSUPPORTED } from './web-members'; import { STORE_PURCHASE_UNAVAILABLE } from './web-stars'; // la FL lee la frase de tienda del puente
 import { UNSENT_ACCOUNT, UNSENT_ALREADY_SENT, UNSENT_DELETE_INCOMING, UNSENT_DELETE_SENT, UNSENT_INCOMING, UNSENT_NO_RETRY, UNSENT_NOT_ALLOWED, UNSENT_NOT_LOADED, UNSENT_PENDING, UNSENT_QUOTE, UNSENT_SENDER } from './web-unsent'; import { FEED_ACCOUNT } from './web-feed'; import { DOC_NOT_TEXT, DOC_TEXT_BYTES, type WebDocumentReader } from './web-documents'; import { DOWN_ADD_FAILED } from './web-downloads';
 
 /** Archivos ya subidos: la ruta la pone el servidor, nunca aparece en los parámetros del visitante. */
@@ -4838,6 +4838,79 @@ describe('la guarda del foro es la del puente', () => {
     expect(await executeWebOperation(context, 'forum.open', { id: '100', topicId: 7 })).toEqual({ id: 7, name: 'Diseño', closed: false });
     const orden = invoke.mock.calls.map(([query]) => query._);
     expect(orden.indexOf('getSupergroup'), 'la guarda va delante del tema').toBeLessThan(orden.indexOf('getForumTopic'));
+  });
+});
+
+describe('los dos brazos de Premium salen con la forma que pinta la pantalla', () => {
+  /** `NativeBridge.java:4432` arma `{premium,state,notice,paymentOptions}` y `:4435` arma `{stickers}`. */
+  const opcion = (currency: string, amount: number, months: number, over: Record<string, any> = {}) => ({
+    _: 'premiumStatePaymentOption', last_transaction_id: '1',
+    payment_option: { _: 'premiumPaymentOption', currency, amount, discount_percentage: 0, month_count: months, store_product_id: `${currency}-${months}` },
+    is_current: false, is_upgrade: false, ...over,
+  });
+  const estado = (options: Record<string, any>[], text = 'Premium activo hasta el 12 de diciembre') => ({
+    _: 'premiumState', state: { _: 'formattedText', text, entities: [] }, payment_options: options,
+  });
+
+  it('la marca sale del usuario propio y cada plan tiene las seis claves del puente', async () => {
+    const leer = vi.fn(async (query: Record<string, any>) => (query._ === 'getUser'
+      ? { _: 'user', id: '9', is_premium: true }
+      : query._ === 'getPremiumState' ? estado([opcion('EUR', 599, 12, { is_current: true }), opcion('USD', 349, 6, { is_upgrade: true })]) : { _: 'ok' }));
+    const { context } = fixture({ invoke: leer });
+    expect(await executeWebOperation(context, 'premium.state', {})).toEqual({
+      premium: true,
+      state: 'Premium activo hasta el 12 de diciembre',
+      notice: STORE_PURCHASE_UNAVAILABLE,
+      paymentOptions: [
+        { currency: 'EUR', amount: 599, monthCount: 12, discountPercentage: 0, current: true, upgrade: false },
+        { currency: 'USD', amount: 349, monthCount: 6, discountPercentage: 0, current: false, upgrade: true },
+      ],
+    });
+    const orden = leer.mock.calls.map(([query]) => query._);
+    expect(orden.indexOf('getUser'), 'la marca del usuario va delante del estado, como en el puente').toBeLessThan(orden.indexOf('getPremiumState'));
+  });
+
+  it('sin estado de Premium la pantalla recibe el esqueleto, no un rechazo', async () => {
+    const leer = vi.fn(async (query: Record<string, any>) => {
+      if (query._ === 'getUser') return { _: 'user', id: '9', is_premium: true };
+      if (query._ === 'getPremiumState') throw new Error('TDLib dice que no');
+      return { _: 'ok' };
+    });
+    const { context } = fixture({ invoke: leer });
+    expect(await executeWebOperation(context, 'premium.state', {})).toEqual({ premium: true, state: '', notice: STORE_PURCHASE_UNAVAILABLE, paymentOptions: [] });
+  });
+
+  it('una cuenta sin Premium no se inventa marca y el texto largo se recorta a seiscientos', async () => {
+    const leer = vi.fn(async (query: Record<string, any>) => (query._ === 'getPremiumState'
+      ? estado([opcion('EUR', 599, 12, { payment_option: null }), null as unknown as Record<string, any>], 'x'.repeat(650))
+      : { _: 'ok' }));
+    const { context } = fixture({ invoke: leer });
+    const value = await executeWebOperation(context, 'premium.state', {}) as Record<string, any>;
+    expect(value.premium, 'sin `is_premium` en el usuario, la marca es falsa').toBe(false);
+    expect(value.state).toBe(`${'x'.repeat(600)}…`);
+    expect(value.paymentOptions, 'el `null` del puente no llega a la lista').toEqual([
+      { currency: '', amount: 0, monthCount: 0, discountPercentage: 0, current: false, upgrade: false },
+    ]);
+  });
+
+  it('los stickers vienen como media del puente, con el tope de veinticuatro dentro de la orden', async () => {
+    const leer = vi.fn(async (query: Record<string, any>) => (query._ === 'getPremiumStickers'
+      ? { _: 'stickers', stickers: [WEBP(701), null, { ...WEBP(702, '🎧'), format: { _: 'stickerFormatTgs' } }] }
+      : { _: 'ok' }));
+    const { context, published } = fixture({ invoke: leer });
+    const value = await executeWebOperation(context, 'premium.stickers', {}) as Record<string, any>;
+    expect(sent(leer, 'getPremiumStickers'), 'Android manda el límite en la orden, no lo corta la pantalla').toEqual({ _: 'getPremiumStickers', limit: 24 });
+    expect(value.stickers.map((media: Record<string, any>) => media.id), 'el sticker nulo no deja un hueco').toEqual([701, 702]);
+    expect(value.stickers[0]).toMatchObject({ kind: 'image', mime: 'image/webp', ready: false, size: 20_000, name: '😀' });
+    expect(Object.keys(value.stickers[0]).filter(clave => /_/.test(clave)), 'no queda ninguna clave de TDLib').toEqual([]);
+    expect(published.map((media: Record<string, any>) => media.id), 'la media se registra en el borde antes de pintar').toEqual([701, 702]);
+  });
+
+  it('un `getPremiumStickers` que no trae lista deja `{stickers:[]}`, no un objeto pelado', async () => {
+    const leer = vi.fn(async () => ({ _: 'ok' }));
+    const { context, published } = fixture({ invoke: leer });
+    expect(await executeWebOperation(context, 'premium.stickers', {})).toEqual({ stickers: [] });
+    expect(published).toEqual([]);
   });
 });
 

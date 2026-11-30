@@ -2657,8 +2657,8 @@ async function dispatchWebOperation(context: WebOperationContext, method: string
       return premiumLimitDto(await invoke({ _: 'getPremiumLimit', limit_type: type }));
     }
     case 'premium.state': {
-      const result = await invoke({ _: 'getPremiumState' });
-      return result;
+      // `NativeBridge.java:4432`: la marca es del usuario propio y el estado puede faltar sin que la orden falle.
+      return await premiumStateDto(context);
     }
     case 'story.interactions': {
       // `NativeBridge.java:290-293`: la historia se nombra con `storyId`, el `id` del mensaje no entra en la orden,
@@ -2689,8 +2689,8 @@ async function dispatchWebOperation(context: WebOperationContext, method: string
       return result;
     }
     case 'premium.stickers': {
-      const result = await invoke({ _: 'getPremiumStickers' });
-      return (result.stickers ?? []).map((s: any) => s);
+      // `NativeBridge.java:4435`: el tope de veinticuatro lo pone el puente en la orden, y la pantalla un `{stickers}`.
+      return await premiumStickersDto(context);
     }
     case 'gifts.canSend': {
       const result = await invoke({ _: 'canSendGift', gift_id: id(params.gift) });
@@ -5244,4 +5244,51 @@ async function forumChat(context: WebOperationContext, params: TdValue): Promise
   const group = await context.invoke({ _: 'getSupergroup', supergroup_id: String(chat.type.supergroup_id) }).catch(() => undefined);
   if (!group || group.is_forum !== true) invalid('Este chat no es un foro.');
   return target;
+}
+
+/**
+ * `premiumState` de `NativeBridge.java:4432`. La marca de Premium no viene en `getPremiumState`: es
+ * `user.isPremium` del usuario propio, y el puente lo pide antes —aquí por `userOf`, la misma lectura de sesión que
+ * el `session.user(selfId)` de Android, con su `getUser` de reserva—. El estado puede fallar y el puente responde
+ * igual el esqueleto (`state` vacío y sin planes, `a.ok(result)` en la rama de `failure`), y el aviso es la frase de
+ * `StarsPolicy.java:14` que ya llevan los brazos de Stars. El texto va recortado a seiscientos
+ * (`NativeSnapshot.limit:552`) y cada plan es la fila de `StarsPolicy.premiumPaymentOption:434-439`: seis claves, con
+ * `is_current` e `is_upgrade` renombradas a `current` y `upgrade`.
+ */
+async function premiumStateDto(context: WebOperationContext): Promise<TdValue> {
+  const me = await userOf(context, context.selfId());
+  const base: TdValue = { premium: me?.is_premium === true, state: '', notice: STORE_PURCHASE_UNAVAILABLE, paymentOptions: [] };
+  const state = await context.invoke({ _: 'getPremiumState' }).catch(() => undefined);
+  if (!state) return base;
+  base.state = recorta(String(state.state?.text ?? ''), 600);
+  base.paymentOptions = (Array.isArray(state.payment_options) ? state.payment_options : [])
+    .filter((option: TdValue) => option)
+    .map((option: TdValue) => {
+      const plan = option.payment_option;
+      return {
+        currency: plan ? String(plan.currency ?? '') : '',
+        amount: Number(plan?.amount) || 0,
+        monthCount: Number(plan?.month_count) || 0,
+        discountPercentage: Number(plan?.discount_percentage) || 0,
+        current: option.is_current === true,
+        upgrade: option.is_upgrade === true,
+      };
+    });
+  return base;
+}
+
+/**
+ * `premiumStickers` de `NativeBridge.java:4435`: la orden lleva el tope de veinticuatro dentro, no lo corta la
+ * pantalla, y lo que vuelve es `{stickers}` con la media del puente (`dto.sticker`), no los `Sticker` de TDLib. El
+ * filtro de nulos es el `if(sticker==null)continue` y el `if(media!=null)` de la misma línea, y la media se registra
+ * en el borde porque en la web `MediaView` solo puede pedir lo que la sesión recuerda.
+ */
+async function premiumStickersDto(context: WebOperationContext): Promise<TdValue> {
+  const result = await context.invoke({ _: 'getPremiumStickers', limit: 24 });
+  const items = (Array.isArray(result.stickers) ? result.stickers : []).flatMap((sticker: TdValue) => {
+    const media = stickerMedia(sticker);
+    return media ? [media] : [];
+  });
+  context.publishImages?.(items);
+  return { stickers: items };
 }

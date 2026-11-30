@@ -178,8 +178,8 @@ describe('las dos pruebas de `apps/api`: la negativa deja de ser el contrato', (
     linea(pruebaOperaciones, 3612, "it('una historia que no es foto ni vídeo se niega con la frase de Android y no se marca como vista'");
     expect(tramo(pruebaOperaciones, 3612, 3617)).toContain("rejects.toThrow('Este formato de historia todavía no está disponible.')");
     expect(tramo(pruebaOperaciones, 3612, 3617)).toContain("expect(veces(invoke, 'openStory')).toBe(0);");
-    expect(pruebaOperaciones.length - 1).toBe(4_843); // FI cerró en 4.770 renglones y 336.386 bytes; FJ prueba la lista de temas por debajo de la aguja de `:3617`. La FK añade tres pruebas de la guarda
-    expect(bytes(`${apiDir}web-operations.test.ts`)).toBe(343_807); // la FK añade la guarda del foro
+    expect(pruebaOperaciones.length - 1).toBe(4_916); // FI cerró en 4.770 renglones y 336.386 bytes; FJ prueba la lista de temas por debajo de la aguja de `:3617`. La FK añade tres pruebas de la guarda. La FL suma cinco de Premium
+    expect(bytes(`${apiDir}web-operations.test.ts`)).toBe(348_796); // la FK añade la guarda del foro y la FL sus cinco pruebas
     for (const at of [956, 3_201, 3_581]) expect(pruebaOperaciones[at - 1], `la aguja posicional de :${at} se movió`).toBeTruthy();
   });
 });

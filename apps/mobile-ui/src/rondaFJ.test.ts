@@ -101,8 +101,8 @@ describe('el gateway: la proyección vive al final del archivo', () => {
   });
 
   it('pesa lo medido, y las citas por renglón del portón siguen en su sitio', () => {
-    expect(operaciones.length - 1).toBe(5247); // FK: 17 renglones de `forumChat` por debajo de la última aguja citada.
-    expect(bytes(`${apiDir}web-operations.ts`)).toBe(351_433);
+    expect(operaciones.length - 1).toBe(5294); // FK: 17 renglones de `forumChat` por debajo de la última aguja citada. La FL escribe 37 renglones de Premium debajo.
+    expect(bytes(`${apiDir}web-operations.ts`)).toBe(354_175); // FL: lo mismo en bytes
     // La proyección se escribió por debajo de la última aguja citada (`:3189` de la FF) y `forum.open` conserva su renglón.
     linea(operaciones, 2891, "case 'forum.open': {");
     linea(operaciones, 3189, "case 'message.edit.media': {");
@@ -170,8 +170,8 @@ describe('la prueba del gateway: la forma ya no es ciega', () => {
     expect(tramo(pruebaOperaciones, 4772, 4805)).toContain("lastText: `${'x'.repeat(120)}…`, date: 1_764_000_900, lastSender: 'Tú' },");
     expect(tramo(pruebaOperaciones, 4772, 4805)).toContain("expect(veces(invoke, 'getUser'), 'dos temas del mismo autor comparten su lectura de la persona').toBe(1);");
     expect(tramo(pruebaOperaciones, 4772, 4805)).toContain('.resolves.toEqual([])');
-    expect(pruebaOperaciones.length - 1).toBe(4_843); // FK: tres pruebas de la guarda, 38 renglones.
-    expect(bytes(`${apiDir}web-operations.test.ts`)).toBe(343_807); // la FK añade la guarda del foro
+    expect(pruebaOperaciones.length - 1).toBe(4_916); // FK: tres pruebas de la guarda, 38 renglones. La FL añade cinco de Premium, 73 renglones.
+    expect(bytes(`${apiDir}web-operations.test.ts`)).toBe(348_796); // la FK añade la guarda del foro y la FL sus cinco pruebas
     for (const at of [956, 3_201, 3_581, 3_599, 3_612]) expect(pruebaOperaciones[at - 1], `la aguja posicional de :${at} se movió`).toBeTruthy();
   });
 
