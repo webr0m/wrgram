@@ -112,8 +112,8 @@ describe('el brazo del navegador', () => {
 describe('la interfaz que lo esperaba', () => {
   it('el fotograma completo lleva las dos booleanas y la cuenta se la presta él mismo', () => {
     linea(fotos, 40, 'data.put("permissions",new JSONObject().put("notes",granted("notes")).put("replies",granted("replies")));');
-    linea(puerto, 176, "if (method === 'state' && !answer.error && answer.result && typeof answer.result === 'object') { pluginAccount(String((answer.result as Record<string, unknown>).selfId ?? ''));");
-    expect(linea(puerto, 176, 'permissions: permissionsFor(),')).toContain('assistant: assistantFrame()');
+    linea(puerto, 207, "if (method === 'state' && !answer.error && answer.result && typeof answer.result === 'object') { pluginAccount(String((answer.result as Record<string, unknown>).selfId ?? ''));");
+    expect(linea(puerto, 207, 'permissions: permissionsFor(),')).toContain('assistant: assistantFrame()');
     expect(contrato).toContain('permissions: { notes: boolean; replies: boolean }');
     expect(contrato).toContain('permissions: { notes: false, replies: false }');
   });
@@ -139,7 +139,7 @@ describe('la interfaz que lo esperaba', () => {
   });
 
   it('cerrar sesión deja la puerta cerrada, no borrada', () => {
-    linea(puerto, 95, "probe = null; clearAssistant(); clearPushNote(); pluginAccount('');");
+    linea(puerto, 99, "probe = null; clearAssistant(); clearPushNote(); pluginAccount('');");
     linea(complementos, 70, 'if (siguiente !== cuenta) concedido = null;');
     // En Android la preferencia sobrevive al cierre: lo que se cae es el `selfId > 0` de `granted`.
     expect(puerto[77]).not.toContain('removeItem');

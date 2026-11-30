@@ -65,7 +65,7 @@ describe('Android abre el archivo con una app del sistema', () => {
 describe('la web abre la misma URL autenticada en una pestaña', () => {
   it('es función del navegador: no viaja al miniPC', () => {
     linea(navegador, 6, "'link.open', 'clipboard.copy', 'media.export', 'media.open',");
-    linea(puerto, 58, 'if (BROWSER_METHODS.has(request.method))');
+    linea(puerto, 62, 'if (BROWSER_METHODS.has(request.method))');
   });
   it('abre antes de sondear, porque tras el fetch ya no hay gesto', () => {
     linea(navegador, 94, "if (method === 'media.open') {");

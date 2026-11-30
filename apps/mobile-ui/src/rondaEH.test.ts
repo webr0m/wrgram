@@ -223,8 +223,8 @@ describe('ronda EH · el gateway', () => {
 describe('ronda EH · el navegador', () => {
   it('los tres nombres se resuelven en el equipo antes de bajar', () => {
     linea(navegador, 24, "export const PUSH_METHODS = new Set(['notifications.status', 'notifications.enable', 'notifications.disable']);");
-    linea(borde, 59, 'if (PUSH_METHODS.has(request.method)) {');
-    linea(borde, 63, 'pushOperation(request.method, request.params, (m, p) => rpc(request.id, m, p), pushBrowser)');
+    linea(borde, 63, 'if (PUSH_METHODS.has(request.method)) {');
+    linea(borde, 67, 'pushOperation(request.method, request.params, (m, p) => rpc(request.id, m, p), pushBrowser)');
     expect(veces(borde, 'PUSH_METHODS.has(request.method)')).toBe(1);
   });
 
@@ -273,7 +273,7 @@ describe('ronda EH · el navegador', () => {
   });
 
   it('el oyente se monta con el puerto y se desmonta con él', () => {
-    linea(borde, 157, 'pushWatch = watchChatOpen()');
+    linea(borde, 185, 'pushWatch = watchChatOpen()');
     expect(borde.join('\n')).toContain('closeStream(); callaDuplex(); pushWatch?.();');
     expect(borde.join('\n')).toContain('clearPushNote()');
   });

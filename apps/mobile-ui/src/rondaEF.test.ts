@@ -104,8 +104,8 @@ describe('ronda EF · el viaje hasta la pantalla', () => {
     linea(modelo, 220, "'authMinAge' | 'qrImage'>");
   });
   it('el stream traduce el frame auth y borra el fotograma viejo', () => {
-    linea(borde, 147, "auth?: { step?: string; qrImage?: string }");
-    linea(borde, 150, "state: { auth: event.auth.step, qrImage: event.auth.qrImage ?? '' }");
+    linea(borde, 166, "auth?: { step?: string; qrImage?: string }");
+    linea(borde, 169, "state: { auth: event.auth.step, qrImage: event.auth.qrImage ?? '' }");
   });
   it('los dos botones volvieron y el panel pinta la imagen', () => {
     expect(pantalla).toContain("{canQr&&!desktop&&<button type=\"button\" className=\"text-button\" disabled={state.busy} onClick={()=>void run('authenticate.qr')}>Iniciar sesión con QR");

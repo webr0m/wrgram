@@ -150,18 +150,18 @@ describe('la proyección y el transporte web', () => {
   });
 
   it('el fotograma de arranque lleva el aspecto y el `typing` se corta antes de subir', () => {
-    linea(puerto, 106, 'if (session.active !== true) { deliver({ id: request.id, result: { ...WELCOME, appearance: storedAppearance() } }); return; }');
-    linea(puerto, 115, "if (request.method === 'typing' && storedAppearance().typing === false) { deliver({ id: request.id, result: true }); return; }");
-    linea(puerto, 116, 'deliver(withAppearance(request.method, await completeBrowserResult(');
-    linea(puerto, 171, 'const withAppearance = (method: string, answer: Record<string, unknown>) =>');
+    linea(puerto, 110, 'if (session.active !== true) { deliver({ id: request.id, result: { ...WELCOME, appearance: storedAppearance() } }); return; }');
+    linea(puerto, 119, "if (request.method === 'typing' && storedAppearance().typing === false) { deliver({ id: request.id, result: true }); return; }");
+    linea(puerto, 125, 'deliver(withAppearance(request.method, await completeBrowserResult(');
+    linea(puerto, 202, 'const withAppearance = (method: string, answer: Record<string, unknown>) =>');
     // `NativeBridge.java:3185`: apagar el ajuste corta el estado que estaba en vuelo.
-    linea(puerto, 58, "if (request.method === 'appearance' && request.params.typing === false) void rpc(request.id, 'typing', { active: false }).catch(() => undefined);");
-    linea(puerto, 168, '// El aspecto no cabía en el protocolo');
+    linea(puerto, 62, "if (request.method === 'appearance' && request.params.typing === false) void rpc(request.id, 'typing', { active: false }).catch(() => undefined);");
+    linea(puerto, 199, '// El aspecto no cabía en el protocolo');
   });
 
   it('el modo oscuro lo escucha el navegador y la pantalla no lo recalcula', () => {
     linea(cascara, 399, 'applyThemeBars();if(bridge!=null)bridge.changed("appearance");');
-    linea(puerto, 145, 'themeWatch = watchSystemTheme(state => port.onmessage?.({ data: JSON.stringify({ event: \'state\', state }) }));');
+    linea(puerto, 156, 'themeWatch ??= watchSystemTheme(state => port.onmessage?.({ data: JSON.stringify({ event: \'state\', state }) }));');
     linea(aspecto, 179, 'export function watchSystemTheme(deliver: (state: Record<string, unknown>) => void): () => void {');
     expect(aplicacion[217]).toContain('if(state.appearance.systemDark!==undefined)setSystemDark(state.appearance.systemDark);');
     expect(aplicacion[220]).toContain("const themeId=autoTheme?(systemDark?'night':'day'):state.appearance.theme;");

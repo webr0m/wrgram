@@ -368,11 +368,13 @@ describe('ronda EI · la página', () => {
   });
 
   it('el puerto sube las bytes y cambia el asa por el vale antes de bajar la orden', () => {
-    expect(linea(borde, 77, 'if (SHARE_METHODS.has(request.method)) {')).toBeTruthy();
-    expect(linea(borde, 81, 'request.params = await shareParams(request.params, (m, p) => rpc(request.id, m, p))')).toBeTruthy();
+    const guard = borde.findIndex(line => line.includes('if (SHARE_METHODS.has(request.method)) {'));
+    const upload = borde.findIndex(line => line.includes('request.params = await shareParams(request.params, (m, p) => rpc(request.id, m, p))'));
+    expect(guard).toBeGreaterThanOrEqual(0);
+    expect(upload).toBeGreaterThan(guard);
     expect(veces(borde, 'SHARE_METHODS.has(request.method)')).toBe(1);
-    expect(linea(borde, 157, 'shareWatch = watchShareInbox()')).toBeTruthy();
-    expect(linea(borde, 121, 'pushWatch?.(); shareWatch?.();')).toBeTruthy();
+    expect(borde.join('\n')).toContain('shareWatch = watchShareInbox()');
+    expect(borde.join('\n')).toContain('pushWatch?.(); shareWatch?.();');
   });
 
   it('el panel lleva el asa de la web junto a la ruta de Android', () => {

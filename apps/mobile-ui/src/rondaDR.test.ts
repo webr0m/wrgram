@@ -161,8 +161,9 @@ describe('la pantalla, servida por el puente web', () => {
     linea(rutas, 154, 'const body: TelegramWebSessionResponse = { enabled: true, active: true, auth: session.authSnapshot(), access: ageStateOf(session) };');
     linea(rutas, 166, 'auth: existing.authSnapshot(), access: ageStateOf(existing) };');
     linea(rutas, 171, 'auth: session.authSnapshot(), access: ageStateOf(session) };');
-    linea(puenteWeb, 167, "const accessOf = (session: Record<string, unknown>) => (typeof (session.access as { allowed?: unknown } | undefined)?.allowed === 'boolean'");
-    linea(puenteWeb, 90, "deliver({ event: 'state', state: { consent: true, auth: step(session), ...accessOf(session) } });");
+    linea(puenteWeb, 195, 'const accessOf = (session: Record<string, unknown>) => {');
+    linea(puenteWeb, 197, "return typeof access?.allowed === 'boolean' ? { access } : {};");
+    linea(puenteWeb, 94, "deliver({ event: 'state', state: { consent: true, auth: step(session), ...accessOf(session) } });");
   });
   it('la puerta se levanta con su propia respuesta y los dos enlaces usan el navegador', () => {
     linea(AgeGate, 20, 'export function AgeGate({state,run,openUrl}:{state:State;run:Run;openUrl:(url:string)=>void}){');

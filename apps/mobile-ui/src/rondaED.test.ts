@@ -61,7 +61,7 @@ describe('ronda ED · los nombres y el viaje', () => {
   });
 
   it('ninguno de los dos es del navegador: el vale viaja por rpc', () => {
-    linea(puerto, 58, 'if (BROWSER_METHODS.has(request.method))');
+    linea(puerto, 62, 'if (BROWSER_METHODS.has(request.method))');
     expect(navegador.join('\n')).not.toMatch(/'story\./); // `web-browser.ts`: la lista cerrada de funciones locales.
     expect(adjuntos.join('\n')).not.toMatch(/'story\./); // Y la lista propia de adjuntos tampoco los reclama.
     // Lo que sí es del navegador es el selector y la subida, reutilizados sin inventar un método nuevo.

@@ -131,13 +131,13 @@ describe('ronda EC · el brazo del navegador', () => {
   });
 
   it('el fotograma del puente se pega en `state` y el rpc no puede reabrir la puerta', () => {
-    linea(puerto, 176, 'permissions: permissionsFor(), security: securityFrame() }');
+    linea(puerto, 207, 'permissions: permissionsFor(), security: securityFrame() }');
     expect(linea(puerto, 1, "import { securityFrame, watchSecurity } from './web-security';").length).toBeGreaterThan(10);
     // El bloqueo cuelga de la ventana, no de la cuenta: se arma antes de iniciar sesión.
-    linea(puerto, 45, 'let securityWatch: (() => void) | undefined;');
-    linea(puerto, 157, 'securityWatch = watchSecurity(');
-    expect(linea(puerto, 145, "event: 'state'")).toContain('port.onmessage');
-    linea(puerto, 121, 'securityWatch?.(); securityWatch = undefined;');
+    linea(puerto, 47, 'let securityWatch: (() => void) | undefined;');
+    linea(puerto, 185, 'securityWatch = watchSecurity(');
+    expect(linea(puerto, 156, "event: 'state'")).toContain('port.onmessage');
+    linea(puerto, 130, 'securityWatch?.(); securityWatch = undefined;');
   });
 
   it('la biometría nunca se finge: `biometric` sale falso y `available` significa «hay código»', () => {

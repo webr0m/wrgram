@@ -158,7 +158,7 @@ describe('el transporte web y lo que se queda en el aparato', () => {
     linea(asistente, 90, 'state: estado, ready, busy, consent, error,');
     linea(asistente, 91, 'turns: turns.map(turno => ({ role: turno.role, content: turno.content })),');
     linea(asistente, 95, 'export const assistantFrame = (): Asistente => proyeccion();');
-    linea(puerto, 176, "if (method === 'state' && !answer.error && answer.result && typeof answer.result === 'object')");
+    linea(puerto, 207, "if (method === 'state' && !answer.error && answer.result && typeof answer.result === 'object')");
     expect(contrato).toContain("assistant: { state: 'Sin comprobar', ready: false, busy: false, consent: false, error: '', turns: [] }");
   });
 
@@ -169,7 +169,7 @@ describe('el transporte web y lo que se queda en el aparato', () => {
     linea(control, 88, 'void revoke() { clear(); }');
     linea(asistente, 106, 'enVuelo?.abort();');
     linea(asistente, 108, 'turns = []; consent = false; busy = false; error = \'\';');
-    linea(puerto, 95, 'probe = null; clearAssistant();');
+    linea(puerto, 99, 'probe = null; clearAssistant();');
     linea(asistente, 241, "if (params.value === true) { consent = true; pinta(); } else clearAssistant();");
   });
 

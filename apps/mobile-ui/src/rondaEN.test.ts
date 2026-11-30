@@ -146,7 +146,7 @@ describe('verbos del navegador que Android resuelve con una Activity', () => {
     expect(linea(navegador, 9, "'app.background',")).toBeTruthy();
     linea(navegador, 48, "if (method === 'app.background') {");
     expect(linea(navegador, 53, 'history.back()')).toContain("location.assign('/')");
-    linea(puerto, 58, 'if (BROWSER_METHODS.has(request.method))');
+    linea(puerto, 62, 'if (BROWSER_METHODS.has(request.method))');
   });
   it('Llamar no se ofrece donde no hay CallActivity', () => {
     linea(puente, 4167, 'new Intent(activity,CallActivity.class)');
