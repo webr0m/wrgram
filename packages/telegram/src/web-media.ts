@@ -359,3 +359,14 @@ export function linkPreviewPhotoMedia(photo: Td | undefined, label: string): Web
   const mini = miniPhoto(photo?.minithumbnail?.data);
   return { ...mediaName(label, best), ...(mini ? { minithumbnail: mini } : {}) };
 }
+/**
+ * El brazo de vídeo de `NativeSnapshot.storyMedia` (`NativeSnapshot.java:426`): el archivo del `StoryVideo` con el mime
+ * que el puente fija a mano —`media.register(video.video,"video/mp4","video","Video de historia")`, sin mirar el mime
+ * que Telegram anuncia— viaja con su carátula y su fotograma embebido. Anunciado con `kind:'video'`, `collectPublishedMedia`
+ * le guarda su ficha de documento (`web-images.ts:418`) y `/media/:id` lo devuelve por `stream` (`tdlib.ts:2163`), el
+ * único de sus dos brazos que no le pide a los bytes la firma de una imagen ni se queda en el `415` de `:386`. Lo que
+ * no tiene `video.video` no tiene archivo que anunciar, y ahí el puente devuelve nulo igual que con la foto sin tallas.
+ */
+export function storyVideoMedia(video: Td | undefined): WebMedia | undefined {
+  return withPreview(mediaFile(video?.video, 'video/mp4', 'video', 'Video de historia', 'Video de historia'), video?.thumbnail, video?.minithumbnail);
+}

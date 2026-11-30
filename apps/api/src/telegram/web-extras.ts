@@ -1,4 +1,4 @@
-import { stickerMedia, storyPhotoMedia, type WebExtra, type WebExtraAnimatedEmoji, type WebExtraLocation, type WebMedia } from '@wrgram/telegram';
+import { stickerMedia, storyPhotoMedia, storyVideoMedia, type WebExtra, type WebExtraAnimatedEmoji, type WebExtraLocation, type WebMedia } from '@wrgram/telegram';
 import { recorta, type TdValue } from './web-text'; // `recorta` es `NativeSnapshot.limit`, el recorte con punto del puente
 
 /**
@@ -233,15 +233,15 @@ export function sharedStoryTarget(message: TdValue | undefined): { chat: string;
 }
 
 /**
- * La imagen de una historia, o nada. `NativeSnapshot.storyMedia` arma dos ramas: la foto se pinta y el vídeo se
- * registra como `video/mp4`. La ruta `/media/:id` de la web huele los bytes y responde 415 si no son una imagen
- * (`web-images.ts`), así que una historia de vídeo no tiene reproductor aquí: devolverla entera sería prometer un
- * fotograma que el navegador no va a reproducir, y el puente se niega con la misma frase de `NativeBridge.java:429`.
+ * Las dos ramas de `NativeSnapshot.storyMedia`: la foto de `:425`, con la talla que cabe en 1280, y el vídeo de `:426`,
+ * anunciado como documento para que lo baje `/media/:id` por su camino de archivo (`tdlib.ts:2163`), que es el único
+ * que no le pide a los bytes la firma de una imagen. La tercera forma de TDLib, `storyContentUnsupported`, no tiene con
+ * qué pintarse y sigue negándose con la frase de `NativeBridge.java:429`, igual que el puente cuando `storyMedia` sale nulo.
  */
 export function storyMedia(story: TdValue | undefined): WebMedia | undefined {
-  const content = story?.content;
-  if (String(content?._ ?? '') !== 'storyContentPhoto') return undefined;
-  return storyPhotoMedia(content.photo, 'Historia');
+  const content = story?.content, kind = String(content?._ ?? '');
+  if (kind === 'storyContentVideo') return storyVideoMedia(content.video); // `NativeSnapshot.java:426`, con su carátula y su pie
+  return kind === 'storyContentPhoto' ? storyPhotoMedia(content.photo, 'Historia') : undefined;
 }
 
 /** `NativeBridge.java:429`: el pie de la historia, recortado a los 1000 que enseña el puente de Android. */

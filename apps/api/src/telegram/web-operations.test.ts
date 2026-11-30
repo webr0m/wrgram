@@ -3596,9 +3596,22 @@ describe('ronda CY · abrir una historia', () => {
     expect(context.storyViews?.has('100:41')).toBe(true);
   });
 
-  it('una historia de vídeo se niega con la frase de Android y no se marca como vista', async () => {
-    const { context, invoke } = storyFixture({}, videoStory);
-    await expect(executeWebOperation(context, 'story.open', { id: '100', storyId: 42 })).rejects.toThrow('Este formato de historia todavía no está disponible.');
+  it('la historia de vídeo se abre y anuncia su archivo como documento', async () => {
+    // FI: proyectado el brazo de `NativeSnapshot.java:426`, el `openStory` del puente ocurre de verdad y la media sale
+    // con `kind:'video'` y su techo de documento, la clase que `/media/:id` sirve por `stream` (`tdlib.ts:2163`) en
+    // lugar de leer los bytes y devolver 415 (`web-images.ts:386`). La ficha del documento la guarda el propio
+    // `publishImages` al caminar el árbol (`web-images.ts:418`), y el resto del brazo es el de la foto: leer, marcar, publicar, devolver.
+    const { context, invoke, published } = storyFixture({}, videoStory);
+    const answer = await executeWebOperation(context, 'story.open', { id: '100', storyId: 42 }) as Record<string, any>;
+    expect(answer.media).toEqual({ id: 601, ready: false, mime: 'video/mp4', kind: 'video', name: 'Video de historia', size: 4_000_000, downloadLimit: 64 * 1024 * 1024 });
+    expect(veces(invoke, 'openStory')).toBe(1);
+    expect(context.storyViews?.has('100:42')).toBe(true);
+    expect(published).toEqual([answer.media]);
+  });
+
+  it('una historia que no es foto ni vídeo se niega con la frase de Android y no se marca como vista', async () => {
+    const { context, invoke } = storyFixture({}, { ...videoStory, id: 43, content: { _: 'storyContentUnsupported' } });
+    await expect(executeWebOperation(context, 'story.open', { id: '100', storyId: 43 })).rejects.toThrow('Este formato de historia todavía no está disponible.');
     expect(veces(invoke, 'openStory')).toBe(0);
     expect(context.storyViews?.size).toBe(0);
   });

@@ -77,6 +77,8 @@ describe('ronda CX · las tres capas dicen las mismas cuatro frases', () => {
       'MessageExtras.validLocation': tarjetas.split(/\r?\n/), 'MessageExtras.contactName': tarjetas.split(/\r?\n/),
       'NativeBridge.openMessageLocation': bridge.split(/\r?\n/), 'NativeBridge.stopLiveLocation': bridge.split(/\r?\n/),
       'TdSession.java': sesion.split(/\r?\n/), 'TdApi.java': tdapi.split(/\r?\n/),
+      // FI: `web-extras.ts` cita ahora la rama de vídeo del retrato de historia, y su número tiene que caer en el java.
+      'NativeSnapshot.java': text(`${javaDir}NativeSnapshot.java`).split(/\r?\n/),
     };
     // Las agujas de cada número citado: la primera línea del rango dice lo que abre, la última lo que cierra.
     const agujas: Record<string, string> = {
@@ -123,6 +125,8 @@ describe('ronda CX · las tres capas dicen las mismas cuatro frases', () => {
       'NativeBridge.java:306': '}', 'NativeBridge.java:365': 'private static String storyKey(long chatId,int storyId)',
       'NativeBridge.java:366': 'Los chats secretos no tienen historias compartidas en esta versión.',
       'NativeBridge.java:429': 'Este formato de historia todavía no está disponible.',
+      // FI: la rama que `web-extras.ts:243` copia, medida sobre el renglón del puente.
+      'NativeSnapshot.java:426': 'media.register(video.video,"video/mp4","video","Video de historia")',
       'NativeBridge.java:431': 'Telegram no permite editar esta historia.', 'NativeBridge.java:432': 'Telegram no permite eliminar esta historia.',
       'NativeBridge.java:433': 'Telegram no permite cambiar la visibilidad de esta historia después de caducar.',
       'TdSession.java:1310': 'String senderName(TdApi.MessageSender sender) {', 'TdSession.java:1317': '}',

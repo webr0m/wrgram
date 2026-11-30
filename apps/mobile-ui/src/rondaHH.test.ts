@@ -278,7 +278,7 @@ const MEDIDAS: [string, string, number, number, string?][] = [
   ['web-keyboard.ts', `${apiDir}web-keyboard.ts`, 280, 16_319],
   ['web-business.ts', `${apiDir}web-business.ts`, 240, 11_949],
   ['web-account-safety.ts', `${apiDir}web-account-safety.ts`, 148, 8_559],
-  ['web-extras.ts', `${apiDir}web-extras.ts`, 391, 22_434],
+  ['web-extras.ts', `${apiDir}web-extras.ts`, 391, 22_610, '391/22434'], // FI: `storyMedia` bifurca foto y vídeo sobre renglones que ya estaban.
   ['web-operations.ts', `${apiDir}web-operations.ts`, 5_181, 346_884, '5141/342490'],
   ['web-members.ts', `${apiDir}web-members.ts`, 455, 26_731],
   ['web-cache.ts', `${apiDir}web-cache.ts`, 266, 13_967],
@@ -287,15 +287,15 @@ const MEDIDAS: [string, string, number, number, string?][] = [
   ['web-invites.ts', `${apiDir}web-invites.ts`, 146, 8_942],
   ['web-contacts.ts', `${apiDir}web-contacts.ts`, 74, 4_368],
   ['web-catalog.ts', `${apiDir}web-catalog.ts`, 226, 14_801, '226/14776'],
-  ['web-media.ts', '../../../packages/telegram/src/web-media.ts', 361, 22_393],
+  ['web-media.ts', '../../../packages/telegram/src/web-media.ts', 372, 23_366, '361/22393'], // FI: `storyVideoMedia` estrena once renglones al final del archivo.
 ];
 const PRUEBAS: [string, string, number, number][] = [
   ['web-gifts.test.ts', `${apiDir}web-gifts.test.ts`, 151, 10_376],
   ['web-keyboard.test.ts', `${apiDir}web-keyboard.test.ts`, 261, 17_397],
   ['web-business.test.ts', `${apiDir}web-business.test.ts`, 181, 12_147],
   ['web-account-safety.test.ts', `${apiDir}web-account-safety.test.ts`, 331, 21_748],
-  ['extras.test.ts', `${apiDir}extras.test.ts`, 250, 16_015],
-  ['web-operations.test.ts', `${apiDir}web-operations.test.ts`, 4_757, 335_211],
+  ['extras.test.ts', `${apiDir}extras.test.ts`, 269, 18_472], // FI: los tres `it` del brazo de vídeo, escritos por debajo de la aguja de `:232`.
+  ['web-operations.test.ts', `${apiDir}web-operations.test.ts`, 4_770, 336_386], // FI: la historia de vídeo se abre y la negativa pasa a `storyContentUnsupported`.
   ['web-cache.test.ts', `${apiDir}web-cache.test.ts`, 409, 27_352],
   ['web-documents.test.ts', `${apiDir}web-documents.test.ts`, 255, 15_307],
   ['web-report.test.ts', `${apiDir}web-report.test.ts`, 138, 7_290],

@@ -200,7 +200,7 @@ describe('ronda FB · las fichas', () => {
     const medidas: [string, string, string[], number, number][] = [
       ['web-preview.ts', '../../api/src/telegram/web-preview.ts', modulo, 77, 5263],
       // FF separó los dos nombres de la foto en `:223` y el de la miniatura en `:228`, sobre renglones que ya estaban.
-      ['web-media.ts', '../../../packages/telegram/src/web-media.ts', medios, 361, 22393], // HH: el nombre del documento cierra con el punto de `NativeSnapshot.java:552`.
+      ['web-media.ts', '../../../packages/telegram/src/web-media.ts', medios, 372, 23366], // HH: el nombre del documento cierra con el punto de `NativeSnapshot.java:552`. FI: el brazo de vídeo estrena once renglones al final del archivo.
       ['tdlib.ts', '../../api/src/telegram/tdlib.ts', mapa, 2385, 151848],
       ['web-state.ts', '../../../packages/telegram/src/web-state.ts', estado, 326, 27014],
     ];
@@ -277,7 +277,7 @@ describe('ronda FB · lo que quedó escrito', () => {
     expect(cuenta(validacion, '### Despliegue de la ronda FB ·'), 'la ficha del viaje').toBe(1);
     const bloques: [string, string, number, number, number?, number?][] = [
       ['apps/api/src/telegram/web-preview.ts', '../../api/src/telegram/web-preview.ts', 77, 5_263],
-      ['packages/telegram/src/web-media.ts', '../../../packages/telegram/src/web-media.ts', 361, 22_182, 20_851, 22_393],
+      ['packages/telegram/src/web-media.ts', '../../../packages/telegram/src/web-media.ts', 361, 22_182, 20_851, 23_366], // FI: lo que pesa el árbol hoy; lo de 361/22393 fue la medida de HH.
       ['apps/api/src/telegram/tdlib.ts', '../../api/src/telegram/tdlib.ts', 2_362, 149_000, 148_605, 151_848],
       ['packages/telegram/src/web-state.ts', '../../../packages/telegram/src/web-state.ts', 326, 25_496, 25_195, 27_014],
     ];

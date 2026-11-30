@@ -5,7 +5,7 @@ import {
   STORY_EDIT, STORY_FORMAT, STORY_GONE, STORY_REACTION_NONE, STORY_RESTRICTIONS, STORY_SECRET, STORY_VISIBILITY,
   extrasTemporary, liveStopError, locationOpenLink, mapsUrl, messageCoordinates, messageExtra, sharedStoryTarget,
   storyCaption, storyKey, storyMedia, storyReactionType, validLocation,
-} from './web-extras';
+} from './web-extras'; import { WEB_DOC_LIMIT, WEB_IMAGE_LIMIT } from '@wrgram/telegram'; // FI: los dos techos que la proyección del vídeo y de su carátula se llevan puestos.
 
 /**
  * La política de las tarjetas de contenido, medida contra lo que escribe el puente de Android. Las frases se leen
@@ -241,10 +241,29 @@ describe('ronda CY · las frases y las palabras del autor, medidas en el java', 
     expect(sharedStoryTarget({ self_destruct_type: 'x', content: { _: 'messageStory', story_poster_chat_id: '300', story_id: 41 } })).toEqual({ error: STORY_GONE });
   });
 
-  it('una historia de vídeo no tiene con qué pintarse en la web', () => {
-    // `NativeSnapshot.storyMedia` registra el vídeo como `video/mp4`; la ruta de medio web huele los bytes y responde
-    // 415, así que el puente se niega con la frase de `NativeBridge.java:429` en lugar de prometer un fotograma.
+  it('el vídeo de una historia se proyecta como documento, con el mime que fija el puente', () => {
+    // FI: `NativeSnapshot.java:426` no lee el mime que Telegram anuncia, registra el `StoryVideo` como `video/mp4` y
+    // clase `video`. Anunciado así, `/media/:id` lo baja por el brazo de archivo (`tdlib.ts:2163`, `docInfo`→`stream`),
+    // que es el único que no le pide a los bytes la firma de una imagen y por tanto el único que no devuelve 415.
+    expect(java('NativeSnapshot.java')).toContain('else if(story.content instanceof TdApi.StoryContentVideo){TdApi.StoryVideo video=((TdApi.StoryContentVideo)story.content).video;if(video!=null&&video.video!=null)value=preview(media.register(video.video,"video/mp4","video","Video de historia"),video.thumbnail,video.minithumbnail);}');
+    expect(storyMedia({ content: { _: 'storyContentVideo', video: { duration: 12, video: { _: 'file', id: 601, size: 4_000_000, local: { is_downloading_completed: true } } } } }))
+      .toEqual({ id: 601, ready: true, mime: 'video/mp4', kind: 'video', name: 'Video de historia', size: 4_000_000, downloadLimit: WEB_DOC_LIMIT });
+  });
+
+  it('la carátula y el fotograma del vídeo viajan con su archivo, como `preview`', () => {
+    // `NativeSnapshot.java:427` protege el id del vídeo y el de su carátula; en la web los dos los registro yo con el
+    // mismo `publishImages`, que baja hasta `media.thumbnail` (`web-images.ts:415`), así que la pantalla no pide nada.
+    const media = storyMedia({ content: { _: 'storyContentVideo', video: { video: { _: 'file', id: 601 }, thumbnail: { format: { _: 'thumbnailFormatJpeg' }, width: 320, height: 568, file: { _: 'file', id: 602 } }, minithumbnail: { width: 40, height: 71, data: 'AQID' } } } });
+    expect(media).toMatchObject({ id: 601, thumbnail: { id: 602, kind: 'image', mime: 'image/jpeg', name: 'Miniatura', width: 320, height: 568, downloadLimit: WEB_IMAGE_LIMIT }, minithumbnail: 'data:image/jpeg;base64,AQID' });
+    expect(java('NativeSnapshot.java')).toContain('if(value!=null){media.protect(value.getInt("id"));JSONObject thumb=value.optJSONObject("thumbnail");if(thumb!=null)media.protect(thumb.getInt("id"));}return value;');
+  });
+
+  it('la tercera forma de `storyContent` y el vídeo sin archivo siguen negándose', () => {
+    // `NativeBridge.java:429` sigue teniendo su frase para cuando `storyMedia` sale nulo, y así llega: lo
+    // incompatible y lo que aún no tiene `File` no se inventan.
     expect(bridge).toContain('JSONObject file=dto.storyMedia(story);if(file==null){answer.fail("Este formato de historia todavía no está disponible.");return;}');
-    expect(storyMedia({ content: { _: 'storyContentVideo', video: { video: { id: 601 } } } })).toBeUndefined();
+    expect(storyMedia({ content: { _: 'storyContentUnsupported' } })).toBeUndefined();
+    expect(storyMedia({ content: { _: 'storyContentVideo', video: { video: { _: 'file', id: 0 } } } })).toBeUndefined();
+    expect(storyMedia(undefined)).toBeUndefined();
   });
 });

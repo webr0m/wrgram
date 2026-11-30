@@ -224,7 +224,7 @@ describe('ronda GG · las fichas', () => {
       ['web-search.ts', '../../api/src/telegram/web-search.ts', modulo, 78, 5182],
       ['web-search.test.ts', '../../api/src/telegram/web-search.test.ts', pruebaModulo.split('\n'), 130, 6653],
       ['web-operations.ts', '../../api/src/telegram/web-operations.ts', operaciones, 5181, 346884],
-      ['web-operations.test.ts', '../../api/src/telegram/web-operations.test.ts', pruebaBrazo.split('\n'), 4757, 335211],
+      ['web-operations.test.ts', '../../api/src/telegram/web-operations.test.ts', pruebaBrazo.split('\n'), 4770, 336386], // FI: la historia de vídeo se abre, la prueba cambia de número.
       ['tdlib.ts', '../../api/src/telegram/tdlib.ts', mapa, 2385, 151848],
       ['web-media-edit.ts', '../../api/src/telegram/web-media-edit.ts', [], 95, 7021],
       ['web-state.ts', '../../../packages/telegram/src/web-state.ts', [], 326, 27014],
