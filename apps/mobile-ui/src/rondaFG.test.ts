@@ -144,7 +144,7 @@ describe('el borde escribe lo que antes solo contaba', () => {
   });
 
   it('el almacén cuenta sus seis listas sin tocar el reloj de ninguna', () => {
-    expect(imagenes.length, 'los diecinueve renglones del diagnóstico van al final de la clase').toBe(465);
+    expect(imagenes.length, 'el diagnóstico y las comprobaciones de rutas caben en el almacén').toBe(470);
     linea(imagenes, 5, "import type { MediaDiagnosis } from './web-diagnostics';");
     linea(imagenes, 443, 'diagnose(id: number): MediaDiagnosis {');
     expect(tramo(imagenes, 443, 452)).toContain('allowed: this.allowed.has(id)');

@@ -322,15 +322,15 @@ export class WebImageStore {
     // así que lo que cambia sin que nadie lo pida —la vigilancia del estancamiento— tiene que pedir el repintado.
     this.changed?.();
   }
-  /** containment: solo los archivos que TDLib escribió bajo el directorio de esta sesión. */
+  /** TDLib guarda las miniaturas y los avatares en cachés separadas dentro de database. */
   private async located(file: TdValue): Promise<string | undefined> {
     const raw = typeof file?.local?.path === 'string' ? file.local.path : '';
     if (!raw) return undefined;
     try {
-      const root = await realpath(join(this.directory, 'files'));
+      const root = await realpath(this.directory);
       const path = await realpath(raw);
-      const within = relative(root, path);
-      if (!within || within === '..' || within.startsWith(`..${sep}`) || isAbsolute(within)) return undefined;
+      const mediaDirectories = ['files', join('database', 'profile_photos'), join('database', 'thumbnails')];
+      if (!mediaDirectories.some(directory => isInside(join(root, directory), path))) return undefined;
       return (await stat(path)).isFile() ? path : undefined;
     } catch { return undefined; }
   }
@@ -455,6 +455,11 @@ export class WebImageStore {
     return Object.assign(new TelegramGatewayError(404, message), { mediaDiagnosis: this.diagnose(id) });
   }
 }
+function isInside(directory: string, file: string): boolean {
+  const within = relative(directory, file);
+  return Boolean(within) && within !== '..' && !within.startsWith(`..${sep}`) && !isAbsolute(within);
+}
+
 function imageMime(bytes: Buffer): string | undefined {
   if (bytes.length >= 3 && bytes[0] === 255 && bytes[1] === 216 && bytes[2] === 255) return 'image/jpeg';
   if (bytes.subarray(0, 8).equals(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]))) return 'image/png';

@@ -1,4 +1,4 @@
-import { mkdtemp, mkdir, writeFile, rm } from 'node:fs/promises';
+import { mkdtemp, mkdir, writeFile, rm, symlink } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -73,6 +73,31 @@ describe('archivos de imagen privados por sesión', () => {
     store.remember(messagePhotoMedia(photo));
     expect(await store.read(20)).toEqual({ bytes, mime: 'image/jpeg' });
     expect(store.readyIds()).toContain(20);
+  });
+  it.each(['profile_photos', 'thumbnails'])('sirve la caché de TDLib en database/%s', async cache => {
+    const { store, invoke, dir, bytes } = await fixture();
+    const destination = join(dir, 'database', cache);
+    await mkdir(destination, { recursive: true });
+    const path = join(destination, 'thumbnail.jpg');
+    await writeFile(path, bytes);
+    invoke.mockResolvedValue({ _: 'file', id: 20, size: bytes.length, local: { path, is_downloading_completed: true } });
+    store.remember(messagePhotoMedia(photo));
+    await expect(store.read(20)).resolves.toEqual({ bytes, mime: 'image/jpeg' });
+  });
+  it('mantiene la base TDLib y los archivos de otra sesión fuera del acceso a miniaturas', async () => {
+    const { store, invoke, dir, bytes } = await fixture();
+    const other = await fixture();
+    const database = join(dir, 'database');
+    await mkdir(database);
+    const internal = join(database, 'db.sqlite');
+    await writeFile(internal, bytes);
+    const linkedCache = join(database, 'thumbnails');
+    await symlink(join(other.dir, 'files'), linkedCache, 'junction');
+    store.remember(messagePhotoMedia(photo));
+    for (const path of [internal, join(linkedCache, 'photo.jpg')]) {
+      invoke.mockResolvedValue({ _: 'file', id: 20, size: bytes.length, local: { path, is_downloading_completed: true } });
+      await expect(store.read(20)).rejects.toMatchObject({ statusCode: 404 });
+    }
   });
   it('no permite adivinar un id ni reutilizar el de otra sesión', async () => {
     const { store, invoke } = await fixture();
