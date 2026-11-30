@@ -46,6 +46,8 @@ describe('puerto http', () => {
     const antes = FakeSource.opened.length;
     FakeSource.opened[antes - 1].emit(JSON.stringify({ type: 'state', state: { ready: true } }));
     expect(JSON.parse(heard[heard.length - 1])).toEqual({ event: 'state', state: { ready: true } });
+    FakeSource.opened[antes - 1].emit(JSON.stringify({ type: 'state', snapshot: true, state: { ready: true, chats: [] } }));
+    expect(JSON.parse(heard[heard.length - 1])).toEqual({ event: 'state', snapshot: true, state: { ready: true, chats: [] } });
     port.close();
   });
   it('avisa en español si el servidor no responde', async () => {

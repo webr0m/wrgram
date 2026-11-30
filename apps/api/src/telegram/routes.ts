@@ -417,7 +417,7 @@ export async function registerTelegramWebRoutes(app: FastifyInstance, gateway: T
     const unsubscribe = session.subscribe(send);
     send({ type: 'auth', auth: session.authSnapshot() });
     send({ type: 'connection', state: session.getConnectionState() });
-    send({ type: 'state', state: session.stateSnapshot() });
+    send({ type: 'state', snapshot: true, state: session.stateSnapshot() });
     const keepAlive = setInterval(() => {
       session.lastSeen = Date.now();
       if (!raw.writableEnded && !raw.destroyed) raw.write(': keep-alive\n\n');

@@ -49,6 +49,19 @@ describe('recuperación del estado inicial', () => {
     expect(bridge.snapshot().name).toBe('Actualizada');
   });
 
+  it('un snapshot autoritativo reemplaza la ventana sin borrar el estado del navegador', async () => {
+    const bridge = await loadBridge();
+    reply({
+      event: 'state',
+      state: {
+        access: allowed, selfId: '42', chats: [{ id: '1' }], messages: [{ id: 'm' }], mediaReady: [1],
+        assistant: { state: 'previo', ready: true, busy: false, consent: true, error: '', turns: [] },
+      },
+    });
+    reply({ event: 'state', snapshot: true, state: { access: allowed, selfId: '42', chats: [], messages: [], mediaReady: [] } });
+    expect(bridge.snapshot()).toMatchObject({ chats: [], messages: [], mediaReady: [], assistant: { state: 'previo' } });
+  });
+
   it('retira la solicitud si Android rechaza el envío de forma síncrona', async () => {
     const bridge = await loadBridge();
     post.mockImplementationOnce(() => { throw new Error('Puente cerrado'); });

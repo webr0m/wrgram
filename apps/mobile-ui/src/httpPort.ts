@@ -144,8 +144,8 @@ export function createHttpPort(options: HttpPortOptions = {}): NativePort & { cl
     if (!Source || source) return;
     source = new Source(streamUrl, { withCredentials: true }); themeWatch = watchSystemTheme(state => port.onmessage?.({ data: JSON.stringify({ event: 'state', state }) }));
     source.addEventListener('message', raw => {
-      const event = JSON.parse(raw.data) as { type?: string; state?: unknown; auth?: { step?: string; qrImage?: string } };
-      if (event.type === 'state') port.onmessage?.({ data: JSON.stringify({ event: 'state', state: event.state }) });
+      const event = JSON.parse(raw.data) as { type?: string; snapshot?: boolean; state?: unknown; auth?: { step?: string; qrImage?: string } };
+      if (event.type === 'state') port.onmessage?.({ data: JSON.stringify({ event: 'state', ...(event.snapshot === true ? { snapshot: true } : {}), state: event.state }) });
       if (event.type === 'auth' && typeof event.auth?.step === 'string') {
         port.onmessage?.({ data: JSON.stringify({ event: 'state', state: { auth: event.auth.step, qrImage: event.auth.qrImage ?? '' } }) }); // El `qrImage` vacío borra el fotograma viejo: `bridge` mezcla el parche sobre el estado anterior.
       }

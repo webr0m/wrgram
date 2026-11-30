@@ -279,7 +279,7 @@ describe('rutas web de Telegram', () => {
     await sinPersistir.app.close();
   });
 
-  it('envía un estado completo al conectar el stream', async () => {
+  it('envía un estado autoritativo al conectar el stream', async () => {
     const { app, session } = await enabledApp();
     const cookie = await createCookie(app);
     const state = { selfId: '42', chats: [], messages: [{ id: '42/1/1', media: { id: 1370 } }], access: { checked: true }, mediaReady: [1370] };
@@ -301,6 +301,7 @@ describe('rutas web de Telegram', () => {
       const frames = text.split('\n').filter(line => line.startsWith('data: ')).map(line => JSON.parse(line.slice(6)));
       expect(frames.map(frame => frame.type)).toEqual(['auth', 'connection', 'state']);
       expect(frames[2].state).toEqual(state);
+      expect(frames[2].snapshot).toBe(true);
       expect(session.stateSnapshot).toHaveBeenCalledOnce();
       expect(session.publishMedia).toHaveBeenCalledWith(state);
       await reader.cancel();

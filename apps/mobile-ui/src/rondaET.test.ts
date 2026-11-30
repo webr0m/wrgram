@@ -106,7 +106,7 @@ describe('la pestaña publicada ya leía esas claves', () => {
     linea(marca, 37, 'const premium = useSyncExternalStore(subscribe,() => snapshot().wallet?.premium);');
   });
   it('el puente no tiene lista blanca de claves', () => {
-    linea(puente, 96, 'acceptState({ ...(full || accountChanged ? EMPTY : state), ...next, startupError: undefined });');
+    linea(puente, 97, 'acceptState({ ...base, ...next, startupError: undefined });');
   });
 });
 

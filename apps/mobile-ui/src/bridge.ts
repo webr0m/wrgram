@@ -80,7 +80,7 @@ function sendRequest<T>(method: string, params: Record<string, unknown>, timeout
   });
 }
 
-function applyNativeState(next: Partial<State>, full = false) {
+function applyNativeState(next: Partial<State>, full = false, authoritative = false) {
   stateRevision++;
   if (next.access?.checked && !next.access.allowed) {
     acceptState({
@@ -93,7 +93,8 @@ function applyNativeState(next: Partial<State>, full = false) {
     return;
   }
   const accountChanged = next.selfId !== undefined && next.selfId !== state.selfId;
-  acceptState({ ...(full || accountChanged ? EMPTY : state), ...next, startupError: undefined });
+  const base = authoritative && !accountChanged ? state : full || accountChanged ? EMPTY : state;
+  acceptState({ ...base, ...next, startupError: undefined });
 }
 
 export function refreshInitialState(): Promise<void> {
@@ -113,7 +114,7 @@ if (typeof window !== 'undefined' && window.WRGramNative) { // El puerto web se 
   window.WRGramNative.onmessage = event => {
     try {
       const data = JSON.parse(event.data);
-      if (data.event === 'state' && data.state && typeof data.state === 'object') { applyNativeState(data.state); return; } if(data.event==='keyboard.attachment'){deliverKeyboardContent(data);return;}
+      if (data.event === 'state' && data.state && typeof data.state === 'object') { applyNativeState(data.state, false, data.snapshot === true); return; } if(data.event==='keyboard.attachment'){deliverKeyboardContent(data);return;}
       const item = pending.get(data.id); if (!item) return;
       clearTimeout(item.timer); pending.delete(data.id);
       if (data.error) item.reject(new Error(data.error)); else item.resolve(data.result);
