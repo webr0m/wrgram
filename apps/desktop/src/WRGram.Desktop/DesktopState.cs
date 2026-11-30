@@ -327,7 +327,7 @@ public sealed class PollVoterDto
 /// <para>
 /// Falta el quinto campo de Android, <c>photo</c>, y falta a propósito: la orden de TDLib ya traía las miniaturas
 /// descargadas y esta capa tendría que pedir cada una por su cuenta para una lista de hasta 50 personas. La
-/// pantalla tiene respaldo con iniciales (<c>ContactAvatar</c>, <c>apps/mobile-ui/src/App.tsx:101</c>), así que lo que se pierde es un
+/// pantalla tiene respaldo con iniciales (<c>ContactAvatar</c>, <c>apps/mobile-ui/src/App.tsx:103</c>), así que lo que se pierde es un
 /// retrato y no información.
 /// </para>
 /// </summary>
@@ -679,7 +679,7 @@ public sealed class OpenStoryDto
     public MediaDto Media { get; set; } = new();
 
     /// Los cuatro mandos de escritura: salen en falso mientras el host no tenga el brazo que los obedezca, y la
-    /// pantalla los gatingea uno a uno (<c>App.tsx:305</c>) para que no aparezca un botón muerto.
+    /// pantalla los gatingea uno a uno (<c>App.tsx:307</c>) para que no aparezca un botón muerto.
     public bool CanEdit { get; set; }
     public bool CanDelete { get; set; }
     public bool CanToggleProfile { get; set; }

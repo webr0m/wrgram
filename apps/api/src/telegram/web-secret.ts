@@ -3,8 +3,8 @@ import type { TdValue } from './web-text';
 /**
  * Ronda DZ: la política del chat secreto.
  *
- * **Qué faltaba.** La pantalla ya tenía la puerta montada —`App.tsx:814` abre el diálogo «Crear un chat secreto» y
- * manda la orden con el nombre público, y el `chat.secretState` de `App.tsx:818` pinta el estado y la huella de
+ * **Qué faltaba.** La pantalla ya tenía la puerta montada —`App.tsx:824` abre el diálogo «Crear un chat secreto» y
+ * manda la orden con el nombre público, y el `chat.secretState` de `App.tsx:828` pinta el estado y la huella de
  * `chat.fingerprint`, `PeerProfile.tsx:124` los resume en la ficha— y `contract.ts:30` los dos campos los tipa
  * desde hace rondas. El puente no: `chat.secret` no estaba en `WEB_METHODS`, así que la orden moría en el filtro de
  * métodos, y `tdlib.ts:344` marcaba cualquier conversación secreta como no disponible con la frase «no están

@@ -90,7 +90,7 @@ async function servicio(): Promise<ServiceWorkerRegistration | null> {
 /**
  * `dispatchPendingShare` (`ShellActivity.java:260-264`) en el navegador: la campana del servicio abre el panel y el
  * arranque vacía lo que quedó pendiente mientras la página no estaba. El evento que sale es el mismo que Android
- * inyecta con `evaluateJavascript`, así que `App.tsx:229` no distingue de dónde vino.
+ * inyecta con `evaluateJavascript`, así que `App.tsx:231` no distingue de dónde vino.
  */
 export function watchShareInbox(): () => void {
   if (typeof navigator === 'undefined' || !navigator.serviceWorker) return () => {};

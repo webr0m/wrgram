@@ -123,8 +123,8 @@ describe('la interfaz que lo esperaba', () => {
     // Las dos palabras del botón son las de la tarjeta de Android.
     linea(cascara, 503, 'body.addView(button(granted(id) ? "Revocar acceso" : "Activar con permisos", !granted(id), () -> {');
     linea(cascara, 502, 'granted(id) ? " · Activo" : " · Inactivo"');
-    expect(aplicacion[1284]).toContain("grant={(plugin,value)=>confirm(value?'Activar complemento':'Revocar permiso'");
-    expect(aplicacion[1284]).toContain("void run('plugin.permission',{plugin,value})");
+    expect(aplicacion[1297]).toContain("grant={(plugin,value)=>confirm(value?'Activar complemento':'Revocar permiso'");
+    expect(aplicacion[1297]).toContain("void run('plugin.permission',{plugin,value})");
   });
 
   it('el permiso manda antes de dejar entrar a lo que protege', () => {

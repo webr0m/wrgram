@@ -4,7 +4,7 @@ import type { AdminEvent } from './contract';
  * El espejo del registro de actividad administrativa (ronda DQ): la negativa del puente y las filas que enseña el
  * andamio.
  *
- * La pantalla compartida ya estaba escrita —`App.tsx:390-397` pide `groups.events` y pinta `title`, la fecha y el
+ * La pantalla compartida ya estaba escrita —`App.tsx:392-399` pide `groups.events` y pinta `title`, la fecha y el
  * `description`—, y lo que faltaba era la proyección: el brazo del gateway devolvía el `chatEventLog` crudo de TDLib
  * y `events.length` sobre un objeto no es longitud, así que el panel web siempre caía en «Telegram no devolvió
  * eventos recientes». Las reglas del puente viven ahora en `apps/api/src/telegram/web-adminevents.ts`; aquí solo hay

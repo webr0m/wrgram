@@ -248,7 +248,7 @@ describe('ronda EH · el navegador', () => {
   });
 
   it('el retrato fiel de la pantalla es el mezclado, no el del fotograma', () => {
-    linea(ajustes, 238, 'title="Notificaciones push"');
+    linea(ajustes, 239, 'title="Notificaciones push"');
     expect(ajustes.join('\n')).toContain("const notification=state.platform==='web'?push??state.notifications:state.notifications??push;");
     expect(linea(contrato, 67, 'notifications?:{configured:boolean;missing?:string;enabled:boolean;permission:boolean;provider?:string;')).toContain('publicKey?:string');
   });
@@ -267,8 +267,8 @@ describe('ronda EH · el navegador', () => {
     linea(navegador, 36, "export const PUSH_SW_MESSAGE = 'wrgram:chat';");
     linea(navegador, 37, "export const PUSH_OPEN_EVENT = 'wrgram:chat-open';");
     linea(servicio, 95, "try { target.postMessage({ type: OPEN, chatId: String(data.chatId ?? ''), message:");
-    linea(pantalla, 517, "window.addEventListener('wrgram:chat-open',onPushOpen)");
-    expect(linea(pantalla, 517, 'void openOrigin({chatId:String(detail.chatId)')).toContain('openOrigin({chatId:String(detail.chatId)');
+    linea(pantalla, 519, "window.addEventListener('wrgram:chat-open',onPushOpen)");
+    expect(linea(pantalla, 519, 'void openOrigin({chatId:String(detail.chatId)')).toContain('openOrigin({chatId:String(detail.chatId)');
     expect((pantalla.join('\n').match(/'wrgram:chat-open'/g) ?? []).length).toBe(2);
   });
 

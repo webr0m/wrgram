@@ -38,7 +38,7 @@ import { readFileSync } from 'node:fs';
  * (`TelegramService.cs:2590`) y engancha el `inputPhoto` al `InputPollAnswer` de su opción. Al leer, la fila del DTO
  * lleva el medio que saca `DesktopPoll.PhotoOf` (`TelegramService.cs:2984`), y `DesktopPoll.cs:423` sigue filtrando
  * `PollAnswer` porque es el único de los dos constructores que declara campo `option`. El andamio copia esa realidad
- * —la fila espejo de `preview.ts:1189` ya escribe su `media`— y `App.tsx:1190` dejó de apagar el botón en
+ * —la fila espejo de `preview.ts:1189` ya escribe su `media`— y `App.tsx:1201` dejó de apagar el botón en
  * escritorio: lo que sigue fuera es el chat sin abrir y el que no es comunidad. Los tres rechazos nuevos, el orden de
  * las guardas y las dos banderas los mide su propia ronda en `rondaCNB.test.ts`. Tampoco lleva medio la encuesta que
  * se crea desde el teclado de un bot (`NativeBridge.java:1205`), que es el otro brazo que monta opciones.
@@ -349,7 +349,7 @@ describe('ronda CN · las citas de los archivos de la ronda', () => {
     'BatchPanels.tsx:99': 'Imagen de la opción',
     'contract.ts:119': 'choosing:boolean;media?:Media',
     'batch.css:8': '.poll-option-media{flex:none;width:46px',
-    'App.tsx:1190': 'images={active!==undefined&&community(active)}',
+    'App.tsx:1201': 'images={active!==undefined&&community(active)}',
     'TelegramService.cs:2538': 'var answers = new PollAnswerBase[options.Length];',
     'TelegramService.cs:2590': 'var stored = await client.Messages_UploadMedia(',
     'TelegramService.cs:2984': 'Media = DesktopPoll.PhotoOf(answers[position]) is { } picture',
@@ -455,7 +455,7 @@ describe('ronda CN · las citas de los archivos de la ronda', () => {
     expect(snapshot).toHaveLength(554);
     expect(jvm).toHaveLength(58);
     expect(batch).toHaveLength(351);
-    expect(app).toHaveLength(1606);
+    expect(app).toHaveLength(1619);
     expect(contract).toHaveLength(257);
     expect(css).toHaveLength(125);
   });

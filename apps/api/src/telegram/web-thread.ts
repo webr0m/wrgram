@@ -3,7 +3,7 @@ import { type TdValue } from './web-text';
 
 /**
  * El hilo de comentarios de un post de canal. En Android vive en `MessageThread.java`, y la web no tenía ninguna
- * de sus tres piezas: `badge:18-26` —el contador que `NativeSnapshot.java:230` baja a la fila y que `App.tsx:1162`
+ * de sus tres piezas: `badge:18-26` —el contador que `NativeSnapshot.java:230` baja a la fila y que `App.tsx:1173`
  * y `:1276` convierten en la pastilla «N comentarios»—, `summary:30-38` —la cabecera que `NativeBridge.java:3540`
  * responde en `thread.load`— y `cursor:45-51` —el pie de la paginación—. Sin la primera la pantalla no ofrece el
  * hilo; sin la segunda `thread.load` contestaba `{messages, next:número}` y `CommentThread.tsx:36` rechazaba la

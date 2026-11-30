@@ -9,7 +9,7 @@ import { describe, expect, it } from 'vitest';
  * publica la pista, la máscara del correo, los términos y la edad mínima. El puente web declaraba el paso de registro
  * como no admitido, no tenía brazo para ninguno de los cuatro verbos y su estado no llevaba los campos, así que un alta
  * nueva o una contraseña de dos pasos perdida se quedaban en «Preparando conexión segura…» con los formularios de
- * `App.tsx:1596` ya escritos y sin nada que los atendiera.
+ * `App.tsx:1609` ya escritos y sin nada que los atendiera.
  *
  * **Qué se prueba aquí.** Las siete frases se leen de la línea java que las escribe y se buscan en el cuerpo del método
  * web correspondiente, en el mismo orden: si alguien cambia la palabra en Android, esto se rompe en lugar de dejar la
@@ -247,9 +247,9 @@ describe('ronda CZ · la cuenta de la ronda', () => {
       'tdlib.ts:1976': "_: 'requestAuthenticationPasswordRecovery'",
       'tdlib.ts:1984': "_: 'recoverAuthenticationPassword'",
       'tdlib.ts:1993': "_: 'resendAuthenticationCode'",
-      'App.tsx:1594': "void run('auth.recover.request')",
-      'App.tsx:1595': "run('auth.recover.reset',{code:recoverCode,password:newPassword,hint})",
-      'App.tsx:1596': "state.auth==='registration'?<form",
+      'App.tsx:1607': "void run('auth.recover.request')",
+      'App.tsx:1608': "run('auth.recover.reset',{code:recoverCode,password:newPassword,hint})",
+      'App.tsx:1609': "state.auth==='registration'?<form",
     };
     const lineaDe = (file: string, at: number): string => {
       const fuente = file === 'TdSession.java' || file === 'NativeSnapshot.java' || file === 'NativeBridge.java'

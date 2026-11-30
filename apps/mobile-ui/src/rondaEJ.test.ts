@@ -7,7 +7,7 @@ import { describe, expect, it } from 'vitest';
  * **Qué faltaba.** `TdSession.java:537-544` atiende `AuthorizationStateWaitEmailAddress` y
  * `AuthorizationStateWaitEmailCode` —los dos brazos, sus dos frases y sus dos tiempos—, `NativeSnapshot.java:18`
  * les da nombre propio en el fotograma y `:21` añade la máscara del correo y el largo del código. La pantalla de
- * acceso web ya tenía los dos formularios escritos (`App.tsx:1590-1596`), pero el puente los declaraba
+ * acceso web ya tenía los dos formularios escritos (`App.tsx:1603-1609`), pero el puente los declaraba
  * «unsupported»: quien llegaba a ese paso se quedaba mirando «Preparando conexión segura…» para siempre.
  *
  * **Qué se prueba aquí.** Primero Android, renglón a renglón: el orden de los cinco brazos del `authenticate` del
@@ -273,8 +273,8 @@ describe('ronda EJ · el reenvío cubre los dos códigos', () => {
 
 describe('ronda EJ · la pantalla ya tenía los dos formularios escritos', () => {
   it('los dos pasos tienen título, aviso, etiqueta y tipo de entrada', () => {
-    expect(linea(filas('./App.tsx'), 1590, "state.auth==='email'?'Tu correo electrónico'")).toContain("state.auth==='emailCode'?'Revisa tu correo'");
-    expect(linea(filas('./App.tsx'), 1591, 'Introduce el código enviado a')).toContain('Telegram enviará un código a este correo');
+    expect(linea(filas('./App.tsx'), 1603, "state.auth==='email'?'Tu correo electrónico'")).toContain("state.auth==='emailCode'?'Revisa tu correo'");
+    expect(linea(filas('./App.tsx'), 1604, 'Introduce el código enviado a')).toContain('Telegram enviará un código a este correo');
     expect(pantalla).toContain("['phone','code','email','emailCode','password'].includes(state.auth)");
     expect(pantalla).toContain("state.auth==='email'?'Correo electrónico'");
     expect(pantalla).toContain("state.auth==='emailCode'?'Código recibido por correo'");
@@ -332,8 +332,8 @@ describe('ronda EJ · la cuenta de la ronda', () => {
       'routes.ts:231': [filas('../../api/src/telegram/routes.ts'), "app.post('/v1/telegram/login/email-code'"],
       'web-protocol.ts:9': [filas('../../../packages/telegram/src/web-protocol.ts'), "| 'email'"],
       'web-state.ts:190': [filas('../../../packages/telegram/src/web-state.ts'), 'authEmailPattern?: string; authCodeLength?: number;'],
-      'App.tsx:1590': [filas('./App.tsx'), "state.auth==='email'"],
-      'App.tsx:1596': [filas('./App.tsx'), "state.auth==='emailCode'"],
+      'App.tsx:1603': [filas('./App.tsx'), "state.auth==='email'"],
+      'App.tsx:1609': [filas('./App.tsx'), "state.auth==='emailCode'"],
       'contract.ts:208': [filas('./contract.ts'), 'authEmailPattern?: string'],
     };
     for (const [cita, [fuente, aguja]] of Object.entries(anclas)) {

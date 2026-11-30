@@ -12,7 +12,7 @@ import { type TdValue } from './web-text';
  * **El candado se quita cuando hay algo que ver, no cuando Telegram describe lo que habrá.** `:174` arranca en `true`
  * cuando la lista viene vacía o no viene, y `:178` lo quita una foto o un vídeo. El anticipo (`TdApi.java:60928`) es lo
  * único que llega antes de pagar, y con la aritmética del puente una lista de puros anticipios saldría abierta: la
- * tarjeta cerrada no se pintaría, el botón de «Desbloquear por N ⭐» de `App.tsx:1172` tampoco, y no habría forma de
+ * tarjeta cerrada no se pintaría, el botón de «Desbloquear por N ⭐» de `App.tsx:1183` tampoco, y no habría forma de
  * comprar. Aquí el candado se sostiene mientras todas las piezas sean anticipo, que es exactamente el criterio con el
  * que el propio puente decide si una compra ya se hizo (`NativeBridge.java:2973`). Una pieza no compatible sí abre,
  * como abre en el puente: lo que se ve entonces es la nota de `MessageContent.tsx:145`, no un cobro repetido. Un hueco

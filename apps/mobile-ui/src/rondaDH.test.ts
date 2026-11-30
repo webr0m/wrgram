@@ -8,7 +8,7 @@ import { describe, expect, it } from 'vitest';
  * la sesión solo le salía una de las tres listas que Android empuja con cada snapshot: `mediaReady`. Las otras dos
  * —`mediaLoading` y `mediaFailed`, `NativeMediaStore.java:91` y `:92`— estaban declaradas en el contrato de la
  * interfaz (`contract.ts:3`), pintadas en la tarjeta (`MediaView.tsx:52-53`) y contadas en el diagnóstico
- * (`SettingsPage.tsx:160`), y ningún brazo web las llenaba nunca. Con `mediaFailed` siempre vacía, el botón
+ * (`SettingsPage.tsx:161`), y ningún brazo web las llenaba nunca. Con `mediaFailed` siempre vacía, el botón
  * «Reintentar descargas» del diagnóstico estaba permanentemente apagado y el nombre, `media.retry`
  * (`NativeBridge.java:846` en Android, `TelegramService.cs:117` en Windows), no estaba en `WEB_METHODS`.
  *

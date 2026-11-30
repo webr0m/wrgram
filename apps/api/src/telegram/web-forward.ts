@@ -6,7 +6,7 @@ export type ForwardBadge = NonNullable<WebMessage['forward']>;
 
 /**
  * La chapa de procedencia de un mensaje reenviado. En Android vive en `ForwardOrigin.java` —**58** renglones—, que
- * `NativeSnapshot.java:228` baja a la fila dentro de `if(!temporary)` y `App.tsx:102` pinta sobre la burbuja con la
+ * `NativeSnapshot.java:228` baja a la fila dentro de `if(!temporary)` y `App.tsx:104` pinta sobre la burbuja con la
  * etiqueta de `messageProvenance.ts:15`. Del lado web estaba escrito a medias: `contract.ts:174` declara la forma con
  * sus siete claves, `preview.ts:457` la modelaba en el índice simulado y `messageProvenance.ts:9` ya decidía cuándo es
  * navegable, pero `tdlib.ts` no leía `forward_info` en toda su vida: un reenvío llegaba al navegador sin decir de dónde.

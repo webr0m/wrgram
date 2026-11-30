@@ -11,6 +11,7 @@ import './chat-customization.css';
 import './mobile-navigation.css';
 import './chat-options.css';
 import './message-quotes.css';
+import './android-shell.css';
 import { acceptState, installDesignTransport } from './bridge';
 if (import.meta.env.DEV && new URLSearchParams(location.search).get('preview') === '1') {
   const { fixture, designRequest } = await import('./preview');

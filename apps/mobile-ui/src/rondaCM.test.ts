@@ -15,7 +15,7 @@ import { DESKTOP_NAMED_IN_SCAFFOLD, desktopGapRefusal, desktopGenericRefusal } f
  * este puente trabaja desde la ronda AE, y `NativeBridge.java:5397` devuelve `null` cuando sale vacía —que es como
  * TDLib entiende «sin descripción», no una cadena vacía— . La pantalla manda la suya en `BatchPanels.tsx:94`, recortada
  * a mano en el `textarea` de `BatchPanels.tsx:100`, y el borrador la lleva declarada en
- * `BatchPanels.tsx:63`; el compositor la enchufa al puente sin renombrarla en `App.tsx:1190`, que manda el borrador
+ * `BatchPanels.tsx:63`; el compositor la enchufa al puente sin renombrarla en `App.tsx:1201`, que manda el borrador
  * entero como mandaba la pregunta.
  *
  * Windows no puede con ella, y no por pereza: contado sobre el ensamblado empaquetado, ni `TL.Poll` ni
@@ -276,7 +276,7 @@ describe('ronda CM · las citas de los archivos de la ronda', () => {
     'BatchPanels.tsx:94': 'description:description.trim()',
     'BatchPanels.tsx:100': '!desktop&&<label className="field-label">Descripción (opcional)',
     'contract.ts:124': 'description:string',
-    'App.tsx:1190': "run<boolean>('poll.send',{...draft",
+    'App.tsx:1201': "run<boolean>('poll.send',{...draft",
   };
 
   /** Los trozos que la ronda tocó, con el mismo recorte que usan CF, CB, BM y BY. */
@@ -381,6 +381,6 @@ describe('ronda CM · las citas de los archivos de la ronda', () => {
     expect(contract).toHaveLength(257);
     expect(batch).toHaveLength(351);
     expect(preview).toHaveLength(3788);
-    expect(app).toHaveLength(1606);
+    expect(app).toHaveLength(1619);
   });
 });

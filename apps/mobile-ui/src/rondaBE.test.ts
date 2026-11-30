@@ -265,7 +265,7 @@ describe('ronda BE · las tres capas dicen las mismas frases de los permisos', (
     // hoy y la aguja es que esa línea siga siendo la del botón. A02 movió `App.tsx` una línea, la tanda CM dos más y el cable dice 1285.
     const cited = Number(/App\.tsx:(\d+)/.exec(cable)?.[1] ?? -1);
     expect(cited).toBeGreaterThan(0);
-    expect(cited).toBe(1285);
+    expect(cited).toBe(1298);
     expect(app.split('\n')[cited - 1], `App.tsx:${cited}`).toContain('onClick={()=>openGroupPermissions(active)}');
   });
 });

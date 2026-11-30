@@ -24,8 +24,8 @@ import { readFileSync } from 'node:fs';
  * defecto. En Windows el brazo (`TelegramService.cs:224`) llama al guardador (`DesktopParity.cs:285-296`), la marca
  * sale hacia la interfaz por el DTO de la fila (`DesktopState.cs:128`) y los seis envíos que llevan flag preguntan
  * por el defecto antes de mandar. La regla está dicha una sola vez, en `DesktopDefaultSilent.SilentFor`, y el
- * interruptor se siembra con la marca de la fila (`App.tsx:182`) mientras la orden y sus dos avisos viven en
- * `setDefaultSilent` (`App.tsx:1195`).
+ * interruptor se siembra con la marca de la fila (`App.tsx:184`) mientras la orden y sus dos avisos viven en
+ * `setDefaultSilent` (`App.tsx:1206`).
  *
  * **Dos huecos declarados por su nombre, no un pudridero.** `business.quick.send` no puede heredar el defecto en
  * Windows: el ayuda de la librería se llama `Messages_SendQuickReplyMessages(for_peer, shortcut_id, ids, random_id)`
@@ -284,8 +284,8 @@ describe('ronda CJ · las citas', () => {
     'TelegramService.cs:224': '"chat.defaultSilent" => SetDefaultSilent(args),',
     'DesktopParity.cs:285': 'private object SetDefaultSilent(JsonElement args)',
     'DesktopState.cs:128': 'public bool? DefaultSilent { get; set; }',
-    'App.tsx:182': 'useEffect(()=>{setSilent(active?.defaultSilent===true);',
-    'App.tsx:1195': 'function setDefaultSilent(chat:Chat,value:boolean)',
+    'App.tsx:184': 'useEffect(()=>{setSilent(active?.defaultSilent===true);',
+    'App.tsx:1206': 'function setDefaultSilent(chat:Chat,value:boolean)',
   };
 
   /** La última línea de cada rango citado, con lo que dice. */

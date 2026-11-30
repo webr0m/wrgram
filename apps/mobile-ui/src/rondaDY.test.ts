@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest';
  * Ronda DY: la compra con Stars deja de responder `true`.
  *
  * **Qué faltaba.** Los tres brazos de `NativeBridge.java:2934-3023` estaban declarados en la pantalla —`contract.ts:86`
- * tipa la tarjeta, `App.tsx:411` monta el diálogo y su botón, `App.tsx:1169` abre la puerta desde el mensaje bloqueado
+ * tipa la tarjeta, `App.tsx:413` monta el diálogo y su botón, `App.tsx:1180` abre la puerta desde el mensaje bloqueado
  * y `bridge.ts:38` le da al `confirm` su plazo largo— pero en el puente web los tres casos del `switch` devolvían
  * `true` sin leer el mensaje, sin pedir el formulario y sin cobrar nada. Peor aún: `payments.stars.prepare` no estaba
  * ni en `WEB_METHODS` ni en el despacho de `rpc.ts`, así que el `true` era inalcanzable y la orden moría en el filtro
@@ -18,7 +18,7 @@ import { describe, expect, it } from 'vitest';
  * (`tdlib.ts:1889` y `:1996`) en vez de venir del visitante, y las cuatro filas de la pantalla que lo consumen.
  *
  * **Lo que no viaja.** El `AlertDialog` de `:2995-3012`, la bandera `confirmingStarsPayment` de `:2979` y el
- * `schedule()` de `:3016`: la ventana la monta `App.tsx:411` y el refresco, los avisos de TDLib. Y no viaja la cadena
+ * `schedule()` de `:3016`: la ventana la monta `App.tsx:413` y el refresco, los avisos de TDLib. Y no viaja la cadena
  * de `:3005`, que en la web se funde con la de `:2992` porque no hay espera entre las dos revalidaciones. El andamio
  * (`preview.ts`) tampoco finge la compra: cae en su rechazo genérico de `:2571`.
  */
@@ -202,15 +202,15 @@ describe('la pantalla ya esperaba estas filas', () => {
   });
 
   it('el diálogo, su botón y su cancelación piden las tres órdenes', () => {
-    linea(aplicacion, 411, "run<StarsPayment>('payments.stars.prepare',{id:message.id})");
-    expect(aplicacion[410]).toContain("run<boolean>('payments.stars.confirm',{token:payment.token})");
-    expect(aplicacion[410]).toContain("run('payments.stars.cancel',{token:payment.token})");
-    expect(aplicacion[410]).toContain('Telegram solicita {payment.amount} Stars');
-    expect(aplicacion[410]).toContain('Este importe supera tu saldo');
-    expect(aplicacion[410]).toContain('No se inicia el cargo hasta que confirmes');
+    linea(aplicacion, 413, "run<StarsPayment>('payments.stars.prepare',{id:message.id})");
+    expect(aplicacion[412]).toContain("run<boolean>('payments.stars.confirm',{token:payment.token})");
+    expect(aplicacion[412]).toContain("run('payments.stars.cancel',{token:payment.token})");
+    expect(aplicacion[412]).toContain('Telegram solicita {payment.amount} Stars');
+    expect(aplicacion[412]).toContain('Este importe supera tu saldo');
+    expect(aplicacion[412]).toContain('No se inicia el cargo hasta que confirmes');
     // La puerta: el mensaje bloqueado del carrete, que es el único sitio que llama a `startStarsPayment`.
-    linea(aplicacion, 1172, 'startStarsPayment(message)');
-    expect(linea(aplicacion, 1172, 'Desbloquear por')).toContain('message.paidMedia?.locked');
+    linea(aplicacion, 1183, 'startStarsPayment(message)');
+    expect(linea(aplicacion, 1183, 'Desbloquear por')).toContain('message.paidMedia?.locked');
   });
 
   it('el pulsado entra en la lista de órdenes lentas y la lectura no', () => {

@@ -324,7 +324,7 @@ export function mapTdMessage(message: TdObject, accountId: string, sender: strin
     : byUser ? photoMedia(author.profile_photo, 'Foto del remitente')
       : message.sender_id?._ === 'messageSenderChat' ? photoMedia(author.photo, 'Foto del remitente') : undefined;
   // `NativeSnapshot.java:159-164`: la fila programada dice su fecha, y si Telegram la manda recurrente también su
-  // periodo, que es lo que esconde los dos botones del diálogo (`App.tsx:865`). La otra rama es «cuando se conecte»,
+  // periodo, que es lo que esconde los dos botones del diálogo (`App.tsx:875`). La otra rama es «cuando se conecte»,
   // que no lleva fecha. Como las marcas de la persona, nada de esto pinta en una fila temporal: las cuatro claves
   // salen del `schedulingState` de la fila, del mismo modo que Android lo lee antes de escribir el `data`.
   const dated = !temporal && message.scheduling_state?._ === 'messageSchedulingStateSendAtDate' ? message.scheduling_state : undefined;
@@ -440,7 +440,7 @@ export function mapTdChat(chat: TdObject, accountId: string, lookup: TdChatLooku
   const senderId = senderKind === 'user' ? idString(chosen?.user_id) : senderKind === 'chat' ? idString(chosen?.chat_id) : '';
   const senderName = senderKind && senderId ? lookup.senderName?.(chosen as TdObject) : undefined;
   // `NativeSnapshot.java:104` y `:113`: la cabecera del chat privado pinta la chapa de la persona con la que se
-  // habla (`App.tsx:1270`). Android la saca de `session.user(userId)` solo para privada y secreta, y `addPremiumMark`
+  // habla (`App.tsx:1283`). Android la saca de `session.user(userId)` solo para privada y secreta, y `addPremiumMark`
   // no escribe nada si la persona no es Premium —la clave ausente vale igual para «no Premium» y para «aún no cacheado»—.
   const peerMark = user?.is_premium === true ? emojiStatusMark(user) : undefined;
   return {
@@ -893,7 +893,7 @@ export class TdlibSession {
 
   /**
    * Sin identificador de mensaje se usa el último ya cargado: la interfaz llama a `chat.read` también
-   * sin parámetros (App.tsx:501) cuando el botón de bajar aparece, y rechazar esos casos sería un toast.
+   * sin parámetros (App.tsx:503) cuando el botón de bajar aparece, y rechazar esos casos sería un toast.
    */
   async readActive(chatIdValue?: string, messageIdValue?: number): Promise<WebState> {
     const chatId = chatIdValue || this.store.activeId();
@@ -1428,7 +1428,7 @@ export class TdlibSession {
         // `TdSession.java:476-481`: el mismo cambio de fila, pero la que llega va con `sending_state` fallido
         // y además Android avisa a gritos, porque el texto pudo haber salido de la cuenta. El grito entra por las
         // dos ventanas: `error`, que el store compartido proyecta en `state.error`, y `notice`, que es el campo que
-        // la pestaña publicada sí convierte en aviso (`App.tsx:513`) porque su puente solo lee fotogramas `state`.
+        // la pestaña publicada sí convierte en aviso (`App.tsx:515`) porque su puente solo lee fotogramas `state`.
         this.enqueueMapping(async () => { await this.handleNewMessage(update.message, positiveNumber(update.old_message_id)); this.store.setNotice(SEND_FAILED); this.emit({ type: 'error', message: SEND_FAILED }); });
         break;
       default:
@@ -1956,7 +1956,7 @@ export class TdlibSession {
 
   /**
    * `TdSession.java:552-559`. El registro es el paso que la web cerraba con un «ve a otro cliente»; TDLib lo
-   * resuelve con `registerUser` y el formulario (`App.tsx:1593`) ya estaba escrito. Los dos topes de 64 son los
+   * resuelve con `registerUser` y el formulario (`App.tsx:1606`) ya estaba escrito. Los dos topes de 64 son los
    * de Android, y la misma frase cubre el nombre vacío y el nombre larguísimo porque el puente tampoco los separa.
    * No se espera el cambio de paso: `authorizationStateReady` llega solo por la actualización, como en el puente.
    */

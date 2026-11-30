@@ -5,7 +5,7 @@ import { EMPTY } from './contract';
  *
  * **Qué faltaba.** `Panels.tsx:5` tiene la pantalla montada —el rótulo del proveedor, la casilla del consentimiento,
  * el área de cuatro mil, el botón deshabilitado hasta que `ready` y `consent` se juntan, el huso de `busy` y las
- * tres frases de error— y `App.tsx:465` pide el estado al entrar en la pestaña. El puente web no tenía ningún de las
+ * tres frases de error— y `App.tsx:467` pide el estado al entrar en la pestaña. El puente web no tenía ningún de las
  * tres claves: `assistant.status`, `assistant.consent` y `assistant.send` no estaban en `BROWSER_METHODS` ni en
  * `WEB_METHODS`, así que la pantalla vivía congelada en «Sin comprobar» y el botón, apagado para siempre.
  *

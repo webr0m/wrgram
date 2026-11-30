@@ -5,13 +5,13 @@ import { type TdValue } from './web-text';
  * (`NativeBridge.java:4290` y `:4291`), el tope con que rellena las conversaciones que le faltan (`:4298` y `:4305`) y
  * la marca que eso compra, el título de chat que `NativeSnapshot.searchMessage:127-131` pone en cada fila. El brazo que
  * las consume es `messages.search` con `global:true` (`web-operations.ts:1578`) y el del registro de llamadas
- * (`:3265`); la pantalla que las espera es la lista de resultados de `App.tsx:1275`, que lee `message.chatTitle`.
+ * (`:3265`); la pantalla que las espera es la lista de resultados de `App.tsx:1288`, que lee `message.chatTitle`.
  *
  * **El orden de las dos guardas de entrada.** `:4290` corta el filtro de menciones antes de armar nada —«solo está
  * disponible dentro de un chat», porque `SearchMessages` con `chatList=null` no sabe qué es una mención— y `:4291`
  * responde la página vacía sin preguntar a Telegram cuando no hay texto ni filtro. Son dos cosas distintas: la primera
- * es una negativa, la segunda un atajo. La pantalla ya no ofrece la primera en modo global: `App.tsx:591` manda el
- * filtro que la persona eligió y `App.tsx:1274` quita el chip de «Menciones» mientras el modo es global, así que las
+ * es una negativa, la segunda un atajo. La pantalla ya no ofrece la primera en modo global: `App.tsx:593` manda el
+ * filtro que la persona eligió y `App.tsx:1287` quita el chip de «Menciones» mientras el modo es global, así que las
  * dos guardas existen para quien llama al método a mano, que es justo lo que una puerta del gateway tiene que cubrir.
  *
  * **El tope, que no es un adorno de rendimiento.** `:4298` cuenta los chats **que la sesión aún no tiene**, sin repetir

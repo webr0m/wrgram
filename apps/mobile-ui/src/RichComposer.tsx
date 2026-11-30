@@ -237,7 +237,7 @@ export const RichComposer=forwardRef<RichEditor,Props>((props,ref)=>{
     aria-multiline="true"
     aria-label={props.label}
     data-placeholder={props.placeholder}
-    data-empty={props.text.length?'false':'true'}
+    data-empty={props.text.trim().length?'false':'true'}
     onInput={()=>{
       if(composing.current)return;
       const root=field.current;

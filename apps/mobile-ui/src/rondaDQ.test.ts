@@ -7,7 +7,7 @@ import { DESKTOP_AVAILABLE, DESKTOP_PENDING } from './desktopScope';
  * Ronda DQ: el registro de actividad administrativa deja de devolver la trama cruda de TDLib.
  *
  * **Qué faltaba.** `groups.events` tenía nombre, despacho y pantalla desde la ronda DM, pero el brazo contestaba el
- * `chatEventLog` tal cual lo entrega Telegram. La interfaz compartida pide `AdminEvent[]` (`App.tsx:391`), y un
+ * `chatEventLog` tal cual lo entrega Telegram. La interfaz compartida pide `AdminEvent[]` (`App.tsx:393`), y un
  * objeto sin `length` hace que el panel caiga siempre en «Telegram no devolvió eventos recientes»: en Android el
  * registro pintaba filas y en el navegador no pintaba ninguna. Además la petición se construía con lo que traía la
  * llamada —`params.query`, `params.from`, `params.limit`— y con `filters: null`, que en TDLib es otra forma de no
@@ -130,10 +130,10 @@ describe('el brazo del gateway proyecta, no reenvía', () => {
 
 describe('la pantalla y el andamio', () => {
   it('`App.tsx` solo lee los cuatro campos de la fila', () => {
-    linea(aplicacion, 391, "void run<AdminEvent[]>('groups.events',{id:chat.id})");
-    expect(aplicacion[392]).toContain('{event.title}');
-    expect(aplicacion[392]).toContain('event.date*1000');
-    expect(aplicacion[392]).toContain('{event.description}');
+    linea(aplicacion, 393, "void run<AdminEvent[]>('groups.events',{id:chat.id})");
+    expect(aplicacion[394]).toContain('{event.title}');
+    expect(aplicacion[394]).toContain('event.date*1000');
+    expect(aplicacion[394]).toContain('{event.description}');
     // Ninguna clave suelta de TDLib entra en la interfaz: lo que pinta la pantalla es lo que Android proyecta.
     const panel = aplicacion.slice(389, 394).join('\n');
     for (const suelta of ['event.action', 'member_id', 'chatEvent', 'raw.']) {

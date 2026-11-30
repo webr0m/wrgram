@@ -763,7 +763,7 @@ describe('los orígenes de Guardados viven del aviso de Telegram', () => {
  * y su máscara en el paso «password», y los términos y la edad mínima en «registration»; `TdSession.java:552-582`
  * resuelve los cuatro pasos con `registerUser`, `requestAuthenticationPasswordRecovery`,
  * `recoverAuthenticationPassword` y `resendAuthenticationCode`. La web convertía el registro en un paso
- * «unsupported» y nunca decía nada del correo de recuperación, así que los formularios de `App.tsx:1591-1593`
+ * «unsupported» y nunca decía nada del correo de recuperación, así que los formularios de `App.tsx:1604-1606`
  * no tenían con qué aparecer.
  *
  * **Las frases se leen del java.** Como en el resto del repo, la prueba compara contra el texto del puente:
@@ -1339,7 +1339,7 @@ describe('ronda EK · la búsqueda de conversaciones pregunta a Telegram', () =>
  *
  * `NativeSnapshot.java:91` escribe `activeStories` en toda fila y `:94` añade `requests` solo cuando hay
  * solicitudes pendientes; los dos números los mueven `TdSession.java:389` y `:417-420`. La pantalla —la misma
- * de Android y de la web— ya los lee (`App.tsx:1285`, `PeerProfile.tsx:86`), pero el gateway no escribía
+ * de Android y de la web— ya los lee (`App.tsx:1298`, `PeerProfile.tsx:86`), pero el gateway no escribía
  * ninguno: el contador de historias y la insignia de la cola estaban escritos y muertos. Aquí se cierra el
  * circuito con los avisos reales de TDLib.
  */
@@ -1467,7 +1467,7 @@ describe('ronda ER · el aviso de envío cambia el borrador por la fila de Teleg
     expect(filas()).toEqual(['78']);
     expect(session.stateSnapshot().messages[0].status).toBe('failed');
     // La pestaña publicada solo lee fotogramas `state` (`httpPort.ts:148`), así que la frase viaja también en
-    // `notice`: es el campo que `App.tsx:513` convierte en aviso. El `state` que cierra la secuencia es el del `emit`.
+    // `notice`: es el campo que `App.tsx:515` convierte en aviso. El `state` que cierra la secuencia es el del `emit`.
     expect((events[3] as { state?: { notice?: string } }).state?.notice).toBe('Telegram no confirmó un envío. Revisa su estado en el chat antes de volver a enviarlo.');
   });
 
@@ -1485,7 +1485,7 @@ describe('ronda ER · el aviso de envío cambia el borrador por la fila de Teleg
  *
  * `TdSession.java:423-425` guarda en la fila del chat la identidad con la que Telegram deja escribir, y
  * `NativeSnapshot.java:119` la convierte en `senderKind`/`senderId`/`senderName` —el chip que
- * `App.tsx:1281` pinta sobre el campo de texto—. `TdSession.java:406-410` mueve la frontera de lectura del hilo
+ * `App.tsx:1294` pinta sobre el campo de texto—. `TdSession.java:406-410` mueve la frontera de lectura del hilo
  * abierto y le quita el divisor a su ventana. Sin el primero el chip no aparece nunca en la web, y sin el segundo
  * la barra del tema se queda gritando no-leídos que otro dispositivo ya leyó.
  */

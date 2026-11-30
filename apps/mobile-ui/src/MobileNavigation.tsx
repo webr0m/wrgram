@@ -1,7 +1,7 @@
 import type { CSSProperties, ReactNode } from 'react';
 import { MessageCircle, Puzzle, Sparkles } from 'lucide-react';
 
-export type NavigationPage='chats'|'plugins'|'assistant'|'settings';
+export type NavigationPage='chats'|'plugins'|'assistant'|'settings'|'calls';
 const DESTINATIONS=[
   {id:'chats',label:'Chats',icon:MessageCircle},
   {id:'plugins',label:'Apps',accessible:'Complementos',icon:Puzzle},

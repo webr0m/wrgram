@@ -9,7 +9,7 @@ import { describe, expect, it } from 'vitest';
  * dos nombres) y `senderPhoto` (`:226`, con el avatar que resuelve `TdSession.senderPhoto:1318`); la fila del chat
  * lleva `premium`/`emojiStatus` de la persona con la que se habla (`:104` para la conversación privada, `:113` para
  * la secreta); y el fotograma entero lleva el `emojiStatus` de la propia cuenta (`:27-28`). La pestaña publicada ya
- * leía esas siete claves —`contract.ts:6`, `:30`, `:84`, `:171`, `App.tsx:1270`, `App.tsx:1276` y
+ * leía esas siete claves —`contract.ts:6`, `:30`, `:84`, `:171`, `App.tsx:1283`, `App.tsx:1289` y
  * `PremiumMark.tsx:36`—, de modo que `PremiumMark`, que se apaga con `if (!premium) return null` (`:26`), nunca
  * llegaba a encenderse: el servidor no las escribía jamás.
  *
@@ -95,8 +95,8 @@ describe('la pestaña publicada ya leía esas claves', () => {
     linea(contrato, 171, 'senderPremium?:boolean; senderEmojiStatus?:EmojiStatusMark');
   });
   it('la pantalla las pide en la cabecera y en cada fila', () => {
-    linea(app, 1270, 'PremiumMark premium={active.premium} status={active.emojiStatus}');
-    const fila = linea(app, 1276, 'PremiumMark premium={message.senderPremium} status={message.senderEmojiStatus}');
+    linea(app, 1283, 'PremiumMark premium={active.premium} status={active.emojiStatus}');
+    const fila = linea(app, 1289, 'PremiumMark premium={message.senderPremium} status={message.senderEmojiStatus}');
     expect(fila).toContain('message.senderPhoto&&<span className="sender-photo">');
   });
   it('la chapa se apaga sin el booleano, y el retrato propio mira a la cartera', () => {

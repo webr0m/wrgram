@@ -5,7 +5,7 @@ import { EMPTY } from './contract'; import { deviceStore, type Espejo } from './
  *
  * **Qué faltaba.** `NativeBridge.java:880` resuelve `plugin.permission` escribiendo una preferencia del aparato y
  * `NativeSnapshot.java:40` proyecta las dos booleanas en cada fotograma. La pantalla lleva rondas pintando el
- * interruptor —`BetaPanels.tsx:26` lee `state.permissions` y `App.tsx:1282` confirma antes de mandar la orden—, pero
+ * interruptor —`BetaPanels.tsx:26` lee `state.permissions` y `App.tsx:1295` confirma antes de mandar la orden—, pero
  * en la web no lo escribía nadie: `plugin.permission` no estaba en ningún transporte y el gateway no proyecta
  * `permissions`, así que el panel de «Herramientas locales» se quedaba en «Activar con permisos» para siempre.
  *

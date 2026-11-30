@@ -11,7 +11,7 @@ import type { TdValue } from './web-text';
  * conversación abierta, y `EditMessageSchedulingState` (`:219`, `:225`), que le cambia el estado a esa fila —`null`
  * significa «envíalo ya»—. La web reprogramaba con `deleteMessages` seguido de `forwardMessages`: si el reenvío
  * fallaba, el mensaje programado ya no estaba; y `scheduled.delete` leía `params.ids`, una clave que la pantalla no
- * manda —`App.tsx:864` envía `messageId`—, así que borraba una lista vacía.
+ * manda —`App.tsx:874` envía `messageId`—, así que borraba una lista vacía.
  *
  * **Qué se prueba aquí.** Las cuatro guardas de Android sobre sus renglones, el orden entre ellas (la hora se corta
  * antes de leer nada, como en `:208-210`) y la escritura única, con el identificador de la bandeja intacto. Las

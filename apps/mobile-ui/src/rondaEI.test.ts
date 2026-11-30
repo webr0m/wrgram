@@ -383,7 +383,7 @@ describe('ronda EI · la página', () => {
     // El techo que se le promete al visitante es el de su transporte: 64 MiB del almacén aquí, 2/4 GB de `UploadPolicy` en Android.
     expect(linea(panel, 83, "state.platform==='web'?'64 MB':state.wallet?.premium?'4 GB':'2 GB'")).toBeTruthy();
     expect(veces(panel, "'share.import'")).toBe(1);
-    expect(linea(pantalla, 229, "window.addEventListener('wrgram:share-in',onShareIn)")).toBeTruthy();
+    expect(linea(pantalla, 231, "window.addEventListener('wrgram:share-in',onShareIn)")).toBeTruthy();
     expect((pantalla.join('').match(/'wrgram:share-in'/g) ?? []).length).toBe(2);
   });
 });

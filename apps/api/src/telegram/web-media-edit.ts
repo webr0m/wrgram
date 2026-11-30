@@ -4,7 +4,7 @@ import { type TdValue } from './web-text';
  * La ronda FF sube al gateway las guardas con las que Android deja en mano un archivo nuevo: las tres de `problem`
  * (`MessageMediaEdit.java:81-86`) y la del vale que no es de esta conversación, que en el puente es `CHANGED` de
  * `NativeBridge.java:4711`. El brazo que las consume es `message.edit.media` de `web-operations.ts:3189`, y la pantalla
- * que las promete es el diálogo de `replaceMessageMedia` (`App.tsx:1184`): «si el mensaje está en un álbum, Telegram no
+ * que las promete es el diálogo de `replaceMessageMedia` (`App.tsx:1195`): «si el mensaje está en un álbum, Telegram no
  * deja cambiarlo por otro tipo que no sea foto o vídeo». Antes de FF el gateway leía el mensaje, sacaba el pie y
  * escribía `editMessageMedia` sin preguntar ninguna de las cuatro, así que la frase vivía en el diálogo y no en el
  * servidor: la guarda la saltaba cualquiera que llamara al método a mano.
@@ -36,7 +36,7 @@ import { type TdValue } from './web-text';
  * del puente: Android arma el contenido nuevo antes de preguntar y por eso su `:4712` va delante de `:4715`, mientras
  * que la web ya tiene el contenido construido dentro de la llamada de `:3157` y no necesita el archivo para decidir.
  * No hay reintento ni cola: si alguna de las cuatro falla, el brazo lanza `TelegramGatewayError` en 400, `run`
- * (`App.tsx:228`) lo coge y `report` (`App.tsx:175`) lo deja como aviso en pantalla, que es exactamente como se ve la
+ * (`App.tsx:230`) lo coge y `report` (`App.tsx:177`) lo deja como aviso en pantalla, que es exactamente como se ve la
  * frase en el teléfono. Y ninguna de las cuatro toca el mensaje: la negativa se responde antes de que
  * `EditMessageMedia` (`TdApi.java:120729`) llegue a Telegram.
  */

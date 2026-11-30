@@ -52,15 +52,15 @@ describe('ronda CA · las estadísticas de una comunidad las dice una sola vez e
     expect(cs('TelegramService')).toContain('"groups.stats" => await GroupStatsAsync(args)');
     // La entrada que la pide, sin guarda de plataforma: las dos capas contestan.
     const app = read('./App.tsx');
-    expect(line(app, 955)).toContain("chat.supergroup===true||chat.type==='channel'");
-    expect(line(app, 955)).toContain('label="Estadísticas"');
-    expect(line(app, 955)).toContain('setStatsChat(chat)');
-    expect(line(app, 1289)).toContain('<GroupStatsPanel chat={statsChat}');
+    expect(line(app, 965)).toContain("chat.supergroup===true||chat.type==='channel'");
+    expect(line(app, 965)).toContain('label="Estadísticas"');
+    expect(line(app, 965)).toContain('setStatsChat(chat)');
+    expect(line(app, 1302)).toContain('<GroupStatsPanel chat={statsChat}');
     // Y ningún archivo se movió de su aguja sin que la ronda lo sepa. Las longitudes se miden hoy sobre el texto
     // en disco, incluidos los desplazamientos que acumularon CH-A, CH-A2 y CT.
     expect(bridge.split('\n').length - 1).toBe(5601);
     expect(policy.split('\n').length - 1).toBe(62);
-    expect(app.split('\n').length - 1).toBe(1605);
+    expect(app.split('\n').length - 1).toBe(1618);
     expect(read('./contract.ts').split('\n').length - 1).toBe(256);
   });
 

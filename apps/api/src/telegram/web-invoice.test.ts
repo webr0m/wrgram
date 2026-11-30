@@ -157,7 +157,7 @@ describe('lo que la web no copia', () => {
 
   it('la ficha no cobra: el cobro vuelve a leer el mensaje', () => {
     // `prepareStarsPayment` (`web-operations.ts:4970-4978`) pide el mensaje a Telegram y decide ahí; las claves de la
-    // ficha solo pintan la tarjeta que abre ese diálogo (`App.tsx:411`).
+    // ficha solo pintan la tarjeta que abre ese diálogo (`App.tsx:413`).
     const ficha = factura({ currency: 'XTR', total_amount: 20 });
     expect(ficha.eligible).toBe(true);
     expect(ficha).not.toHaveProperty('token');

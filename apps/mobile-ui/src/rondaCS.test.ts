@@ -86,9 +86,9 @@ describe('ronda CS · la cita de texto en las tres capas', () => {
 
   it('el contrato y la pantalla llevan la cita de ida y de vuelta', () => {
     expect(line(contract, 159)).toContain('replyQuote');
-    expect(line(app, 832)).toContain('quote:replyQuote');
-    expect(line(app, 1161)).toContain('selectionQuote');
-    expect(line(app, 1276)).toContain('quote={message.replyQuote}');
+    expect(line(app, 842)).toContain('quote:replyQuote');
+    expect(line(app, 1172)).toContain('selectionQuote');
+    expect(line(app, 1289)).toContain('quote={message.replyQuote}');
     expect(quoteUi).toContain('FormattedText');
   });
 
@@ -102,7 +102,7 @@ describe('ronda CS · la cita de texto en las tres capas', () => {
     expect(lines(snapshot).length).toBe(554);
     expect(lines(bridge).length).toBe(5602);
     expect(lines(service).length).toBe(4312);
-    expect(lines(app).length).toBe(1606);
+    expect(lines(app).length).toBe(1619);
     expect(lines(contract).length).toBe(257);
     expect(lines(stateCs).length).toBe(760);
   });

@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 /**
  * Ronda EX: las líneas de servicio de Android (`ServiceMessages.java`) bajan por fin a la web.
  *
- * **Qué faltaba.** `NativeSnapshot.java:165` escribe la ficha de servicio en la fila y `App.tsx:1276` la pinta
+ * **Qué faltaba.** `NativeSnapshot.java:165` escribe la ficha de servicio en la fila y `App.tsx:1289` la pinta
  * como pastilla en lugar de burbuja; el contrato del visitante declaraba `Message.service` desde hacía rondas
  * (`contract.ts:160-161`) y `ServiceMessage.tsx` ya sabía dibujar las veintitrés clases con su icono. Pero el
  * gateway no proyectaba esa clave nunca: las ochenta y tres acciones que Telegram manda como contenido de
@@ -143,7 +143,7 @@ describe('la ficha que Android pone bajo `service`', () => {
   });
 
   it('la pantalla pinta la pastilla en lugar de la burbuja', () => {
-    expect(linea(pantalla, 1276, 'message.service?<ServiceMessage')).toContain('jump={message.service.messageId?()=>openSearchResult');
+    expect(linea(pantalla, 1289, 'message.service?<ServiceMessage')).toContain('jump={message.service.messageId?()=>openSearchResult');
     linea(contrato, 160, 'export interface ServiceInfo { kind:string; text:string; photo?:Media;');
     linea(contrato, 161, 'export interface Message { service?:ServiceInfo }');
     expect(iconos()).toHaveLength(23);

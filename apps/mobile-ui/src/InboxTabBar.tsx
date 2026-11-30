@@ -40,7 +40,7 @@ export function InboxTabBar({tabs, active, unread, choose, manage}:{
   },[active,tabs]);
 
   return <div className="chat-tabs" role="group" aria-label={t('Filtrar chats')}>
-    <div className="inbox-tab-scroll" ref={strip}>
+    <div className="inbox-tab-scroll" data-horizontal-scroll ref={strip}>
       <div className="inbox-tab-track" ref={track}>
         <span className="inbox-tab-indicator" ref={indicator} aria-hidden="true" hidden/>
         {tabs.map(tab=>{

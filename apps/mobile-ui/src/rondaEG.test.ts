@@ -191,12 +191,12 @@ describe('ronda EG · el estado hasta la pantalla', () => {
     linea(despacho, 76, 'acknowledgeUncertain?(chatId: string): void;');
   });
   it('la pantalla dejó de inventarse el estado: lee las dos banderas del stream', () => {
-    linea(pantalla, 820, 'if(!draft.trim()||state.sending||!state.canSend)return;');
-    linea(pantalla, 832, 'acknowledge:state.uncertain');
-    linea(pantalla, 852, "if(state.uncertain)confirm('Comprueba el envío anterior'");
-    linea(pantalla, 855, 'function openSchedule(){if(!draft.trim()||state.sending||!state.canSend)return;');
-    linea(pantalla, 1191, 'function openChecklist(){if(!state.canSend||state.sending)return;');
-    linea(pantalla, 1194, 'function recordVoice(){if(!state.canSend||state.sending||recording)return;');
+    linea(pantalla, 830, 'if(!draft.trim()||state.sending||!state.canSend)return;');
+    linea(pantalla, 842, 'acknowledge:state.uncertain');
+    linea(pantalla, 862, "if(state.uncertain)confirm('Comprueba el envío anterior'");
+    linea(pantalla, 865, 'function openSchedule(){if(!draft.trim()||state.sending||!state.canSend)return;');
+    linea(pantalla, 1202, 'function openChecklist(){if(!state.canSend||state.sending)return;');
+    linea(pantalla, 1205, 'function recordVoice(){if(!state.canSend||state.sending||recording)return;');
     // El botón de confirmar de cada diálogo de envío se apaga con la marca del gateway, no con una esperanza local.
     expect(veces(pantalla, 'disabled={state.sending}')).toBeGreaterThanOrEqual(6);
   });

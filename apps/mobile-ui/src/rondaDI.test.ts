@@ -8,7 +8,7 @@ import { describe, expect, it } from 'vitest';
  * están declarados en el puente de Android (`BridgePolicy.java:20` y `:37`) y Windows despacha siete de ellos
  * (`TelegramService.cs:467-473`), pero en la web ninguno tenía brazo: `web-operations.ts` caía en
  * `«downloads.queue» no tiene integración web` y la sección entera estaba apartada de Ajustes con la guarda
- * `!hostOnly` (`SettingsPage.tsx:240`). Tampoco estaba `downloads.status` en `WEB_METHODS`: sus cuatro cifras viven en
+ * `!hostOnly` (`SettingsPage.tsx:241`). Tampoco estaba `downloads.status` en `WEB_METHODS`: sus cuatro cifras viven en
  * la sesión de Telegram —`TdSession.java:65-67`, llenas por `:313`— y no en el `SharedPreferences` de Android, así que
  * dejarlo en la lista del host era un error de bulto.
  *

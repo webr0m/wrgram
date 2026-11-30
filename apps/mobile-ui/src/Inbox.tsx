@@ -6,15 +6,15 @@ import { dayKey, endOfLocalDate, filterChats, inboxTime, visibleRows } from './i
 import { MediaView } from './MediaView';
 import { PremiumMark } from './PremiumMark';
 
-export function InboxPane({owner,tab,index,waiting,children}:{
-  owner:string; tab:string; index:number; waiting:boolean; children:ReactNode;
+export function InboxPane({owner,tab,index,waiting,children,animate=true}:{
+  owner:string; tab:string; index:number; waiting:boolean; children:ReactNode; animate?:boolean;
 }) {
   const host=useRef<HTMLDivElement>(null);
   const previous=useRef({owner,tab,index,waiting});
   useLayoutEffect(()=>{
     const before=previous.current;
     previous.current={owner,tab,index,waiting};
-    if(before.owner!==owner||(before.tab===tab&&before.waiting===waiting))return;
+    if(!animate||before.owner!==owner||(before.tab===tab&&before.waiting===waiting))return;
     const motion=window.matchMedia('(prefers-reduced-motion: reduce)');
     if(motion.matches)return;
     const distance=before.tab===tab?0:Math.sign(index-before.index)*8;
@@ -25,7 +25,7 @@ export function InboxPane({owner,tab,index,waiting,children}:{
     const respectMotion=()=>{if(motion.matches)animation?.cancel();};
     motion.addEventListener('change',respectMotion);
     return ()=>{motion.removeEventListener('change',respectMotion);animation?.cancel();};
-  },[owner,tab,index,waiting]);
+  },[owner,tab,index,waiting,animate]);
   return <div ref={host} className="inbox-pane">{children}</div>;
 }
 

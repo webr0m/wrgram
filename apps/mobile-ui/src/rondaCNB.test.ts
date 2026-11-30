@@ -32,7 +32,7 @@ import { readFileSync } from 'node:fs';
  * con el nombre de la opción (`TelegramService.cs:2985`), la misma palabra que pone Android en
  * `NativeSnapshot.java:435`.
  *
- * En la pantalla el botón ya no se apaga en escritorio (`App.tsx:1190`): lo que queda fuera es el chat sin abrir y
+ * En la pantalla el botón ya no se apaga en escritorio (`App.tsx:1201`): lo que queda fuera es el chat sin abrir y
  * el que no es comunidad. El andamio copia la decisión entera —las tres negativas nuevas, su orden, y la fila espejo
  * que deja el medio sin escribir cuando no hay vale (`preview.ts:1192`)—, y el nombre con el que se pinta la foto
  * está escrito una sola vez en cada capa. Lo que manda la pantalla es un array paralelo con huecos vacíos\n * (`BatchPanels.tsx:94`), que es lo que las dos capas leen por posición. Lo que sigue sin medio es la encuesta que monta el\n * teclado de un bot: ese
@@ -349,7 +349,7 @@ describe('ronda CN-B · las citas de los archivos de la ronda', () => {
     'BatchPanels.tsx:94': "media:pictures.map(item=>item||'')",
     'preview.ts:1158': 'if (files.length > 0 && files.length !== options.length)',
     'preview.ts:1192': 'media: files.length === 0 ? undefined',
-    'App.tsx:1190': 'images={active!==undefined&&community(active)}',
+    'App.tsx:1201': 'images={active!==undefined&&community(active)}',
   };
 
   /** Las citas que solo son únicas dentro de su bloque, con el bloque medido por contenido. */
@@ -433,7 +433,7 @@ describe('ronda CN-B · las citas de los archivos de la ronda', () => {
     expect(snapshot).toHaveLength(554);
     expect(preview).toHaveLength(3788);
     expect(batch).toHaveLength(351);
-    expect(app).toHaveLength(1606);
+    expect(app).toHaveLength(1619);
     expect(contract).toHaveLength(257);
   });
 });

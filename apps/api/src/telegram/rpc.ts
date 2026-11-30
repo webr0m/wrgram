@@ -16,11 +16,11 @@ export const WEB_METHODS = [
 
 // La interfaz dispara estos cinco en cuanto `native` es verdadero, sin preguntar la plataforma: son el
 // almacenamiento de preferencias del sistema Android y en la web no hay nada que leer. Rechazarlos sí
-// llegaría al usuario: `run` captura y llama a `report` (App.tsx:228 → :175), que pinta un toast con el
+// llegaría al usuario: `run` captura y llama a `report` (App.tsx:230 → :175), que pinta un toast con el
 // texto del error, y Ajustes los lanza cuatro del tirón al abrir (SettingsPage.tsx:169). Con `null` los
-// tragan las guardas que la propia interfaz ya tiene —`value&&setAccounts(value)` (App.tsx:1584,
-// SettingsPage.tsx:168, ShareInboxPanel.tsx:27), `tabs??[]` (App.tsx:202), `if(!saved) return false`
-// (App.tsx:805)— y `composer.focus` ni se comprueba (RichComposer.tsx:228). `downloads.status` ya no está aquí: sus cuatro cifras las da Telegram con `UpdateFileDownloads` (`TdSession.java:313`), así que la web las lee. `notifications.status` tampoco, desde la ronda EH: su retrato lo guarda el gateway (`web-push.ts`) y el navegador le añade lo suyo.
+// tragan las guardas que la propia interfaz ya tiene —`value&&setAccounts(value)` (App.tsx:1597,
+// SettingsPage.tsx:168, ShareInboxPanel.tsx:27), `tabs??[]` (App.tsx:204), `if(!saved) return false`
+// (App.tsx:815)— y `composer.focus` ni se comprueba (RichComposer.tsx:228). `downloads.status` ya no está aquí: sus cuatro cifras las da Telegram con `UpdateFileDownloads` (`TdSession.java:313`), así que la web las lee. `notifications.status` tampoco, desde la ronda EH: su retrato lo guarda el gateway (`web-push.ts`) y el navegador le añade lo suyo.
 export const HOST_ONLY_METHODS = ['accounts.list', 'composer.focus', 'contacts.sync.status', 'inbox.tabs', 'inbox.tabs.set'] as const;
 
 const IMPLEMENTED = new Set<string>(WEB_METHODS);
@@ -45,7 +45,7 @@ function chatId(params: Record<string, unknown>): string {
 
 /**
  * Las llamadas que salen de la interfaz sin chat explícito (el botón de bajar llama `chat.read` vacío,
- * App.tsx:501) no son un error de parámetros: la sesión usa su propia ventana activa. Rechazarlas por
+ * App.tsx:503) no son un error de parámetros: la sesión usa su propia ventana activa. Rechazarlas por
  * nombre sería un toast.
  */
 function optionalChatId(params: Record<string, unknown>): string {
@@ -79,7 +79,7 @@ function authText(params: Record<string, unknown>, key: string, max: number): st
 
 /**
  * `authenticate` es el único nombre que la interfaz lanza sin saber qué está pidiendo Telegram: el
- * formulario de acceso manda siempre `{value}` (App.tsx:1593). El paso autoritativo lo tiene la sesión,
+ * formulario de acceso manda siempre `{value}` (App.tsx:1606). El paso autoritativo lo tiene la sesión,
  * así que aquí se elige el brazo y aquí se exige la misma forma que `/v1/telegram/login/*`.
  */
 async function authenticate(session: TdlibSession, value: unknown): Promise<unknown> {
@@ -513,7 +513,7 @@ export async function handleRpc(session: TdlibSession | null, method: string, pa
     // responde la forma normalizada, igual que el puente con su `getSharedPreferences` de `TelegramCache.java:64`.
     case 'storage.settings': return session.webOperation(method, params);
     // La compra con Stars (`NativeBridge.java:659-661`, ronda DY): `prepare` lee la factura y emite el vale,
-    // `confirm` es el clic del botón positivo del diálogo que ya pinta `App.tsx:411` y `cancel` retira el vale.
+    // `confirm` es el clic del botón positivo del diálogo que ya pinta `App.tsx:413` y `cancel` retira el vale.
     case 'payments.stars.prepare': return session.webOperation(method, params);
     case 'payments.stars.confirm': return session.webOperation(method, params);
     case 'payments.stars.cancel': return session.webOperation(method, params);

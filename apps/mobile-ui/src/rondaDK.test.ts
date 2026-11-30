@@ -6,7 +6,7 @@ import { describe, expect, it } from 'vitest';
  *
  * **Qué faltaba.** Tres nombres declarados en la lista de permitidos del puente (`BridgePolicy.java:26`) y
  * despachados por Android en `NativeBridge.java:863-865`, sin brazo en ninguna de las dos capas web: la grabadora
- * ya estaba montada (`BatchPanels.tsx:170-188`, llamada desde `App.tsx:1191`), pero el navegador no conocía la
+ * ya estaba montada (`BatchPanels.tsx:170-188`, llamada desde `App.tsx:1202`), pero el navegador no conocía la
  * familia y `voice.start` se resolvía contra el gateway, que no tiene micrófono. Windows sigue sin ella
  * (`desktopScope.ts:81`).
  *

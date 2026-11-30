@@ -274,7 +274,7 @@ describe('la fila y la pantalla', () => {
   });
 
   it('el botón de pago ya tenía a dónde caer', () => {
-    expect(linea(aplicacion, 411, "run<StarsPayment>('payments.stars.prepare',{id:message.id})")).toContain('startStarsPayment');
+    expect(linea(aplicacion, 413, "run<StarsPayment>('payments.stars.prepare',{id:message.id})")).toContain('startStarsPayment');
     linea(puerta, 517, "case 'payments.stars.prepare': return session.webOperation(method, params);");
     expect(linea(operaciones, 2836, "case 'payments.stars.prepare': {")).toBeTruthy();
   });

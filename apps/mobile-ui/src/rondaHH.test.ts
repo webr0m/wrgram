@@ -259,7 +259,7 @@ describe('ronda HH · las pruebas del gateway se movieron con el código', () =>
 
 describe('ronda HH · la pantalla no se toca', () => {
   it('HH es gateway: ningún archivo de la interfaz cambió de renglón', () => {
-    expect(texto('./App.tsx').split('\n').length - 1, 'App.tsx').toBe(1605);
+    expect(texto('./App.tsx').split('\n').length - 1, 'App.tsx').toBe(1618);
     expect(texto('./contract.ts').split('\n').length - 1, 'contract.ts').toBe(256);
     expect(texto('./MessageExtraCard.tsx').split('\n').length - 1, 'MessageExtraCard.tsx').toBe(111);
   });

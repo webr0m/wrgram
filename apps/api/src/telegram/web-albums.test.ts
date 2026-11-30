@@ -11,7 +11,7 @@ import {
  * Los nueve brazos de los álbumes medidos contra `NativeBridge.java:434-446`.
  *
  * Lo que se comprueba aquí es lo que estaba roto: las claves que la pantalla compartida manda (`albumId`,
- * `storyId`, `storyIds`, `albumIds`, `id`), la forma de la respuesta que `App.tsx:233-261` lee —una lista de
+ * `storyId`, `storyIds`, `albumIds`, `id`), la forma de la respuesta que `App.tsx:235-263` lee —una lista de
  * `{id,name}` y una página `{stories,nextOffset,hasMore}`— y el chat sobre el que se trabaja, que es el de
  * «Mensajes guardados» (`:438`) y no el que la sesión tenga abierto. El arnés devuelve un chat activo distinto
  * del guardado a propósito: si un brazo se equivocara de chat, la prueba lo vería en el `chat_id` de la llamada.
@@ -341,7 +341,7 @@ describe('mover historias al inicio del álbum: `:446`', () => {
 
 describe('las claves que manda la pantalla compartida', () => {
   it('los nueve brazos leen `albumId`, `storyId`, `storyIds`, `albumIds` e `id`, no `ids`', async () => {
-    // `App.tsx:233-261` manda estas claves; leer otras era el fallo que pintaba «Telegram no devolvió la información».
+    // `App.tsx:235-263` manda estas claves; leer otras era el fallo que pintaba «Telegram no devolvió la información».
     const { context, llamadas } = sesion();
     await storyAlbum(context, 'story.albums.rename', { albumId: 7, name: 'Viajes' });
     await storyAlbum(context, 'story.albums.order', { albumIds: [7, 8] });

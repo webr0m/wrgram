@@ -6,7 +6,7 @@ import { readFileSync } from 'node:fs';
  *
  * **Qué faltaba.** `NativeSnapshot.java:159-164` escribe en la fila su horario —`scheduledAt`, y si el mensaje es
  * recurrente también `scheduledRepeat` y `repeatPeriod`, o `scheduledOnline` cuando espera al destinatario—, y
- * `App.tsx:865` lo lee desde siempre: la fecha en la fila, la etiqueta de la recurrencia y los dos botones que
+ * `App.tsx:875` lo lee desde siempre: la fecha en la fila, la etiqueta de la recurrencia y los dos botones que
  * desaparecen con ella. El gateway no proyectaba ninguna de las cuatro claves, así que la bandeja web decía «Sin
  * fecha» en todas sus filas y ofrecía reprogramar lo que Telegram no deja reprogramar. Y de las dos escrituras, la
  * de cambiar la hora era `deleteMessages` seguido de `forwardMessages`: si el reenvío fallaba, el mensaje ya no
@@ -98,12 +98,12 @@ describe('la pantalla ya leía las cuatro claves', () => {
   });
 
   it('la bandeja pregunta por su lista y pinta lo que lee', () => {
-    linea(pantalla, 859, "run<Message[]>('scheduled.list',{id:chat.id})");
-    linea(pantalla, 864, "run<boolean>('scheduled.delete',{id:chat.id,messageId:message.id})");
-    linea(pantalla, 865, "message.scheduledOnline?'Cuando se conecte':'Sin fecha'");
-    linea(pantalla, 865, '<small>{scheduleRepeats.find(([period])=>period===message.repeatPeriod)');
+    linea(pantalla, 869, "run<Message[]>('scheduled.list',{id:chat.id})");
+    linea(pantalla, 874, "run<boolean>('scheduled.delete',{id:chat.id,messageId:message.id})");
+    linea(pantalla, 875, "message.scheduledOnline?'Cuando se conecte':'Sin fecha'");
+    linea(pantalla, 875, '<small>{scheduleRepeats.find(([period])=>period===message.repeatPeriod)');
     // Con la recurrencia la pantalla esconde los dos botones: sin la clave, nunca los escondía.
-    linea(pantalla, 865, '{!message.scheduledRepeat&&<>');
+    linea(pantalla, 875, '{!message.scheduledRepeat&&<>');
   });
 });
 
@@ -140,7 +140,7 @@ describe('los cuatro brazos del gateway', () => {
     const brazoFilas = brazo.split('\n');
     linea(brazoFilas, 1985, 'const row = await scheduledRow(context, target, messageId(params.messageId));');
     linea(brazoFilas, 1987, "await invoke({ _: 'deleteMessages', chat_id: target, message_ids: [Number(row.id)], revoke: true });");
-    // La clave `ids` era del lote de borrado del historial; la bandeja manda `messageId` desde `App.tsx:864`.
+    // La clave `ids` era del lote de borrado del historial; la bandeja manda `messageId` desde `App.tsx:874`.
     const bloque = brazo.slice(brazo.indexOf("case 'scheduled.delete': {"), brazo.indexOf("case 'scheduled.reschedule': {"));
     expect(bloque).not.toContain('ids(params.ids)');
     expect(bloque).toContain('await context.refreshHistory(); await context.refreshChat(target); return true;');

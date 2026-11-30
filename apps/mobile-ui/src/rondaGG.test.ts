@@ -11,7 +11,7 @@ import { readFileSync } from 'node:fs';
  * en `:193` con `SearchMessagesFilterMention` y un `default` que rechaza lo que no conoce. Y `NativeSnapshot.searchMessage:127-131`
  * escribe en cada fila el `chatTitle` de `NativeSnapshot.java:129`. La web tenía el brazo, pero su tabla llamaba «UnreadMention» a la
  * mención, ofrecía un `pinned` que el puente no conoce, no negaba nada, no cortaba el viaje vacío y no proyectaba el
- * título —que `contract.ts:171` declaraba, `App.tsx:1275` leía y `preview.ts:3258` pintaba en el andamio—.
+ * título —que `contract.ts:171` declaraba, `App.tsx:1288` leía y `preview.ts:3258` pintaba en el andamio—.
  *
  * **Qué se prueba aquí.** La tabla del puente y sus doce casos, las cuatro líneas de `globalSearch` y su tope, la
  * fila del resultado con su título, el módulo nuevo función por función, el brazo con las guardas en su orden, el
@@ -129,16 +129,16 @@ describe('ronda GG · el título que baja a la fila del resultado', () => {
   });
 
   it('la pantalla, el contrato y el andamio ya lo esperaban', () => {
-    linea(aplicacion, 1275, "chatTitle||'Conversación'");
+    linea(aplicacion, 1288, "chatTitle||'Conversación'");
     linea(contrato, 171, 'chatTitle?: string');
     linea(andamio, 3258, 'chatTitle:chat.title');
     expect(linea(operaciones, 1606, 'searchRow(row, titles)').split('//')[0]).toContain('projectMessages');
   });
 
   it('el chip de menciones se quita en modo global, y la guarda lo cubre igual', () => {
-    linea(aplicacion, 1274, "searchMode!=='global'||key!=='mentions'");
-    expect(linea(aplicacion, 86, "['mentions','Menciones']").split('//')[0]).toContain('SEARCH_FILTERS');
-    linea(aplicacion, 591, "request<GlobalSearch>('messages.search',{query:searchQuery.trim(),global:true,filter:searchFilter");
+    linea(aplicacion, 1287, "searchMode!=='global'||key!=='mentions'");
+    expect(linea(aplicacion, 88, "['mentions','Menciones']").split('//')[0]).toContain('SEARCH_FILTERS');
+    linea(aplicacion, 593, "request<GlobalSearch>('messages.search',{query:searchQuery.trim(),global:true,filter:searchFilter");
   });
 });
 
@@ -212,7 +212,7 @@ describe('ronda GG · lo que la web no copia del teléfono', () => {
   });
 
   it('la pantalla no se toca: GG es servidor', () => {
-    expect(aplicacion.length - 1, 'App.tsx no cambió de renglón').toBe(1605);
+    expect(aplicacion.length - 1, 'App.tsx no cambió de renglón').toBe(1618);
     expect(contrato.length - 1, 'contract.ts no cambió de renglón').toBe(256);
   });
 });

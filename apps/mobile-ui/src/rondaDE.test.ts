@@ -7,7 +7,7 @@ import { DESKTOP_AVAILABLE, DESKTOP_PENDING } from './desktopScope';
  * Ronda DE: el feed de canales, del brazo web a la tarjeta que ya existía.
  *
  * **Qué faltaba.** La pantalla estaba escrita desde la ronda E: `ChannelFeed.tsx` pide `feed.channels` (línea 35),
- * el menú lo sigue ofreciendo (`App.tsx:1256`) y `contract.ts:203` declara la fila con sus cinco claves. Lo que no
+ * el menú lo sigue ofreciendo (`App.tsx:1267`) y `contract.ts:203` declara la fila con sus cinco claves. Lo que no
  * existía era el brazo, así que la tarjeta respondía siempre «No se pudo cargar el feed de canales.». Android sí lo
  * arma: `NativeBridge.java:4306-4316` escoge los canales de la lista principal y `:4317-4339` recorre uno por uno,
  * tres publicaciones cada uno, y junta todo en una lista cronológica de ochenta filas.
@@ -171,7 +171,7 @@ describe('ronda DE · cada número citado señala hoy la línea que afirma', () 
     expect(rows('../../api/src/telegram/rpc.ts')[192]).toContain(`case '${NOMBRE}': return session.webOperation(method, params);`);
     expect(rows('../../api/src/telegram/web-operations.ts')[2446]).toContain(`case '${NOMBRE}': {`);
     expect(rows('./ChannelFeed.tsx')[34]).toContain(`('${NOMBRE}')`);
-    expect(menu[1258]).toContain('label="Feed de canales"');
+    expect(menu[1269]).toContain('label="Feed de canales"');
     expect(contrato.split(/\r?\n/)[202]).toContain('export type FeedEntry = { chatId:string; messageId:string; title:string; text:string; date:number }');
   });
 

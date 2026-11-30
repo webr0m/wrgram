@@ -1,5 +1,6 @@
 import { useEffect, useRef, type ReactNode, type RefObject } from 'react';
 import { X } from 'lucide-react';
+import { attachSheetDismiss } from './mobileGestures';
 
 // Pila de diálogos: solo el último responde a Escape ni al botón atrás de Android, así un panel
 // abierto sobre otro no se cierra con las dos capas a la vez.
@@ -54,6 +55,7 @@ export function useDialog(ref: RefObject<HTMLElement | null>, close: () => void)
         const overlay: Overlay = { close: () => closeRef.current() };
         const unregister = registerOverlay(overlay);
         const section = ref.current;
+        const releaseSheet = section ? attachSheetDismiss(section, () => isTopOverlay(overlay), () => closeRef.current()) : () => {};
         const previous = document.activeElement as HTMLElement | null;
         // Un campo con autoFocus ya tomó el foco al montar: quitárselo empeoraría el teclado.
         if (section && !section.contains(document.activeElement)) {
@@ -74,6 +76,7 @@ export function useDialog(ref: RefObject<HTMLElement | null>, close: () => void)
         document.addEventListener('keydown', key);
         return () => {
             document.removeEventListener('keydown', key);
+            releaseSheet();
             unregister();
             if (previous?.isConnected) previous.focus();
         };

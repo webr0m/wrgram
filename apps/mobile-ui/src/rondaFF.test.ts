@@ -10,7 +10,7 @@ import { readFileSync } from 'node:fs';
  * y que dentro de un álbum la pareja sea foto↔vídeo (`exchangeableInAlbum`, `:89-91`). Las tres últimas salen de
  * `problem` (`:81-86`) y la primera de `CHANGED` (`:47`). El brazo web existía desde siempre —`message.edit.media` en
  * `web-operations.ts:3149`, despachado por `rpc.ts:373`— pero leía el mensaje, sacaba el pie y escribía: las guardas
- * vivían en el menú (`App.tsx:1115`) y no en el servidor. Y `web-media.ts` llamaba «Foto de Telegram» a la foto con
+ * vivían en el menú (`App.tsx:1126`) y no en el servidor. Y `web-media.ts` llamaba «Foto de Telegram» a la foto con
  * tallas, nombre que el puente reserva para la caída sin tamaños (`NativeSnapshot.java:398`).
  *
  * **Qué se prueba aquí.** Las líneas físicas del puente y de sus reglas, renglón por renglón; los cinco medios, las
@@ -267,19 +267,19 @@ describe('el brazo web, con las guardas puestas', () => {
 
 describe('la pantalla, que prometía las guardas sin tenerlas', () => {
   it('el menú solo ofrece el cambio con `props.editMedia`', () => {
-    linea(aplicacion, 1115, '{props.editMedia&&<MenuItem icon={<FileText/>} label="Cambiar el archivo del mensaje"');
+    linea(aplicacion, 1126, '{props.editMedia&&<MenuItem icon={<FileText/>} label="Cambiar el archivo del mensaje"');
     expect(linea(contrato, 219, 'editMedia?: boolean;')).toContain('editCaption: boolean;');
   });
 
   it('el diálogo dice lo que la guarda va a negar', () => {
-    const fila = linea(aplicacion, 1184, 'si el mensaje está en un álbum, Telegram no deja cambiarlo por otro tipo que no sea foto o vídeo');
+    const fila = linea(aplicacion, 1195, 'si el mensaje está en un álbum, Telegram no deja cambiarlo por otro tipo que no sea foto o vídeo');
     expect(fila).toContain("run<boolean>('message.edit.media',{id:message.id,token:item.token})");
     expect(fila).toContain("title:'Cambiar el archivo del mensaje'");
   });
 
   it('la negativa llega como aviso, por el mismo camino que en el teléfono', () => {
-    linea(aplicacion, 228, 'const run:Run=async(method,params={})=>{try{return await request(method,params);}catch(error){report(error);return undefined;}};');
-    linea(aplicacion, 175, "const report=(error:unknown)=>setToast(error instanceof Error?error.message:'No se pudo completar la operación.')");
+    linea(aplicacion, 230, 'const run:Run=async(method,params={})=>{try{return await request(method,params);}catch(error){report(error);return undefined;}};');
+    linea(aplicacion, 177, "const report=(error:unknown)=>setToast(error instanceof Error?error.message:'No se pudo completar la operación.')");
   });
 
   it('la fila no lleva ninguna clave nueva: la guarda no se pinta', () => {

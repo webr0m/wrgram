@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 /**
  * Ronda FC: la chapa del álbum y su lista de textos bajan por fin al gateway.
  *
- * **Qué faltaba.** `NativeSnapshot.java:157` escribe `albumId` y `App.tsx:1148` y `:1169` montan sobre esa clave el menú
+ * **Qué faltaba.** `NativeSnapshot.java:157` escribe `albumId` y `App.tsx:1159` y `:1169` montan sobre esa clave el menú
  * «Editar textos del álbum», pero `apps/api/src/telegram/tdlib.ts` no leía `media_album_id` nunca y
  * `packages/telegram/src/web-state.ts` no declaraba la clave: con una sesión real el menú no salía, aunque
  * `contract.ts:159` y `preview.ts:1040-1052` lo llevaban escrito desde la ronda AM. Y el brazo que sí existía en
@@ -187,17 +187,17 @@ describe('la fila y la pantalla', () => {
 
   it('la pantalla la pedía con su forma exacta desde hacía rondas', () => {
     linea(contrato, 159, 'albumId?:string');
-    expect(linea(aplicacion, 1086, "run<{id:string;text:string}[]>('message.album',{id:message.id})")).toContain('items.length<2');
-    expect(tramo(aplicacion, 1086, 1086)).toContain('Elemento ${index+1} sin texto');
-    linea(aplicacion, 1087, "run<boolean>('message.edit.caption',{id:item.id");
+    expect(linea(aplicacion, 1097, "run<{id:string;text:string}[]>('message.album',{id:message.id})")).toContain('items.length<2');
+    expect(tramo(aplicacion, 1097, 1097)).toContain('Elemento ${index+1} sin texto');
+    linea(aplicacion, 1098, "run<boolean>('message.edit.caption',{id:item.id");
   });
 
   it('los dos menús y el recuento de piezas salen de la misma clave', () => {
-    linea(aplicacion, 1148, 'message.albumId&&<MenuItem icon={<Image/>} label="Editar textos del álbum"');
-    linea(aplicacion, 1169, 'message.albumId&&<MenuItem icon={<Image/>} label="Editar textos del álbum"');
-    expect(tramo(aplicacion, 1239, 1242)).toContain('if(item.albumId)sizes.set(item.albumId,(sizes.get(item.albumId)||0)+1)');
-    expect(linea(aplicacion, 1276, 'className="album-badge"')).toContain('Álbum · {albumSizes.get(message.albumId)}');
-    expect(aplicacion[1275]).toContain("'album-start'");
+    linea(aplicacion, 1159, 'message.albumId&&<MenuItem icon={<Image/>} label="Editar textos del álbum"');
+    linea(aplicacion, 1180, 'message.albumId&&<MenuItem icon={<Image/>} label="Editar textos del álbum"');
+    expect(tramo(aplicacion, 1250, 1253)).toContain('if(item.albumId)sizes.set(item.albumId,(sizes.get(item.albumId)||0)+1)');
+    expect(linea(aplicacion, 1289, 'className="album-badge"')).toContain('Álbum · {albumSizes.get(message.albumId)}');
+    expect(aplicacion[1288]).toContain("'album-start'");
   });
 
   it('el índice simulado ya ordenaba por id como el TreeMap y ya cortaba en dos', () => {
@@ -275,7 +275,7 @@ describe('ronda FC · las fichas', () => {
   it('la prueba de módulo existe y cubre la junta con sus cuatro negativas', () => {
     expect(pruebas).toContain("describe('la chapa de la fila, que es `NativeSnapshot.java:157`'");
     expect(pruebas).toContain("describe('la junta de las dos ventanas, con su `TreeMap`'");
-    expect(pruebas).toContain("describe('las parejas que recorre `App.tsx:1086`'");
+    expect(pruebas).toContain("describe('las parejas que recorre `App.tsx:1097`'");
     expect(pruebas).toContain("describe('la lectura, con sus cuatro negativas'");
     expect(pruebas).toContain('offset: -9, limit: 10');
     expect(pruebas).toContain('_: \'getMessage\'');

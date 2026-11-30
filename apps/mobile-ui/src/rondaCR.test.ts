@@ -53,7 +53,7 @@ describe('ronda CR · las cuatro claves que ninguna pantalla ofrecía', () => {
   });
 
   it('la pantalla tiene etiqueta en español para cada clave nueva, en la misma línea que las diez de BH', () => {
-    const labels = settings.split('\n')[76];
+    const labels = settings.split('\n')[77];
     expect(labels).toContain('const privacyLabels:Record<string,string>=');
     for (const [key, , label] of crKeys) expect(labels).toContain(`${key}:'${label}'`);
   });

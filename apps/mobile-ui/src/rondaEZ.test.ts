@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs';
  * Ronda EZ: el hilo de comentarios de un post de canal baja por fin al gateway.
  *
  * **Qué faltaba.** `NativeSnapshot.java:230` escribe la clave `thread` en la fila y `CommentThread.tsx` monta sobre
- * ella el modal entero, pero el puente web no la ponía nunca: `App.tsx:1162` y `:1276` esperan `message.thread` y
+ * ella el modal entero, pero el puente web no la ponía nunca: `App.tsx:1173` y `:1276` esperan `message.thread` y
  * `packages/telegram/src/web-state.ts` no lo declaraba, así que la pastilla «N comentarios» solo existía en el
  * índice simulado. Y cuando alguien la abría por otro camino, `thread.load` contestaba `{messages, next:número}` sin
  * `chatId`, que es lo único que `CommentThread.tsx:36` exige, de modo que la página se rechazaba a sí misma.
@@ -136,8 +136,8 @@ describe('la forma que la pantalla exige', () => {
   it('la cabecera se reutiliza en cada página y llega a los dos botones', () => {
     linea(pantalla, 76, 'openMessage(newest?.chatId ?? head.chatId, newest?.id ?? head.threadId)');
     linea(pantalla, 55, "head?.comments ?? root.thread?.comments ?? 0");
-    expect(linea(aplicacion, 1162, 'message.thread?.canOpen')).toContain('comentarios');
-    expect(linea(aplicacion, 1276, 'message.thread?.canOpen')).toContain('thread-chip');
+    expect(linea(aplicacion, 1173, 'message.thread?.canOpen')).toContain('comentarios');
+    expect(linea(aplicacion, 1289, 'message.thread?.canOpen')).toContain('thread-chip');
   });
 
   it('el índice simulado ya pintaba esa forma y ahora la tiene el gateway', () => {

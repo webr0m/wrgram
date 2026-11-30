@@ -15,7 +15,7 @@ import { recorta, type TdValue } from './web-text';
  *
  * **Lo que no se copia.** El `Dialogs` de confirmación de `NativeBridge.java:1883` y su guarda de cuenta dentro del
  * botón: en el navegador no hay diálogo nativo que mantener vivo, la pantalla ya pregunta lo que pregunta
- * (`App.tsx:767-769`) y la cuenta se comprueba antes de escribir, que es donde la web todavía puede frenar. Lo que sí
+ * (`App.tsx:777-779`) y la cuenta se comprueba antes de escribir, que es donde la web todavía puede frenar. Lo que sí
  * se copia es el orden de las guardas, porque cambiar de orden cambia la frase que lee la persona.
  */
 

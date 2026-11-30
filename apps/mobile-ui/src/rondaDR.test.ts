@@ -171,7 +171,7 @@ describe('la pantalla, servida por el puente web', () => {
     linea(AgeGate, 28, "if(next&&typeof next.allowed==='boolean')acceptState({...snapshot(),access:{checked:true,allowed:next.allowed,blocked:next.blocked===true,expiresAt:Number(next.expiresAt)||0}});");
     expect(AgeGate[35]).toContain("run<{action?:string;url?:string}>('access.privacy').then(openDoc)");
     expect(AgeGate[35]).toContain("run<{action?:string;url?:string}>('access.terms').then(openDoc)");
-    linea(aplicacion, 1254, 'if(native&&!state.access.allowed)return <AgeGate state={state} run={run} openUrl={openUrl}/>;');
+    linea(aplicacion, 1265, 'if(native&&!state.access.allowed)return <AgeGate state={state} run={run} openUrl={openUrl}/>;');
     // La lista de países no se escribe a mano: sale del mismo orden español que arma `TdSession.java:121`.
     expect(puenteTexto).toContain("new Intl.DisplayNames('es', { type: 'region' })");
     expect(puenteTexto).toContain("new Intl.Collator('es')");

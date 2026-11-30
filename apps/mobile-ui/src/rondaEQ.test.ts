@@ -21,7 +21,7 @@ import { describe, expect, it } from 'vitest';
  * método gratuito y lee la base local, así que el atajo no existe aquí. Android guarda el marcador en cuatro campos
  * del puente (`:60`); la web lo anota en la sesión (`web-operations.ts:119`) porque su sesión vive en el proceso del
  * gateway y no en la pestaña. Y lo que sí se queda del lado del aparato es la confirmación: el `AlertDialog` de
- * `NativeBridge.java:3625-3636` no baja por el cable, y en la web lo pone el modal propio (`App.tsx:230`) con las
+ * `NativeBridge.java:3625-3636` no baja por el cable, y en la web lo pone el modal propio (`App.tsx:232`) con las
  * dos frases del puente.
  */
 
@@ -167,8 +167,8 @@ describe('la pantalla confirma antes de escribir en Telegram', () => {
   });
   it('quien pregunta es el modal de la aplicación', () => {
     linea(panel, 17, 'ask(title: string, text: string, label: string, action: () => void, danger?: boolean): void;');
-    linea(bandeja, 230, 'const confirm=(title:string,text:string,label:string,action:()=>void,danger=false)=>setDialog({');
-    linea(bandeja, 1288, 'accountId={state.selfId} ask={confirm}');
+    linea(bandeja, 232, 'const confirm=(title:string,text:string,label:string,action:()=>void,danger=false)=>setDialog({');
+    linea(bandeja, 1301, 'accountId={state.selfId} ask={confirm}');
   });
 });
 

@@ -255,10 +255,10 @@ describe('ronda BZ · el contrato de salida, clave por clave', () => {
 describe('ronda BZ · las citas de los dos archivos nuevos', () => {
   /** Lo que tiene que decir la primera línea de cada cita. Medida hoy, línea por línea. */
   const anchors: Record<string, string> = {
-    'App.tsx:262': 'function showStory(',
-    'App.tsx:268': "await run('story.close',{id:story.chatId,storyId:story.id})",
-    'App.tsx:279': "await run<OpenStory>('story.open',{id:chat.id,storyId})",
-    'App.tsx:305': 'story.canEdit&&',
+    'App.tsx:264': 'function showStory(',
+    'App.tsx:270': "await run('story.close',{id:story.chatId,storyId:story.id})",
+    'App.tsx:281': "await run<OpenStory>('story.open',{id:chat.id,storyId})",
+    'App.tsx:307': 'story.canEdit&&',
     'contract.ts:58': 'export interface ActiveStory {',
     'MessageExtras.java:85': 'kind("story").put("mention"',
     'NativeBridge.java:363': 'private TdApi.Chat target(JSONObject p)',
@@ -289,7 +289,7 @@ describe('ronda BZ · las citas de los dos archivos nuevos', () => {
 
   /** La última línea de cada rango citado, con lo que dice. Las de cierre de bloque se compratan solas. */
   const ends: Record<string, [number, string]> = {
-    'App.tsx:262': [308, '}'],
+    'App.tsx:264': [310, '}'],
     'contract.ts:58': [59, 'export interface OpenStory {'],
     'NativeBridge.java:366': [372, 'TdApi.GetChatActiveStories(chat.id)'],
     'NativeBridge.java:373': [380, '}'],

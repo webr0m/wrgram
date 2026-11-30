@@ -196,7 +196,7 @@ export const MEMBERSHIP_ACCOUNT = 'La cuenta cambió. No se envió nada a Telegr
 /**
  * `ChatMembership.java:17-21`: las cinco claves que este puente puede responder. `cancelled` y `transfer`
  * (`:22`, `ChatOwnership.java:18`) no están: son las dos respuestas que en Android da el `Dialogs` del puente, y en
- * la web ese cuadro lo levanta la pantalla antes de llamar (`App.tsx:977`), así que nunca llegan al bridge.
+ * la web ese cuadro lo levanta la pantalla antes de llamar (`App.tsx:987`), así que nunca llegan al bridge.
  */
 export const MEMBERSHIP_STATES: string[] = ['joined', 'request', 'guard', 'declined', 'left'];
 

@@ -7,7 +7,7 @@ import type { TdValue } from './web-text';
  * la conversación que tiene delante— y proyecta cada fila en `{id, date, title, description}`: el `title` es el nombre
  * de quien actuó (`session.senderName`, `TdSession.java:1310-1316`) cortado a ochenta por `NativeSnapshot.limit:552`, y
  * el `description` es la frase de `adminEventDescription` (`:2302-2341`). Hasta la ronda DQ el brazo web devolvía el
- * `chatEventLog` crudo de TDLib, y la pantalla —`App.tsx:391`, tipada `AdminEvent[]`— no encontraba ni `length` ni
+ * `chatEventLog` crudo de TDLib, y la pantalla —`App.tsx:393`, tipada `AdminEvent[]`— no encontraba ni `length` ni
  * `map`: el panel de actividad se quedaba vacío en el navegador mientras en Android pintaba filas.
  *
  * La petición no se negocia con quien llama: Android no lee ningún parámetro salvo el chat, y aquí se escribe igual

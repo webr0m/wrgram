@@ -185,7 +185,7 @@ describe('el aspecto del navegador', () => {
     port.onmessage = event => heard.push(event.data);
     await port.postMessage(JSON.stringify({ id: '7', method: 'appearance', params: { theme: 'day' } }));
     expect(fetchImpl).not.toHaveBeenCalled();
-    // Primero el fotograma con el tema nuevo —`App.tsx:466` pinta desde ahí— y después el `true` del puente.
+    // Primero el fotograma con el tema nuevo —`App.tsx:468` pinta desde ahí— y después el `true` del puente.
     expect(JSON.parse(heard[0]).state.appearance).toMatchObject({ theme: 'day' });
     expect(JSON.parse(heard[1])).toEqual({ id: '7', result: true });
     port.close();

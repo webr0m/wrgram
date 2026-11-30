@@ -21,7 +21,7 @@ import { storedAppearance } from './web-appearance';
  *
  * **Lo que no viaja.** `applyThemeBars()` (`:3186` y `ShellActivity.java:399`), que en Android pinta la barra de
  * estado y la de navegación: el navegador no tiene barras que pintar y el tema ya se aplica solo sobre el
- * documento (`App.tsx:466`). `accountBackgrounds` (`NativeSnapshot.java:545`), que son los fondos en la nube de la
+ * documento (`App.tsx:468`). `accountBackgrounds` (`NativeSnapshot.java:545`), que son los fondos en la nube de la
  * cuenta y ya viajan con sus propios verbos, no con las preferencias del aparato. El `SDK_INT<31` de `:3189`: aquí
  * la negativa es no conocer `AccentColor`, y sale con su propia frase. Y el tono `system_accent2_700`, que en CSS
  * no existe: la burbuja propia se mezcla con `blend`, la misma derivación de los temas personalizados.
@@ -163,8 +163,8 @@ describe('la proyección y el transporte web', () => {
     linea(cascara, 399, 'applyThemeBars();if(bridge!=null)bridge.changed("appearance");');
     linea(puerto, 156, 'themeWatch ??= watchSystemTheme(state => port.onmessage?.({ data: JSON.stringify({ event: \'state\', state }) }));');
     linea(aspecto, 179, 'export function watchSystemTheme(deliver: (state: Record<string, unknown>) => void): () => void {');
-    expect(aplicacion[217]).toContain('if(state.appearance.systemDark!==undefined)setSystemDark(state.appearance.systemDark);');
-    expect(aplicacion[220]).toContain("const themeId=autoTheme?(systemDark?'night':'day'):state.appearance.theme;");
+    expect(aplicacion[219]).toContain('if(state.appearance.systemDark!==undefined)setSystemDark(state.appearance.systemDark);');
+    expect(aplicacion[222]).toContain("const themeId=autoTheme?(systemDark?'night':'day'):state.appearance.theme;");
   });
 
   it('la pantalla sigue pidiendo los dos nombres, sin cambios', () => {

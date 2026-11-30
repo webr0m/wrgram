@@ -5,7 +5,7 @@ import { recorta, type TdValue } from './web-text';
  * Las líneas de servicio de Android proyectadas para la web. `ServiceMessages.java` es el único sitio donde el
  * teléfono traduce los ochenta y tres `messageContent` de sistema a una frase, y la pantalla web ya tenía su
  * mitad desde la ronda CS: `ServiceMessage.tsx` pinta la pastilla con `kind`, `text`, `photo` y el salto a
- * `messageId`, y `App.tsx:1276` la elige antes que la burbuja. Lo que faltaba era el puente: sin estas líneas
+ * `messageId`, y `App.tsx:1289` la elige antes que la burbuja. Lo que faltaba era el puente: sin estas líneas
  * todo un ciclo de vida de grupo —quién entró, quién expulsó, qué se fijó, qué se pagó, qué se regaló— se leía
  * «Mensaje de servicio de Telegram».
  *

@@ -9,7 +9,7 @@ import { readFileSync } from 'node:fs';
  *
  * 1. **Los álbumes de historias.** Los nueve nombres de `NativeBridge.java:709-717` existían en el despacho web,
  *    pero leían otras claves (`id`, `ids`) y devolvían el objeto crudo de TDLib. La pantalla que comparte bundle
- *    con Android manda `albumId`, `storyId`, `storyIds` y `albumIds` (`App.tsx:236-258`) y lee una lista de
+ *    con Android manda `albumId`, `storyId`, `storyIds` y `albumIds` (`App.tsx:238-260`) y lee una lista de
  *    `{id,name}` y una página `{stories,nextOffset,hasMore}` (`contract.ts:61-62`). Y los álbumes personales viven
  *    en «Mensajes guardados» (`:438`), no en la conversación abierta. El andamio de `preview.ts` devolvía la forma
  *    correcta, así que en desarrollo funcionaba y contra Telegram no.
@@ -312,22 +312,22 @@ describe('la pantalla compartida no se toca', () => {
   });
 
   it('las claves que manda la pantalla son las que ahora lee el módulo', () => {
-    linea(pantalla, 236, "void run<StoryAlbum[]>('story.albums.list').then(albums=>{");
-    linea(pantalla, 239, "'story.albums.rename',{albumId:album.id,name:name.trim()}");
-    linea(pantalla, 240, "'story.albums.delete',{albumId:album.id}");
-    linea(pantalla, 241, "'story.albums.order',{albumIds:next.map(item=>item.id)}");
-    linea(pantalla, 247, "'story.albums.stories',{albumId:album.id,offset}");
-    linea(pantalla, 251, "'story.albums.remove',{albumId:album.id,storyId:story.id}");
-    linea(pantalla, 252, "'story.albums.story.order',{albumId:album.id,storyIds:order}");
-    linea(pantalla, 258, "'story.albums.add',{id:story.chatId,storyId:story.id,albumId:album.id}");
-    linea(pantalla, 231, 'Telegram no devolvió la información solicitada.');
+    linea(pantalla, 238, "void run<StoryAlbum[]>('story.albums.list').then(albums=>{");
+    linea(pantalla, 241, "'story.albums.rename',{albumId:album.id,name:name.trim()}");
+    linea(pantalla, 242, "'story.albums.delete',{albumId:album.id}");
+    linea(pantalla, 243, "'story.albums.order',{albumIds:next.map(item=>item.id)}");
+    linea(pantalla, 249, "'story.albums.stories',{albumId:album.id,offset}");
+    linea(pantalla, 253, "'story.albums.remove',{albumId:album.id,storyId:story.id}");
+    linea(pantalla, 254, "'story.albums.story.order',{albumId:album.id,storyIds:order}");
+    linea(pantalla, 260, "'story.albums.add',{id:story.chatId,storyId:story.id,albumId:album.id}");
+    linea(pantalla, 233, 'Telegram no devolvió la información solicitada.');
   });
 
   it('la pantalla lee la página con su cursor, no un objeto crudo', () => {
-    linea(pantalla, 249, 'const stories=[...accumulated,...page.stories];');
-    linea(pantalla, 253, 'page.hasMore&&');
-    linea(pantalla, 253, 'openStoryAlbum(album,page.nextOffset,stories)');
-    expect(pantalla.length - 1, 'App.tsx no se tocó').toBe(1605);
+    linea(pantalla, 251, 'const stories=[...accumulated,...page.stories];');
+    linea(pantalla, 255, 'page.hasMore&&');
+    linea(pantalla, 255, 'openStoryAlbum(album,page.nextOffset,stories)');
+    expect(pantalla.length - 1, 'App.tsx no se tocó').toBe(1618);
     expect(contrato.length - 1, 'contract.ts no se tocó').toBe(256);
   });
 });

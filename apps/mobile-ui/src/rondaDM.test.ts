@@ -9,7 +9,7 @@ import { describe, expect, it } from 'vitest';
  * (`:795-831`), guarda el divisor (`HistoryWindow.java:69-70`) y deja debajo un hueco que `history.newer`
  * (`:1063-1083`) va cerrando tramo a tramo. En la web `history.newer` además estaba delegado al despacho con un
  * contrato que no era el del puente (`NativeBridge.java:748` no lee parámetros), así que el botón
- * «Cargar mensajes siguientes» de `App.tsx:1274` nunca pidió nada. Y las dos claves con las que la pantalla
+ * «Cargar mensajes siguientes» de `App.tsx:1287` nunca pidió nada. Y las dos claves con las que la pantalla
  * decide —`latest` y `anchor` de `NativeSnapshot.java:38`— no salían en el fotograma.
  *
  * **Qué se prueba aquí.** Que las tres órdenes de la ventana salen de su línea del puente y siguen la agenda sin
@@ -206,13 +206,13 @@ describe('el tramo siguiente baja desde el techo de la ventana', () => {
 
 describe('la pantalla ya hacía su parte, y el andamio también', () => {
   it('el botón existe sobre `latest` y pide la orden sin parámetros', () => {
-    linea(aplicacion, 1277, "!search&&!state.history.latest&&<div className=\"history-top\">");
-    expect(aplicacion[1277 - 1]).toContain("run('history.newer')");
-    linea(aplicacion, 1280, '{(jump||!state.history.latest)&&<button className="jump-button"');
+    linea(aplicacion, 1290, "!search&&!state.history.latest&&<div className=\"history-top\">");
+    expect(aplicacion[1290 - 1]).toContain("run('history.newer')");
+    linea(aplicacion, 1293, '{(jump||!state.history.latest)&&<button className="jump-button"');
   });
   it('la raya se deriva del ancla que ahora llega', () => {
-    linea(aplicacion, 522, 'anchor:state.history.anchor,readInbox:readFloor,unread:unreadCount');
-    linea(aplicacion, 1236, 'anchor:state.history.anchor,readInbox:readFloor,unread:unreadCount');
+    linea(aplicacion, 524, 'anchor:state.history.anchor,readInbox:readFloor,unread:unreadCount');
+    linea(aplicacion, 1247, 'anchor:state.history.anchor,readInbox:readFloor,unread:unreadCount');
   });
   it('el andamio sintético cierra su hueco tramo a tramo', () => {
     linea(andamio, 2142, "if(method==='history.newer'&&state.active==='21'){");

@@ -6,7 +6,7 @@ import { readFileSync } from 'node:fs';
  *
  * **Qué faltaba.** `ForwardOrigin.java` proyecta el `MessageForwardInfo` de Telegram en cuatro ramas y
  * `NativeSnapshot.java:228` la baja a la fila dentro de su `if(!temporary)`. Del lado web los dos extremos estaban
- * escritos —`contract.ts:174` declara las siete claves, `App.tsx:102-107` arma la chapa y `:1276` la monta,
+ * escritos —`contract.ts:174` declara las siete claves, `App.tsx:104-109` arma la chapa y `:1276` la monta,
  * `messageProvenance.ts:9-13` decide cuándo se navega— pero el medio no existía: `tdlib.ts` nunca leía
  * `forward_info` y `web-state.ts` no declaraba la clave, así que la chapa solo pintaba en el índice simulado.
  *
@@ -175,11 +175,11 @@ describe('de la fila a la pantalla', () => {
     linea(procedencia, 11, "const messageId = origin.messageId && origin.messageId !== '0' ? origin.messageId : undefined;");
     expect(linea(procedencia, 15, 'export function forwardLabel(origin:ForwardOrigin):string {')).toBeTruthy();
     expect(linea(procedencia, 18, 'Reenviado de ${name}')).toContain('signature');
-    expect(linea(aplicacion, 102, 'function ForwardOriginTag({origin,open}')).toContain('JumpTarget');
-    linea(aplicacion, 103, 'const target=forwardTarget(origin);');
-    linea(aplicacion, 104, 'forwardLabel(origin)');
-    expect(linea(aplicacion, 106, 'forward-origin is-navigable')).toContain('Abrir el mensaje original');
-    expect(linea(aplicacion, 1276, 'ForwardOriginTag')).toBeTruthy();
+    expect(linea(aplicacion, 104, 'function ForwardOriginTag({origin,open}')).toContain('JumpTarget');
+    linea(aplicacion, 105, 'const target=forwardTarget(origin);');
+    linea(aplicacion, 106, 'forwardLabel(origin)');
+    expect(linea(aplicacion, 108, 'forward-origin is-navigable')).toContain('Abrir el mensaje original');
+    expect(linea(aplicacion, 1289, 'ForwardOriginTag')).toBeTruthy();
     expect(linea(indice, 457, "forward: copy || message.outgoing ? undefined : { kind: 'user' as const")).toBeTruthy();
   });
 });

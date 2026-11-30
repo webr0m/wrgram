@@ -12,7 +12,7 @@ import { executeWebOperation, type WebOperationContext } from './web-operations'
  * treinta y siete frases de `adminEventDescription` de `:2302-2341`.
  *
  * **Qué faltaba.** El brazo existía y no servía: devolvía el `chatEventLog` crudo de TDLib, mientras la pantalla
- * compartida pide `AdminEvent[]` (`App.tsx:391`) y Android le entrega un array de cuatro campos. `events.length`
+ * compartida pide `AdminEvent[]` (`App.tsx:393`) y Android le entrega un array de cuatro campos. `events.length`
  * sobre un objeto es `undefined`, así que el panel web siempre decía «Telegram no devolvió eventos recientes»
  * aunque la cuenta tuviera veinte. Y la petición estaba a merced del visitante —`params.query`, `params.from`,
  * `params.limit`— con `filters: null`, que es otra forma de no devolver nada.

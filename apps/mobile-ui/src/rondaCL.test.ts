@@ -38,8 +38,8 @@ import type { CallLogEntry } from './contract';
  * la página sale con las dos cifras (`NativeBridge.java:5431`): `fetched` antes del recorte, `shown` después.
  *
  * **Windows, por su nombre.** `calls.list` está declarado pendiente (`desktopScope.ts:102`) y la rama de escritorio de
- * Ajustes no lo ofrece: el registro solo se pinta en la lista de categorías del móvil (`SettingsPage.tsx:244`, fuera
- * del bloque que devuelve `SettingsPage.tsx:191`). En el andamio sí trabaja: `preview.ts:2622` lo despacha a
+ * Ajustes no lo ofrece: el registro solo se pinta en la lista de categorías del móvil (`SettingsPage.tsx:245`, fuera
+ * del bloque que devuelve `SettingsPage.tsx:192`). En el andamio sí trabaja: `preview.ts:2622` lo despacha a
  * `designCallPage` (`preview.ts:3483-3502`), que copia el mismo orden —negación, cursor viejo, recorte local— y
  * recuerda el cursor siguiente como hace el puente.
  *
@@ -463,8 +463,8 @@ describe('ronda CL · las citas', () => {
     'CallLogPanel.tsx:36': "run<CallLogPage>('calls.list',{offset:cursor,query:'',onlyMissed:missed})",
     'CallLogPanel.tsx:59': 'matchesCallName(row.title,query)',
     'CallLogPanel.tsx:77': 'El nombre solo recorta lo que ya se descargó',
-    'SettingsPage.tsx:191': "if(state.platform==='desktop') return",
-    'SettingsPage.tsx:244': "{id:'calls',title:'Registro de llamadas'",
+    'SettingsPage.tsx:192': "if(state.platform==='desktop') return",
+    'SettingsPage.tsx:245': "{id:'calls',title:'Registro de llamadas'",
     'contract.ts:255': 'export interface CallLogEntry',
     'contract.ts:256': 'export interface CallLogPage',
     'desktopScope.ts:102': "label: 'notificaciones push, llamadas y WR IA'",

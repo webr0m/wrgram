@@ -174,7 +174,7 @@ export function systemNight(): boolean {
 /**
  * `ShellActivity.java:399` avisa al puente cuando el sistema cambia de modo y `NativeSnapshot.java:540` vuelve a
  * proyectar `systemDark` en el estado. Aquí no hay actividad que avise: lo escucha el propio navegador y entrega
- * el aspecto otra vez con el modo nuevo, que es lo que `App.tsx:218` espera para poder seguir al sistema.
+ * el aspecto otra vez con el modo nuevo, que es lo que `App.tsx:220` espera para poder seguir al sistema.
  */
 export function watchSystemTheme(deliver: (state: Record<string, unknown>) => void): () => void {
   if (typeof window === 'undefined' || !window.matchMedia) return () => undefined;

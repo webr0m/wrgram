@@ -221,9 +221,9 @@ describe('ronda AS · las reglas, cruzadas con las tres capas', () => {
     expect(count('private async Task<object?> HistoryDateAsync(', service)).toBe(1);
     expect(policy).toContain('"history.byDate"');
     expect(java).toContain('case "history.byDate":messageByDate(p,a);break;');
-    expect(count('label="Ir a una fecha"', app)).toBe(1);
-    expect(app).toContain(`{!active.isForum&&active.type!=='secret'&&<IconButton label="Ir a una fecha"`);
-    expect(app).not.toContain(`!desktop&&!active.isForum&&active.type!=='secret'&&<IconButton label="Ir a una fecha"`);
+    expect(count('label="Ir a una fecha"', app)).toBe(2); // Cabecera y menú secundario de Android.
+    expect(app).toContain(`{!active.isForum&&active.type!=='secret'&&<IconButton className="chat-secondary-action" label="Ir a una fecha"`);
+    expect(app).not.toContain(`!desktop&&!active.isForum&&active.type!=='secret'&&<IconButton className="chat-secondary-action" label="Ir a una fecha"`);
   });
 
   it('lo que este host no puede tener se dice en el doc en vez de fingirse', () => {

@@ -280,6 +280,6 @@ describe('ronda II · la pantalla y el gateway no se tocan', () => {
     // medida que conserva su sentido es el piso: el archivo no perdió ni un renglón de los que II dejó.
     expect(texto('apps/api/src/telegram/tdlib.ts').split('\n').length - 1).toBeGreaterThanOrEqual(2_362);
     expect(texto('apps/api/src/telegram/rpc.ts').split('\n').length - 1).toBe(532);
-    expect(texto('apps/mobile-ui/src/App.tsx').split('\n').length - 1).toBe(1_605);
+    expect(texto('apps/mobile-ui/src/App.tsx').split('\n').length - 1).toBe(1_618);
   });
 });

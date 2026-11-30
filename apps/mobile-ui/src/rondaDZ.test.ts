@@ -4,8 +4,8 @@ import { describe, expect, it } from 'vitest';
 /**
  * Ronda DZ: la puerta del chat secreto.
  *
- * **Qué faltaba.** La pantalla tenía la puerta montada desde hace rondas —`App.tsx:814` abre el diálogo y manda
- * la orden con el nombre público, y el `chat.secretState` de `App.tsx:818` pinta el cuadro de
+ * **Qué faltaba.** La pantalla tenía la puerta montada desde hace rondas —`App.tsx:824` abre el diálogo y manda
+ * la orden con el nombre público, y el `chat.secretState` de `App.tsx:828` pinta el cuadro de
  * seguridad y `PeerProfile.tsx:124` los resume en la ficha— pero el puente web no existía: `chat.secret` no estaba
  * en `WEB_METHODS`, así que la orden moría en el filtro de métodos, y `tdlib.ts` marcaba cualquier `chatTypeSecret`
  * como conversación no disponible. La interfaz ofrecía una cosa que el cliente web no hacía, que es el defecto que
@@ -145,9 +145,9 @@ describe('La web, punto por punto', () => {
     linea(modelo, 20, "secretState?: 'pending'|'ready'|'closed'; fingerprint?: string;");
     linea(contrato, 30, "secretState?: 'pending'|'ready'|'closed'");
     linea(contrato, 30, "fingerprint?: string");
-    expect(aplicacion[816]).toContain("run(secret?'chat.secret':'chat.find',{username})");
-    expect(aplicacion[817]).toContain("{chat.secretState==='ready'?'E2EE listo'");
-    expect(aplicacion[817]).toContain('<pre className="secret-fingerprint">{chat.fingerprint||');
+    expect(aplicacion[826]).toContain("run(secret?'chat.secret':'chat.find',{username})");
+    expect(aplicacion[827]).toContain("{chat.secretState==='ready'?'E2EE listo'");
+    expect(aplicacion[827]).toContain('<pre className="secret-fingerprint">{chat.fingerprint||');
     expect(ficha[123]).toContain("chat.secretState === 'ready' ? 'Cifrado de extremo a extremo'");
     expect(ficha[123]).toContain('{chat.fingerprint&&<pre>{chat.fingerprint}</pre>}');
     // Las tres piezas que hasta hoy solo pintaban en Android: el candado de la fila, el rótulo de la ficha y el

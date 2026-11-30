@@ -323,7 +323,7 @@ describe('ronda BH · medido con las manos en el andamio', () => {
   });
 
   it('un ajuste que la pantalla deja en personalizado sí se reescribe por debajo, y sus reglas siguen conservadas', async () => {
-    // La guarda del `custom` está en la pantalla (`SettingsPage.tsx:123` deshabilita Guardar), no en el puente:
+    // La guarda del `custom` está en la pantalla (`SettingsPage.tsx:124` deshabilita Guardar), no en el puente:
     // Android tampoco lo niega, y el espejo lo reproduce.
     expect(await call('privacy.set', { key: 'voiceMessages', value: 'nobody', allowUsers: ['9'], restrictUsers: [] })).toBe(true);
     const rows = await call('privacy.get') as { key: string; value: string; preserved: string[] }[];

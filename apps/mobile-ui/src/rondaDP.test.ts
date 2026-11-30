@@ -323,8 +323,8 @@ describe('la pantalla dejó de pedir Android para abrir una Mini App', () => {
     expect(compositor.slice(88, 95).join('\n')).toContain('else void launchApp();');
   });
   it('la aplicación entrega el aviso y el enlace a las dos pantallas', () => {
-    linea(aplicacion, 158, "confirm:(title,body,label,action)=>confirm(title,body,label,action),openUrl:url=>openUrl(url)");
-    linea(aplicacion, 1285, 'openBot={newChat} openUrl={openUrl}/>');
+    linea(aplicacion, 160, "confirm:(title,body,label,action)=>confirm(title,body,label,action),openUrl:url=>openUrl(url)");
+    linea(aplicacion, 1298, 'openBot={newChat} openUrl={openUrl}/>');
   });
   it('el contrato trae las tres formas nuevas', () => {
     linea(contrato, 214, "export interface BuiltInApp { id:string; username:string; name:string; description:string; category:string; builtIn:boolean }");

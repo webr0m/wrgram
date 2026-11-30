@@ -10,7 +10,7 @@ import { QUOTE_MISMATCH, QUOTE_NOT_TEXT, QUOTE_EMPTY, clipEntities, quoteProblem
  *
  * **Qué faltaba.** El puente de Android valida la selección contra el mensaje original y la manda como
  * `InputTextQuote` (`NativeBridge.java:751`, `ReplyQuote.java:23-49`, `TdSession.java:1104` y `:1130`); la web la
- * rechazaba en el brazo `send.text` con una frase suya, así que el `quote` que `App.tsx:832` ya enviaba se perdía
+ * rechazaba en el brazo `send.text` con una frase suya, así que el `quote` que `App.tsx:842` ya enviaba se perdía
  * antes de llegar a TDLib. Y en la otra dirección, la proyección de la chapa (`NativeSnapshot.java:229`) no estaba:
  * `reply` llevaba escrito el id del mensaje citado, sin `replyAuthor` ni `replyQuote`, de modo que el
  * `ReplyQuote.tsx:10` que sabía pintar la cita nunca la recibía.

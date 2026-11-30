@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { AndroidSettingsIndex } from './AndroidShell';
 import { Activity, ArrowLeft, ArrowRight, Bell, Bot, Briefcase, Check, Crown, Download, FileText, Gift, KeyRound, LoaderCircle, LockKeyhole, LogOut, Pause, Phone, Play, Plus, RefreshCw, Search, ShieldCheck, Smile, Star, Sun, Users, X } from 'lucide-react';
 import { native } from './bridge';
 import { overlayCount } from './dialogs';
@@ -138,7 +139,7 @@ function SecuritySettings({run,status,web}:{run:Run;status:SecurityStatus;web:bo
     <p className="settings-note">{web?'La pantalla cubre toda la app, incluidas las Mini Apps, y tapa lo que haya en pantalla mientras estás fuera: no cifra el historial que el navegador ya descargó. Al volver después del tiempo elegido, WRGram vuelve a pedir el código, y si el navegador pierde sus datos el bloqueo se quita solo para que la app siga usable.':'El bloqueo cubre toda la app, incluidas las Mini Apps y la vista nativa. Al volver después del tiempo elegido, Android vuelve a pedir la autenticación. Si quitas la credencial del dispositivo, el bloqueo deja de estar disponible.'}</p>
   </div>;
 }
-export function SettingsPage({state,run,logout,clearNotes,openProfile,openBots,openUrl,back}:{state:State;run:Run;logout():void;clearNotes():void;openProfile():void;openBots():void;openUrl(url:string):void;back():void}){
+export function SettingsPage({state,run,logout,clearNotes,openProfile,openBots,openUrl,back,openAssistant}:{state:State;run:Run;logout():void;clearNotes():void;openProfile():void;openBots():void;openUrl(url:string):void;back():void;openAssistant?():void}){
   const { t }=useLanguage();
   const [accounts,setAccounts]=useState<Account[]>([]),[push,setPush]=useState<PushStatus>(),[downloads,setDownloads]=useState<DownloadStatus>(),[contactSync,setContactSync]=useState<ContactSync|undefined>(state.contactsSync),[working,setWorking]=useState(false),[diagnostic,setDiagnostic]=useState(''),[scopes,setScopes]=useState(false);
   const [category,setCategory]=useState('');
@@ -257,6 +258,6 @@ export function SettingsPage({state,run,logout,clearNotes,openProfile,openBots,o
   ];
   const selected=categories.find(item=>item.id===category);
   return <main className="feature-page settings-page"><header className="settings-page-heading"><div><button className="settings-back" onClick={selected?()=>setCategory(''):back}><ArrowLeft size={15}/>{t(selected?'Todos los ajustes':'Volver a chats')}</button><span className="eyebrow">TU CUENTA · TU DISPOSITIVO</span><h1 ref={settingsHeading} tabIndex={-1}>{t(selected?.title||'Ajustes')}</h1><p>{state.name||'Telegram'} · WRGram {state.version}</p></div><button className="settings-header-avatar" disabled={!state.ready} aria-label="Abrir menú de usuario" onClick={openProfile}>{state.profilePhoto?<MediaView media={state.profilePhoto} auto eager/>:(state.name||'W').slice(0,1).toUpperCase()}</button></header><div className="settings-content settings-tgx-content">
-    {selected?selected.body:<nav className="settings-index" aria-label={t('Secciones de ajustes')}>{categories.map(item=><button type="button" className="settings-option settings-index-item" key={item.id} onClick={()=>setCategory(item.id)}><span className="settings-option-icon">{item.icon}</span><span><strong>{t(item.title)}</strong><small>{t(item.description)}</small></span><ArrowRight size={17}/></button>)}</nav>}
+    {selected?selected.body:state.platform==='android'?<AndroidSettingsIndex items={categories} choose={setCategory} name={state.name} avatar={state.profilePhoto?<MediaView media={state.profilePhoto} auto eager passive/>:(state.name||'W').slice(0,1)} profile={openProfile} assistant={openAssistant} t={t}/>:<nav className="settings-index" aria-label={t('Secciones de ajustes')}>{categories.map(item=><button type="button" className="settings-option settings-index-item" key={item.id} onClick={()=>setCategory(item.id)}><span className="settings-option-icon">{item.icon}</span><span><strong>{t(item.title)}</strong><small>{t(item.description)}</small></span><ArrowRight size={17}/></button>)}</nav>}
   </div></main>;
 }

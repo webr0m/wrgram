@@ -6,7 +6,7 @@ import { describe, expect, it } from 'vitest';
  *
  * **Qué faltaba.** `NativeBridge.java:882-884` resuelve `assistant.status`, `assistant.consent` y `assistant.send`
  * contra `AssistantController.java`, que escribe en `AssistantScreen.java` sin pasar por Telegram; la interfaz los
- * llama desde hace rondas (`Panels.tsx:5`, `App.tsx:465`) y Windows tiene quien los atienda (`desktopScope.ts:102`),
+ * llama desde hace rondas (`Panels.tsx:5`, `App.tsx:467`) y Windows tiene quien los atienda (`desktopScope.ts:102`),
  * pero en la web nadie los resolvía: el `POST /v1/telegram/rpc` no los conoce, así que los tres nombres estaban
  * entre las veinte invocaciones literales fuera de todo transporte.
  *

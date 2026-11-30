@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 /**
  * Ronda EF: el acceso por QR del cliente web.
  *
- * **Qué faltaba.** La pantalla ya tenía el panel montado —`App.tsx:1593` pinta `.qr-login` con su `state.qrImage`
+ * **Qué faltaba.** La pantalla ya tenía el panel montado —`App.tsx:1606` pinta `.qr-login` con su `state.qrImage`
  * y su aviso de caducidad— pero el botón estaba trabado con `!web` y el gateway no tenía verbo: el paso
  * `authorizationStateWaitOtherDeviceConfirmation` caía en `unsupported` porque no había con qué dibujar el
  * `link` que TDLib entrega. Android lo resuelve en el aparato (`QrCodeImage.java:18-21`), y el comentario de ese
@@ -17,7 +17,7 @@ import { describe, expect, it } from 'vitest';
  * (`tdlib.ts:603`), el paso dibujado (`tdlib.ts:1399-1402`), la caducidad del fotograma (`tdlib.ts:1104`), la
  * proyección al estado (`tdlib.ts:1034`), las claves del contrato (`web-protocol.ts:14`, `web-protocol.ts:33`,
  * `web-state.ts:152` y `web-state.ts:164`), el frame del stream (`httpPort.ts:133`) y los dos botones sin traba
- * (`App.tsx:1593`). El dibujante en sí se criba en `apps/api/src/telegram/web-qr.test.ts`.
+ * (`App.tsx:1606`). El dibujante en sí se criba en `apps/api/src/telegram/web-qr.test.ts`.
  *
  * Lo que no viaja, y se comprueba para que no se cuele: Windows sigue negándose (`TelegramService.cs:128`, y por
  * eso `desktopScope.ts:101` lo lista), la lista de otras cuentas locales de `TdSession.java:587` no tiene

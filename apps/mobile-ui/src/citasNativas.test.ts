@@ -21,7 +21,7 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
  * La tabla se reimprime con `.tools/c315-tabla.mjs` y se injerta con `.tools/c315-injerta.mjs --aplicar` después de
  * cualquier tanda que mueva líneas del puente; el injertador es el que ajusta las tres agujas de cuenta de abajo.
  *
- * El enlace con número en la etiqueta es la otra clase que ningún cribado de palabras ve: `[App.tsx:1259](#L572)`
+ * El enlace con número en la etiqueta es la otra clase que ningún cribado de palabras ve: `[App.tsx:1270](#L572)`
  * dice dos cosas distintas y las dos salen bien en cualquier búsqueda. La última comprobación obliga a que la
  * etiqueta y la ancla coincidan, a que la ruta exista y a que el número quepa en el archivo apuntado.
  */

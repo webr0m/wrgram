@@ -15,7 +15,7 @@ import {
  * **Qué faltaba.** `NativeBridge.java:579` despacha `contacts.add` y `contacts.remove` juntos y `NativeBridge.java:1883`
  * los resuelve sobre la conversación privada de `target(params)`; `:558-561` despachan los cuatro verbos del correo y
  * `:1339-1360` los escriben en Telegram. En la web solo existía `contacts.remove`, y mal: mandaba a `removeContacts` el
- * id de chat que le pasó la pantalla (`App.tsx:768`), cuando TDLib pide el id de la persona, así que quitar un contacto
+ * id de chat que le pasó la pantalla (`App.tsx:778`), cuando TDLib pide el id de la persona, así que quitar un contacto
  * no quitaba a nadie. Los cuatro verbos del correo no tenían brazo, con el panel ya escrito
  * (`RecoveryEmailSettings.tsx:21`) y sin nada que lo atendiera.
  *

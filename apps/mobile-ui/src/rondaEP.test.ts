@@ -6,7 +6,7 @@ import { describe, expect, it } from 'vitest';
  *
  * **Qué faltaba.** La interfaz compartía dos aspecto de la fila que el teléfono sí pintaba: el anillo de
  * historias del avatar (`PeerProfile.tsx:86`) y el contador del menú «Solicitudes de ingreso (3)»
- * (`App.tsx:1017`). En Android los escribe la chapa con `activeStories` (`NativeSnapshot.java:91`) y `requests`
+ * (`App.tsx:1028`). En Android los escribe la chapa con `activeStories` (`NativeSnapshot.java:91`) y `requests`
  * (`NativeSnapshot.java:94`), y el material sale de dos avisos de TDLib que `TdSession` escucha:
  * `UpdateChatActiveStories` (`TdSession.java:389`) y `UpdateChatPendingJoinRequests` (`TdSession.java:419`).
  * El gateway no tenía ninguno de los dos `case`, así que `mapTdChat` no podía escribir la clave y ambas pantallas
@@ -112,8 +112,8 @@ describe('las dos cifras son las que la pantalla ya pedía', () => {
     linea(ficha, 86, '{!!chat.activeStories && <button type="button" onClick={() => stories(chat)}>');
   });
   it('el menú ofrece la cola con su número y sigue ofreciendo el grupo sin él', () => {
-    linea(bandeja, 1017, "(chat.requests||chat.supergroup===true||chat.type==='group'||chat.type==='channel')");
-    linea(bandeja, 1017, 'setRequests(chat)');
+    linea(bandeja, 1028, "(chat.requests||chat.supergroup===true||chat.type==='group'||chat.type==='channel')");
+    linea(bandeja, 1028, 'setRequests(chat)');
   });
 });
 

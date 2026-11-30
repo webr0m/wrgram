@@ -30,7 +30,7 @@ import { desktopGapRefusal } from './desktopGap';
  * de TDLib llegan al hilo principal, y decodificar una foto o medir un vídeo delante de ellos congelaría la pantalla.
  *
  * **Windows, por su nombre.** La ronda CK dejó un hueco dicho con nombre: la clave estaba declarada pendiente y el
- * ítem se cortaba con la puerta del escritorio (`App.tsx:1115`), porque en MTProto `messages.editMessage` sí tiene
+ * ítem se cortaba con la puerta del escritorio (`App.tsx:1126`), porque en MTProto `messages.editMessage` sí tiene
  * parámetro `media`. El hueco era una ronda sin hacer, no un límite de la librería, y la CK-B la hizo: brazo, subida
  * y negativas sobre los objetos de Telegram. Hoy la clave está en la lista de disponibles (`desktopScope.ts:28`) y la
  * pantalla pinta el ítem sin distinguir capa.
@@ -309,8 +309,8 @@ describe('ronda CK · las citas', () => {
     'MessageMediaEdit.java:111': 'static boolean showsCaptionAboveMedia(TdApi.MessageContent content) {',
     'MessageMediaEdit.java:119': 'static boolean hasSpoiler(TdApi.MessageContent content) {',
     'MessageMediaEdit.java:131': 'static boolean streams(String mime) {',
-    'App.tsx:1115': '{props.editMedia&&<MenuItem icon={<FileText/>} label="Cambiar el archivo del mensaje"',
-    'App.tsx:1184': 'function replaceMessageMedia(message:Message,props:Properties)',
+    'App.tsx:1126': '{props.editMedia&&<MenuItem icon={<FileText/>} label="Cambiar el archivo del mensaje"',
+    'App.tsx:1195': 'function replaceMessageMedia(message:Message,props:Properties)',
     'contract.ts:219': 'export interface Properties {',
     'desktopScope.ts:28': "'message.edit', 'message.edit.caption', 'message.edit.media',",
     'preview.ts:402': 'editMedia: own && !!message?.media,',

@@ -8,8 +8,8 @@ import { type TdValue } from './web-text';
  * comentario de `:48001` dice que solo audios, documentos, fotos y vídeos se agrupan—, así que viaja en texto
  * por la misma razón que el `authorId` de `:155`: un identificador de 64 bits no sobrevive a un `double` de JSON.
  *
- * **Para qué sirve la chapa.** `App.tsx:1148` y `:1169` solo ofrecen «Editar textos del álbum» si la fila la trae,
- * `App.tsx:1239-1242` cuenta las piezas de cada álbum y `App.tsx:1086` pide la lista con el id del mensaje.
+ * **Para qué sirve la chapa.** `App.tsx:1159` y `:1169` solo ofrecen «Editar textos del álbum» si la fila la trae,
+ * `App.tsx:1250-1253` cuenta las piezas de cada álbum y `App.tsx:1097` pide la lista con el id del mensaje.
  * `contract.ts:159` declaraba la clave y `preview.ts:1040-1052` la modelaba en el índice simulado desde la ronda AM:
  * con el andamio se veía el menú y la pantalla de textos; con una sesión real la fila no traía nada y el menú no salía.
  *
@@ -78,8 +78,8 @@ export function albumItems(rows: TdValue[]): { id: string; text: string }[] {
 /**
  * `NativeBridge.album:4066-4071` entero. El puente ya tiene el mensaje en memoria y lo mira de ahí; la sesión web no lo
  * guarda, así que lo pide primero, que es de donde sale la chapa con la que filtran las dos ventanas. La respuesta son
- * las parejas `{id,text}` que recorre `App.tsx:1086`, no filas proyectadas: la pantalla solo lee el id y el pie, y ese
- * id vuelve a `messageId(...)` en `message.edit.caption` de `App.tsx:1087`, que no admite una clave compuesta.
+ * las parejas `{id,text}` que recorre `App.tsx:1097`, no filas proyectadas: la pantalla solo lee el id y el pie, y ese
+ * id vuelve a `messageId(...)` en `message.edit.caption` de `App.tsx:1098`, que no admite una clave compuesta.
  */
 export async function loadAlbum(invoke: (query: TdValue) => Promise<TdValue>, target: string, mid: number): Promise<{ id: string; text: string }[]> {
   const message = await invoke({ _: 'getMessage', chat_id: target, message_id: mid });

@@ -87,7 +87,7 @@ describe('la junta de las dos ventanas, con su `TreeMap`', () => {
   });
 });
 
-describe('las parejas que recorre `App.tsx:1086`', () => {
+describe('las parejas que recorre `App.tsx:1097`', () => {
   it('el id sale en texto y el pie tal cual lo escribe el contenido', () => {
     expect(albumItems([pieza(11, 71, 'Primer plano'), pieza('12', 71)])).toEqual([{ id: '11', text: 'Primer plano' }, { id: '12', text: '' }]);
   });

@@ -162,27 +162,27 @@ describe('ronda EC · el brazo del navegador', () => {
 
 describe('ronda EC · la interfaz que lo esperaba', () => {
   it('el interruptor deja de estar soldado: la web tiene su propia puerta', () => {
-    linea(ajustes, 126, '{run,status,web}:{run:Run;status:SecurityStatus;web:boolean}');
-    const interruptor = linea(ajustes, 131, 'disabled={(!native&&!web)||(!available&&!web)||busy}');
+    linea(ajustes, 127, '{run,status,web}:{run:Run;status:SecurityStatus;web:boolean}');
+    const interruptor = linea(ajustes, 132, 'disabled={(!native&&!web)||(!available&&!web)||busy}');
     expect(interruptor).toContain("change={value=>{if(web){setCode('');setError('');setCreando(value?'on':'off');return;}");
     expect(interruptor).toContain("change('security.lock',{enabled:value})");
-    linea(ajustes, 228, "<SecuritySettings run={run} status={state.security} web={state.platform==='web'}/>");
+    linea(ajustes, 229, "<SecuritySettings run={run} status={state.security} web={state.platform==='web'}/>");
     // Y el formulario del código vive en la misma línea que el interruptor: ninguna pantalla nueva.
-    expect(linea(ajustes, 131, 'lock-code-form')).toContain("change('security.lock',{enabled:creando==='on',code})");
+    expect(linea(ajustes, 132, 'lock-code-form')).toContain("change('security.lock',{enabled:creando==='on',code})");
   });
 
   it('las tres frases del bloqueo dicen en cada capa lo que esa capa hace', () => {
     const cuerpo = ajustes.join('\n');
     // El aviso de Android no se cuela: donde la web crea el código, lo dice.
-    expect(linea(ajustes, 131, 'se guarda hecho hash en este navegador, no en un servidor')).toContain('Configura un PIN, patrón o contraseña en Android');
-    expect(linea(ajustes, 137, 'almacén de este navegador')).toContain('Android pedirá el PIN, patrón o contraseña del dispositivo');
-    expect(linea(ajustes, 138, 'no cifra el historial que el navegador ya descargó')).toContain('incluidas las Mini Apps y la vista nativa');
+    expect(linea(ajustes, 132, 'se guarda hecho hash en este navegador, no en un servidor')).toContain('Configura un PIN, patrón o contraseña en Android');
+    expect(linea(ajustes, 138, 'almacén de este navegador')).toContain('Android pedirá el PIN, patrón o contraseña del dispositivo');
+    expect(linea(ajustes, 139, 'no cifra el historial que el navegador ya descargó')).toContain('incluidas las Mini Apps y la vista nativa');
     expect(cuerpo).toContain("<Section icon={<LockKeyhole/>} title=\"Bloqueo de la app\" description={state.platform==='web'?'Bloquea la app con un código que se guarda en este navegador, no en un servidor.'");
   });
 
   it('la pantalla de bloqueo se monta sobre la app y no se cierra con el atrás', () => {
-    linea(aplicacion, 26, "import { AppLockScreen } from './AppLockScreen';");
-    linea(aplicacion, 1288, '{web&&<AppLockScreen/>}{toast&&<div className="toast"');
+    linea(aplicacion, 27, "import { AppLockScreen } from './AppLockScreen';");
+    linea(aplicacion, 1301, '{web&&<AppLockScreen/>}{toast&&<div className="toast"');
     const cuerpo = pantalla.join('\n');
     expect(cuerpo).toContain("import { registerOverlay } from './dialogs';");
     expect(cuerpo).toContain('const dejar = registerOverlay({ close: () => undefined });');

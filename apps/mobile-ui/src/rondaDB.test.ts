@@ -10,7 +10,7 @@ import { AUTO_DELETE_REFUSALS } from './autoDelete';
  * `recoveryEmailAction`, línea 1351), con las reglas de entrada fuera del puente (`AccountSafetyPolicy.java:10-29`) y
  * una sola proyección del estado (`passwordDto`, `NativeBridge.java:240-244`). En la web no existían esos cinco
  * nombres, y el que sí existía estaba mal: `contacts.remove` mandaba a `removeContacts` el id del chat que le pasó la
- * pantalla (`App.tsx:771`), de modo que la baja no quitaba a nadie. Con `RecoveryEmailSettings.tsx` y el botón de la
+ * pantalla (`App.tsx:781`), de modo que la baja no quitaba a nadie. Con `RecoveryEmailSettings.tsx` y el botón de la
  * ficha escritos desde hace rondas, el panel y la acción se quedaban sin nada que los atendiera.
  *
  * **Qué se prueba aquí.** Las nueve frases se leen de la línea java que las escribe y se buscan en el brazo
@@ -319,7 +319,7 @@ describe('ronda DB · la cuenta de la ronda', () => {
       'web-operations.ts:1947': "case 'password.state': return safePassword(",
       'web-operations.ts:1954': "case 'password.email.set': {",
       'web-operations.ts:1964': "case 'password.email.check':",
-      'App.tsx:771': "run<boolean>(remove?'contacts.remove':'contacts.add',{id:peer.id})",
+      'App.tsx:781': "run<boolean>(remove?'contacts.remove':'contacts.add',{id:peer.id})",
       'RecoveryEmailSettings.tsx:21': "'password.email.'+action",
       'contract.ts:220': 'export interface PasswordState {',
       'bridge.ts:22': "'contacts.add', 'contacts.sync.set'",

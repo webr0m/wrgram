@@ -266,7 +266,7 @@ describe('ronda AK · el acceso de Windows y lo que hay detrás', () => {
     // escondido por `!desktop`. La aguja se sacó de ahí. El rótulo volvió a ser el de siempre en la ronda AL,
     // cuando el álbum dejó de ser cosa de un teléfono; lo que no puede volver a pasar es que el botón dependa
     // de la plataforma.
-    const clip = '<IconButton label="Adjuntar archivo, foto o álbum" disabled={!state.canSend} onClick={openAttachments}><Paperclip/></IconButton>';
+    const clip = '<IconButton className="composer-attach" label="Adjuntar archivo, foto o álbum" disabled={!state.canSend} onClick={openAttachments}><Paperclip/></IconButton>';
     expect(count(clip, app)).toBe(1);
     expect(count(`{!desktop&&${clip}`, app)).toBe(0);
   });

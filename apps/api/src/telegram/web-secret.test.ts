@@ -157,7 +157,7 @@ describe('la puerta, brazo por brazo', () => {
     const brazos = filas('./web-operations.ts');
     linea(brazos, 1333, "case 'chat.secret': return createSecretChat(context, params);");
     const pantalla = filas('../../../mobile-ui/src/App.tsx');
-    expect(pantalla[816]).toContain("run(secret?'chat.secret':'chat.find',{username})");
+    expect(pantalla[826]).toContain("run(secret?'chat.secret':'chat.find',{username})");
   });
 });
 

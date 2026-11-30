@@ -112,12 +112,12 @@ describe('ronda CG · la rama muerta de TdSession.unsupported() no vuelve a ment
     expect(line(read('./contract.ts'), 30)).toContain('supported: boolean;');
     // Y estos son los únicos sitios de la interfaz que deciden la marca.
     expect(line(read('./peerCard.ts'), 76)).toContain('supported: true');
-    expect(line(read('./App.tsx'), 317)).toContain('supported:false');
+    expect(line(read('./App.tsx'), 319)).toContain('supported:false');
     expect(count('supported:false', read('./App.tsx'))).toBe(1);
     expect(count('supported:true', read('./App.tsx'))).toBe(2);
     // Quien consume la marca: la ficha de perfil, el reenvío, la bandeja y los paneles.
     expect(read('./PeerProfile.tsx')).toContain('{chat.supported && <button type="button" onClick={() => openChat(chat)}>');
-    expect(line(read('./App.tsx'), 1063)).toContain('state.chats.filter(chat=>chat.supported)');
+    expect(line(read('./App.tsx'), 1074)).toContain('state.chats.filter(chat=>chat.supported)');
     expect(line(read('./Inbox.tsx'), 152)).toContain('chat.supported === false');
   });
 

@@ -6,7 +6,7 @@ import { describe, expect, it } from 'vitest';
  *
  * **Qué faltaba.** `NativeSnapshot.java:104` escribe `isContact` en la fila de todo chat privado, y la interfaz
  * compartida la lee en dos sitios: el botón de la ficha (`PeerProfile.tsx:99`, que dice «Quitar de contactos» o
- * «Añadir a contactos» con esa clave) y el menú de la conversación (`App.tsx:1285`, con las dos etiquetas y su
+ * «Añadir a contactos» con esa clave) y el menú de la conversación (`App.tsx:1298`, con las dos etiquetas y su
  * confirmación). El contrato la declaraba desde hace rondas (`contract.ts:30`) y el andamio la modela (`preview.ts:3408`
  * marca a Sofía López como contacto), pero `mapTdChat` no la escribía nunca: en la pestaña publicada toda persona
  * aparecía como «no está en tu agenda», el botón ofrecía añadir siempre y el brazo de escritura respondía `false`
@@ -75,11 +75,11 @@ describe('La pantalla ya leía la clave antes de que existiera', () => {
     linea(ficha, 99, "{chat.isContact?'Quitar de contactos':'Añadir a contactos'}");
   });
   it('el menú de la conversación decide la etiqueta y su confirmación', () => {
-    linea(app, 1285, 'label={active.isContact?"Quitar de contactos":"Añadir a contactos"}');
-    linea(app, 1285, 'onClick={()=>active.isContact?confirm("Quitar contacto"');
+    linea(app, 1298, 'label={active.isContact?"Quitar de contactos":"Añadir a contactos"}');
+    linea(app, 1298, 'onClick={()=>active.isContact?confirm("Quitar contacto"');
   });
   it('tras escribir, la ficha se remienda en memoria mientras llega el aviso', () => {
-    linea(app, 771, 'showPeerProfile({...peer,isContact:!remove}');
+    linea(app, 781, 'showPeerProfile({...peer,isContact:!remove}');
   });
   it('el contrato del visitante la declara', () => {
     linea(contrato, 30, 'isContact?:boolean');

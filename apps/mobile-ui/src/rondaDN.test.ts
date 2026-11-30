@@ -178,7 +178,7 @@ describe('el sensor lo pone el navegador, y lo que no tiene no se finge', () => 
 
 describe('la pantalla y el andamio ya hacían su parte', () => {
   it('el menú de cuatro duraciones manda la orden y su tema sale de la sesión', () => {
-    linea(aplicacion, 1193, "void run<LiveStart>('location.live.start',{period,reply:replyId||'0',silent})");
+    linea(aplicacion, 1204, "void run<LiveStart>('location.live.start',{period,reply:replyId||'0',silent})");
     linea(brazos, 1816, "topic_id: topicFor(context, target), options: sendOptions(params), reply_to: replyTo(params.reply),");
   });
   it('el andamio niega con la frase de la librería y usa las coordenadas del visitante', () => {

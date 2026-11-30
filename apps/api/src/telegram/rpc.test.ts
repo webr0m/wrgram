@@ -210,7 +210,7 @@ describe('los diez verbos del corte 1', () => {
 
 describe('el paso de acceso por el puente http', () => {
   // `authenticate` es el único nombre que la interfaz lanza sin saber qué pide Telegram: el formulario
-  // de acceso manda siempre `{value}` (App.tsx:1593). El paso autoritativo lo sabe la sesión, no el navegador.
+  // de acceso manda siempre `{value}` (App.tsx:1606). El paso autoritativo lo sabe la sesión, no el navegador.
   it('manda el número a Telegram cuando la sesión lo espera y devuelve el estado nuevo', async () => {
     expect(await handleRpc(sesionWeb('phone'), 'authenticate', { value: ' +34 600 111 222 ' })).toEqual({ selfId: '9', access: { checked: true } });
     expect(trazas).toEqual(['telefono=+34600111222']);
@@ -254,7 +254,7 @@ describe('el paso de acceso por el puente http', () => {
  *
  * **Qué faltaba.** `NativeBridge.java:529-532` despacha los cuatro nombres y `TdSession.java:552-582` los
  * resuelve con `registerUser`, `requestAuthenticationPasswordRecovery`, `recoverAuthenticationPassword` y
- * `resendAuthenticationCode`. En la web el formulario ya estaba escrito (`App.tsx:1591-1593`) pero el paso
+ * `resendAuthenticationCode`. En la web el formulario ya estaba escrito (`App.tsx:1604-1606`) pero el paso
  * `authorizationStateWaitRegistration` se declaraba `unsupported`, así que ninguna de las cuatro pantallas
  * llegaba a verse. Estos brazos no pasan por `webOperation` porque no hablan de un chat: hablan del acceso,
  * y el único que sabe en qué paso está la sesión es la sesión.
@@ -362,7 +362,7 @@ describe('ronda DA · los cuatro nombres del panel de enlaces', () => {
  *
  * **Qué faltaba.** `NativeBridge.java:579` atiende `contacts.add` y `contacts.remove` en el mismo brazo y
  * `NativeBridge.java:558-561` los cuatro verbos del correo. En la web `contacts.remove` existía pero escribía mal:
- * mandaba a `removeContacts` el id del chat que le pasó la pantalla (`App.tsx:768`), y TDLib pide el id de la persona,
+ * mandaba a `removeContacts` el id del chat que le pasó la pantalla (`App.tsx:778`), y TDLib pide el id de la persona,
  * así que la baja no quitaba a nadie. `contacts.add` y el correo no tenían brazo, con `RecoveryEmailSettings.tsx` ya
  * escrito esperando `password.email.*`.
  *

@@ -724,7 +724,7 @@ async function giftRecipient(context: WebOperationContext, value: unknown): Prom
 
 /**
  * Las dos mitades de una orden de historia: `BridgePolicy.id(p,"id")` es el chat del autor y `storyId` la historia
- * dentro de ese chat (`NativeBridge.java:430-433`). La pantalla manda las dos (`App.tsx:268-303`); leer el `id` como
+ * dentro de ese chat (`NativeBridge.java:430-433`). La pantalla manda las dos (`App.tsx:270-305`); leer el `id` como
  * número de historia hacía que `getStory` preguntara por un chat inexistente y la tarjeta respondiera con la negativa
  * de siempre, que es peor que un error: parece que la historia se acabó.
  */
@@ -1420,7 +1420,7 @@ async function dispatchWebOperation(context: WebOperationContext, method: string
       const user = await invoke({ _: 'getUser', user_id: Number(userId) });
       if (contactUnusable(user, userId, context.selfId())) invalid(CONTACT_NOT_ADDABLE);
       // Al quitar, `if(!user.isContact)`; al añadir, `if(user.isContact)`: no es un error, es que la persona ya
-      // estaba como la pantalla pedía, y con el `false` la ficha se queda exactamente como se veía (`App.tsx:768`).
+      // estaba como la pantalla pedía, y con el `false` la ficha se queda exactamente como se veía (`App.tsx:778`).
       const already = user.is_contact === true;
       if (method === 'contacts.remove' ? !already : already) return false;
       if (method === 'contacts.remove') {
@@ -2364,7 +2364,7 @@ async function dispatchWebOperation(context: WebOperationContext, method: string
     }
     case 'chat.join': {
       // `NativeBridge.chatJoin` (`NativeBridge.java:2039-2047`) menos el `Dialogs`: en la web el cuadro lo levanta
-      // la pantalla antes de llamar (`App.tsx:977`), así que el brazo hace las tres lecturas, escribe y responde lo
+      // la pantalla antes de llamar (`App.tsx:987`), así que el brazo hace las tres lecturas, escribe y responde lo
       // que dijo Telegram. La pertenencia se mira antes de escribir, que es lo que la ronda AA reclamó del puente.
       const owner = context.selfId();
       if (!owner) invalid(MEMBERSHIP_ACCOUNT);
@@ -2595,7 +2595,7 @@ async function dispatchWebOperation(context: WebOperationContext, method: string
       // que un id ya borrado gastaba tres viajes para decir lo mismo mal. La junta sale ordenada por id porque el
       // puente acumula en un `java.util.TreeMap` de `:4070`; aquí se guardaba en un `Map` a secas y el orden era el
       // que TDLib devolvía, que en la pantalla se leía como «Elemento 1», «Elemento 2»… en otra fila. Y la
-      // respuesta son las parejas `{id,text}` de `App.tsx:1086`, no filas proyectadas: el id que la pantalla
+      // respuesta son las parejas `{id,text}` de `App.tsx:1097`, no filas proyectadas: el id que la pantalla
       // reenvía entra en `message.edit.caption` por `messageId(...)`, que no admite una clave compuesta. La lista
       // sigue exigiendo las dos piezas de `items.length()<2` de `:4070`, y su `try` despide con «No se pudo consultar el álbum.» si falla.
       const target = chatId(context, params), mid = messageId(params.id);
@@ -3153,7 +3153,7 @@ async function dispatchWebOperation(context: WebOperationContext, method: string
     }
     case 'story.albums.list': {
       // `NativeBridge.java:438`: los álbumes son de «Mensajes guardados», no de la conversación abierta.
-      // Vuelve la lista de dtos `{id,name}` que espera `App.tsx:236`, no el `storyAlbums` crudo de TDLib.
+      // Vuelve la lista de dtos `{id,name}` que espera `App.tsx:238`, no el `storyAlbums` crudo de TDLib.
       return storyAlbum(context, method, params);
     }
     case 'story.albums.stories': {
@@ -3173,12 +3173,12 @@ async function dispatchWebOperation(context: WebOperationContext, method: string
     }
     case 'story.albums.order': {
       // `NativeBridge.java:442`: `albumIds` de uno a cincuenta, únicos y positivos, y al menos dos para ordenar.
-      // El brazo leía `ids`, así que el nuevo orden que manda `App.tsx:241` nunca llegaba a Telegram.
+      // El brazo leía `ids`, así que el nuevo orden que manda `App.tsx:243` nunca llegaba a Telegram.
       return storyAlbum(context, method, params);
     }
     case 'story.albums.story.order': {
       // `NativeBridge.java:446`: `storyIds(params,"storyIds",200)` y `ReorderStoryAlbumStories` sobre el chat guardado.
-      // Mover al inicio es la escritura de `App.tsx:252`; con `id`-`ids` el pedido se rechazaba entero.
+      // Mover al inicio es la escritura de `App.tsx:254`; con `id`-`ids` el pedido se rechazaba entero.
       return storyAlbum(context, method, params);
     }
     case 'story.albums.rename': {
@@ -4102,7 +4102,7 @@ async function dispatchWebOperation(context: WebOperationContext, method: string
       if (method === 'apps.chat') { await context.openChat(id(String(chat.id))); return true; }
       // `:1217`: la aplicación principal se pide con la conversación a cero —no es del chat, es del bot— y sin
       // parámetro de arranque. `launchMiniApp` de Android mete el lanzamiento en `MiniAppLaunch`; aquí la dirección
-      // sale hacia la pantalla, que la abre con el navegador (`App.tsx:444`, el mismo camino de `link.open`).
+      // sale hacia la pantalla, que la abre con el navegador (`App.tsx:446`, el mismo camino de `link.open`).
       const parameters = webAppParameters();
       if (hasMainWebApp(user)) {
         const main = await invoke({ _: 'getMainWebApp', chat_id: 0, bot_user_id: bot, start_parameter: '', parameters });
@@ -4973,7 +4973,7 @@ async function starSubscriptionEdit(invoke: (query: TdValue) => Promise<TdValue>
 /**
  * `prepareStarsPayment` (`NativeBridge.java:2934-2967`). El mensaje se lee del chat abierto porque eso es
  * `message(params)` de su `:364`: la factura que se compra es la que la persona está mirando, y el id suelto que
- * manda la pantalla (`App.tsx:411`) no significa nada sin su conversación. Android lo saca de su cache de mensajes;
+ * manda la pantalla (`App.tsx:413`) no significa nada sin su conversación. Android lo saca de su cache de mensajes;
  * aquí lo da TDLib dentro de la misma orden, y si el id no vive en el chat abierto cae en el mismo «Unknown
  * message» de `:364`. El vale sale hacia `pendingStars` con el dueño, el plazo de dos minutos de `:117` y las cadenas
  * ya recortadas por `NativeSnapshot.limit`, igual que `:2964`.
@@ -5020,7 +5020,7 @@ async function prepareStarsPayment(context: WebOperationContext, params: TdValue
 
 /**
  * `confirmStarsPayment` (`NativeBridge.java:2980-3022`). En Android el método abre la ventana y el cobro sale del
- * clic de su botón positivo (`:3013`); aquí la ventana la monta la pantalla (`App.tsx:411`, que ya pinta título,
+ * clic de su botón positivo (`:3013`); aquí la ventana la monta la pantalla (`App.tsx:413`, que ya pinta título,
  * vendedor, importe, saldo y plazo) y esta orden es exactamente ese clic. Viajan las dos revalidaciones con las que
  * Android protege la escritura —la del vale en `:2987-2992` y la del momento del pulsado en `:3004-3009`—, y no
  * viaja la bandera `confirmingStarsPayment` de `:2979` ni su frase de `:2985`: sin ventana nativa no hay dos

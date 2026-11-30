@@ -7,7 +7,7 @@ import type { TdValue } from './web-text';
  *
  * Android arma el feed en `feedChannels` (`NativeBridge.java:4306-4316`) y su recorrido escalonado en
  * `feedChannelStep` (`:4317-4339`). Del lado de la pantalla no faltaba nada: `ChannelFeed.tsx` pide
- * `feed.channels` desde la ronda E, el menú lo sigue ofreciendo (`App.tsx:1256`) y `contract.ts:203` declara la
+ * `feed.channels` desde la ronda E, el menú lo sigue ofreciendo (`App.tsx:1267`) y `contract.ts:203` declara la
  * fila. Lo que faltaba era el brazo, así que la tarjeta respondía siempre «No se pudo cargar el feed de
  * canales.» —un `metodo_no_implementado` convertido en aviso—.
  *

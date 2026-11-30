@@ -145,7 +145,7 @@ describe('la pestaña publicada se entera por el fotograma de estado', () => {
     linea(sombra, 100, 'setNotice(text: string): void { this.notice = text; }');
     linea(sombra, 462, 'notice: this.notice,');
     linea(modelo, 210, 'notice: string;');
-    linea(app, 513, 'useEffect(()=>{if(state.notice)setToast(state.notice);},[state.notice]);');
+    linea(app, 515, 'useEffect(()=>{if(state.notice)setToast(state.notice);},[state.notice]);');
   });
 });
 

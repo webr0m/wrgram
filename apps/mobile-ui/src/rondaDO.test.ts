@@ -301,7 +301,7 @@ describe('la pantalla pide el catálogo y gasta la clave', () => {
     expect(text('./App.tsx')).toContain('giphyNative={!web}');
   });
   it('la baldosa se envía por su clave, y el contrato es el que devuelve el brazo', () => {
-    linea(aplicacion, 1182, "void run<boolean>('send.catalog',{key:item.key,reply:replyId||'0'})");
+    linea(aplicacion, 1193, "void run<boolean>('send.catalog',{key:item.key,reply:replyId||'0'})");
     linea(contrato, 211, 'export interface CatalogItem { key: string; label: string; media?: Media; preview?: string;');
     linea(contrato, 212, 'export interface Catalog { items: CatalogItem[]; sets?:');
     brazo(CAT, 55, 'return { items, sets: packs };');

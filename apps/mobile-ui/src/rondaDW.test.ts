@@ -166,7 +166,7 @@ describe('lo que proyecta cada brazo', () => {
     // El `openLinkOrTelegram` del puente tiene su equivalente exacto en el cuadro «Abrir enlace web» de la interfaz.
     linea(navegador, 6, "'link.open', 'clipboard.copy', 'media.export',");
     linea(navegador, 40, "if (method === 'link.open') {");
-    linea(aplicacion, 691, "function openUrl(url:string){void run<TelegramLinkResult|boolean>('link.open',{url})");
+    linea(aplicacion, 701, "function openUrl(url:string){void run<TelegramLinkResult|boolean>('link.open',{url})");
     linea(pantalla, 146, "const url=await request<string|boolean>('stars.withdraw',asksPassword?{...owner,amount:parsed,password}:{...owner,amount:parsed})");
     linea(pantalla, 150, "const url=await request<string|boolean>('stars.ads.url',owner);if(typeof url==='string'&&url)openUrl?.(url);");
   });
@@ -175,7 +175,7 @@ describe('lo que proyecta cada brazo', () => {
     // Sin este cable el botón de la pestaña «Ingresos del canal» pedía la orden y no abría nada.
     linea(panel, 166, '<StarsRevenue chatId={chat.id} openUrl={openUrl}/>}');
     linea(panel, 155, 'export function BoostsPanel({ chat, chats = [], openUrl }: { chat: Chat; chats?: Chat[]; openUrl?(url: string): void }) {');
-    linea(aplicacion, 315, 'body:<BoostsPanel chat={chat} chats={state.chats} openUrl={openUrl}/>}');
+    linea(aplicacion, 317, 'body:<BoostsPanel chat={chat} chats={state.chats} openUrl={openUrl}/>}');
     linea(pantalla, 130, 'export function StarsRevenue({chatId,openUrl}:{chatId?:string;openUrl?(url:string):void}){');
     linea(pantalla, 172, 'export function StarsWallet({state,openUrl}:{state:State;openUrl?(url:string):void}){');
   });

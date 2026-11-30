@@ -51,7 +51,7 @@ function region(from: string, marker: string, length: number): string {
   return from.slice(start, start + length);
 }
 
-const composer = block(app, '<div className="composer">');
+const composer = block(app, '<div className={`composer ');
 const toolbar = block(app, '<div className="format-toolbar"');
 
 describe('ronda BT · el modelo', () => {
@@ -316,7 +316,7 @@ describe('ronda BT · el CSS del campo rico', () => {
   it('el marcador de posición se pinta con data-empty y el spoiler se ve como spoiler dentro del campo', () => {
     expect(styles).toContain('.composer .rich-field[data-empty="true"]:before{content:attr(data-placeholder)');
     expect(styles).toContain('.composer .rich-field .text-spoiler{filter:none;border-bottom:1px dashed var(--muted)}');
-    expect(glue).toContain("data-empty={props.text.length?'false':'true'}");
+    expect(glue).toContain("data-empty={props.text.trim().length?'false':'true'}");
     expect(glue).toContain('data-placeholder={props.placeholder}');
   });
 });

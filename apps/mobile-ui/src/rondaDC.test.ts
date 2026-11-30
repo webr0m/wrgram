@@ -6,8 +6,8 @@ import { MEMBERSHIP_UNSUPPORTED } from './membership';
  * Ronda DC: unirse y salir, del brazo http a la escritura real de TDLib.
  *
  * **Qué faltaba.** `NativeBridge.java:742-743` atiende las dos órdenes desde hace rondas (`chatJoin`, línea 2039, y
- * `chatLeave`, línea 2049) y la pantalla las llama en las tres capas: el menú de Android (`App.tsx:1020-1021`), el
- * de escritorio con su cuadro de confirmación (`App.tsx:977`) y la vista de diseño (`preview.ts:2481-2506`). El
+ * `chatLeave`, línea 2049) y la pantalla las llama en las tres capas: el menú de Android (`App.tsx:1031-1032`), el
+ * de escritorio con su cuadro de confirmación (`App.tsx:987`) y la vista de diseño (`preview.ts:2481-2506`). El
  * puente web no tenía brazo, así que en el navegador las dos puertas llevaban a una negativa genérica. Windows ya
  * las contesta desde `TelegramService.cs:225-226`, y su contrato —`{state, opened}` más las tres claves de la
  * propietaria— es el que copia esta ronda.

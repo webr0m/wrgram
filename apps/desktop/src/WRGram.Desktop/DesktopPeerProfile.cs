@@ -137,7 +137,7 @@ public static class DesktopPeerProfile
     public static object MemberRow(long id, string name, string role) => new { id = id.ToString(), name, role };
 
     /// La fila de <c>chat</c> que <c>respondProfilePeer</c> devuelve por tres caminos distintos
-    /// (<c>NativeBridge.java:1657-1660</c>, y las dos pestañas saltan aquí desde <c>App.tsx:768</c>). <c>type</c>
+    /// (<c>NativeBridge.java:1657-1660</c>, y las dos pestañas saltan aquí desde <c>App.tsx:778</c>). <c>type</c>
     /// manda en la pantalla: <c>private</c> abre ficha de persona, <c>group</c> y <c>channel</c> abren ficha de
     /// comunidad.
     public static object PeerRow(string id, string title, string type, string username, bool bot) =>

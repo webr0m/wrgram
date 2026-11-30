@@ -7,7 +7,7 @@ import { describe, expect, it } from 'vitest';
  * **Qué faltaba.** El despacho del gateway se paraba en `updateMessageSendFailed` y dejaba en `default` dos avisos
  * que Android sí atiende. `TdSession.java:423-425` —`UpdateChatMessageSender`— guarda en su fila la identidad con la
  * que Telegram deja escribir en un foro anónimo, y `NativeSnapshot.java:119` la convierte en
- * `senderKind`/`senderId`/`senderName`, las tres claves con las que `App.tsx:1281` pinta el chip sobre el campo de
+ * `senderKind`/`senderId`/`senderName`, las tres claves con las que `App.tsx:1294` pinta el chip sobre el campo de
  * texto. La web no proyectaba ninguna, así que el chip no aparecía nunca —aunque el mismo `chat.message_sender_id`
  * que lo alimenta ya se lee en `web-operations.ts:2311`, donde decide si el panel de remitentes se abre o se cierra—. `updateForumTopic`
  * (`:406-410`) es la lectura del hilo abierto: sin él, la barra del tema sigue gritando no-leídos que otro
@@ -63,8 +63,8 @@ describe('Android guarda la identidad elegida en la fila del chat', () => {
     linea(java, 1316, 'return "Telegram"');
   });
   it('la pantalla abre el panel con el chip, y nada más lo inventa', () => {
-    linea(app, 1281, '{(active.senderKind||canPublishAsBot)&&<div className="sender-bar">');
-    linea(app, 1281, '{active.senderKind&&<button type="button" className="sender-chip" onClick={()=>openSenders(active)}><Megaphone size={13}/><span>{active.senderName||\'Remitente\'}</span>');
+    linea(app, 1294, '{(active.senderKind||canPublishAsBot)&&<div className="sender-bar">');
+    linea(app, 1294, '{active.senderKind&&<button type="button" className="sender-chip" onClick={()=>openSenders(active)}><Megaphone size={13}/><span>{active.senderName||\'Remitente\'}</span>');
   });
 });
 

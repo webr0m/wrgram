@@ -330,43 +330,43 @@ describe('ronda BF · las cuatro capas dicen lo mismo de los enlaces de invitaci
     // La tabla es el cortafuegos del arrastre: cada ronda que mete líneas en el menú de escritorio descoloca
     // las que citan `App.tsx` por número. Aquí se declara una vez lo que tiene que decir cada línea citada.
     const anchors: Record<number, string> = {
-      101: 'function ContactAvatar(',
+      103: 'function ContactAvatar(',
       // Las cuatro de la visera de historias (ronda BZ): el host dice qué botón de los cuatro que se gatingean aquí
       // tiene motivo para existir, así que la línea que los reparte es cita viva.
-      262: 'function showStory(',
-      268: "await run('story.close',{id:story.chatId,storyId:story.id})",
-      279: "await run<OpenStory>('story.open',{id:chat.id,storyId})",
-      305: 'story.canEdit&&<MenuItem',
-      386: "raw.trim().replace(/^@/,'')",
+      264: 'function showStory(',
+      270: "await run('story.close',{id:story.chatId,storyId:story.id})",
+      281: "await run<OpenStory>('story.open',{id:chat.id,storyId})",
+      307: 'story.canEdit&&<MenuItem',
+      388: "raw.trim().replace(/^@/,'')",
       // La línea por la que el andamio modela el registro de actividad (la cita la ronda DQ en el host).
-      391: "run<AdminEvent[]>('groups.events',{id:chat.id})",
-      413: 'function openSessions()',
-      765: 'const openRelated=',
+      393: "run<AdminEvent[]>('groups.events',{id:chat.id})",
+      415: 'function openSessions()',
+      775: 'const openRelated=',
       // La línea por la que las dos pestañas de la ficha saltan a su perfil (la cita la ronda BW en el host).
-      768: "openPeer={(id,from)=>openRelated('profile.peer',id,from)}",
+      778: "openPeer={(id,from)=>openRelated('profile.peer',id,from)}",
       // Las dos de la puerta de agenda (ronda BL): la pantalla arma la orden según el estado de la persona y, solo
       // para quitarla, confirma antes de mandar nada.
-      771: "run<boolean>(remove?'contacts.remove':'contacts.add'",
-      772: "confirm('Quitar de contactos'",
+      781: "run<boolean>(remove?'contacts.remove':'contacts.add'",
+      782: "confirm('Quitar de contactos'",
       // Las tres de la puerta de bloqueo (ronda BI): la pantalla confirma y solo entonces manda la orden.
-      773: 'changeBlock={(peer,blocked)=>{',
-      775: "confirm(label+' a '+peer.title",
-      776: "run<boolean>('profile.block'",
-      818: 'function chatInfo(chat:Chat)',
+      783: 'changeBlock={(peer,blocked)=>{',
+      785: "confirm(label+' a '+peer.title",
+      786: "run<boolean>('profile.block'",
+      828: 'function chatInfo(chat:Chat)',
       // La puerta de borrado automático de la rama de escritorio (ronda BN): la misma guarda de forma que la de
       // Android, y citada porque el andamio declara con ella que un chat secreto no se alcanza.
-      914: 'label="Borrado automático"',
-      925: 'label="Nombre y descripción"',
-      949: 'label="Añadir personas"',
+      924: 'label="Borrado automático"',
+      935: 'label="Nombre y descripción"',
+      959: 'label="Añadir personas"',
       // Las dos del botón ✨ (ronda CD): la primera pinta o no la puerta del emoji personalizado según la marca de la
       // cuenta, y la segunda es la pregunta que el host contesta ahora también en Windows.
-      1127: '{props.allowCustom&&<button className="reaction-all"',
-      1285: 'className="details-panel"',
-      1315: "request<{premium:boolean}>('premium.state')",
-      1356: 'const MEMBER_FILTERS',
-      1447: 'Sin miembros para este filtro',
-      1490: 'disabled={contact.bot}',
-      1492: 'const GROUP_PERMISSION_FIELDS',
+      1138: '{props.allowCustom&&<button className="reaction-all"',
+      1298: 'className="details-panel"',
+      1328: "request<{premium:boolean}>('premium.state')",
+      1369: 'const MEMBER_FILTERS',
+      1460: 'Sin miembros para este filtro',
+      1503: 'disabled={contact.bot}',
+      1505: 'const GROUP_PERMISSION_FIELDS',
     };
     for (const [at, needle] of Object.entries(anchors)) {
       expect(appLine(Number(at)), `App.tsx:${at}`).toContain(needle);

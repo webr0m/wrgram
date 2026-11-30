@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 /**
  * Ronda DL: los dos hilos de un foro, la ventana de cada uno y los tres botones que pedían su orden.
  *
- * **Qué faltaba.** La pantalla de temas ya estaba escrita (`App.tsx:175`, `:397`, `:665` y `:1269`) y el andamio
+ * **Qué faltaba.** La pantalla de temas ya estaba escrita (`App.tsx:177`, `:397`, `:665` y `:1269`) y el andamio
  * sintético respondía `forum.close` (`preview.ts:2544`), pero el puente no: `chat.open` dejaba el `topicId` en el
  * aire, `web-state.ts` no proyectaba `topic` ni `forumTopicId`, el almacén tenía una ventana por chat y `mapTdChat`
  * cerraba el foro con una frase que Android no escribe. A eso se sumaban `retry` y `error.clear`
@@ -227,9 +227,9 @@ describe('el foro escribe y se marca como foro', () => {
     linea(contrato, 206, 'topic?: {');
   });
   it('la pantalla pinta el panel, la barra y el salto al hilo del mensaje', () => {
-    linea(aplicacion, 175, 'const forumView=!desktop&&!!active?.isForum&&!state.topic?.id;');
-    linea(aplicacion, 1272, "onClick={()=>void run('forum.close')}");
-    linea(aplicacion, 668, '...(message.forumTopicId?{topicId:message.forumTopicId}:{})');
+    linea(aplicacion, 177, 'const forumView=!desktop&&!!active?.isForum&&!state.topic?.id;');
+    linea(aplicacion, 1285, "onClick={()=>void run('forum.close')}");
+    linea(aplicacion, 670, '...(message.forumTopicId?{topicId:message.forumTopicId}:{})');
     expect(andamio).toContain("if (method === 'forum.close')");
   });
 });

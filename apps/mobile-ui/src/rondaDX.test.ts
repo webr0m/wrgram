@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest';
  * Ronda DX: el fotograma web lleva cartera.
  *
  * **Qué faltaba.** `contract.ts:91-92` tipaba `wallet` y la pantalla lo leía —`StarsPanels.tsx:177` pinta el saldo,
- * `SettingsPage.tsx:210` lo resume en el ajuste, y el límite de subida, la repetición programada y los packs de
+ * `SettingsPage.tsx:211` lo resume en el ajuste, y el límite de subida, la repetición programada y los packs de
  * emojis cuelgan de `state.wallet.premium`—, pero el gateway nunca lo escribía. `projectState` no conocía la clave,
  * así que el fotograma llegaba sin ella y `EMPTY` (`contract.ts:248`) se quedaba con sus ceros de arranque para
  * siempre: la cabecera decía «0 Stars» con la cuenta llena y todas las puertas de Premium del navegador estaban
@@ -154,13 +154,13 @@ describe('lo que ya estaba tipado y ahora se pinta', () => {
   it('la cabecera de la cartera y el resumen del ajuste leen el saldo', () => {
     linea(pantalla, 175, 'const wallet=state.wallet;');
     linea(pantalla, 177, '{starCount(wallet?.stars||0)} Stars');
-    linea(ajustes, 216, 'starCount(state.wallet?.stars||0)');
+    linea(ajustes, 217, 'starCount(state.wallet?.stars||0)');
   });
 
   it('las cinco puertas de Premium del navegador cuelgan del mismo campo', () => {
     linea(simulacro, 919, 'const premium = state.wallet?.premium === true;');
     linea(simulacro, 983, 'const premium = state.wallet?.premium === true;');
-    linea(aplicacion, 1183, "state.wallet?.premium?'4 GB':'2 GB'");
+    linea(aplicacion, 1194, "state.wallet?.premium?'4 GB':'2 GB'");
     linea(pestanas, 42, 'snapshot().wallet?.premium===true');
     linea(distintivo, 37, 'snapshot().wallet?.premium');
   });

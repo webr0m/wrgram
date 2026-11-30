@@ -149,7 +149,7 @@ export function pushScope(): { script: string; scope: string } {
 
 /**
  * El toque de un aviso: `public/sw.js` manda el destino a la ventana ya abierta y este oyente lo convierte en el
- * evento que la interfaz sabe oír (`App.tsx:229` engancha `wrgram:share-in` de la misma manera). El servicio no puede
+ * evento que la interfaz sabe oír (`App.tsx:231` engancha `wrgram:share-in` de la misma manera). El servicio no puede
  * navegar React —no tiene el árbol montado—, y la página no oye al servicio sin este puente.
  */
 export function watchChatOpen(): () => void {

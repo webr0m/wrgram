@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs';
  * Ronda FD: la ficha de la multimedia de pago baja por fin al gateway.
  *
  * **Qué faltaba.** `NativeSnapshot.java:172-181` escribe `paidMedia` dentro de su `if(!temporary){` con el precio, el
- * candado y la lista de piezas, `MessageContent.tsx:139-146` sabe dibujar las dos suertes y `App.tsx:1172` ofrece el
+ * candado y la lista de piezas, `MessageContent.tsx:139-146` sabe dibujar las dos suertes y `App.tsx:1183` ofrece el
  * botón de comprar, pero `apps/api/src/telegram/tdlib.ts` nunca escribió la clave y `packages/telegram/src/web-state.ts`
  * no la declaraba: con una sesión real la burbuja se quedaba en la etiqueta «Multimedia de pago» de `:191`, sin tarjeta
  * y sin forma de desbloquear.
@@ -243,8 +243,8 @@ describe('la fila y la pantalla', () => {
   });
 
   it('el botón de compra sale de la misma clave, y su brazo ya existía', () => {
-    linea(aplicacion, 1172, 'props.canBePaid&&message.paidMedia?.locked&&<MenuItem icon={<LockKeyhole/>} label={`Desbloquear por ${message.paidMedia.starCount} ⭐`}');
-    expect(linea(aplicacion, 411, "run<StarsPayment>('payments.stars.prepare',{id:message.id})")).toContain('startStarsPayment');
+    linea(aplicacion, 1183, 'props.canBePaid&&message.paidMedia?.locked&&<MenuItem icon={<LockKeyhole/>} label={`Desbloquear por ${message.paidMedia.starCount} ⭐`}');
+    expect(linea(aplicacion, 413, "run<StarsPayment>('payments.stars.prepare',{id:message.id})")).toContain('startStarsPayment');
     linea(puerta, 517, "case 'payments.stars.prepare': return session.webOperation(method, params);");
     expect(linea(operaciones, 2836, "case 'payments.stars.prepare': {")).toBeTruthy();
   });

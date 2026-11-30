@@ -74,14 +74,14 @@ describe('ronda ED · los nombres y el viaje', () => {
     linea(gateway, 133, 'const owner = context.selfId();');
     expect(text('../../api/src/telegram/web-stories.ts')).toContain("rechazo('Espera a que tu cuenta termine de conectar para publicar historias.')");
     // En la web, el equivalente de `storyPicking` es el ref del mando: mientras se elige o hay borrador abierto, no hay segundo selector.
-    linea(aplicacion, 415, "if(story||storyPicking.current){setToast('Ya hay una historia en preparación.');return;}storyPicking.current=true");
-    linea(aplicacion, 141, 'const storyPicking=useRef(false);');
+    linea(aplicacion, 417, "if(story||storyPicking.current){setToast('Ya hay una historia en preparación.');return;}storyPicking.current=true");
+    linea(aplicacion, 143, 'const storyPicking=useRef(false);');
   });
 
   it('cancelar el selector no publica nada ni deja el panel colgando', () => {
     linea(bridge, 449, 'if(uri==null){finishStoryDraft(answer,false,null);return;}');
     linea(preparador, 130, 'if (!file) return null;');
-    expect(aplicacion[414]).toContain('prepareStory(kind).then(draft=>{if(draft)setStory(draft);})');
+    expect(aplicacion[416]).toContain('prepareStory(kind).then(draft=>{if(draft)setStory(draft);})');
   });
 
   it('la audiencia se re-checkea contra Telegram antes del PostStory', () => {
@@ -300,7 +300,7 @@ describe('ronda ED · el diálogo de revisión', () => {
     linea(bridge, 476, 'deferStoryFiles();finishStoryDraft(answer,true,null)');
     linea(panel, 58, 'soltar();');
     linea(panel, 59, "done(video ? 'Historia de vídeo publicada en Telegram.' : 'Historia de foto publicada en Telegram.')");
-    expect(aplicacion[1287]).toContain("done={message=>{setStory(undefined);setToast(message);}}");
+    expect(aplicacion[1300]).toContain("done={message=>{setStory(undefined);setToast(message);}}");
   });
 });
 

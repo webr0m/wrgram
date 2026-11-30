@@ -64,7 +64,7 @@ import { desktopGapRefusal } from './desktopGap';
  * exactamente el de antes; lo que se añade es una respuesta dentro del host (`TelegramService.cs:3206`) y su bandera
  * en `message.properties` (`TelegramService.cs:3228`).
  *
- * **La pantalla ya no distingue capa.** `App.tsx:1115` pinta la entrada sin el `!desktop` que dejó la CK y la clave
+ * **La pantalla ya no distingue capa.** `App.tsx:1126` pinta la entrada sin el `!desktop` que dejó la CK y la clave
  * está en la fila afirmada de `desktopScope.ts:28`. El andamio sigue publicando la bandera con la forma de la fila
  * (`preview.ts:402`) y no modela la orden en ninguna capa, ni aquí ni en Android: eso está dicho en la hoja, no
  * tapado.
@@ -526,7 +526,7 @@ describe('ronda CK-B · las citas de los archivos de la ronda', () => {
     // La cita la escribió la ronda CD en el comentario de `PropertiesAsync`, dentro del archivo que esta ronda vigila.
     'NativeBridge.java:4419': 'result.put("allowCustom",value.allowCustomEmoji)',
     'DesktopState.cs:194': 'public string MediaKind { get; set; } = "";',
-    'App.tsx:1115': '{props.editMedia&&<MenuItem icon={<FileText/>} label="Cambiar el archivo del mensaje"',
+    'App.tsx:1126': '{props.editMedia&&<MenuItem icon={<FileText/>} label="Cambiar el archivo del mensaje"',
     'desktopScope.ts:28': "'message.edit', 'message.edit.caption', 'message.edit.media',",
     'preview.ts:402': 'editMedia: own && !!message?.media,',
   };
@@ -630,7 +630,7 @@ describe('ronda CK-B · las citas de los archivos de la ronda', () => {
     expect(stateCs).toHaveLength(760);
     expect(pure).toHaveLength(136);
     expect(java).toHaveLength(5602);
-    expect(app).toHaveLength(1606);
+    expect(app).toHaveLength(1619);
     expect(scope).toHaveLength(135);
     expect(preview).toHaveLength(3788);
     expect(contract).toHaveLength(257);
