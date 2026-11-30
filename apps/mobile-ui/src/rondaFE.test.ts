@@ -386,7 +386,7 @@ describe('ronda FE · las fichas', () => {
     expect(numero(27014)).toBe('27.014');
     // El brazo del cobro no se tocó en la ronda: sigue en su renglón de siempre.
     expect(operaciones.length - 1, 'web-operations.ts').toBe(5181);
-    expect(bytes('../../api/src/telegram/web-operations.ts'), 'web-operations.ts en bytes').toBe(346756);
+    expect(bytes('../../api/src/telegram/web-operations.ts'), 'web-operations.ts en bytes').toBe(346884);
   });
 
   it('las seis claves que dejó la ronda EZ bajan todas', () => {

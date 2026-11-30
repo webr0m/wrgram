@@ -146,6 +146,9 @@ const cables: Record<number, string[]> = {
   701: ['message.emoji.play'],
   702: ['message.location.open'],
   703: ['story.close'],
+  // Las dos esquinas del despacho de álbumes, citadas por la ronda FH al portar los nueve brazos al gateway.
+  709: ['story.albums.list'],
+  717: ['story.albums.story.order'],
   723: ['chats.search'],
   727: ['chat.find'],
   728: ['telegram.link'],
@@ -285,9 +288,9 @@ describe('citas nativas · el despacho de Android, medido por línea', () => {
     expect(huerfanas, 'citas nuevas sobre el despacho: re-ancla o reimprime la tabla').toEqual([]);
   });
 
-  it('la tabla tiene sus ciento setenta y nueve filas medidas', () => {
-    expect(Object.keys(cables).length).toBe(179);
-    expect(cited.size).toBeGreaterThanOrEqual(566); // 588 con el aviso y el hilo de la DL; 586 con las tres ramas de voz de la DK; 581 con la familia de bots de la DJ: las apariciones no cambian, solo se juntan números que apuntan a la misma línea
+  it('la tabla tiene sus ciento ochenta y una filas medidas', () => {
+    expect(Object.keys(cables).length).toBe(181);
+    expect(cited.size).toBeGreaterThanOrEqual(698); // 698 con las dos esquinas del despacho de álbumes de la FH; 588 con el aviso y el hilo de la DL; 586 con las tres ramas de voz de la DK; 581 con la familia de bots de la DJ: las apariciones no cambian, solo se juntan números que apuntan a la misma línea
   });
 
   it('ninguna cita señala fuera del archivo', () => {

@@ -279,14 +279,14 @@ const MEDIDAS: [string, string, number, number, string?][] = [
   ['web-business.ts', `${apiDir}web-business.ts`, 240, 11_949],
   ['web-account-safety.ts', `${apiDir}web-account-safety.ts`, 148, 8_559],
   ['web-extras.ts', `${apiDir}web-extras.ts`, 391, 22_434],
-  ['web-operations.ts', `${apiDir}web-operations.ts`, 5_181, 346_756, '5141/342490'],
+  ['web-operations.ts', `${apiDir}web-operations.ts`, 5_181, 346_884, '5141/342490'],
   ['web-members.ts', `${apiDir}web-members.ts`, 455, 26_731],
   ['web-cache.ts', `${apiDir}web-cache.ts`, 266, 13_967],
   ['web-documents.ts', `${apiDir}web-documents.ts`, 205, 11_091],
   ['web-report.ts', `${apiDir}web-report.ts`, 176, 9_011],
   ['web-invites.ts', `${apiDir}web-invites.ts`, 146, 8_942],
   ['web-contacts.ts', `${apiDir}web-contacts.ts`, 74, 4_368],
-  ['web-catalog.ts', `${apiDir}web-catalog.ts`, 226, 14_776],
+  ['web-catalog.ts', `${apiDir}web-catalog.ts`, 226, 14_801, '226/14776'],
   ['web-media.ts', '../../../packages/telegram/src/web-media.ts', 361, 22_393],
 ];
 const PRUEBAS: [string, string, number, number][] = [

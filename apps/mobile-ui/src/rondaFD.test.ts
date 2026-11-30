@@ -314,7 +314,7 @@ describe('ronda FD · las fichas', () => {
     expect(numero(27014)).toBe('27.014');
     // El brazo del cobro no se tocó en la ronda: sigue en su renglón de siempre.
     expect(operaciones.length - 1, 'web-operations.ts').toBe(5181);
-    expect(bytes('../../api/src/telegram/web-operations.ts'), 'web-operations.ts en bytes').toBe(346756);
+    expect(bytes('../../api/src/telegram/web-operations.ts'), 'web-operations.ts en bytes').toBe(346884);
   });
 
   it('las dos claves de la fila que FD dejó pendientes ya bajan', () => {

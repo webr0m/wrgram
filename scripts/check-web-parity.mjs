@@ -42,6 +42,7 @@ const auditados = [
   "apps/api/src/telegram/tdlib.ts",
   "apps/api/src/telegram/web-account-safety.ts",
   "apps/api/src/telegram/web-album.ts",
+  "apps/api/src/telegram/web-albums.ts",
   "apps/api/src/telegram/web-boosts.ts",
   "apps/api/src/telegram/web-botapi.ts",
   "apps/api/src/telegram/web-bots.ts",

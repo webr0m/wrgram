@@ -151,7 +151,7 @@ describe('ronda II · la lista del cotejo', () => {
       expect(lista, `${ruta} sigue fuera de la lista`).toContain(ruta);
       expect(llamadasDe(texto(ruta)), `${ruta} ya no escribe ${llamadas} llamadas`).toBe(llamadas);
     }
-    expect(lista.length, 'la lista de la criba').toBe(40);
+    expect(lista.length, 'la lista de la criba').toBe(41); // FH registró su espejo de álbumes.
   });
 
   it('el orden alfabético que exigen las rondas DD, DE y DF se conserva', () => {
@@ -162,8 +162,8 @@ describe('ronda II · la lista del cotejo', () => {
 
   it('la guarda muerde: con la lista de HH, la criba nombra exactamente los trece', () => {
     const hubieran = llaman.filter(ruta => !ANTES.includes(ruta)).sort();
-    expect(hubieran).toEqual([...CIEGOS.map(([ruta]) => ruta), 'apps/api/src/telegram/web-boosts.ts'].sort()); // V sumó su espejo a los trece que registró II.
-    expect(hubieran.length).toBe(14);
+    expect(hubieran).toEqual([...CIEGOS.map(([ruta]) => ruta), 'apps/api/src/telegram/web-boosts.ts', 'apps/api/src/telegram/web-albums.ts'].sort()); // V y FH sumaron sus espejos a los trece que registró II.
+    expect(hubieran.length).toBe(15);
   });
 
   it('el renglón que cita rpc.test.ts no se movió', () => {
@@ -173,8 +173,8 @@ describe('ronda II · la lista del cotejo', () => {
 
 describe('ronda II · los números que la criba ahora ve', () => {
   it('el árbol completa lo que la lista prometía', () => {
-    expect(llaman.length, 'archivos del gateway con llamadas TDLib').toBe(25);
-    expect(llaman.reduce((total, ruta) => total + llamadasDe(texto(ruta)), 0), 'llamadas `_:` del árbol').toBe(804);
+    expect(llaman.length, 'archivos del gateway con llamadas TDLib').toBe(26);
+    expect(llaman.reduce((total, ruta) => total + llamadasDe(texto(ruta)), 0), 'llamadas `_:` del árbol').toBe(806);
     for (const ruta of llaman) expect(lista, `${ruta} no está en la lista`).toContain(ruta);
   });
 

@@ -165,7 +165,7 @@ describe('loadStickers conserva las cinco ramas y su orden', () => {
     linea(libreria, 82, "if (set === 'premium') return premium ? { request: { _: 'getPremiumStickers', limit: CATALOG_SEARCH_LIMIT } } : { error: CATALOG_PREMIUM_SET };");
     linea(libreria, 83, "if (set === 'favorites') return { request: { _: 'getFavoriteStickers' } };");
     linea(libreria, 84, "if (!set) return { request: { _: 'getRecentStickers', is_attached: false } };");
-    linea(libreria, 87, "if (!installed.has(String(id))) return { error: CATALOG_NOT_INSTALLED };");
+    linea(libreria, 87, "if (!installed.has(set)) return { error: CATALOG_NOT_INSTALLED };");
     // El orden dentro de la función es la prueba: una búsqueda con un pack imposible se resuelve buscando, como allí.
     const ramas = libreria.slice(75, 89).join('\n');
     expect(ramas.indexOf('if (query)')).toBeLessThan(ramas.indexOf("'premium'"));

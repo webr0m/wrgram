@@ -178,7 +178,7 @@ describe('ronda EZ · las fichas', () => {
       ['web-thread.ts', '../../api/src/telegram/web-thread.ts', modulo, 74, 5395],
       ['tdlib.ts', '../../api/src/telegram/tdlib.ts', mapa, 2385, 151848],
       // FF escribió sus dos guardas encima de `:3150` y `:3153`: los renglones no se movieron, el peso sí.
-      ['web-operations.ts', '../../api/src/telegram/web-operations.ts', operaciones, 5181, 346756], // HH escribió sus comentarios encima de los renglones de siempre.
+      ['web-operations.ts', '../../api/src/telegram/web-operations.ts', operaciones, 5181, 346884], // FH escribió sus nueve brazos de álbumes encima de los renglones de siempre.
       ['web-state.ts', '../../../packages/telegram/src/web-state.ts', estado, 326, 27014],
     ];
     for (const [nombre, ruta, filas, renglones, peso] of medidas) {
@@ -258,7 +258,7 @@ describe('ronda EZ · lo que quedó escrito', () => {
     const bloques: [string, string, number, number, number?][] = [
       ['apps/api/src/telegram/web-thread.ts', '../../api/src/telegram/web-thread.ts', 74, 5_395],
       ['apps/api/src/telegram/tdlib.ts', '../../api/src/telegram/tdlib.ts', 2362, 148_047, 151_848],
-      ['apps/api/src/telegram/web-operations.ts', '../../api/src/telegram/web-operations.ts', 5141, 339_526, 346_756],
+      ['apps/api/src/telegram/web-operations.ts', '../../api/src/telegram/web-operations.ts', 5141, 339_526, 346_884],
       ['packages/telegram/src/web-state.ts', '../../../packages/telegram/src/web-state.ts', 326, 24_852, 27_014],
     ];
     for (const [nombre, ruta, renglones, peso, despues] of bloques) {

@@ -63,8 +63,8 @@ describe('las cuatro órdenes, sobre su fila del puente', () => {
     linea(puente, 878, 'case "storage.settings":requireAccount();a.ok(session.cache.save(p));break;');
     linea(puente, 879, 'case "storage.optimize":optimizeStorage(p,a);break;');
     linea(declaracion, 26, '"storage.status","storage.details","storage.settings","storage.optimize"');
-    linea(cables, 222, "876: ['storage.status'],");
-    linea(cables, 225, "879: ['storage.optimize'],");
+    linea(cables, 225, "876: ['storage.status'],");
+    linea(cables, 228, "879: ['storage.optimize'],");
   });
 
   it('están en la agenda, en el despacho del gateway y en su brazo', () => {

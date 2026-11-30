@@ -55,7 +55,7 @@ export const CATALOG_GIF_SAVED = 'No se pudieron preparar tus GIF.';
 export const CATALOG_STICKERS = 'No se pudo preparar el catálogo de stickers.';
 /** `NativeCatalog.java:81`: la pestaña Premium sin Premium, negada antes de preguntar a Telegram. */
 export const CATALOG_PREMIUM_SET = 'Este catálogo requiere Telegram Premium.';
-/** `NativeCatalog.java:86`: un `setId` que no es un número. */
+/** `NativeCatalog.java:86`: un `setId` que no es un int64 positivo, medido en texto para no perder precisión. */
 export const CATALOG_BAD_SET = 'Pack no válido.';
 /** `NativeCatalog.java:87`: un pack instalado en otro teléfono no vale aquí. */
 export const CATALOG_NOT_INSTALLED = 'El pack debe estar instalado en tu cuenta.';
@@ -82,10 +82,10 @@ export function stickerSource(query: string, set: string, installed: Set<string>
   if (set === 'premium') return premium ? { request: { _: 'getPremiumStickers', limit: CATALOG_SEARCH_LIMIT } } : { error: CATALOG_PREMIUM_SET };
   if (set === 'favorites') return { request: { _: 'getFavoriteStickers' } };
   if (!set) return { request: { _: 'getRecentStickers', is_attached: false } };
-  const id = Number(set);
-  if (!Number.isSafeInteger(id) || id <= 0) return { error: CATALOG_BAD_SET };
-  if (!installed.has(String(id))) return { error: CATALOG_NOT_INSTALLED };
-  return { request: { _: 'getStickerSet', set_id: id } };
+  // `NativeCatalog.java:86` es `Long.parseLong(set)`: el id del set es un int64 que TDLib devuelve en texto, y pasarlo por `Number` lo redondea y lo declara inválido para casi todo pack real.
+  if (!/^[1-9]\d{0,19}$/.test(set) || BigInt(set) > BigInt('9223372036854775807')) return { error: CATALOG_BAD_SET };
+  if (!installed.has(set)) return { error: CATALOG_NOT_INSTALLED };
+  return { request: { _: 'getStickerSet', set_id: set } };
 }
 
 /** `ChatAccessPolicy.canPost:8-14`: solo un canal donde la cuenta es creadora miembro o puede publicar. */

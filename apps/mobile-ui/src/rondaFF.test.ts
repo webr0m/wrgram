@@ -393,7 +393,7 @@ describe('ronda FF · las fichas', () => {
     const medidas: [string, string, string[], number, number][] = [
       ['web-media-edit.ts', '../../api/src/telegram/web-media-edit.ts', modulo, 95, 7021],
       ['web-media-edit.test.ts', '../../api/src/telegram/web-media-edit.test.ts', pruebaModulo.split('\n'), 142, 8368],
-      ['web-operations.ts', '../../api/src/telegram/web-operations.ts', operaciones, 5181, 346756],
+      ['web-operations.ts', '../../api/src/telegram/web-operations.ts', operaciones, 5181, 346884],
       ['web-operations.test.ts', '../../api/src/telegram/web-operations.test.ts', pruebaBrazo.split('\n'), 4757, 335211],
       ['web-media.ts', '../../../packages/telegram/src/web-media.ts', multimedia, 361, 22393],
       ['tdlib.ts', '../../api/src/telegram/tdlib.ts', mapa, 2385, 151848],
@@ -450,7 +450,7 @@ describe('ronda FF · lo que quedó escrito', () => {
   it('la ficha del viaje mide los tres archivos que subieron', () => {
     const bloques: [string, string, number, number, number?, number?][] = [
       ['apps/api/src/telegram/web-media-edit.ts', '../../api/src/telegram/web-media-edit.ts', 95, 7_021],
-      ['apps/api/src/telegram/web-operations.ts', '../../api/src/telegram/web-operations.ts', 5_141, 340_746, 339_971, 346_756],
+      ['apps/api/src/telegram/web-operations.ts', '../../api/src/telegram/web-operations.ts', 5_141, 340_746, 339_971, 346_884],
       ['packages/telegram/src/web-media.ts', '../../../packages/telegram/src/web-media.ts', 361, 22_202, 22_182, 22_393],
     ];
     for (const [nombre, ruta, renglones, peso, antes, despues] of bloques) {

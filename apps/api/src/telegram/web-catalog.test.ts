@@ -113,7 +113,7 @@ describe('loadStickers: las cinco ramas, en el orden del puente', () => {
     linea(nativo, 84, 'set.isEmpty())session.perform(new TdApi.GetRecentStickers(false),stickers,failure);');
     expect(stickerSource('', 'favorites', new Set(), false)).toEqual({ request: { _: 'getFavoriteStickers' } });
     expect(stickerSource('', '', new Set(), false)).toEqual({ request: { _: 'getRecentStickers', is_attached: false } });
-    expect(stickerSource('', '9001', new Set(['9001']), false)).toEqual({ request: { _: 'getStickerSet', set_id: 9001 } });
+    expect(stickerSource('', '9001', new Set(['9001']), false)).toEqual({ request: { _: 'getStickerSet', set_id: '9001' } });
   });
 
   it('un setId que no es número y un pack no instalado caen con su frase', () => {
@@ -121,6 +121,17 @@ describe('loadStickers: las cinco ramas, en el orden del puente', () => {
     linea(nativo, 87, 'if(!installed.contains(id))');
     for (const set of ['novecientos', '-4', '0', '9001.5']) expect(stickerSource('', set, new Set(['9001']), false), set).toEqual({ error: CATALOG_BAD_SET });
     expect(stickerSource('', '9001', new Set(['9002']), false)).toEqual({ error: CATALOG_NOT_INSTALLED });
+  });
+
+  it('el id del pack es un int64: viaja en texto y no se redondea', () => {
+    // `stickerSetInfo.id` llega como cadena porque tdl lee los int64 con JSON.parse; por encima de 2^53 un
+    // `Number(set)` cambia el id y `Number.isSafeInteger` lo declara inválido, que era el fallo del pack real.
+    for (const set of ['9007199254740993', '1234567890123456789', '9223372036854775807']) {
+      expect(stickerSource('', set, new Set([set]), false), set).toEqual({ request: { _: 'getStickerSet', set_id: set } });
+    }
+    for (const set of ['9223372036854775808', '09001', '9'.repeat(21), ' 9001', '+9001']) {
+      expect(stickerSource('', set, new Set([set]), false), set).toEqual({ error: CATALOG_BAD_SET });
+    }
   });
 });
 

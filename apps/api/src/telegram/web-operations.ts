@@ -8,7 +8,7 @@ import { LOCATION_PROTECTED, LIVE_ALREADY, LIVE_IN_FLIGHT, liveExpiresAt, liveHe
 import { fromTdDraft, fromTdEntities, recorta, toTdText, type TdValue } from './web-text'; import { toTdQuote } from './web-quote'; import { deleteProblem, retryProblem, UNSENT_ACCOUNT, UNSENT_NOT_ALLOWED, UNSENT_NOT_LOADED } from './web-unsent'; import { CHANNEL_LIMIT, CHAT_SCAN, FEED_ACCOUNT, PER_CHANNEL, feedRow, isChannelChat, mergeFeed } from './web-feed'; import { documentArchive, documentText, type WebDocumentReader } from './web-documents'; import { JOIN_CURSOR_STALE, JOIN_NAME, JOIN_NOT_GROUP, JOIN_NO_READ, JOIN_NO_WRITE, JOIN_PAGE, JOIN_SELF, joinCursor, joinOffset, joinPage, joinRow } from './web-joinrequests';
 import type { WebUpload, WebUploadStore } from './web-uploads'; import { GIF_DENIED, VIDEO_NOTE_DENIED, VOICE_DENIED, VOICE_SILENT_WAVEFORM } from './web-uploads'; import { DOWNLOAD_PAGE, downloadFileId, downloadOffset, downloadPresets, downloadQuery, downloadSource, onlyActive, onlyCompleted, type WebDownloadStore } from './web-downloads';
 import type { WebSearchFilterStore } from './web-settings'; import type { BotCaller } from './web-botapi'; import { validToken } from './web-botapi'; import type { WebBotStore } from './web-bots'; import { BOT_ACTION_PREP, BOT_ACTION_SUPER, BOT_BAD_FORMAT, BOT_CIPHER_FAILED, BOT_EDIT_EMPTY, BOT_EMPTY, BOT_AUTHOR, BOT_CHAT_MOVED, BOT_ACCOUNT_CALL, BOT_ACCOUNT_RETRY, BOT_ACCOUNT_SAVED, BOT_ACCOUNT_STORED, BOT_DELETE_MOVED, BOT_FATHER_NOT, BOT_FATHER_VERIFY, BOT_MOVED, BOT_NAME_LIMIT, BOT_NO_CONFIG, BOT_NOT_A_BOT, BOT_NO_USERNAME, BOT_NOT_SUPER, BOT_NO_NETWORK, BOT_NO_STORE, BOT_OTHER_TOKEN, BOT_PICK, BOT_POSTS_PAGE, BOT_POSTS_SUPER, BOT_PUBLISH_MOVED, BOT_PUBLISH_PREP, BOT_READ_FAILED, BOT_SELF_DESTRUCT, BOT_STALE, BOT_TEXT_LIMIT, BOT_TEXT_ONLY, BOT_TOO_LONG, BOT_TOKEN_LIMIT, BOT_TOPIC, BOT_UNREADABLE, botPostRow, botPublishProblem, botRecordDto, botTextPayload, botUsername, sameBot } from './web-bots'; import { CACHE_BAD_CATEGORY, CACHE_CHAT_SCAN_LIMIT, CACHE_CHAT_UNCLEANABLE, CACHE_DETAILS_LIMIT, CACHE_GIB, CACHE_STORAGE_GONE, WebCacheStore, cacheAgeSweep, cacheBreakdown, cacheBuckets, cacheChatKind, cacheQuotaSweep, cacheRetentionsTied, cacheSweepQuery, cacheUniformSweep, storageDays, storageDto, type WebCachePolicy } from './web-cache';
-import { safetyDismissible, safetyNotice, safetySignals } from './web-safety'; import { postStory } from './web-stories'; import { CONTACTS_IMPORT_EMPTY, importContacts, importMatched } from './web-contacts';
+import { safetyDismissible, safetyNotice, safetySignals } from './web-safety'; import { postStory } from './web-stories'; import { CONTACTS_IMPORT_EMPTY, importContacts, importMatched } from './web-contacts'; import { storyAlbum } from './web-albums'; // la ronda FH baja los nueve brazos de álbumes al módulo que espeja `NativeBridge.java:434-446`
 import {
   giftAvailable, giftCanSend, giftCatalog, giftMessage, giftOffset, giftPage, giftFilters, giftModels,
   giftPreview, giftReceivedId, giftReceivedIds, giftReceivedItem, giftReceivedPage, giftSymbols, giftUpgradeResult,
@@ -3142,49 +3142,49 @@ async function dispatchWebOperation(context: WebOperationContext, method: string
       return true;
     }
     case 'story.albums.create': {
-      const target = chatId(context, params);
-      const result = await invoke({ _: 'createStoryAlbum', story_poster_chat_id: Number(target), name: text(params.name, 12), story_ids: Array.isArray(params.ids) ? params.ids.map((x: unknown) => integer(x, 1, Number.MAX_SAFE_INTEGER)) : [] });
-      return result;
+      // `NativeBridge.java:439`: `CreatePrivateChat(selfId,false)` y `CreateStoryAlbum(saved.id,name,new int[0])`.
+      // El nombre lo corta `storyAlbumName:435` a doce y el álbum nace sin historias; antes se leía `ids` y el chat abierto.
+      return storyAlbum(context, method, params);
     }
     case 'story.albums.delete': {
-      const target = chatId(context, params);
-      await invoke({ _: 'deleteStoryAlbum', chat_id: Number(target), story_album_id: integer(params.id, 1, Number.MAX_SAFE_INTEGER) });
-      return true;
+      // `NativeBridge.java:441`: `DeleteStoryAlbum(saved.id,albumId)` y `true`; las historias siguen en la cuenta.
+      // La clave es `albumId`, no `id`: con `id` el brazo rechazaba el pedido antes de preguntar a Telegram.
+      return storyAlbum(context, method, params);
     }
     case 'story.albums.list': {
-      const target = chatId(context, params);
-      const result = await invoke({ _: 'getChatStoryAlbums', chat_id: Number(target) });
-      return result;
+      // `NativeBridge.java:438`: los álbumes son de «Mensajes guardados», no de la conversación abierta.
+      // Vuelve la lista de dtos `{id,name}` que espera `App.tsx:236`, no el `storyAlbums` crudo de TDLib.
+      return storyAlbum(context, method, params);
     }
     case 'story.albums.stories': {
-      const target = chatId(context, params);
-      const result = await invoke({ _: 'getStoryAlbumStories', chat_id: Number(target), story_album_id: integer(params.id, 1, Number.MAX_SAFE_INTEGER), offset: integer(params.offset, 0, 100000, 0), limit: integer(params.limit, 1, 100, 50) });
-      return result;
+      // `NativeBridge.java:443`: página de cincuenta con el `offset` devuelto a cero fuera de cinco mil.
+      // `{stories,nextOffset,hasMore}` con el `chatId` del chat guardado, que es como Android vuelve a abrirlas.
+      return storyAlbum(context, method, params);
     }
     case 'story.albums.add': {
-      const target = chatId(context, params);
-      const result = await invoke({ _: 'addStoryAlbumStories', chat_id: Number(target), story_album_id: integer(params.id, 1, Number.MAX_SAFE_INTEGER), story_ids: Array.isArray(params.ids) ? params.ids.map((x: unknown) => integer(x, 1, Number.MAX_SAFE_INTEGER)) : [] });
-      return result;
+      // `NativeBridge.java:444`: `albumId`, el chat del autor en `id` y `storyId`, con las dos guardas de la historia.
+      // Antes `id` se leía como el álbum, así que el alta salía con el identificador de historia equivocado.
+      return storyAlbum(context, method, params);
     }
     case 'story.albums.remove': {
-      const target = chatId(context, params);
-      const result = await invoke({ _: 'removeStoryAlbumStories', chat_id: Number(target), story_album_id: integer(params.id, 1, Number.MAX_SAFE_INTEGER), story_ids: Array.isArray(params.ids) ? params.ids.map((x: unknown) => integer(x, 1, Number.MAX_SAFE_INTEGER)) : [] });
-      return result;
+      // `NativeBridge.java:445`: `RemoveStoryAlbumStories(saved.id,albumId,new int[]{storyId})` y el álbum cambiado.
+      // La pareja `albumId`-`storyId` sustituye a `id`-`ids`, que es lo que manda la pantalla compartida.
+      return storyAlbum(context, method, params);
     }
     case 'story.albums.order': {
-      const target = chatId(context, params);
-      await invoke({ _: 'reorderStoryAlbums', chat_id: Number(target), story_album_ids: Array.isArray(params.ids) ? params.ids.map((x: unknown) => integer(x, 1, Number.MAX_SAFE_INTEGER)) : [] });
-      return true;
+      // `NativeBridge.java:442`: `albumIds` de uno a cincuenta, únicos y positivos, y al menos dos para ordenar.
+      // El brazo leía `ids`, así que el nuevo orden que manda `App.tsx:241` nunca llegaba a Telegram.
+      return storyAlbum(context, method, params);
     }
     case 'story.albums.story.order': {
-      const target = chatId(context, params);
-      const result = await invoke({ _: 'reorderStoryAlbumStories', chat_id: Number(target), story_album_id: integer(params.id, 1, Number.MAX_SAFE_INTEGER), story_ids: Array.isArray(params.ids) ? params.ids.map((x: unknown) => integer(x, 1, Number.MAX_SAFE_INTEGER)) : [] });
-      return result;
+      // `NativeBridge.java:446`: `storyIds(params,"storyIds",200)` y `ReorderStoryAlbumStories` sobre el chat guardado.
+      // Mover al inicio es la escritura de `App.tsx:252`; con `id`-`ids` el pedido se rechazaba entero.
+      return storyAlbum(context, method, params);
     }
     case 'story.albums.rename': {
-      const target = chatId(context, params);
-      const result = await invoke({ _: 'setStoryAlbumName', chat_id: Number(target), story_album_id: integer(params.id, 1, Number.MAX_SAFE_INTEGER), name: text(params.name, 12) });
-      return result;
+      // `NativeBridge.java:440`: `SetStoryAlbumName(saved.id,albumId,name)` devuelve el álbum con su nombre nuevo.
+      // El nombre se valida a doce antes de escribir (`:435`) y se recorta a veinticuatro al proyectar (`:437`).
+      return storyAlbum(context, method, params);
     }
     case 'message.edit.media': {
       const target = chatId(context, params), upload = uploadOf(context, params.token), at = messageId(params.id); const stale = staleUpload(upload.chat, target); if (stale) throw new TelegramGatewayError(400, stale); // `NativeBridge.java:4711`, el vale de otra conversación antes de mirar el mensaje
