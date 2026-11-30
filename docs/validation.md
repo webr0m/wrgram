@@ -7,6 +7,8 @@
 
 ## Ejecutado
 
+- **29 de noviembre de 2026 · reconexión del flujo web de miniaturas.** El navegador podía abrir `/updates` antes de la declaración de edad y recibir 403. También podía encontrar un error HTTP al reconectar durante un reinicio. En ambos casos `EventSource` quedaba cerrado y la página perdía los avisos de descarga y el snapshot que vuelve a registrar los archivos tras reiniciar el gateway. El cliente espera la aprobación y recupera el flujo con una espera progresiva si el navegador lo da por cerrado. La prueba HTTP reproduce una miniatura que devuelve 404 con el almacén vacío, recibe el snapshot al conectar y obtiene los mismos bytes PNG con la cookie de sesión. Sin la cookie devuelve 401. La petición de eventos también lleva la marca del bundle para correlacionarla con las peticiones de multimedia.
+
 - **29 de noviembre de 2026 · el SSE entrega un estado completo al conectar**
   1. **Causa.** Tras reiniciar el gateway, la base TDLib persistida se reabre pero `WebImageStore` nace vacío. Una pestaña abierta conserva mensajes e IDs en memoria; al reconectar, `routes.ts` solo enviaba `auth` y `connection`, y `bridge.ts` mezclaba esos parches sin retirar el estado anterior. La UI seguía pidiendo IDs que `/media/:id` rechazaba con 404 inmediato.
   2. **Cambio.** `apps/api/src/telegram/routes.ts` se suscribe al flujo antes de escribir los fotogramas iniciales y envía después `state` con `session.stateSnapshot()`. El estado vuelve a publicar la multimedia actual y sustituye los datos obsoletos de la pestaña sin esperar otro aviso de Telegram.

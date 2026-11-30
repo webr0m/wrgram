@@ -7,6 +7,8 @@ const answer = (body: unknown) => ({ ok: true, json: async () => body });
 class FakeSource {
   static opened: FakeSource[] = [];
   listener: ((event: { data: string }) => void) | null = null;
+  onerror: ((event: Event) => void) | null = null;
+  readyState = 0;
   closed = false;
   constructor(readonly url: string, readonly init: { withCredentials: boolean }) { FakeSource.opened.push(this); }
   addEventListener(_type: 'message', listener: (event: { data: string }) => void) { this.listener = listener; }
@@ -185,7 +187,7 @@ describe('el stream de avisos vive con la sesión', () => {
     port.onmessage = () => undefined;
     await port.postMessage(JSON.stringify({ id: '1', method: 'connect', params: {} }));
     const abierto = FakeSource.opened[antes];
-    expect(abierto.url).toBe('/api/v1/telegram/updates');
+    expect(abierto.url).toBe(`/api/v1/telegram/updates?b=${encodeURIComponent(buildTag())}`);
     expect(abierto.init.withCredentials).toBe(true);
     port.close();
   });
@@ -196,6 +198,51 @@ describe('el stream de avisos vive con la sesión', () => {
     await port.postMessage(JSON.stringify({ id: '1', method: 'state', params: {} }));
     expect(FakeSource.opened).toHaveLength(antes + 1);
     port.close();
+  });
+
+  it('espera la declaración aprobada antes de abrir el flujo protegido', async () => {
+    const before = FakeSource.opened.length;
+    const fetchImpl = vi.fn()
+      .mockResolvedValueOnce(answer({ enabled: true, active: true, access: { allowed: false } }))
+      .mockResolvedValueOnce(answer({ id: '2', result: { allowed: false } }))
+      .mockResolvedValueOnce(answer({ id: '3', result: { allowed: true } }));
+    const port = createHttpPort({ fetchImpl, SourceImpl: FakeSource });
+    await port.postMessage(JSON.stringify({ id: '1', method: 'connect', params: {} }));
+    await port.postMessage(JSON.stringify({ id: '2', method: 'access.declare', params: {} }));
+    expect(FakeSource.opened).toHaveLength(before);
+    await port.postMessage(JSON.stringify({ id: '3', method: 'access.declare', params: {} }));
+    expect(FakeSource.opened).toHaveLength(before + 1);
+    port.close();
+  });
+
+  it('recupera el snapshot tras un cierre terminal y cancela el reintento al cerrar el puerto', async () => {
+    vi.useFakeTimers();
+    const before = FakeSource.opened.length;
+    const port = createHttpPort({ fetchImpl: session(true), SourceImpl: FakeSource });
+    const heard = vi.fn();
+    port.onmessage = heard;
+    try {
+      await port.postMessage(JSON.stringify({ id: '1', method: 'connect', params: {} }));
+      const initial = FakeSource.opened[before];
+      initial.onerror?.(new Event('error'));
+      await vi.advanceTimersByTimeAsync(2_000);
+      expect(FakeSource.opened).toHaveLength(before + 1);
+      initial.readyState = 2;
+      initial.onerror?.(new Event('error'));
+      await vi.advanceTimersByTimeAsync(2_000);
+      const recovered = FakeSource.opened[before + 1];
+      expect(recovered).toBeDefined();
+      recovered.emit(JSON.stringify({ type: 'state', snapshot: true, state: { mediaReady: [21] } }));
+      expect(heard).toHaveBeenLastCalledWith({ data: JSON.stringify({ event: 'state', snapshot: true, state: { mediaReady: [21] } }) });
+      recovered.readyState = 2;
+      recovered.onerror?.(new Event('error'));
+      port.close();
+      await vi.advanceTimersByTimeAsync(30_000);
+      expect(FakeSource.opened).toHaveLength(before + 2);
+    } finally {
+      port.close();
+      vi.useRealTimers();
+    }
   });
   it('un aviso de auth del stream avanza el paso que la pantalla estaba esperando', async () => {
     const heard: string[] = [];

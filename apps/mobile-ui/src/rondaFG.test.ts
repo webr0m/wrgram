@@ -75,9 +75,9 @@ describe('la marca: el nombre que Vite escribe en el script de entrada', () => {
 
 describe('el cliente lleva la marca por los dos caminos', () => {
   it('el rpc la manda en la cabecera, junto a la de cliente', () => {
-    linea(boca, 32, "const WEB_HEADERS = { 'content-type': 'application/json', 'x-wrgram-client': 'web', 'x-wrgram-build': buildTag() };");
+    expect(boca).toContain("const WEB_HEADERS = { 'content-type': 'application/json', 'x-wrgram-client': 'web', 'x-wrgram-build': buildTag() };");
     expect(cuenta(texto('./httpPort.ts'), 'WEB_HEADERS'), 'la misma constante para el rpc y para las dos escrituras de sesión').toBe(3);
-    expect(boca.length, 'la cabecera entró en una línea que ya existía').toBe(186);
+    expect(texto('./httpPort.ts')).toContain('/api/v1/telegram/updates?b=${encodeURIComponent(buildTag())}');
   });
 
   it('la tarjeta de Android no paga la marca: el host del puente no tiene log que leer', () => {

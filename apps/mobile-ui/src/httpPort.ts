@@ -3,6 +3,8 @@ import type { NativePort } from './bridge'; import { BROWSER_METHODS, browserOpe
 export interface UpdateSource {
   addEventListener(type: 'message', listener: (event: { data: string }) => void): void;
   close(): void;
+  readonly readyState?: number;
+  onerror?: ((event: Event) => void) | null;
 }
 
 // El puerto no necesita toda la interfaz de `fetch`: le basta con una dirección, un saco de opciones y
@@ -37,12 +39,14 @@ const WELCOME = { consent: false, auth: 'welcome', access: { checked: true, allo
 
 export function createHttpPort(options: HttpPortOptions = {}): NativePort & { close(): void } {
   const rpcUrl = options.rpcUrl ?? '/api/v1/telegram/rpc';
-  const streamUrl = options.streamUrl ?? '/api/v1/telegram/updates';
+  const streamUrl = options.streamUrl ?? `/api/v1/telegram/updates?b=${encodeURIComponent(buildTag())}`;
   const send: HttpFetch = options.fetchImpl ?? ((url, init) => fetch(url, init as RequestInit));
   const Source = options.SourceImpl ?? (typeof EventSource === 'function'
     ? (EventSource as unknown as new (url: string, init: { withCredentials: boolean }) => UpdateSource)
     : undefined);
   let source: UpdateSource | null = null; let themeWatch: (() => void) | undefined; let securityWatch: (() => void) | undefined; let pushWatch: (() => void) | undefined; let shareWatch: (() => void) | undefined;
+  let reconnectTimer: ReturnType<typeof setTimeout> | undefined;
+  let reconnectDelay = 2_000;
   // El servicio de avisos del equipo: una sola ventana, la de esta pestaña (`web-push.ts`).
   const pushBrowser = realBrowser();
   // La sonda se hace una vez por arranque: el puente pregunta `state` en cada reintento y el servidor
@@ -85,7 +89,7 @@ export function createHttpPort(options: HttpPortOptions = {}): NativePort & { cl
           const session = await postJson(SESSION_URL);
           probe = null;
           if (session.enabled === false) { deliver({ id: request.id, error: reason(session) }); return; }
-          ensureStream();
+          if (accessOf(session).access?.allowed !== false) ensureStream();
           deliver({ id: request.id, result: true });
           deliver({ event: 'state', state: { consent: true, auth: step(session), ...accessOf(session) } });
           return;
@@ -104,7 +108,7 @@ export function createHttpPort(options: HttpPortOptions = {}): NativePort & { cl
           const session = await sessionProbe();
           if (session.enabled === false) { deliver({ id: request.id, error: reason(session) }); return; }
           if (session.active !== true) { deliver({ id: request.id, result: { ...WELCOME, appearance: storedAppearance() } }); return; }
-          ensureStream();
+          if (accessOf(session).access?.allowed !== false) ensureStream();
         }
         // El descarte sí viaja: las bytes están en el miniPC y hay que borrarlas. Aquí solo se suelta el
         // fotograma que quedó en memoria del navegador.
@@ -113,7 +117,12 @@ export function createHttpPort(options: HttpPortOptions = {}): NativePort & { cl
         // del equipo, así que el corte lo hace el puerto antes de subir la orden; lo que estaba en vuelo lo cortó
         // la propia escritura del ajuste (`:3185`, más arriba en esta función).
         if (request.method === 'typing' && storedAppearance().typing === false) { deliver({ id: request.id, result: true }); return; }
-        deliver(withAppearance(request.method, await completeBrowserResult(request.method, await rpc(request.id, request.method, request.params))));
+        const answer = await rpc(request.id, request.method, request.params);
+        if (request.method === 'access.declare' && !answer.error && (answer.result as { allowed?: unknown } | undefined)?.allowed === true) {
+          probe = null;
+          ensureStream();
+        }
+        deliver(withAppearance(request.method, await completeBrowserResult(request.method, answer)));
       } catch {
         deliver({ id: request.id, error: 'El servidor web no respondió. Comprueba tu conexión.' });
       }
@@ -138,12 +147,22 @@ export function createHttpPort(options: HttpPortOptions = {}): NativePort & { cl
   async function postJson(url: string): Promise<Record<string, unknown>> {
     return await fetchJson(url, { method: 'POST', headers: WEB_HEADERS, body: '{}' });
   }
-  // Un `EventSource` que el servidor rechaza con 401 no se reabre nunca: el navegador lo da por muerto
-  // para toda la página. Por eso el stream nace con la sesión y muere con ella, no en el arranque.
+  // Una respuesta HTTP terminal deja EventSource en CLOSED. Un corte normal queda en CONNECTING
+  // y ya lo reintenta el navegador, sin abrir una segunda conexión.
   function ensureStream() {
-    if (!Source || source) return;
-    source = new Source(streamUrl, { withCredentials: true }); themeWatch = watchSystemTheme(state => port.onmessage?.({ data: JSON.stringify({ event: 'state', state }) }));
-    source.addEventListener('message', raw => {
+    if (!Source || source || reconnectTimer !== undefined) return;
+    const stream = new Source(streamUrl, { withCredentials: true });
+    source = stream;
+    themeWatch ??= watchSystemTheme(state => port.onmessage?.({ data: JSON.stringify({ event: 'state', state }) }));
+    stream.onerror = () => {
+      if (source !== stream || stream.readyState !== 2) return;
+      source = null;
+      reconnectTimer = setTimeout(() => { reconnectTimer = undefined; ensureStream(); }, reconnectDelay);
+      reconnectDelay = Math.min(reconnectDelay * 2, 30_000);
+    };
+    stream.addEventListener('message', raw => {
+      if (source !== stream) return;
+      reconnectDelay = 2_000;
       const event = JSON.parse(raw.data) as { type?: string; snapshot?: boolean; state?: unknown; auth?: { step?: string; qrImage?: string } };
       if (event.type === 'state') port.onmessage?.({ data: JSON.stringify({ event: 'state', ...(event.snapshot === true ? { snapshot: true } : {}), state: event.state }) });
       if (event.type === 'auth' && typeof event.auth?.step === 'string') {
@@ -151,7 +170,16 @@ export function createHttpPort(options: HttpPortOptions = {}): NativePort & { cl
       }
     });
   }
-  function closeStream() { source?.close(); source = null; themeWatch?.(); themeWatch = undefined; }
+  function closeStream() {
+    clearTimeout(reconnectTimer);
+    reconnectTimer = undefined;
+    reconnectDelay = 2_000;
+    const stream = source;
+    source = null;
+    stream?.close();
+    themeWatch?.();
+    themeWatch = undefined;
+  }
   // El oyente del aviso tocado se monta con el puerto y se desmonta con él: escuchar al servicio no lo registra,
   // así que una visita que nunca activó los avisos no paga ni un `sw.js`.
   securityWatch = watchSecurity(state => port.onmessage?.({ data: JSON.stringify({ event: 'state', state }) })); pushWatch = watchChatOpen(); shareWatch = watchShareInbox(); return port;
@@ -164,7 +192,10 @@ const step = (session: Record<string, unknown>) => {
 const reason = (session: Record<string, unknown>) => (typeof session.reason === 'string' ? session.reason : DISABLED);
 // `NativeBridge.java:166` corta el puente antes de cualquier número de teléfono; en la web el recibo vive en la
 // sesión, así que lo que `/session` entrega es lo que pone la puerta de edad por encima del formulario.
-const accessOf = (session: Record<string, unknown>) => (typeof (session.access as { allowed?: unknown } | undefined)?.allowed === 'boolean' ? { access: session.access } : {});
+const accessOf = (session: Record<string, unknown>) => {
+  const access = session.access as { allowed?: unknown } | undefined;
+  return typeof access?.allowed === 'boolean' ? { access } : {};
+};
 // El aspecto no cabía en el protocolo: `NativeSnapshot.java:540` lo saca en Android de `SharedPreferences` y aquí lo
 // saca el navegador. Se pega a la respuesta de `state` —el único fotograma completo que el puente aplica desde
 // cero— para que el tema sobreviva a recargar la página; los del stream son parciales y el puente los mezcla.

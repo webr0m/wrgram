@@ -8,6 +8,7 @@ import { hashSessionToken, TelegramSessionManager } from './sessions';
 import { TelegramGatewayError, type TdlibSession } from './tdlib';
 import type { TelegramWebGateway } from './routes';
 import { WebUploadStore } from './web-uploads';
+import { WebImageStore } from './web-images';
 
 const config: TelegramWebConfig = {
   apiId: 1,
@@ -279,14 +280,28 @@ describe('rutas web de Telegram', () => {
     await sinPersistir.app.close();
   });
 
-  it('envía un estado autoritativo al conectar el stream', async () => {
-    const { app, session } = await enabledApp();
+  it('recupera una miniatura del disco al publicar el snapshot tras reconectar', async () => {
+    const { app, session, directory } = await enabledApp();
     const cookie = await createCookie(app);
-    const state = { selfId: '42', chats: [], messages: [{ id: '42/1/1', media: { id: 1370 } }], access: { checked: true }, mediaReady: [1370] };
+    const files = join(directory, 'files');
+    const photoPath = join(files, 'thumbnail.png');
+    const bytes = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/lYQAAAAASUVORK5CYII=', 'base64');
+    await mkdir(files);
+    await writeFile(photoPath, bytes);
+    const file = { size: bytes.length, local: { is_downloading_completed: true, path: photoPath } };
+    const getFile = vi.fn(async () => file);
+    const images = new WebImageStore(directory, getFile);
+    session.publishMedia.mockImplementation((value?: unknown) => { images.rememberTree(value); });
+    session.readWebMedia.mockImplementation(id => images.read(id));
+    const media = { id: 1370, kind: 'image', mime: 'image/png', name: 'Miniatura', ready: true };
+    const state = { selfId: '42', chats: [], messages: [{ id: '42/1/1', media }], access: { checked: true }, mediaReady: [media.id] };
     session.stateSnapshot.mockReturnValue(state as unknown as ReturnType<typeof session.stateSnapshot>);
     const address = await app.listen({ host: '127.0.0.1', port: 0 });
     const controller = new AbortController();
     try {
+      const path = `${address}/v1/telegram/media/${media.id}`;
+      expect((await fetch(path, { headers: { cookie } })).status).toBe(404);
+      expect(getFile).not.toHaveBeenCalled();
       const response = await fetch(`${address}/v1/telegram/updates`, { headers: { cookie }, signal: controller.signal });
       expect(response.status).toBe(200);
       expect(response.headers.get('content-type')).toContain('text/event-stream');
@@ -304,6 +319,11 @@ describe('rutas web de Telegram', () => {
       expect(frames[2].snapshot).toBe(true);
       expect(session.stateSnapshot).toHaveBeenCalledOnce();
       expect(session.publishMedia).toHaveBeenCalledWith(state);
+      const thumbnail = await fetch(path, { headers: { cookie } });
+      expect(thumbnail.status).toBe(200);
+      expect(thumbnail.headers.get('content-type')).toBe('image/png');
+      expect(Buffer.from(await thumbnail.arrayBuffer())).toEqual(bytes);
+      expect((await fetch(path)).status).toBe(401);
       await reader.cancel();
     } finally {
       controller.abort();
