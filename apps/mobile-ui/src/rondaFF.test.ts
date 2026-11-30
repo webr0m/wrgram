@@ -249,7 +249,7 @@ describe('el brazo web, con las guardas puestas', () => {
 
   it('el brazo case sigue abierto en el renglón de siempre', () => {
     linea(operaciones, 3189, "case 'message.edit.media': {");
-    expect(operaciones.length - 1, 'los renglones de web-operations.ts').toBe(5294); // FJ escribe la lista de temas del foro por debajo del `:3189`. La FK escribe la guarda del foro por debajo. La FL, las dos proyecciones de Premium
+    expect(operaciones.length - 1, 'los renglones de web-operations.ts').toBe(5350); // FJ escribe la lista de temas del foro por debajo del `:3189`. La FK escribe la guarda del foro por debajo. La FL, las dos proyecciones de Premium. La FM, las cuatro del regalo
     expect(operaciones[3198]).toContain("throw new TelegramGatewayError(502, 'Telegram no confirmó la edición.')");
     expect(operaciones[3199]).toContain('await context.uploads?.().drop(upload.token);');
   });
@@ -393,8 +393,8 @@ describe('ronda FF · las fichas', () => {
     const medidas: [string, string, string[], number, number][] = [
       ['web-media-edit.ts', '../../api/src/telegram/web-media-edit.ts', modulo, 95, 7021],
       ['web-media-edit.test.ts', '../../api/src/telegram/web-media-edit.test.ts', pruebaModulo.split('\n'), 142, 8368],
-      ['web-operations.ts', '../../api/src/telegram/web-operations.ts', operaciones, 5294, 354175], // FJ: la proyección de los temas del foro cierra el archivo. La FK escribe la guarda del foro por debajo. La FL escribe los dos brazos de Premium debajo
-      ['web-operations.test.ts', '../../api/src/telegram/web-operations.test.ts', pruebaBrazo.split('\n'), 4916, 348796], // FI: la historia de vídeo se abre; la negativa se queda con `storyContentUnsupported`. FJ: la lista de temas se prueba por debajo de la aguja de `:3617`. La FK prueba la guarda tres veces. La FL añade los cinco casos de Premium
+      ['web-operations.ts', '../../api/src/telegram/web-operations.ts', operaciones, 5350, 358106], // FJ: la proyección de los temas del foro cierra el archivo. La FK escribe la guarda del foro por debajo. La FL escribe los dos brazos de Premium debajo. La FM escribe las cuatro del regalo debajo
+      ['web-operations.test.ts', '../../api/src/telegram/web-operations.test.ts', pruebaBrazo.split('\n'), 5038, 358735], // FI: la historia de vídeo se abre; la negativa se queda con `storyContentUnsupported`. FJ: la lista de temas se prueba por debajo de la aguja de `:3617`. La FK prueba la guarda tres veces. La FL añade los cinco casos de Premium. La FM, siete de la búsqueda y el regalo
       ['web-media.ts', '../../../packages/telegram/src/web-media.ts', multimedia, 372, 23366], // FI: `storyVideoMedia` cierra el archivo.
       ['tdlib.ts', '../../api/src/telegram/tdlib.ts', mapa, 2385, 151848],
       ['web-state.ts', '../../../packages/telegram/src/web-state.ts', estado, 326, 27014],
@@ -450,7 +450,7 @@ describe('ronda FF · lo que quedó escrito', () => {
   it('la ficha del viaje mide los tres archivos que subieron', () => {
     const bloques: [string, string, number, number, number?, number?][] = [
       ['apps/api/src/telegram/web-media-edit.ts', '../../api/src/telegram/web-media-edit.ts', 95, 7_021],
-      ['apps/api/src/telegram/web-operations.ts', '../../api/src/telegram/web-operations.ts', 5_141, 340_746, 339_971, 354_175], // FJ: lo que pesa el árbol hoy. La FK añade la guarda del foro. La FL, las dos proyecciones de Premium
+      ['apps/api/src/telegram/web-operations.ts', '../../api/src/telegram/web-operations.ts', 5_141, 340_746, 339_971, 358_106], // FJ: lo que pesa el árbol hoy. La FK añade la guarda del foro. La FL, las dos proyecciones de Premium. La FM, las cuatro del regalo
       ['packages/telegram/src/web-media.ts', '../../../packages/telegram/src/web-media.ts', 361, 22_202, 22_182, 23_366], // FI: lo que pesa el árbol hoy; HH midió 22_393.
     ];
     for (const [nombre, ruta, renglones, peso, antes, despues] of bloques) {

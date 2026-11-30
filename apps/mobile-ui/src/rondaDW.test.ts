@@ -250,7 +250,7 @@ describe('las formas que la pantalla consume', () => {
     linea(politica, 14, 'static final String STORE_PURCHASE_UNAVAILABLE="WRGram se distribuye por Google Play');
     linea(puente, 3110, 'object("options",options,"notice",StarsPolicy.STORE_PURCHASE_UNAVAILABLE)');
     linea(brazos, 2788, 'notice: STORE_PURCHASE_UNAVAILABLE };');
-    linea(estrellas, 339, 'STORE_PURCHASE_UNAVAILABLE');
+    linea(estrellas, 340, 'STORE_PURCHASE_UNAVAILABLE'); // FM: la frase del código de regalo entra encima y la sube un renglón
     linea(pantalla, 120, '{value?.notice&&<p className="stars-warning" role="status">');
   });
 });

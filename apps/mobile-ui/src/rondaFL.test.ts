@@ -132,8 +132,8 @@ describe('el gateway: las dos proyecciones viven al final del archivo', () => {
   });
 
   it('pesa lo medido y las agujas de la FK y de la FJ siguen en su renglón', () => {
-    expect(operaciones.length - 1).toBe(5294); // FL: las dos proyecciones de Premium cierran el archivo.
-    expect(bytes(`${apiDir}web-operations.ts`)).toBe(354_175); // FL: lo mismo en bytes
+    expect(operaciones.length - 1).toBe(5350); // FL: las dos proyecciones de Premium cierran el archivo. La FM escribe cuatro más por debajo.
+    expect(bytes(`${apiDir}web-operations.ts`)).toBe(358_106); // FL: lo mismo en bytes; la FM añade 3.931
     linea(operaciones, 5199, 'async function forumTopicsDto(context: WebOperationContext, result: TdValue): Promise<TdValue[]> {');
     linea(operaciones, 5240, 'async function forumChat(context: WebOperationContext, params: TdValue): Promise<string> {');
     linea(operaciones, 2891, "case 'forum.open': {");
@@ -193,8 +193,8 @@ describe('el andamio y su prueba: por qué esto no se vio nunca en desarrollo', 
 
 describe('la prueba del gateway: forma, esqueleto y tope', () => {
   it('`web-operations.test.ts` cubre los dos brazos en cinco pruebas', () => {
-    expect(pruebaOperaciones.length - 1).toBe(4_916); // FL: los cinco casos de Premium, por debajo del bloque de la FK
-    expect(bytes(`${apiDir}web-operations.test.ts`)).toBe(348_796); // FL: lo mismo en bytes
+    expect(pruebaOperaciones.length - 1).toBe(5_038); // FL: los cinco casos de Premium, por debajo del bloque de la FK. La FM escribe siete por debajo de los cinco.
+    expect(bytes(`${apiDir}web-operations.test.ts`)).toBe(358_735); // FL: lo mismo en bytes; la FM añade 9.939
     linea(pruebaOperaciones, 4844, "describe('los dos brazos de Premium salen con la forma que pinta la pantalla', () => {");
     expect(tramo(pruebaOperaciones, 4844, 4915)).toContain("notice: STORE_PURCHASE_UNAVAILABLE,");
     expect(tramo(pruebaOperaciones, 4844, 4915)).toContain("{ currency: 'EUR', amount: 599, monthCount: 12, discountPercentage: 0, current: true, upgrade: false },");
@@ -224,7 +224,7 @@ describe('el portón y las fichas', () => {
     const ejecutado = validacion.split('## Ejecutado')[1]!.split('\n## ')[0]!;
     expect(ejecutado).toContain('(ronda FL)');
     expect(torre).toContain('(ronda FL)');
-    expect(torre.indexOf('El bloque más reciente baja al gateway las dos proyecciones de Premium (ronda FL)')).toBeLessThan(torre.indexOf('Antes de FL, el bloque más reciente baja al gateway la guarda de `forumChat`'));
+    expect(torre.indexOf('El bloque más reciente baja al gateway la forma de la búsqueda de emojis y del regalo (ronda FM)')).toBeLessThan(torre.indexOf('Antes de FM, el bloque más reciente baja al gateway las dos proyecciones de Premium (ronda FL)')); // FM: la torre cede el turno; la aguja se re-ancla a la frase nueva, no se afloja.
     expect(torre).toContain('Antes de FL, el bloque más reciente baja al gateway la guarda de `forumChat`');
   });
 

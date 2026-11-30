@@ -200,7 +200,7 @@ describe('los dos módulos nuevos', () => {
   it('los dos módulos traen su recorte con punto suspensivo', () => {
     linea(regalo, 35, "const limit = (value: string, size: number): string => (value.length > size ? `${value.slice(0, size)}…` : value);");
     linea(factura, 36, "const limit = (value: string, size: number): string => (value.length > size ? `${value.slice(0, size)}…` : value);");
-    linea(stars, 35, 'export const starLimit = (value: string, size: number): string => (value.length > size ? `${value.slice(0, size)}…` : value);');
+    linea(stars, 36, 'export const starLimit = (value: string, size: number): string => (value.length > size ? `${value.slice(0, size)}…` : value);'); // FM: la criba del código de regalo entra encima y la sube un renglón
   });
 
   it('el regalo lee el JSON en snake_case, no los nombres de Java', () => {
@@ -385,8 +385,8 @@ describe('ronda FE · las fichas', () => {
     expect(numero(151580)).toBe('151.580');
     expect(numero(27014)).toBe('27.014');
     // El brazo del cobro no se tocó en la ronda: sigue en su renglón de siempre. FJ: el archivo creció por detrás, con la lista de temas del foro.
-    expect(operaciones.length - 1, 'web-operations.ts').toBe(5294); // la FK escribe la guarda del foro por debajo y la FL las dos proyecciones de Premium
-    expect(bytes('../../api/src/telegram/web-operations.ts'), 'web-operations.ts en bytes').toBe(354175); // FL: la FK añade la guarda del foro y la FL 2.742 bytes de Premium
+    expect(operaciones.length - 1, 'web-operations.ts').toBe(5350); // la FK escribe la guarda del foro por debajo, la FL las dos proyecciones de Premium y la FM las cuatro del regalo
+    expect(bytes('../../api/src/telegram/web-operations.ts'), 'web-operations.ts en bytes').toBe(358106); // FL: la FK añade la guarda del foro y la FL 2.742 bytes de Premium; la FM, 3.931 del regalo
   });
 
   it('las seis claves que dejó la ronda EZ bajan todas', () => {

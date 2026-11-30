@@ -15,7 +15,7 @@ import {
 } from './web-gifts';
 import {
   PREMIUM_FEATURES_SOURCE, paidRevenueDto, premiumFeaturesDto, premiumLimitDto, premiumLimitType,
-} from './web-premium'; import { STORE_PURCHASE_UNAVAILABLE, STAR_NO_TARGET, STAR_PAY_ALREADY, STAR_PAY_BAD_FORM, STAR_PAY_BAD_PLAN, STAR_PAY_BAD_TOKEN, STAR_PAY_CARD_UNAVAILABLE, STAR_PAY_CHANGED, STAR_PAY_EXPIRED, STAR_PAY_INVOICE_FALLBACK, STAR_PAY_MAX, STAR_PAY_NO_MESSAGE, STAR_PAY_NO_PRODUCT, STAR_PAY_NO_STARS, STAR_PAY_PAID_FALLBACK, STAR_PAY_REJECTED, STAR_PAY_SWITCHED, STAR_PAY_TEXT_MAX, STAR_PAY_TTL, STAR_TITLE_MAX, starAmount, starDirection, starLimit, starOffset, starOwnerInput, starPage, starPassword, starPaymentOptionDto, starPurchaseDone, starRevenueDto, starSubscriptionsPage, starSubscriptionId, starToken, starTransactionsDto, type WebPendingStarPayment } from './web-stars'; import { SECRET_NOT_HUMAN, SECRET_NOT_PERSON } from './web-secret';
+} from './web-premium'; import { STORE_PURCHASE_UNAVAILABLE, STAR_NO_TARGET, STAR_PAY_ALREADY, STAR_PAY_BAD_FORM, STAR_PAY_BAD_PLAN, STAR_PAY_BAD_TOKEN, STAR_PAY_CARD_UNAVAILABLE, STAR_PAY_CHANGED, STAR_PAY_EXPIRED, STAR_PAY_INVOICE_FALLBACK, STAR_PAY_MAX, STAR_PAY_NO_MESSAGE, STAR_PAY_NO_PRODUCT, STAR_PAY_NO_STARS, STAR_PAY_PAID_FALLBACK, STAR_PAY_REJECTED, STAR_PAY_SWITCHED, STAR_PAY_TEXT_MAX, STAR_PAY_TTL, STAR_TITLE_MAX, premiumGiftCodeDto, premiumGiftOptionDto, starAmount, starDirection, starGiftCode, starLimit, starOffset, starOwnerInput, starPage, starPassword, starPaymentOptionDto, starPurchaseDone, starRevenueDto, starSubscriptionsPage, starSubscriptionId, starToken, starTransactionsDto, type WebPendingStarPayment } from './web-stars'; import { SECRET_NOT_HUMAN, SECRET_NOT_PERSON } from './web-secret';
 import {
   BUSINESS_ADDRESS, BUSINESS_LINK, BUSINESS_TEXT, BUSINESS_TITLE, BUSINESS_ZONE, awaySchedule, botRights,
   businessBotDto, businessLinkDto, businessProfileDto, businessText, inactivityDays, openingHours,
@@ -2677,16 +2677,16 @@ async function dispatchWebOperation(context: WebOperationContext, method: string
       return storyInteractionsDto(result, actor => names.get(storyActorKey(actor))!);
     }
     case 'premium.gift.check': {
-      const result = await invoke({ _: 'checkPremiumGiftCode', code: text(params.code, 128) });
-      return result;
+      // `NativeBridge.java:4437-4441`: el código se criba antes de preguntar y el creador se resuelve, no se inventa.
+      return await premiumGiftCheckDto(context, params);
     }
     case 'premium.gift.apply': {
-      const result = await invoke({ _: 'applyPremiumGiftCode', code: text(params.code, 128) });
+      const result = await invoke({ _: 'applyPremiumGiftCode', code: starGiftCode(text(params.code, 2048, true)) }); // `NativeBridge.java:4442`: la criba del `check`, con su mismo techo.
       return result;
     }
     case 'premium.gift.options': {
-      const result = await invoke({ _: 'getPremiumGiftPaymentOptions' });
-      return result;
+      // `NativeBridge.java:4436`: `{options,notice}` con las cinco claves de `StarsPolicy.java:428`, como en `:2788`.
+      return await premiumGiftOptionsDto(context);
     }
     case 'premium.stickers': {
       // `NativeBridge.java:4435`: el tope de veinticuatro lo pone el puente en la orden, y la pantalla un `{stickers}`.
@@ -3298,9 +3298,9 @@ async function dispatchWebOperation(context: WebOperationContext, method: string
       if (!context.push) invalid('Este cliente no tiene registro de avisos.');
       return context.push().disable(params);
     case 'customEmoji.search': {
-      const query = text(params.query ?? '', 100, true);
-      const result = await invoke({ _: 'searchStickers', sticker_type: { _: 'stickerTypeCustomEmoji' }, emojis: '', query, input_language_codes: [], offset: 0, limit: 100 });
-      return (result.stickers ?? []).map((s: any) => s);
+      // `NativeBridge.java:4431`: sesenta y cuatro de búsqueda, cuarenta y ocho de respuesta y el id sale del `fullType`.
+      const result = await invoke({ _: 'searchStickers', sticker_type: { _: 'stickerTypeCustomEmoji' }, emojis: '', query: text(params.query, 64, true).trim(), input_language_codes: [], offset: 0, limit: 48 });
+      return customEmojiSearchDto(context, result);
     }
     case 'calls.list': {
       /*
@@ -5291,4 +5291,60 @@ async function premiumStickersDto(context: WebOperationContext): Promise<TdValue
   });
   context.publishImages?.(items);
   return { stickers: items };
+}
+
+/**
+ * `NativeBridge.java:4431`: la búsqueda de emojis personalizados devuelve filas de pantalla, no `Sticker` de TDLib.
+ * El identificador sale del `fullType` (`customEmojiId:4992-4995`) y sin él la fila no existe, que es el
+ * `if(id<=0)continue` del puente; lo demás es `emoji` pelado y la media de `dto.sticker`. Aquí la media se registra
+ * en el borde —`context.publishImages`— porque `/media/:id` solo sirve lo que la sesión recuerda, igual que en
+ * `premiumStickersDto`. Los sesenta y cuatro de búsqueda, los cuarenta y ocho de respuesta y el recorte del `query`
+ * van en el brazo, que es donde el puente los pone.
+ */
+function customEmojiSearchDto(context: WebOperationContext, result: TdValue): TdValue[] {
+  const items = (Array.isArray(result.stickers) ? result.stickers : []).flatMap((sticker: TdValue) => {
+    const full = sticker?.full_type;
+    const id = full?._ === 'stickerFullTypeCustomEmoji' ? String(full.custom_emoji_id ?? '0') : '0';
+    if (id === '0') return [];
+    const row: TdValue = { id, emoji: String(sticker.emoji ?? '') };
+    const media = stickerMedia(sticker);
+    if (media) row.media = media;
+    return [row];
+  });
+  context.publishImages?.(items.map((row: TdValue) => row.media as WebMedia | undefined));
+  return items;
+}
+
+/**
+ * `NativeBridge.java:4436`: el plan de regalo es `{options,notice}`, nunca el `premiumGiftPaymentOptions` de TDLib.
+ * Las filas nulas se saltan —`if(option!=null)`— y la fila es la de cinco claves de `StarsPolicy.java:428-431`; el
+ * aviso es el mismo de siempre (`STORE_PURCHASE_UNAVAILABLE`, `StarsPolicy.java:14`), el que ya usan los brazos de
+ * Stars en `:2788` y la proyección del estado. Con la lista vacía el puente responde igual, así que aquí también.
+ */
+async function premiumGiftOptionsDto(context: WebOperationContext): Promise<TdValue> {
+  const result = await context.invoke({ _: 'getPremiumGiftPaymentOptions' });
+  const items = (Array.isArray(result.options) ? result.options : []).filter((option: TdValue) => option).map(premiumGiftOptionDto);
+  return { options: items, notice: STORE_PURCHASE_UNAVAILABLE };
+}
+
+/**
+ * `NativeBridge.java:4437-4441`: primero la criba del código, después el creador, y solo entonces la forma. El
+ * puente pide el usuario (`:4438`) y usa nombre y apellido pegados; si `GetUser` falla responde sin creador —el
+ * `answerGiftCode(value,"",…)` de `:4438`—, para un canal lee el título que guarda la sesión
+ * (`TdSession.senderName:1315`, con su «Conversación» de reserva) y para cualquier otro remitente escribe
+ * «Telegram» (`:4439`). Lo que vuelve es `StarsPolicy.giftCodeInfo:442-449`, con el `creator` de `:446` y el
+ * `giveawayMessageId` de `:447` solo cuando tocan.
+ */
+async function premiumGiftCheckDto(context: WebOperationContext, params: TdValue): Promise<TdValue> {
+  const result = await context.invoke({ _: 'checkPremiumGiftCode', code: starGiftCode(text(params.code, 2048, true)) });
+  return premiumGiftCodeDto(result, await giftCodeCreator(context, result.creator_id));
+}
+
+async function giftCodeCreator(context: WebOperationContext, sender: TdValue): Promise<string> {
+  if (sender?._ === 'messageSenderUser') {
+    const user = await userOf(context, String(sender.user_id ?? '')).catch(() => undefined);
+    return user ? `${String(user.first_name ?? '')} ${String(user.last_name ?? '')}`.trim() : '';
+  }
+  if (sender?._ === 'messageSenderChat') return String((await context.chatOf?.(String(sender.chat_id ?? '')))?.title ?? 'Conversación');
+  return 'Telegram';
 }

@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { executeWebOperation, type WebOperationContext } from './web-operations';
 import type { WebUpload, WebUploadStore } from './web-uploads';
 import type { WebSearchFilterStore } from './web-settings'; import { MEDIA_ALBUM_TYPE, MEDIA_CHANGED, MEDIA_NOT_MEDIA, MEDIA_REFUSED } from './web-media-edit'; // las cuatro frases con las que la FF corta el cambio de medio
-import { MEMBERSHIP_ACCOUNT, MEMBERSHIP_BLOCKED, MEMBERSHIP_INSIDE, MEMBERSHIP_OUTSIDE, MEMBERSHIP_UNKNOWN, MEMBERSHIP_UNSUPPORTED } from './web-members'; import { STORE_PURCHASE_UNAVAILABLE } from './web-stars'; // la FL lee la frase de tienda del puente
+import { MEMBERSHIP_ACCOUNT, MEMBERSHIP_BLOCKED, MEMBERSHIP_INSIDE, MEMBERSHIP_OUTSIDE, MEMBERSHIP_UNKNOWN, MEMBERSHIP_UNSUPPORTED } from './web-members'; import { STORE_PURCHASE_UNAVAILABLE, STAR_BAD_GIFT_CODE } from './web-stars'; // la FL lee la frase de tienda del puente // la FM la del código de regalo
 import { UNSENT_ACCOUNT, UNSENT_ALREADY_SENT, UNSENT_DELETE_INCOMING, UNSENT_DELETE_SENT, UNSENT_INCOMING, UNSENT_NO_RETRY, UNSENT_NOT_ALLOWED, UNSENT_NOT_LOADED, UNSENT_PENDING, UNSENT_QUOTE, UNSENT_SENDER } from './web-unsent'; import { FEED_ACCOUNT } from './web-feed'; import { DOC_NOT_TEXT, DOC_TEXT_BYTES, type WebDocumentReader } from './web-documents'; import { DOWN_ADD_FAILED } from './web-downloads';
 
 /** Archivos ya subidos: la ruta la pone el servidor, nunca aparece en los parámetros del visitante. */
@@ -4911,6 +4911,128 @@ describe('los dos brazos de Premium salen con la forma que pinta la pantalla', (
     const { context, published } = fixture({ invoke: leer });
     expect(await executeWebOperation(context, 'premium.stickers', {})).toEqual({ stickers: [] });
     expect(published).toEqual([]);
+  });
+});
+
+// FM: tres brazos más de la deuda que dejó la FK salen con la forma que la pantalla lee (`ronda-fl-premium-forma.md`).
+describe('la búsqueda de emojis y el plan de regalo salen con la forma de la pantalla', () => {
+  /** `NativeBridge.java:4431`: `object("id",Long.toString(id),"emoji",…)` y `media` solo cuando el `dto.sticker` la da. */
+  const emoji = (id: number, custom: string | null, emoji = '🐙') => ({
+    ...WEBP(900 + id, emoji),
+    full_type: custom === null ? { _: 'stickerFullTypeRegular' } : { _: 'stickerFullTypeCustomEmoji', custom_emoji_id: custom },
+  });
+
+  it('cada fila es `{id,emoji,media}`, con el cero y lo que no es emoji personalizado fuera', async () => {
+    const leer = vi.fn(async (query: Record<string, any>) => (query._ === 'searchStickers'
+      ? { _: 'stickers', stickers: [emoji(1, '106455274147020814', '🦄'), emoji(2, null), emoji(3, '0'), emoji(4, '12345678901234567')] }
+      : { _: 'ok' }));
+    const { context, published } = fixture({ invoke: leer });
+    const value = await executeWebOperation(context, 'customEmoji.search', { query: '  unicornio  ' }) as Record<string, any>[];
+    expect(sent(leer, 'searchStickers'), 'los sesenta y cuatro de búsqueda y los cuarenta y ocho de respuesta van en la orden').toEqual({
+      _: 'searchStickers', sticker_type: { _: 'stickerTypeCustomEmoji' }, emojis: '', query: 'unicornio', input_language_codes: [], offset: 0, limit: 48,
+    });
+    expect(value.map((row: Record<string, any>) => row.id), 'el `id` es texto, como `Long.toString` del puente').toEqual(['106455274147020814', '12345678901234567']);
+    expect(value.map((row: Record<string, any>) => row.emoji)).toEqual(['🦄', '🐙']);
+    expect(Object.keys(value[0]), 'la fila tiene las tres claves y ninguna de TDLib').toEqual(['id', 'emoji', 'media']);
+    expect(value[0].media).toMatchObject({ id: 901, kind: 'image', mime: 'image/webp' });
+    expect(published.map((media: Record<string, any>) => media.id), 'la media se registra para que `/media/:id` la sirva').toEqual([901, 904]);
+  });
+
+  it('una búsqueda vacía vuelve como lista y una sin `query` se niega antes de preguntar', async () => {
+    const sinLista = vi.fn(async () => ({ _: 'ok' }));
+    expect(await executeWebOperation(fixture({ invoke: sinLista }).context, 'customEmoji.search', { query: 'zorro' })).toEqual([]);
+    const noPregunta = vi.fn(async (_query: Record<string, any>) => ({ _: 'ok' }));
+    const { context } = fixture({ invoke: noPregunta });
+    await expect(executeWebOperation(context, 'customEmoji.search', {})).rejects.toThrow(/Los parámetros de la operación no son válidos\./);
+    expect(veces(noPregunta, 'searchStickers'), 'el puente exige la clave, así que aquí tampoco se inventa una vacía').toBe(0);
+  });
+
+  it('el plan de regalo es `{options,notice}` con las cinco claves y sus nulos saltados', async () => {
+    const leer = vi.fn(async (query: Record<string, any>) => (query._ === 'getPremiumGiftPaymentOptions'
+      ? {
+        _: 'premiumGiftPaymentOptions',
+        options: [
+          { _: 'premiumGiftPaymentOption', currency: 'EUR', amount: 499, star_count: 1900, month_count: 3, discount_percentage: 12 },
+          null,
+          { _: 'premiumGiftPaymentOption', currency: '', amount: 0, star_count: 0, month_count: 1, discount_percentage: 0 },
+        ],
+      }
+      : { _: 'ok' }));
+    const { context } = fixture({ invoke: leer });
+    expect(await executeWebOperation(context, 'premium.gift.options', {})).toEqual({
+      options: [
+        { currency: 'EUR', amount: 499, starCount: 1900, monthCount: 3, discountPercentage: 12 },
+        { currency: '', amount: 0, starCount: 0, monthCount: 1, discountPercentage: 0 },
+      ],
+      notice: STORE_PURCHASE_UNAVAILABLE,
+    });
+    expect(sent(leer, 'getPremiumGiftPaymentOptions'), 'la orden del puente no lleva parámetros').toEqual({ _: 'getPremiumGiftPaymentOptions' });
+    const vacio = vi.fn(async () => ({ _: 'ok' }));
+    expect(await executeWebOperation(fixture({ invoke: vacio }).context, 'premium.gift.options', {})).toEqual({ options: [], notice: STORE_PURCHASE_UNAVAILABLE });
+  });
+
+  it('el código se criba antes de preguntar y la forma vuelve en camelCase', async () => {
+    const malo = vi.fn(async (_query: Record<string, any>) => ({ _: 'ok' }));
+    const { context } = fixture({ invoke: malo });
+    await expect(executeWebOperation(context, 'premium.gift.check', { code: 'corto' })).rejects.toThrow(STAR_BAD_GIFT_CODE);
+    expect(veces(malo, 'checkPremiumGiftCode'), 'ningún código dudoso llega a Telegram').toBe(0);
+    await expect(executeWebOperation(context, 'premium.gift.check', { code: `${'a'.repeat(2049)}` })).rejects.toThrow(/Los parámetros de la operación no son válidos\./);
+    const limpiar = vi.fn(async (query: Record<string, any>) => (query._ === 'checkPremiumGiftCode'
+      ? { _: 'premiumGiftCodeInfo', creation_date: 1_763_000_000, month_count: 3, use_date: 0 }
+      : { _: 'ok' }));
+    await executeWebOperation(fixture({ invoke: limpiar }).context, 'premium.gift.check', { code: 'https://t.me/premium/AAAA-BBBB_CCCC?x=1' });
+    expect(sent(limpiar, 'checkPremiumGiftCode'), 'la criba quita el enlace y deja las doce y más letras').toEqual({ _: 'checkPremiumGiftCode', code: 'AAAA-BBBB_CCCC' });
+  });
+
+  it('las siete claves del código salen del `giftCodeInfo`, con el creador solo cuando hay nombre', async () => {
+    const info = (over: Record<string, any> = {}) => ({
+      _: 'premiumGiftCodeInfo', creation_date: 1_763_000_000, is_from_giveaway: false, month_count: 3, day_count: 0,
+      use_date: 0, user_id: '9', giveaway_message_id: 0, creator_id: { _: 'messageSenderUser', user_id: '9' }, ...over,
+    });
+    const leer = vi.fn(async (query: Record<string, any>) => (query._ === 'checkPremiumGiftCode'
+      ? info()
+      : query._ === 'getUser' ? { _: 'user', id: '9', first_name: 'Ana', last_name: 'Pérez' } : { _: 'ok' }));
+    const { context } = fixture({ invoke: leer });
+    expect(await executeWebOperation(context, 'premium.gift.check', { code: 'AAAA-BBBB-CCCC' })).toEqual({
+      creationDate: 1_763_000_000, fromGiveaway: false, monthCount: 3, dayCount: 0, useDate: 0, used: false, userId: '9', creator: 'Ana Pérez',
+    });
+    expect(veces(leer, 'getUser'), 'un mismo remitente se pide una sola vez').toBe(1);
+    const usado = vi.fn(async (query: Record<string, any>) => (query._ === 'checkPremiumGiftCode'
+      ? info({ is_from_giveaway: true, giveaway_message_id: 4412, use_date: 1_764_000_000, month_count: 0, day_count: 30 })
+      : query._ === 'getUser' ? { _: 'user', id: '9', first_name: 'Sorteo', last_name: 'de noviembre' } : { _: 'ok' }));
+    expect(await executeWebOperation(fixture({ invoke: usado }).context, 'premium.gift.check', { code: 'AAAA-BBBB-CCCC' })).toEqual({
+      creationDate: 1_763_000_000, fromGiveaway: true, monthCount: 0, dayCount: 30, useDate: 1_764_000_000, used: true, userId: '9',
+      creator: 'Sorteo de noviembre', giveawayMessageId: '4412',
+    });
+    expect(veces(usado, 'getUser'), 'el nombre del sorteo también pasa por el mismo `getUser`').toBe(1);
+  });
+
+  it('el creador lo resuelve el puente: canal por su título, oculto por «Telegram», fallido por nada', async () => {
+    const canal = (creatorId: Record<string, any>, chatOf?: (chatId: string) => Promise<any>) => {
+      const leer = vi.fn(async (query: Record<string, any>) => (query._ === 'checkPremiumGiftCode'
+        ? { _: 'premiumGiftCodeInfo', creation_date: 1_763_000_000, month_count: 6, use_date: 0, user_id: '9', creator_id: creatorId }
+        : { _: 'ok' }));
+      return fixture({ invoke: leer, ...(chatOf ? { chatOf } : {}) });
+    };
+    expect((await executeWebOperation(canal({ _: 'messageSenderChat', chat_id: '100' }).context, 'premium.gift.check', { code: 'AAAA-BBBB-CCCC' }) as Record<string, any>).creator, 'el título que guarda la sesión').toBe('Ana');
+    const sinChat = canal({ _: 'messageSenderChat', chat_id: '999' }, async () => undefined);
+    expect((await executeWebOperation(sinChat.context, 'premium.gift.check', { code: 'AAAA-BBBB-CCCC' }) as Record<string, any>).creator, 'la reserva de `TdSession.senderName:1315`').toBe('Conversación');
+    expect((await executeWebOperation(canal({ _: 'messageSenderHidden' }).context, 'premium.gift.check', { code: 'AAAA-BBBB-CCCC' }) as Record<string, any>).creator).toBe('Telegram');
+    const falla = vi.fn(async (query: Record<string, any>) => {
+      if (query._ === 'getUser') throw new Error('TDLib no conoce ese usuario');
+      return { _: 'premiumGiftCodeInfo', creation_date: 1_763_000_000, month_count: 1, use_date: 0, user_id: '9', creator_id: { _: 'messageSenderUser', user_id: '9' } };
+    });
+    const value = await executeWebOperation(fixture({ invoke: falla }).context, 'premium.gift.check', { code: 'AAAA-BBBB-CCCC' }) as Record<string, any>;
+    expect(Object.keys(value), 'el `answerGiftCode(value,"",…)` del puente no deja clave vacía').toEqual(['creationDate', 'fromGiveaway', 'monthCount', 'dayCount', 'useDate', 'used', 'userId']);
+  });
+
+  it('el canje comparte la criba del puente: el mismo código que se comprueba es el que viaja', async () => {
+    const aplicar = vi.fn(async (_query: Record<string, any>) => ({ _: 'ok' }));
+    const { context } = fixture({ invoke: aplicar });
+    await expect(executeWebOperation(context, 'premium.gift.apply', { code: 'corto' })).rejects.toThrow(STAR_BAD_GIFT_CODE);
+    expect(veces(aplicar, 'applyPremiumGiftCode'), 'ningún código dudoso llega a Telegram').toBe(0);
+    await executeWebOperation(context, 'premium.gift.apply', { code: 'https://t.me/premium/AAAA-BBBB_CCCC?x=1' });
+    expect(sent(aplicar, 'applyPremiumGiftCode'), '`NativeBridge.java:4442` criba a dos mil cuarenta y ocho, como el check de `:4437`').toEqual({ _: 'applyPremiumGiftCode', code: 'AAAA-BBBB_CCCC' });
   });
 });
 

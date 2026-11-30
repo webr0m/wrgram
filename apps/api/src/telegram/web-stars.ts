@@ -26,6 +26,7 @@ export const STAR_BAD_AMOUNT = 'Importe de Stars no válido.';   // `:31`
 export const STAR_NO_OWNER = 'Solo tu cuenta o un canal pueden tener cartera de Stars.';   // `NativeBridge.java:3061`
 export const STAR_NO_TARGET = 'Unknown chat';   // `NativeBridge.java:363`
 export const STAR_NO_PASSWORD = 'Escribe la contraseña o cancela.';   // `:3129`
+export const STAR_BAD_GIFT_CODE = 'El código de regalo de Premium debe tener entre 12 y 64 letras, números, guiones o guiones bajos.';   // `StarsPolicy.java:461`
 
 function reject(message: string): never {
   throw new TelegramGatewayError(400, message);
@@ -425,3 +426,53 @@ export function starPurchaseDone(content: TdValue | undefined): boolean {
 export function starToken(value: unknown): string | null {
   return typeof value === 'string' && value.length <= STAR_PAY_TOKEN_MAX ? value : null;
 }
+
+/**
+ * `StarsPolicy.java:452-463`: el pegamento del enlace. `https://t.me/premium/XXXX` se queda con el código igual
+ * que en Android —los tres prefijos se quitan en ese orden, y lo que sigue a la primera barra o al primer signo de
+ * interrogación no existe— y la forma admitida es la del `matches` de `:461`: doce a sesenta y cuatro entre letras,
+ * números, guion y guion bajo. Nada más llega a `checkPremiumGiftCode`, así que un pegado con espacios o con el
+ * `?startapp` del bot se criba aquí y no en Telegram.
+ */
+export function starGiftCode(value: unknown): string {
+  let code = jsonString(value).trim();
+  for (const prefijo of ['https://t.me/', 't.me/', 'premium/']) if (code.startsWith(prefijo)) code = code.slice(prefijo.length);
+  const barra = code.indexOf('/');
+  if (barra >= 0) code = code.slice(0, barra);
+  const interrogacion = code.indexOf('?');
+  if (interrogacion >= 0) code = code.slice(0, interrogacion);
+  if (!/^[A-Za-z0-9_-]{12,64}$/.test(code)) reject(STAR_BAD_GIFT_CODE);
+  return code;
+}
+
+/** `StarsPolicy.java:428-431`: la fila de cinco del plan de regalo, la que declara `contract.ts:106`. */
+export const premiumGiftOptionDto = (option: TdValue): TdValue => ({
+  currency: String(option.currency ?? ''),
+  amount: Number(option.amount) || 0,
+  starCount: Number(option.star_count) || 0,
+  monthCount: Number(option.month_count) || 0,
+  discountPercentage: Number(option.discount_percentage) || 0,
+});
+
+/**
+ * `StarsPolicy.java:442-449`: la información del código. Las siete claves de siempre van siempre, el `creator` solo
+ * si el puente lo consiguió (`if(creatorName!=null&&!creatorName.isEmpty())` de `:446`) recortado a los ciento
+ * ochenta de `NativeSnapshot.limit`, y el `giveawayMessageId` solo si el código salió de un sorteo (`:447`).
+ */
+export function premiumGiftCodeDto(value: TdValue, creator: string): TdValue {
+  const fromGiveaway = value.is_from_giveaway === true;
+  const useDate = Number(value.use_date) || 0;
+  const info: TdValue = {
+    creationDate: Number(value.creation_date) || 0,
+    fromGiveaway,
+    monthCount: Number(value.month_count) || 0,
+    dayCount: Number(value.day_count) || 0,
+    useDate,
+    used: useDate > 0,
+    userId: String(value.user_id ?? ''),
+  };
+  if (creator) info.creator = starLimit(creator, 180);   // `NativeSnapshot.limit(creatorName,180)` de `:446`
+  if (fromGiveaway) info.giveawayMessageId = String(value.giveaway_message_id ?? '');
+  return info;
+}
+

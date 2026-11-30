@@ -89,8 +89,8 @@ describe('el gateway: la guarda portada', () => {
     linea(operaciones, 5199, 'async function forumTopicsDto(context: WebOperationContext, result: TdValue): Promise<TdValue[]> {');
     linea(operaciones, 2891, "case 'forum.open': {");
     linea(operaciones, 3189, "case 'message.edit.media': {");
-    expect(operaciones.length - 1).toBe(5294); // FL: las dos proyecciones de Premium se escribieron por debajo de `forumChat`.
-    expect(bytes(`${apiDir}web-operations.ts`)).toBe(354_175);
+    expect(operaciones.length - 1).toBe(5350); // FL: las dos proyecciones de Premium se escribieron por debajo de `forumChat`. La FM, las cuatro del regalo por debajo de esas dos.
+    expect(bytes(`${apiDir}web-operations.ts`)).toBe(358_106); // FM: lo mismo en bytes
   });
 
   it('cada frase del puente tiene su literal, uno por frase', () => {
@@ -145,8 +145,8 @@ describe('la prueba del gateway: las dos negativas y el paso', () => {
     expect(tramo(prueba, 4806, 4843)).toContain("expect(veces(invoke, verbo), `${verbo} no puede escribirse fuera de un foro`).toBe(0);");
     expect(tramo(prueba, 4806, 4843)).toContain("expect(veces(invoke, 'createForumTopic')).toBe(0);");
     expect(tramo(prueba, 4806, 4843)).toContain("orden.indexOf('getSupergroup'), 'la guarda va delante del tema'");
-    expect(prueba.length - 1).toBe(4_916); // FL: el bloque de Premium entra por debajo del de la guarda.
-    expect(bytes(`${apiDir}web-operations.test.ts`)).toBe(348_796);
+    expect(prueba.length - 1).toBe(5_038); // FL: el bloque de Premium entra por debajo del de la guarda. La FM entra otro por debajo, con siete pruebas.
+    expect(bytes(`${apiDir}web-operations.test.ts`)).toBe(358_735); // FM: lo mismo en bytes
   });
 
   it('la lista del foro ya no se prueba a ciegas: el enrutado sigue siendo una llamada', () => {
