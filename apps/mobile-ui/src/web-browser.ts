@@ -1,5 +1,5 @@
 import { APPEARANCE_METHODS, appearanceOperation } from './web-appearance';
-import { ASSISTANT_METHODS, assistantOperation } from './web-assistant'; import { PLUGIN_METHODS, pluginOperation } from './web-plugins'; import { SECURITY_METHODS, securityOperation } from './web-security';
+import { ASSISTANT_METHODS, assistantOperation } from './web-assistant'; import { PLUGIN_METHODS, pluginOperation } from './web-plugins'; import { SECURITY_METHODS, securityOperation } from './web-security'; import { mediaHrefWithTag } from './web-build';
 
 /** Funciones del navegador: no se envían al miniPC ni se confunden con métodos TDLib. */
 export const BROWSER_METHODS = new Set([
@@ -119,7 +119,7 @@ export async function browserOperation(method: string, params: Record<string, un
 /** El asa del archivo dentro de esta sesión: la ruta autenticada, nunca una dirección que escriba el visitante. */
 function mediaHref(raw: unknown): string {
   if (typeof raw !== 'number' || !Number.isInteger(raw) || raw <= 0 || raw > 2147483647) throw new Error('Archivo no válido.');
-  return `/api/v1/telegram/media/${raw}`;
+  return mediaHrefWithTag('/api/v1/telegram', raw);
 }
 /** Lo que el gateway respondió en el cuerpo, cortado a lo que cabe en una línea de la tarjeta. */
 async function refused(response: Response): Promise<string> {

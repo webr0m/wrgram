@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { createHttpPort, shouldInstallHttpPort } from './httpPort';
-import { storedAppearance } from './web-appearance'; import { securityFrame } from './web-security';
+import { storedAppearance } from './web-appearance'; import { securityFrame } from './web-security'; import { buildTag } from './web-build';
 
 const answer = (body: unknown) => ({ ok: true, json: async () => body });
 
@@ -24,7 +24,7 @@ describe('puerto http', () => {
     expect(fetchImpl).toHaveBeenCalledWith('/api/v1/telegram/rpc',
       expect.objectContaining({
         method: 'POST', credentials: 'same-origin',
-        headers: { 'content-type': 'application/json', 'x-wrgram-client': 'web' },
+        headers: { 'content-type': 'application/json', 'x-wrgram-client': 'web', 'x-wrgram-build': buildTag() },
       }));
     expect(JSON.parse(heard[0]).result).toEqual({ ok: true });
     port.close();
@@ -105,7 +105,7 @@ describe('la sesión de la pantalla de acceso', () => {
     port.onmessage = event => heard.push(event.data);
     await port.postMessage(JSON.stringify({ id: '4', method: 'connect', params: {} }));
     expect(fetchImpl).toHaveBeenCalledWith('/api/v1/telegram/session', expect.objectContaining({
-      method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'application/json', 'x-wrgram-client': 'web' },
+      method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'application/json', 'x-wrgram-client': 'web', 'x-wrgram-build': buildTag() },
     }));
     expect(JSON.parse(heard[0])).toEqual({ id: '4', result: true });
     expect(JSON.parse(heard[1])).toEqual({ event: 'state', state: { consent: true, auth: 'phone' } });

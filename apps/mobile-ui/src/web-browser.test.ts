@@ -1,6 +1,10 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { browserOperation } from './web-browser';
-import { createHttpPort } from './httpPort';
+import { createHttpPort } from './httpPort'; import { buildTag } from './web-build';
+// La marca se pide aquí, a nivel de módulo y antes de cualquier `vi.stubGlobal('document', …)`: `buildTag`
+// recuerda su primer valor, así que las URLs de estas pruebas llevan la misma marca que leerá el `mediaHref`
+// del producto. Llamándola por primera vez dentro de una prueba con el documento falseado se caería.
+const MARCA = buildTag();
 
 afterEach(() => { vi.unstubAllGlobals(); vi.restoreAllMocks(); vi.useRealTimers(); });
 describe('integraciones propias del navegador', () => {
@@ -38,7 +42,7 @@ describe('integraciones propias del navegador', () => {
     vi.spyOn(URL, 'createObjectURL').mockReturnValue('blob:fixture-imagen');
     const revoke = vi.spyOn(URL, 'revokeObjectURL').mockImplementation(() => undefined);
     expect(await browserOperation('media.export', { id: 20, title: '../imagen' })).toBe(true);
-    expect(fetch).toHaveBeenCalledWith('/api/v1/telegram/media/20', expect.objectContaining({ credentials: 'same-origin' }));
+    expect(fetch).toHaveBeenCalledWith(`/api/v1/telegram/media/20?b=${MARCA}`, expect.objectContaining({ credentials: 'same-origin' }));
     expect(anchor.click).toHaveBeenCalledOnce();
     expect(anchor.download).toBe('.._imagen.jpg');
     expect(anchor.href).toBe('blob:fixture-imagen');
@@ -61,7 +65,7 @@ describe('integraciones propias del navegador', () => {
     vi.stubGlobal('document', { createElement: vi.fn(() => anchor), body: { append: vi.fn() } });
     expect(await browserOperation('media.export', { id: 41, title: 'informe.pdf' })).toBe(true);
     expect(anchor.download).toBe('informe.pdf');
-    expect(anchor.href).toBe('/api/v1/telegram/media/41');
+    expect(anchor.href).toBe(`/api/v1/telegram/media/41?b=${MARCA}`);
     expect(createObjectURL).not.toHaveBeenCalled();
   });
   it('la sonda que rebate el gateway no se guarda como archivo', async () => {
@@ -90,7 +94,7 @@ describe('integraciones propias del navegador', () => {
     vi.stubGlobal('window', { open });
     expect(await browserOperation('media.open', { id: 41, title: 'informe.pdf' })).toBe(true);
     expect(open).toHaveBeenCalledWith('about:blank', '_blank');
-    expect(tab.location.href).toBe('/api/v1/telegram/media/41');
+    expect(tab.location.href).toBe(`/api/v1/telegram/media/41?b=${MARCA}`);
     expect(tab.opener).toBeNull();
     expect(tab.close).not.toHaveBeenCalled();
   });

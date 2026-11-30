@@ -5,7 +5,7 @@ import { clearSessionCookie, readCookie, sessionCookie, TelegramSessionManager }
 import { safeTdlibError, TelegramGatewayError, TdlibSession } from './tdlib';
 import { normalizeEmail, normalizePhone, requireCode, requireEmailCode, requirePassword } from './login-credentials'; import { AGE_ALLOWED_METHODS, AGE_REFUSALS, ageGranted, ageStateOf } from './web-access';
 import { uploadView, WEB_UPLOAD_LIMIT } from './web-uploads';
-import { RpcError, handleRpc, rpcBody, rpcErrorBody } from './rpc'; import { byteRange } from './web-documents';
+import { RpcError, handleRpc, rpcBody, rpcErrorBody } from './rpc'; import { byteRange } from './web-documents'; import { accessRejection, mediaRejection, requestBuild, rpcRejection, type MediaDiagnosis } from './web-diagnostics';
 
 export interface TelegramWebGateway {
   enabled: boolean;
@@ -80,11 +80,11 @@ function sameOrigin(request: FastifyRequest, config: TelegramWebConfig): boolean
 
 function requireBrowserWrite(request: FastifyRequest, reply: FastifyReply, config: TelegramWebConfig): boolean {
   if ((config.webOrigin && !request.headers.origin) || !sameOrigin(request, config)) {
-    reply.code(403).send({ message: 'El origen de la solicitud no está permitido.' });
+    request.log.warn(accessRejection(requestBuild(request), request.url, 'origen'), 'escritura rechazada por el origen'); reply.code(403).send({ message: 'El origen de la solicitud no está permitido.' });
     return false;
   }
   if (request.headers['x-wrgram-client'] !== 'web') {
-    reply.code(403).send({ message: 'La solicitud no procede del cliente web de WRGram.' });
+    request.log.warn(accessRejection(requestBuild(request), request.url, 'cliente'), 'escritura sin la marca del cliente web'); reply.code(403).send({ message: 'La solicitud no procede del cliente web de WRGram.' });
     return false;
   }
   return true;
@@ -102,7 +102,7 @@ async function sessionFrom(request: FastifyRequest, manager: TelegramSessionMana
     return null;
   }
   if (!AGE_ALLOWED_METHODS.has(method) && !ageGranted(session)) {
-    reply.code(403).send({ message: AGE_REFUSALS.gate });
+    request.log.warn(accessRejection(requestBuild(request), request.url, 'edad'), 'sesión sin el recibo de edad'); reply.code(403).send({ message: AGE_REFUSALS.gate });
     return null;
   }
   return session;
@@ -383,13 +383,13 @@ export async function registerTelegramWebRoutes(app: FastifyInstance, gateway: T
       session.publishMedia(value);
       return JSON.parse(rpcBody(id, value));
     } catch (error) {
-      return reply.code(error instanceof RpcError || error instanceof TelegramGatewayError ? error.statusCode : 400).send(JSON.parse(rpcErrorBody(id, error)));
+      logRpcRejection(request, method, error); return reply.code(error instanceof RpcError || error instanceof TelegramGatewayError ? error.statusCode : 400).send(JSON.parse(rpcErrorBody(id, error)));
     }
   });
 
   app.get('/v1/telegram/updates', { config: { rateLimit: { max: 30, timeWindow: '1 minute' } } }, async (request, reply) => {
     reply.header('Cache-Control', 'no-store');
-    if (!sameOrigin(request, config)) return reply.code(403).send({ message: 'El origen de la solicitud no está permitido.' });
+    if (!sameOrigin(request, config)) { request.log.warn(accessRejection(requestBuild(request), request.url, 'origen'), 'flujo de actualizaciones con origen no permitido'); return reply.code(403).send({ message: 'El origen de la solicitud no está permitido.' }); }
     const session = await sessionFrom(request, manager, reply);
     if (!session) return;
     if (session.streamCount >= 4) return reply.code(429).send({ message: 'Hay demasiadas conexiones de actualización para esta sesión.' });
@@ -434,7 +434,7 @@ export async function registerTelegramWebRoutes(app: FastifyInstance, gateway: T
 
   app.get<{ Params: { fileId: string } }>('/v1/telegram/media/:fileId', { config: { rateLimit: { max: 240, timeWindow: '1 minute' } } }, async (request, reply) => {
     reply.headers({ 'Cache-Control': 'no-store', 'Vary': 'Cookie', 'X-Content-Type-Options': 'nosniff', 'Cross-Origin-Resource-Policy': 'same-origin' });
-    if (!sameOrigin(request, config)) return reply.code(403).send({ message: 'El origen de la solicitud no está permitido.' });
+    if (!sameOrigin(request, config)) { request.log.warn(accessRejection(requestBuild(request), request.url, 'origen'), 'archivo con origen no permitido'); return reply.code(403).send({ message: 'El origen de la solicitud no está permitido.' }); }
     const session = await sessionFrom(request, manager, reply);
     if (!session) return;
     const value = request.params.fileId;
@@ -465,6 +465,23 @@ export async function registerTelegramWebRoutes(app: FastifyInstance, gateway: T
         return reply.code(206).type(image.mime).send(createReadStream(image.path, { start: range.start, end: range.end }));
       }
       return reply.type(image.mime).send(image.bytes);
-    } catch (error) { return failure(reply, error); }
+    } catch (error) { logMediaRejection(request, value, error); return failure(reply, error); }
   });
+}
+
+/**
+ * Los dos renglones del lote de diagnóstico (29 de noviembre de 2026). Viven al final del archivo, y la ruta los
+ * llama desde su propia línea, porque el borde está anclado por renglón en las rondas VII y VIII: meter el aviso
+ * dentro del `catch` movía la puerta del flujo vivo (`routes.ts:413`) y la guarda de cadencia (`:434`).
+ *
+ * Solo se escribe el 404 del rpc y del archivo, que es lo que el log contaba sin decir de qué venía. No sale el
+ * mensaje de la excepción —Telegram puede traer texto propio dentro— ni la cookie: marca de compilación, verbo,
+ * código y a cuál de las listas del almacén no pertenecía el identificador.
+ */
+function logRpcRejection(request: FastifyRequest, method: string, error: unknown): void {
+  const status = error instanceof RpcError || error instanceof TelegramGatewayError ? error.statusCode : 400;
+  if (status === 404 || status >= 500) request.log.warn(rpcRejection(requestBuild(request), method, status, error instanceof TelegramGatewayError ? 'gateway' : error instanceof RpcError ? 'rpc' : 'otro'), 'rpc rechazado');
+}
+function logMediaRejection(request: FastifyRequest, value: string, error: unknown): void {
+  if ((error as { statusCode?: number }).statusCode === 404) request.log.warn(mediaRejection(requestBuild(request), Number(value), (error as { mediaDiagnosis?: MediaDiagnosis }).mediaDiagnosis), 'archivo rechazado por el almacén');
 }

@@ -87,7 +87,7 @@ describe('la web abre la misma URL autenticada en una pestaña', () => {
   it('la ruta la arma un entero validado, nunca una dirección del visitante', () => {
     linea(navegador, 95, 'const url = mediaHref(params.id);');
     linea(navegador, 121, "if (typeof raw !== 'number' || !Number.isInteger(raw) || raw <= 0 || raw > 2147483647) throw new Error('Archivo no válido.');");
-    linea(navegador, 122, 'return `/api/v1/telegram/media/${raw}`;');
+    linea(navegador, 122, "return mediaHrefWithTag('/api/v1/telegram', raw);");
     expect(navegador.slice(94, 117).join('\n')).not.toMatch(/params\.(url|path|title)/);
   });
   it('el APK se guarda, no se abre, y la negativa del gateway llega con su frase', () => {

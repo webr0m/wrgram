@@ -368,7 +368,7 @@ describe('ronda DG · nada de dispositivo se finge', () => {
   it('el navegador no aprende a abrir apps del sistema con esta ronda', () => {
     expect(navegador).not.toContain("'media.play'");
     expect(navegador).toContain("'media.open',");
-    expect(navegador).toContain('return `/api/v1/telegram/media/${raw}`;');
+    expect(navegador).toContain("return mediaHrefWithTag('/api/v1/telegram', raw);");
     const rama = (navegador.split("if (method === 'media.open') {")[1] ?? '').split('Función del navegador no disponible')[0];
     expect(rama.length).toBeGreaterThan(0);
     expect(rama).not.toMatch(/params\.(url|path)/);

@@ -263,7 +263,9 @@ describe('ronda DF · el visitante no nombra caminos ni tallas', () => {
   });
 
   it('lo que la vista lee son ids que la proyección publicó, nunca los escritos por el visitante', () => {
-    expect(imagenes).toContain("if (!Number.isInteger(id) || id <= 0 || !this.authorize(id)) throw new TelegramGatewayError(404, 'Archivo no autorizado por esta vista.');");
+    // El lote de diagnóstico del 404 dejó el rechazo escrito una sola vez (`notAuthorized`, `web-images.ts:454`)
+    // para poder pegar al error a cuál de las seis listas no pertenecía el id. La guarda es la misma.
+    expect(imagenes).toContain("if (!Number.isInteger(id) || id <= 0 || !this.authorize(id)) throw this.notAuthorized('Archivo no autorizado por esta vista.', id);");
     expect(imagenes).toContain("if ('kind' in item && item.kind !== 'image') {");
     expect(imagenes).toContain('this.docs.set(item.id, { mime: item.mime, name: item.name, limit: Number(item.downloadLimit) || WEB_DOC_LIMIT });');
     // El encierro sigue siendo el directorio de archivos de la sesión.

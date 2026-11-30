@@ -1,4 +1,4 @@
-import type { NativePort } from './bridge'; import { BROWSER_METHODS, browserOperation } from './web-browser'; import { storedAppearance, watchSystemTheme } from './web-appearance'; import { releaseAttachment } from './web-attachments'; import { LOCATION_METHODS, locationParams } from './web-location'; import { PUSH_METHODS, clearPushNote, pushOperation, realBrowser, watchChatOpen } from './web-push'; import { SHARE_METHODS, shareParams, watchShareInbox } from './web-share'; import { assistantFrame, clearAssistant } from './web-assistant'; import { permissionsFor, pluginAccount } from './web-plugins'; import { securityFrame, watchSecurity } from './web-security';
+import type { NativePort } from './bridge'; import { BROWSER_METHODS, browserOperation } from './web-browser'; import { storedAppearance, watchSystemTheme } from './web-appearance'; import { releaseAttachment } from './web-attachments'; import { LOCATION_METHODS, locationParams } from './web-location'; import { PUSH_METHODS, clearPushNote, pushOperation, realBrowser, watchChatOpen } from './web-push'; import { SHARE_METHODS, shareParams, watchShareInbox } from './web-share'; import { assistantFrame, clearAssistant } from './web-assistant'; import { permissionsFor, pluginAccount } from './web-plugins'; import { securityFrame, watchSecurity } from './web-security'; import { buildTag } from './web-build';
 
 export interface UpdateSource {
   addEventListener(type: 'message', listener: (event: { data: string }) => void): void;
@@ -29,7 +29,7 @@ const LOGOUT_URL = '/api/v1/telegram/session/logout';
 const DISABLED = 'El cliente web TDLib está desactivado en este servidor.';
 // `/v1/telegram/rpc` y las dos escrituras de sesión lo piden todo con la cabecera de cliente: el origen
 // ya lo comprueba el servidor, y la cookie de sesión solo viaja con `same-origin`.
-const WEB_HEADERS = { 'content-type': 'application/json', 'x-wrgram-client': 'web' };
+const WEB_HEADERS = { 'content-type': 'application/json', 'x-wrgram-client': 'web', 'x-wrgram-build': buildTag() };
 // `state` es la única llamada que la interfaz lanza sin sesión, y `/v1/telegram/rpc` responde 401 con un
 // cuerpo que no lleva `id`: el puente lo tiraría y la pantalla aguantaría los 8 s del plazo. Este frame
 // es el que `Auth` sabe leer —`access.checked` para salir del arranque y `auth:'welcome'` para el formulario.

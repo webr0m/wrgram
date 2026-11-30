@@ -103,9 +103,10 @@ describe('el desalojo es por uso, como el mapa de acceso del puente', () => {
     expect(imagenes).toContain('private touch(id: number): boolean {');
     expect(imagenes).toContain('this.allowed.delete(id); this.allowed.add(id);');
     expect(cuenta(imagenes, '!this.authorize(id)')).toBe(3);
-    // Los cuatro `allowed.has` son la proyección de `readyIds`, el filtro de `advertiseReadyIds`, la rama rápida de
-    // `authorize` y el propio `touch`: solo `touch` mueve la cola. `authorize` además consulta las leases publicadas.
-    expect(cuenta(imagenes, 'this.allowed.has(id)')).toBe(4);
+    // Los cinco `allowed.has` son la proyección de `readyIds`, el filtro de `advertiseReadyIds`, la rama rápida de
+    // `authorize`, el propio `touch` y la lectura del `diagnose` (lote de diagnóstico del 404): solo `touch` mueve
+    // la cola, y el quinto es un `has` que no autoriza nada —mirar una lista sigue sin salvar el archivo del corte.
+    expect(cuenta(imagenes, 'this.allowed.has(id)')).toBe(5);
     expect(imagenes).toContain('if (!this.touch(item.id)) this.allowed.add(item.id);');
   });
 });

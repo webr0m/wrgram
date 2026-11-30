@@ -1,4 +1,4 @@
-import { EMPTY, type State } from './contract';
+import { EMPTY, type State } from './contract'; import { mediaHrefWithTag } from './web-build';
 export type NativePort = { postMessage(message: string): void; onmessage: ((event: { data: string }) => void) | null };
 declare global { interface Window { WRGramNative?: NativePort; WRGRAM_MEDIA_BASE?: string } }
 let state = EMPTY;
@@ -122,7 +122,9 @@ if (typeof window !== 'undefined' && window.WRGramNative) { // El puerto web se 
   };
   void refreshInitialState();
 }
-export const mediaUrl = (id: number) => `${window.WRGRAM_MEDIA_BASE || 'https://appassets.androidplatform.net'}/media/${id}`;
+// La marca de la compilación viaja en la URL porque un `<img>` no puede poner cabeceras. Solo en la web: el
+// host del puente nativo es el `WebView` de Android, que no tiene log que leer ni conoce el nombre del bundle.
+export const mediaUrl = (id: number) => { const base = window.WRGRAM_MEDIA_BASE || 'https://appassets.androidplatform.net'; return base === 'https://appassets.androidplatform.net' ? `${base}/media/${id}` : mediaHrefWithTag(base, id); };
 export interface KeyboardContent {owner:string;chat:string;topic?:number;item?:{token:string;name:string;size:number;mime?:string};error?:string}
 const keyboardListeners=new Set<(content:KeyboardContent)=>void>();
 export function subscribeKeyboardContent(listener:(content:KeyboardContent)=>void){keyboardListeners.add(listener);return()=>{keyboardListeners.delete(listener);};}

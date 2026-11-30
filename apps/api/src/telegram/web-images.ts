@@ -2,7 +2,7 @@ import { realpath, stat, readFile, open } from 'node:fs/promises';
 import { isAbsolute, join, relative, sep } from 'node:path';
 import { WEB_DOC_LIMIT, WEB_IMAGE_LIMIT, type WebMedia } from '@wrgram/telegram';
 import { TelegramGatewayError } from './tdlib';
-import type { TdValue } from './web-text';
+import type { TdValue } from './web-text'; import type { MediaDiagnosis } from './web-diagnostics';
 
 /** Descargas simultáneas por sesión: por encima, la petición espera su turno en vez de rebotarse. */
 const MAX_DOWNLOADS = 8;
@@ -206,7 +206,7 @@ export class WebImageStore {
     return true;
   }
   read(id: number): Promise<{ bytes: Buffer; mime: string }> {
-    if (!Number.isInteger(id) || !this.authorize(id)) return Promise.reject(new TelegramGatewayError(404, 'Imagen no disponible para esta sesión.'));
+    if (!Number.isInteger(id) || !this.authorize(id)) return Promise.reject(this.notAuthorized('Imagen no disponible para esta sesión.', id));
     const existing = this.pending.get(id);
     if (existing) return existing;
     if (this.pending.size >= MAX_PENDING) return Promise.reject(new TelegramGatewayError(429, 'Hay demasiadas imágenes en descarga. Espera un momento.'));
@@ -220,7 +220,7 @@ export class WebImageStore {
    */
   async stream(id: number): Promise<{ path: string; mime: string; size: number }> {
     const info = this.docInfo(id);
-    if (!info) throw new TelegramGatewayError(404, 'Archivo no autorizado por esta vista.');
+    if (!info) throw this.notAuthorized('Archivo no autorizado por esta vista.', id);
     const path = await this.onDisk(id, info.limit);
     return { path, mime: info.mime, size: (await stat(path)).size };
   }
@@ -244,7 +244,7 @@ export class WebImageStore {
    * `mediaReady`.
    */
   async prepare(id: number): Promise<boolean> {
-    if (!Number.isInteger(id) || id <= 0 || !this.authorize(id)) throw new TelegramGatewayError(404, 'Archivo no autorizado por esta vista.');
+    if (!Number.isInteger(id) || id <= 0 || !this.authorize(id)) throw this.notAuthorized('Archivo no autorizado por esta vista.', id);
     if (this.ready.has(id)) { this.failed.delete(id); return true; }
     const file = await this.invoke({ _: 'getFile', file_id: id });
     const size = Math.max(Number(file.size) || 0, Number(file.expected_size) || 0);
@@ -342,7 +342,7 @@ export class WebImageStore {
    * pide el archivo con `media.load` antes de ofrecer ninguna vista.
    */
   private async onDisk(id: number, ceiling: number): Promise<string> {
-    if (!Number.isInteger(id) || id <= 0 || !this.authorize(id)) throw new TelegramGatewayError(404, 'Archivo no autorizado por esta vista.');
+    if (!Number.isInteger(id) || id <= 0 || !this.authorize(id)) throw this.notAuthorized('Archivo no autorizado por esta vista.', id);
     const file = await this.invoke({ _: 'getFile', file_id: id });
     const size = Math.max(Number(file.size) || 0, Number(file.expected_size) || 0);
     if (size > ceiling) throw new TelegramGatewayError(413, `Este archivo supera el límite de descarga de esta versión (${Math.floor(ceiling / (1024 * 1024))} MB).`);
@@ -378,7 +378,7 @@ export class WebImageStore {
     }
     if (!file.local?.is_downloading_completed || typeof file.local.path !== 'string' || !file.local.path) throw new TelegramGatewayError(503, 'Telegram aún no ha terminado de descargar la imagen.');
     const path = await this.located(file);
-    if (!path) { this.discard(id); throw new TelegramGatewayError(404, 'Imagen no disponible para esta sesión.'); }
+    if (!path) { const why = this.diagnose(id); this.discard(id); throw Object.assign(new TelegramGatewayError(404, 'Imagen no disponible para esta sesión.'), { mediaDiagnosis: why }); }
     if ((await stat(path)).size > WEB_IMAGE_LIMIT) { this.discard(id); throw new TelegramGatewayError(413, 'La imagen supera el límite web de 8 MB.'); }
     const bytes = await readFile(path);
     if (bytes.length > WEB_IMAGE_LIMIT) { this.discard(id); throw new TelegramGatewayError(413, 'La imagen supera el límite web de 8 MB.'); }
@@ -434,6 +434,25 @@ export class WebImageStore {
       if (this.publishedReady.size <= PUBLISHED_READY_MAX) break;
       if (lease.expiresAt !== Infinity) this.publishedReady.delete(id);
     }
+  }
+  /**
+   * Por qué un id rebotaría: las seis listas que deciden, leídas sin tocar el reloj de ninguna. El lote de
+   * diagnóstico del 404 necesita saber si el archivo nunca se proyectó, si se proyectó y lo desalojó la ventana de
+   * los 4.000, o si la lease del anuncio ya venció —tres cosas que desde el log se ven idénticas.
+   */
+  diagnose(id: number): MediaDiagnosis {
+    const lease = this.publishedReady.get(id);
+    const live = lease !== undefined && (lease.expiresAt === Infinity || lease.expiresAt > Date.now());
+    return {
+      allowed: this.allowed.has(id),
+      ready: this.ready.has(id) || (live && lease!.ready === true),
+      lease: !live ? 'none' : lease!.expiresAt === Infinity ? 'infinite' : 'grace',
+      doc: this.docs.has(id), failed: this.failed.has(id), ordered: this.ordered.has(id),
+    };
+  }
+  /** El 404 del archivo, con la pertenencia pegada al error: la ruta la escribe sin volver a mirar el almacén. */
+  private notAuthorized(message: string, id: number): TelegramGatewayError {
+    return Object.assign(new TelegramGatewayError(404, message), { mediaDiagnosis: this.diagnose(id) });
   }
 }
 function imageMime(bytes: Buffer): string | undefined {
