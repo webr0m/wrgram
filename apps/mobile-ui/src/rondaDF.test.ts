@@ -268,7 +268,9 @@ describe('ronda DF · el visitante no nombra caminos ni tallas', () => {
     expect(imagenes).toContain("if (!Number.isInteger(id) || id <= 0 || !this.authorize(id)) throw this.notAuthorized('Archivo no autorizado por esta vista.', id);");
     expect(imagenes).toContain("if ('kind' in item && item.kind !== 'image') {");
     expect(imagenes).toContain('this.docs.set(item.id, { mime: item.mime, name: item.name, limit: Number(item.downloadLimit) || WEB_DOC_LIMIT });');
-    // El encierro sigue siendo el directorio de archivos de la sesión.
-    expect(imagenes).toContain("const root = await realpath(join(this.directory, 'files'));");
+    // Los documentos siguen confinados a rutas canónicas en los directorios de medios de la sesión.
+    expect(imagenes).toContain('const root = await realpath(this.directory);');
+    expect(imagenes).toContain('const path = await realpath(raw);');
+    expect(imagenes).toContain('mediaDirectories.some(directory => isInside(join(root, directory), path))');
   });
 });
