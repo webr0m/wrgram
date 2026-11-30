@@ -51,6 +51,7 @@ function fakeSession(directory = tmpdir()) {
     readActive: vi.fn(async () => ({ chats: [] })),
     sendText: vi.fn(async () => ({ messages: [] })),
     setActiveTyping: vi.fn(async () => undefined),
+    getConnectionState: vi.fn(() => 'connected' as const), subscribe: vi.fn(() => () => undefined),
     streamCount: 0, publishMedia: vi.fn(() => undefined), readWebMedia: vi.fn(async (_id: number): Promise<{ bytes?: Buffer; path?: string; mime: string; size?: number }> => ({ bytes: Buffer.from([255, 216, 255, 224]), mime: 'image/jpeg' })),
     uploads: () => (uploads ??= new WebUploadStore(join(directory, 'fake-session'))), age: () => ({ allowed: () => ageOk, state: () => ({ checked: true, allowed: ageOk, blocked: false, expiresAt: 0 }) }), denyAge: () => { ageOk = false; },
   };
@@ -276,6 +277,37 @@ describe('rutas web de Telegram', () => {
     expect(descartado.json()).toEqual({ enabled: true, active: false });
     expect(sinPersistir.session.resume).not.toHaveBeenCalled();
     await sinPersistir.app.close();
+  });
+
+  it('envía un estado completo al conectar el stream', async () => {
+    const { app, session } = await enabledApp();
+    const cookie = await createCookie(app);
+    const state = { selfId: '42', chats: [], messages: [{ id: '42/1/1', media: { id: 1370 } }], access: { checked: true }, mediaReady: [1370] };
+    session.stateSnapshot.mockReturnValue(state as unknown as ReturnType<typeof session.stateSnapshot>);
+    const address = await app.listen({ host: '127.0.0.1', port: 0 });
+    const controller = new AbortController();
+    try {
+      const response = await fetch(`${address}/v1/telegram/updates`, { headers: { cookie }, signal: controller.signal });
+      expect(response.status).toBe(200);
+      expect(response.headers.get('content-type')).toContain('text/event-stream');
+      const reader = response.body!.getReader();
+      const decoder = new TextDecoder();
+      let text = '';
+      while (!text.includes('"type":"state"')) {
+        const chunk = await reader.read();
+        if (chunk.done) break;
+        text += decoder.decode(chunk.value, { stream: true });
+      }
+      const frames = text.split('\n').filter(line => line.startsWith('data: ')).map(line => JSON.parse(line.slice(6)));
+      expect(frames.map(frame => frame.type)).toEqual(['auth', 'connection', 'state']);
+      expect(frames[2].state).toEqual(state);
+      expect(session.stateSnapshot).toHaveBeenCalledOnce();
+      expect(session.publishMedia).toHaveBeenCalledWith(state);
+      await reader.cancel();
+    } finally {
+      controller.abort();
+      await app.close();
+    }
   });
 });
 

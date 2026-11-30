@@ -132,7 +132,7 @@ describe('ronda VII · la documentación, medida contra el archivo que describe'
 
   it('las citas de la ronda caen sobre la línea que afirman', () => {
     const rutasFilas = filas(rutas);
-    linea(rutasFilas, 434, "'/v1/telegram/media/:fileId', { config: { rateLimit: { max: 240, timeWindow: '1 minute' } } }");
+    linea(rutasFilas, 435, "'/v1/telegram/media/:fileId', { config: { rateLimit: { max: 240, timeWindow: '1 minute' } } }");
     expect(linea(rutasFilas, 144, "app.get('/v1/telegram/session'"), 'la ruta de sesión sigue en su sitio: el registro se añadió después').toContain('app');
     const mapaFilas = filas(mapa);
     linea(mapaFilas, 1637, "this.emit({ type: 'message', message: liveMessage, chat: liveChat, edited: false, ...(replaces ? { replaces } : {}) });");
@@ -157,7 +157,7 @@ describe('la tercera puerta: el flujo vivo', () => {
     const rutasFilas = filas(rutas);
     linea(rutasFilas, 407, 'const send = (payload: unknown) => {');
     linea(rutasFilas, 413, "session.publishMedia(event?.type === 'state' ? event.state : payload);");
-    expect(linea(rutasFilas, 419, 'const unsubscribe = session.subscribe(send);'), 'el registro va antes de entregar el frame').not.toContain('raw.write');
+    expect(linea(rutasFilas, 417, 'const unsubscribe = session.subscribe(send);'), 'el registro va antes de entregar el frame').not.toContain('raw.write');
     linea(mapa.split('\n'), 652, 'this.images().rememberTree(state);');
     expect(cuenta(rutas, 'session.publishMedia('), 'dos puertas: el rpc y el flujo').toBe(2);
     expect(cuenta(rutas, 'session.publishMedia(value);'), 'la aguja de la ronda VI sigue en su sitio').toBe(1);

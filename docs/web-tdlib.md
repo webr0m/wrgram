@@ -67,7 +67,7 @@ El puente de `/app/` sólo llama a cuatro rutas: `POST /v1/telegram/session` (`h
 7. `GET /v1/telegram/chats` y `GET /v1/telegram/chats/:id/messages` devuelven páginas del contrato `LiveChat`/`LiveMessage`.
 8. `POST /v1/telegram/chats/:id/messages` envía texto solo si la conversación lo permite.
 9. `POST /v1/telegram/chats/:id/read` y `/typing` confirman lectura y estado de escritura.
-10. `GET /v1/telegram/updates` mantiene un flujo SSE con mensajes nuevos, ediciones, borrados, lecturas y estado de conexión.
+10. `GET /v1/telegram/updates` mantiene un flujo SSE con mensajes nuevos, ediciones, borrados, lecturas y estado de conexión. Al conectar envía también un estado completo para que una pestaña que sobrevive a un reinicio del gateway no siga pidiendo IDs multimedia que el proceso nuevo aún no ha republicado.
 11. `POST /v1/telegram/session/logout` cierra TDLib, intenta revocar la autorización en Telegram, destruye la base y borra la carpeta.
 
 En `/app/` los pasos 7 a 9 viajan como `chats.list`, `chats.more`, `chat.open`, `history.older`, `history.refresh`, `chat.read`, `send.text` y `typing`, y la respuesta la proyecta `web-state.ts:47` antes de llegar a la interfaz. Los cinco de acceso viajan todos por el mismo verbo `authenticate` (`rpc.ts:85-102`): el paso lo lee el gateway de su propio estado y el navegador solo manda el valor.
