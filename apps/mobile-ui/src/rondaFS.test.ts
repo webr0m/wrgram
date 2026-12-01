@@ -14,10 +14,10 @@ import { join, resolve } from 'node:path';
  * ellos cualquier nombre nuevo que Android añada sin que la web lo sepa.
  *
  * **Qué se mide aquí.** Que el censo sale del árbol y no de una cifra copiada: `BridgePolicy.java` declara
- * **406** nombres, `NativeBridge.java` despacha **482** y la web declara **387** brazos entre las cuatro listas que
- * los suman. Que los **19** sin brazo web son **17** métodos y dos cadenas de parámetro (`id`, `params`), el mismo
- * ruido que la línea `:18` ya descarta con `method`. Que los **17** tienen su `case` en el puente, o sea que lo que
- * falta es web y no Android. Que se parten **13** llamados + **1** nombrado (`groups.banned`) + **3** que ninguna
+ * **406** nombres, `NativeBridge.java` despacha **482** y la web declara **389** brazos entre las cuatro listas que
+ * los suman. Que los **17** sin brazo web son **15** métodos y dos cadenas de parámetro (`id`, `params`), el mismo
+ * ruido que la línea `:18` ya descarta con `method`. Que los **15** tienen su `case` en el puente, o sea que lo que
+ * falta es web y no Android. Que se parten **13** llamados + **1** nombrado (`groups.banned`) + **1** que ninguna
  * capa escribe, y que cada uno pertenece a la familia que se fija abajo.
  *
  * **Lo que no viaja.** FS no declara ningún brazo ni le pide nada nuevo a Telegram: `WEB_METHODS` sigue en **354**,
@@ -75,7 +75,7 @@ for (const ruta of fuentes('apps/mobile-ui/src')) {
 const pendientes = [...llamados].filter(name => !brazosWeb.has(name)).sort();
 const nombradosSinBrazo = [...nombrados].filter(name => android.has(name) && !brazosWeb.has(name)).sort();
 
-/** Los diecisiete, agrupados por lo que son. La suma de las familias es la prueba de que no sobra ni falta ninguno. */
+/** Los quince, agrupados por lo que son. La suma de las familias es la prueba de que no sobra ni falta ninguno. */
 const FAMILIAS: Record<string, string[]> = {
   'varias cuentas en el aparato': ['accounts.add', 'accounts.remove', 'accounts.switch'],
   'llamadas': ['call.open'],
@@ -84,7 +84,7 @@ const FAMILIAS: Record<string, string[]> = {
   'actualización de la app': ['updates.check', 'updates.complete', 'updates.open', 'updates.start'],
   'reproducción en el visor nativo': ['media.play'],
   'lista de expulsados de una comunidad': ['groups.banned'],
-  'bot conectado de Telegram Business': ['business.bot.pause', 'business.bot.remove'],
+  // FV: `business.bot.pause` y `business.bot.remove` ya bajan su brazo en el despacho, así que salen del censo y de las familias.
   'estado emoji, que viaja empujado': ['emojiStatus.state'],
 };
 const CIEGOS = [...android].filter(name => !brazosWeb.has(name) && name !== 'id' && name !== 'params').sort();
@@ -113,36 +113,36 @@ describe('ronda FS · el corte nuevo del portón', () => {
   it('el script pesa lo que dice la ficha y no tocó nada del gateway', () => {
     expect(criba.length - 1, 'renglones del portón').toBe(168);
     expect(bytes('scripts/check-web-parity.mjs'), 'bytes del portón').toBe(11_430);
-    expect(lista('WEB_METHODS').length, 'la lista RPC').toBe(354);
+    expect(lista('WEB_METHODS').length, 'la lista RPC').toBe(356);
     expect(lista('HOST_ONLY_METHODS').length, 'la lista de host').toBe(5);
-    expect(rpc.split('\n').length - 1, 'rpc.ts cambió de renglón').toBe(532);
-    expect(bytes('apps/api/src/telegram/web-operations.ts'), 'el despacho no se tocó').toBe(369_460); // FT: el trabajo ajeno de transferencias escribe 240 bytes encima del despacho sin abrir renglón.
+    expect(rpc.split('\n').length - 1, 'rpc.ts cambió de renglón').toBe(534);
+    expect(bytes('apps/api/src/telegram/web-operations.ts'), 'el despacho no se tocó').toBe(370_115); // FT: el trabajo ajeno de transferencias escribe 240 bytes encima del despacho sin abrir renglón.
   });
 });
 
 describe('ronda FS · el censo, sacado del árbol', () => {
-  it('cuatrocientos seis declarados, cuatrocientos ochenta y dos despachados, trescientos ochenta y siete brazos web', () => {
+  it('cuatrocientos seis declarados, cuatrocientos ochenta y dos despachados, trescientos ochenta y nueve brazos web', () => {
     expect(android.size, 'nombres de `BridgePolicy.java`').toBe(406);
     expect(casos.size, 'etiquetas `case` de `NativeBridge.java`').toBe(482);
-    expect(brazosWeb.size, 'nombres con brazo en la web').toBe(387);
+    expect(brazosWeb.size, 'nombres con brazo en la web').toBe(389); // FV: los dos brazos del bot conectado entran en `WEB_METHODS`.
     expect(navegador.length, 'el Set de `web-browser.ts`').toBe(26);
   });
 
-  it('diecinueve sin brazo web, de los cuales dos no son métodos', () => {
+  it('diecisiete sin brazo web, de los cuales dos no son métodos', () => { // FV: el censo baja de diecinueve a diecisiete con los dos brazos del bot.
     const brutos = [...android].filter(name => !brazosWeb.has(name)).sort();
-    expect(brutos.length, 'sin brazo web').toBe(19);
+    expect(brutos.length, 'sin brazo web').toBe(17);
     expect(brutos.filter(name => !casos.has(name)), '`id` y `params` son lo único que el puente tampoco despacha').toEqual(['id', 'params']);
     expect(CIEGOS).toEqual(brutos.filter(name => name !== 'id' && name !== 'params'));
   });
 
-  it('los diecisiete son métodos de verdad: los diecisiete tienen su `case`', () => {
-    expect(CIEGOS).toEqual(['accounts.add', 'accounts.remove', 'accounts.switch', 'business.bot.pause', 'business.bot.remove', 'call.open',
+  it('los quince son métodos de verdad: los quince tienen su `case`', () => { // FV: salen del censo los dos del bot conectado.
+    expect(CIEGOS).toEqual(['accounts.add', 'accounts.remove', 'accounts.switch', 'call.open',
       'contacts.sync.now', 'contacts.sync.set', 'emojiStatus.state', 'groups.banned', 'media.play', 'native.assistant', 'native.settings',
       'updates.check', 'updates.complete', 'updates.open', 'updates.start']);
     for (const nombre of CIEGOS) expect(casos.has(nombre), `${nombre} no tiene brazo en Android tampoco`).toBe(true);
   });
 
-  it('las familias salen exactas: trece llamados, uno nombrado, tres que ninguna capa escribe', () => {
+  it('las familias salen exactas: trece llamados, uno nombrado, uno que ninguna capa escribe', () => { // FV: los dos del bot dejan de ser hueco, así que el tercer montón queda en uno.
     const todas = Object.values(FAMILIAS).flat();
     expect(todas.length, 'una familia repite un nombre').toBe(new Set(todas).size);
     expect([...todas].sort()).toEqual(CIEGOS);
@@ -191,7 +191,7 @@ describe('ronda FS · lo que quedó escrito', () => {
 
   it('la torre cede el turno y su párrafo dice lo mismo que mide esta prueba', () => {
     const filasTorre = torre.split('\n');
-    expect(filasTorre.length - 1, 'la torre suma un renglón con el párrafo de la FS').toBe(1_099); // FU: la torre suma el renglón del párrafo de la FU, que deja el de la FT por debajo del de la FS y no mueve el orden que esta prueba mide.
+    expect(filasTorre.length - 1, 'la torre suma un renglón con el párrafo de la FS').toBe(1_100); // FV: la torre suma el renglón del párrafo de la FV, que deja el de la FU por debajo del de la FS y no mueve el orden que esta prueba mide.
     const actual = filasTorre.findIndex(fila => fila.startsWith(TITULO));
     const cedido = filasTorre.findIndex(fila => fila.startsWith('Antes de FS, el bloque más reciente baja al gateway el aviso del fondo por defecto'));
     expect(actual, 'el párrafo nuevo de la torre').toBeGreaterThanOrEqual(0);

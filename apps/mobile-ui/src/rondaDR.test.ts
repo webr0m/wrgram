@@ -128,13 +128,13 @@ describe('los cuatro brazos', () => {
     linea(puente, 505, 'case "access.terms":ExternalLinks.open(activity,"https://telegram.org/tos"');
     linea(puente, 506, 'case "access.privacy":ExternalLinks.open(activity,"https://wrgram.webrom.cc/android/privacy/"');
     linea(agenda, 15, "'access.countries', 'access.declare', 'access.terms', 'access.privacy', 'account.phone.change', 'account.phone.check', 'account.phone.resend', 'message.emoji.play', 'storage.settings', 'stars.subscription.cancel', 'stars.subscription.resume', 'stars.subscription.reuse', 'stars.ads.url', 'payments.stars.prepare', 'payments.stars.confirm', 'payments.stars.cancel', 'notifications.status', 'notifications.enable', 'notifications.disable', 'share.import', ] as const;");
-    linea(agenda, 499, "case 'access.countries': return accessCountries();");
-    linea(agenda, 500, "case 'access.declare': return session.declareAccess(params);");
+    linea(agenda, 501, "case 'access.countries': return accessCountries();");
+    linea(agenda, 502, "case 'access.declare': return session.declareAccess(params);");
     // Los dos enlaces: en el teléfono se abren solos, aquí viaja la dirección y la mueve la pantalla.
-    linea(agenda, 501, "case 'access.terms': return { action: 'link', url: AGE_LINKS.terms };");
-    linea(agenda, 502, "case 'access.privacy': return { action: 'link', url: AGE_LINKS.privacy };");
+    linea(agenda, 503, "case 'access.terms': return { action: 'link', url: AGE_LINKS.terms };");
+    linea(agenda, 504, "case 'access.privacy': return { action: 'link', url: AGE_LINKS.privacy };");
     linea(acceso, 53, "terms: 'https://telegram.org/tos', privacy: 'https://wrgram.webrom.cc/android/privacy/'");
-    linea(borde, 117, 'const TG_METODOS = 354;');
+    linea(borde, 117, 'const TG_METODOS = 356;');
   });
   it('el recibo vive con la sesión y se proyecta sin que nadie lo pida', () => {
     // `TdSession.java:120-121`: la sesión lee su propio almacén y arma el marco de cuatro campos.

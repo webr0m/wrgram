@@ -215,7 +215,7 @@ describe('ronda EI · el gateway', () => {
   it('el nombre está declarado, despachado y fuera de la lista del host', () => {
     expect(agenda.join('\n')).toContain("'share.import',");
     expect(agenda.join('\n').match(/const HOST_ONLY_METHODS = \[[^\]]*\]/)?.[0]).not.toContain("'share.import'");
-    linea(agenda, 377, "case 'share.import': return session.webOperation(method, params);");
+    linea(agenda, 379, "case 'share.import': return session.webOperation(method, params);");
     expect(veces(agenda, "case 'share.import':")).toBe(1);
     expect(veces(operaciones, "case 'share.import':")).toBe(1);
   });
@@ -401,7 +401,7 @@ describe('ronda EI · las cuatro capas nombran lo mismo', () => {
   it('la aguja del worker cuenta el método nuevo', () => {
     const declarada = ((/export const WEB_METHODS = \[([\s\S]*?)\] as const;/.exec(agenda.join('\n'))?.[1] ?? '').match(/'[a-z][a-zA-Z0-9._]*'/g) ?? []).length;
     expect(declarada).toBe(Number(/const TG_METODOS = (\d+)/.exec(worker.join('\n'))?.[1]));
-    expect(worker.join('\n')).toContain('const TG_METODOS = 354');
+    expect(worker.join('\n')).toContain('const TG_METODOS = 356');
   });
 });
 

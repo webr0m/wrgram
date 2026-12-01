@@ -3070,6 +3070,16 @@ async function dispatchWebOperation(context: WebOperationContext, method: string
       await invoke({ _: 'deleteBusinessConnectedBot', bot_user_id: Number(id(params.botUserId)) });
       return true;
     }
+    case 'business.bot.pause': {
+      // `NativeBridge.java:657`: el `chatId` lo criba `BridgePolicy.id:59` y el booleano baja con la clave `value`.
+      await invoke({ _: 'toggleBusinessConnectedBotChatIsPaused', chat_id: id(params.chatId), is_paused: boolean(params.value) });
+      return true; // `a.ok(true)` de `:657`: la orden se contesta sola, sin volver a leer el bot.
+    }
+    case 'business.bot.remove': {
+      // `NativeBridge.java:658`: quitar el bot del chat es meter el chat en `businessRecipients.excluded_chat_ids`.
+      await invoke({ _: 'removeBusinessConnectedBotFromChat', chat_id: id(params.chatId) });
+      return true;
+    }
     case 'business.greeting': {
       await invoke({ _: 'setBusinessGreetingMessageSettings', greeting_message_settings: { _: 'businessGreetingMessageSettings', shortcut_id: Number(id(params.shortcutId)), inactivity_days: inactivityDays(params.inactivityDays), recipients: recipientsInput(params.recipients) } });
       return true;

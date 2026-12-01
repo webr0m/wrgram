@@ -124,7 +124,7 @@ describe('Android, línea por línea', () => {
 describe('la web, brazo por brazo', () => {
   it('las tres órdenes están declaradas, delegadas y sin el `true` de antes', () => {
     linea(agenda, 15, "'payments.stars.prepare', 'payments.stars.confirm', 'payments.stars.cancel'");
-    for (const at of [517, 518, 519]) linea(agenda, at, 'return session.webOperation(method, params);');
+    for (const at of [519, 520, 521]) linea(agenda, at, 'return session.webOperation(method, params);');
     linea(brazos, 2836, "case 'payments.stars.prepare': {");
     linea(brazos, 2839, "case 'payments.stars.confirm': {");
     linea(brazos, 2842, "case 'payments.stars.cancel': {");
@@ -252,8 +252,8 @@ describe('lo que no viaja', () => {
 
 describe('la cadena queda medida', () => {
   it('el contrato del worker subió con los tres brazos', () => {
-    linea(borde, 117, 'const TG_METODOS = 354;');
-    linea(pruebaAgenda, 73, 'toHaveLength(354)'); // FS: el fix ajeno recorta el bloque de la agenda en `rpc.test.ts` y la cifra sube un renglón; la lista sigue en 354.
+    linea(borde, 117, 'const TG_METODOS = 356;');
+    linea(pruebaAgenda, 73, 'toHaveLength(356)'); // FS: el fix ajeno recorta el bloque de la agenda en `rpc.test.ts` y la cifra sube un renglón; la lista sigue en 354.
     expect(pruebaAgenda.join('\n')).toContain("'payments.stars.prepare', 'payments.stars.confirm', 'payments.stars.cancel'");
   });
 

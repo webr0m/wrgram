@@ -53,8 +53,8 @@ describe('ronda ED · los nombres y el viaje', () => {
     linea(bridge, 448, 'private void createVideoStory(Answer answer)');
     linea(policy, 25, '"story.create.photo","story.create.video"');
     linea(rpc, 319, "case 'story.delete': case 'story.create.photo': case 'story.create.video': return session.webOperation");
-    linea(brazos, 4191, "case 'story.create.photo': case 'story.create.video': return await postStory(context, method, params, uploadOf)");
-    linea(brazos, 4192, "default: throw new TelegramGatewayError(400, `«${method}» no tiene integración web.`)");
+    linea(brazos, 4201, "case 'story.create.photo': case 'story.create.video': return await postStory(context, method, params, uploadOf)");
+    linea(brazos, 4202, "default: throw new TelegramGatewayError(400, `«${method}» no tiene integración web.`)");
     // El verbo inventado de la primera versión de la ronda: la criba lo rechazaría por no estar en `BridgePolicy`.
     expect(rpc.join('\n')).not.toContain("'story.post'");
     expect(gateway.join('\n')).not.toContain('story.post');

@@ -336,9 +336,9 @@ describe('el portón, los pesos y las fichas', () => {
   it('la criba no cobra ni una llamada ni un archivo: la FR no habla con TDLib', () => {
     expect(texto('../../../scripts/check-web-parity.mjs').split('\n').length - 1, 'check-web-parity.mjs cambió de renglón').toBe(168); // FS: la FS le añade el inventario de Android sin brazo web; ocho renglones, ninguna lista a mano.
     for (const archivo of ['rondaIV.test.ts', 'rondaV.test.ts', 'rondaVI.test.ts']) {
-      expect(texto(`${apiDir}${archivo}`), `${archivo} dejó de contar los huecos`).toContain('822 llamadas en 43 archivos (458 tipos, 281 verbos de 1076)');
+      expect(texto(`${apiDir}${archivo}`), `${archivo} dejó de contar los huecos`).toContain('824 llamadas en 43 archivos (460 tipos, 283 verbos de 1076)');
     }
-    expect(texto('./rondaII.test.ts'), 'la suma del árbol no sube: no hay literal `_: ` nuevo').toContain("'llamadas `_:` del árbol').toBe(822)");
+    expect(texto('./rondaII.test.ts'), 'la suma del árbol no sube: no hay literal `_: ` nuevo').toContain("'llamadas `_:` del árbol').toBe(824)");
     expect(texto('./rondaII.test.ts'), 'la lista de la criba no crece: la FR no estrena archivo en el gateway').toContain("'la lista de la criba').toBe(43)");
   });
 
@@ -354,8 +354,8 @@ describe('el portón, los pesos y las fichas', () => {
   });
 
   it('el despacho de la FP no tocó un byte y el andamio seguía fingiendo lo que el gateway no publicaba', () => {
-    expect(bytes(`${apiDir}web-operations.ts`), 'el despacho no cambia con la FR').toBe(369_460); // FT: el trabajo ajeno de transferencias escribe 240 bytes encima del despacho sin abrir renglón.
-    expect(texto(`${apiDir}web-operations.ts`).split('\n').length - 1, 'web-operations.ts cambió de renglón').toBe(5_496);
+    expect(bytes(`${apiDir}web-operations.ts`), 'el despacho no cambia con la FR').toBe(370_115); // FT: el trabajo ajeno de transferencias escribe 240 bytes encima del despacho sin abrir renglón.
+    expect(texto(`${apiDir}web-operations.ts`).split('\n').length - 1, 'web-operations.ts cambió de renglón').toBe(5_506);
     expect(veces(andamio.join('\n'), 'accountBackgrounds'), '`preview.ts` los escribe una sola vez, dentro del aspecto').toBe(1);
     linea(andamio, 2_674, 'accountBackgrounds: { light: rows.find(row => row.selected && !row.dark), dark: rows.find(row => row.selected && row.dark) },');
   });
@@ -368,8 +368,8 @@ describe('el portón, los pesos y las fichas', () => {
     const cedido = torre.indexOf('Antes de FR, el bloque más reciente baja a la interfaz y al gateway la pregunta del canje (ronda FQ)');
     expect(nuevo, 'el párrafo nuevo de la torre').toBeGreaterThanOrEqual(0);
     expect(cedido, 'el párrafo de la FQ cede el turno').toBeGreaterThan(nuevo);
-    expect(torre.split('\n').length - 1, 'la torre suma un renglón con el párrafo de la FR').toBe(1_099); // FU: la torre suma el renglón del párrafo de la FU; el de la FT cede el turno con su prefijo y no pierde una palabra.
-    expect(bytes('../../../docs/web-tdlib.md'), 'la torre pesa lo que dice la ficha').toBe(202_320); // FU: el párrafo nuevo, los trece bytes del prefijo que cede la FT y los ciento quince del cotejo de largos que la ficha corrigió; la cuenta está escrita dentro de la propia torre y medida después.
+    expect(torre.split('\n').length - 1, 'la torre suma un renglón con el párrafo de la FR').toBe(1_100); // FV: la torre suma el renglón del párrafo de la FV; el de la FU cede el turno con su prefijo y no pierde una palabra.
+    expect(bytes('../../../docs/web-tdlib.md'), 'la torre pesa lo que dice la ficha').toBe(207_327); // FV: los cinco mil siete bytes del párrafo nuevo, que lleva dentro sus tres cifras de portón y sus nueve pesos de archivo.
   });
 
   it('las dos carreras que la FP nombró quedan cerradas y se dice dónde', () => {

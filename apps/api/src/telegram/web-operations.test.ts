@@ -2291,6 +2291,18 @@ describe('los ajustes de la cuenta de empresa', () => {
     expect(sent(invoke, 'deleteBusinessConnectedBot')).toEqual({ _: 'deleteBusinessConnectedBot', bot_user_id: 77 });
   });
 
+  it('pausar y quitar el bot del chat bajan los dos brazos de `NativeBridge.java:657-658`', async () => {
+    const { context, invoke } = fixture();
+    expect(await op(context, 'business.bot.pause', { chatId: '5', value: true })).toBe(true);
+    expect(sent(invoke, 'toggleBusinessConnectedBotChatIsPaused')).toEqual({ _: 'toggleBusinessConnectedBotChatIsPaused', chat_id: '5', is_paused: true });
+    expect(await op(context, 'business.bot.pause', { chatId: '5', value: false })).toBe(true);
+    expect(sent(invoke, 'toggleBusinessConnectedBotChatIsPaused')).toEqual({ _: 'toggleBusinessConnectedBotChatIsPaused', chat_id: '5', is_paused: false });
+    expect(await op(context, 'business.bot.remove', { chatId: '5' })).toBe(true);
+    expect(sent(invoke, 'removeBusinessConnectedBotFromChat')).toEqual({ _: 'removeBusinessConnectedBotFromChat', chat_id: '5' });
+    await expect(op(context, 'business.bot.pause', { chatId: '5' })).rejects.toThrow('Los parámetros de la operación no son válidos.');
+    await expect(op(context, 'business.bot.remove', { chatId: '0' })).rejects.toThrow('Identificador no válido.');
+  });
+
   it('configurar el bot arma los derechos sobre las casillas que llegan', async () => {
     const { context, invoke } = fixture();
     await op(context, 'business.bot.set', { botUserId: '77', recipients: { contacts: true }, rights: { canReply: true, canEditName: 'sí' } });

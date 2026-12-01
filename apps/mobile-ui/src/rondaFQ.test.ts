@@ -151,22 +151,22 @@ describe('la pantalla: la pregunta vive dentro de la ficha del código', () => {
   it('el método sigue pedido por la interfaz y el puente sigue esperándolo humano', () => {
     expect(veces(envio.join('\n'), "'premium.gift.apply'"), '`bridge.ts:40` lo sigue listando').toBe(1);
     linea(envio, 40, "'premium.gift.apply', 'chat.boost.apply',");
-    expect(rpc.length - 1, 'rpc.ts cambió de renglón').toBe(532);
-    linea(rpc, 389, "case 'premium.gift.apply': return session.webOperation(method, params);");
+    expect(rpc.length - 1, 'rpc.ts cambió de renglón').toBe(534);
+    linea(rpc, 391, "case 'premium.gift.apply': return session.webOperation(method, params);");
   });
 });
 
 describe('el despacho: el brazo delega sin mover su renglón', () => {
   it('pesa lo medido y las agujas de posición de las rondas anteriores siguen en su sitio', () => {
-    expect(operaciones.length - 1, 'web-operations.ts cambió de renglón').toBe(5496);
-    expect(bytes(`${apiDir}web-operations.ts`), 'el despacho pesa lo que dice la ficha').toBe(369_460); // FT: el trabajo ajeno de transferencias escribe 240 bytes encima del despacho sin abrir renglón.
+    expect(operaciones.length - 1, 'web-operations.ts cambió de renglón').toBe(5506);
+    expect(bytes(`${apiDir}web-operations.ts`), 'el despacho pesa lo que dice la ficha').toBe(370_115); // FT: el trabajo ajeno de transferencias escribe 240 bytes encima del despacho sin abrir renglón.
     linea(operaciones, 2640, 'const target = await forumChat(context, params)');
     linea(operaciones, 2681, 'return await premiumGiftCheckDto(context, params);');
     linea(operaciones, 2687, "case 'premium.gift.options': {");
     linea(operaciones, 2689, 'return await premiumGiftOptionsDto(context);');
-    linea(operaciones, 5240, 'async function forumChat(context: WebOperationContext, params: TdValue): Promise<string> {');
-    linea(operaciones, 5343, 'async function giftCodeCreator(context: WebOperationContext, sender: TdValue): Promise<string> {');
-    linea(operaciones, 5423, 'async function communityStatsDto(context: WebOperationContext, target: string): Promise<Td');
+    linea(operaciones, 5250, 'async function forumChat(context: WebOperationContext, params: TdValue): Promise<string> {');
+    linea(operaciones, 5353, 'async function giftCodeCreator(context: WebOperationContext, sender: TdValue): Promise<string> {');
+    linea(operaciones, 5433, 'async function communityStatsDto(context: WebOperationContext, target: string): Promise<Td');
   });
 
   it('el brazo cabe en los cuatro renglones que ya ocupaba', () => {
@@ -180,32 +180,32 @@ describe('el despacho: el brazo delega sin mover su renglón', () => {
   });
 
   it('el ayudante: criba, guarda, orden y `true` —en ese orden—', () => {
-    expect(linea(operaciones, 5491, 'async function premiumGiftApplyDto(context: WebOperationContext, params: TdValue): Promise<boolean> {'), 'devuelve el booleano que la ficha declara').toBeTruthy();
-    const cuerpo = tramo(operaciones, 5491, 5495);
+    expect(linea(operaciones, 5501, 'async function premiumGiftApplyDto(context: WebOperationContext, params: TdValue): Promise<boolean> {'), 'devuelve el booleano que la ficha declara').toBeTruthy();
+    const cuerpo = tramo(operaciones, 5501, 5505);
     expect(cuerpo, 'la criba del `check`, con su mismo techo').toContain("const code = starGiftCode(text(params.code, 2048, true));");
     expect(cuerpo, '`session.selfId!=a.owner` de `:4443`, con su palabra exacta').toContain("invalid('La cuenta cambió. No se canjeó el código.');");
     expect(cuerpo, 'la orden escrita como la firma `ApplyPremiumGiftCode(code)` de `:4443`').toContain("await context.invoke({ _: 'applyPremiumGiftCode', code });");
     expect(cuerpo.indexOf('starGiftCode'), 'la criba de `:4442` va delante del guarda de `:4443`').toBeLessThan(cuerpo.indexOf('a.owner'));
     expect(cuerpo.indexOf('a.owner'), 'y el guarda, delante de la escritura').toBeLessThan(cuerpo.indexOf("'applyPremiumGiftCode', code"));
-    expect(linea(operaciones, 5495, 'return true;'), '`ignored->{schedule();a.ok(true);}` de `:4443`').toBeTruthy();
-    const sentencias = tramo(operaciones, 5492, 5494); // las tres órdenes, sin los comentarios que citan lo que no baja
+    expect(linea(operaciones, 5505, 'return true;'), '`ignored->{schedule();a.ok(true);}` de `:4443`').toBeTruthy();
+    const sentencias = tramo(operaciones, 5502, 5504); // las tres órdenes, sin los comentarios que citan lo que no baja
     expect(sentencias, 'el `schedule()` de `:4443` no viaja: aquí la pestaña vuelve a preguntar').not.toContain('schedule');
     expect(sentencias, 'el brazo no recibe ninguna marca de confirmación: la pantalla ya la resolvió').not.toContain('confirm');
   });
 
   it('el guarda solo compara lo que la pantalla manda', () => {
-    const guarda = linea(operaciones, 5493, 'if (params.accountId !== undefined && id(String(params.accountId)) !== context.selfId()) invalid(');
+    const guarda = linea(operaciones, 5503, 'if (params.accountId !== undefined && id(String(params.accountId)) !== context.selfId()) invalid(');
     expect(guarda, 'la misma forma de `inviteStaleAccount:1188`: sin `accountId` no hay comparación inventada').toContain('params.accountId !== undefined');
-    expect(tramo(operaciones, 5480, 5490), 'el `requireAccount()` de `:4442` lo cubre el borde, y se dice').toContain('rpc.ts:109');
+    expect(tramo(operaciones, 5490, 5500), 'el `requireAccount()` de `:4442` lo cubre el borde, y se dice').toContain('rpc.ts:109');
   });
 });
 
 describe('la prueba del gateway, el portón y las fichas', () => {
   it('`web-operations.test.ts` cubre el canje en sus cuatro casos', () => {
-    expect(pruebaOperaciones.length - 1).toBe(5_454);
-    expect(bytes(`${apiDir}web-operations.test.ts`)).toBe(398_933); // FT: el trabajo ajeno añade dos bytes a la prueba del despacho.
-    linea(pruebaOperaciones, 5426, "describe('ronda FQ · el canje del regalo escribe lo que la pantalla confirmó', () => {");
-    const bloque = tramo(pruebaOperaciones, 5426, 5_454);
+    expect(pruebaOperaciones.length - 1).toBe(5_466);
+    expect(bytes(`${apiDir}web-operations.test.ts`)).toBe(400_059); // FT: el trabajo ajeno añade dos bytes a la prueba del despacho.
+    linea(pruebaOperaciones, 5438, "describe('ronda FQ · el canje del regalo escribe lo que la pantalla confirmó', () => {");
+    const bloque = tramo(pruebaOperaciones, 5438, 5_466);
     expect(veces(bloque, '  it('), 'cuatro pruebas').toBe(4);
     expect(bloque).toContain("await expect(executeWebOperation(context, 'premium.gift.apply', { code: 'https://t.me/premium/AAAA-BBBB_CCCC?x=1', accountId: '9' })).resolves.toBe(true);");
     expect(bloque).toContain("await expect(executeWebOperation(context, 'premium.gift.apply', { code: 'AAAA-BBBB-CCCC', accountId: '11' })).rejects.toThrow('La cuenta cambió. No se canjeó el código.');");
@@ -214,18 +214,18 @@ describe('la prueba del gateway, el portón y las fichas', () => {
   });
 
   it('los bloques de la FN, la FO y la FP no se movieron', () => {
-    linea(pruebaOperaciones, 5039, "describe('ronda FN · los ajustes que Telegram guarda por tipo de chat', () => {");
-    linea(pruebaOperaciones, 5159, "describe('ronda FO · los estados emoji que la cuenta puede ponerse y las estadísticas de la comunidad', () => {");
-    expect(linea(pruebaOperaciones, 5301, "describe('ronda FP · los fondos de la cuenta se leen proyectados y se ponen en el modo que toca', () => {"), 'la FP conserva su renglón').toBeTruthy();
-    expect(tramo(pruebaOperaciones, 5039, 5_157).split('\n').length, 'el bloque de la FN sigue en sus ciento diecinueve renglones').toBe(119);
+    linea(pruebaOperaciones, 5051, "describe('ronda FN · los ajustes que Telegram guarda por tipo de chat', () => {");
+    linea(pruebaOperaciones, 5171, "describe('ronda FO · los estados emoji que la cuenta puede ponerse y las estadísticas de la comunidad', () => {");
+    expect(linea(pruebaOperaciones, 5313, "describe('ronda FP · los fondos de la cuenta se leen proyectados y se ponen en el modo que toca', () => {"), 'la FP conserva su renglón').toBeTruthy();
+    expect(tramo(pruebaOperaciones, 5051, 5_169).split('\n').length, 'el bloque de la FN sigue en sus ciento diecinueve renglones').toBe(119);
   });
 
   it('la criba no registró ningún archivo nuevo', () => {
     expect(texto('../../../scripts/check-web-parity.mjs').split('\n').length - 1, 'check-web-parity.mjs cambió de renglón').toBe(168); // FS: los ocho renglones del inventario de Android sin brazo web.
     for (const archivo of ['rondaIV.test.ts', 'rondaV.test.ts', 'rondaVI.test.ts']) {
-      expect(texto(`${apiDir}${archivo}`), `${archivo} dejó de contar el canje`).toContain('822 llamadas en 43 archivos (458 tipos, 281 verbos de 1076)');
+      expect(texto(`${apiDir}${archivo}`), `${archivo} dejó de contar el canje`).toContain('824 llamadas en 43 archivos (460 tipos, 283 verbos de 1076)');
     }
-    expect(texto('./rondaII.test.ts'), 'la suma del árbol no sube: `applyPremiumGiftCode` ya estaba contado').toContain("'llamadas `_:` del árbol').toBe(822)");
+    expect(texto('./rondaII.test.ts'), 'la suma del árbol no sube: `applyPremiumGiftCode` ya estaba contado').toContain("'llamadas `_:` del árbol').toBe(824)");
     expect(texto('./rondaII.test.ts'), 'la lista de la criba').toContain("'la lista de la criba').toBe(43)");
   });
 

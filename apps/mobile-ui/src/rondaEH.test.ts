@@ -165,12 +165,12 @@ describe('ronda EH · el gateway', () => {
 
   it('ninguno habla con TDLib: los tres leen y escriben el registro de la sesión', () => {
     linea(agenda, 283, 'Los tres de `NativeBridge.java:520-522`');
-    linea(operaciones, 3291, "case 'notifications.status':");
-    linea(operaciones, 3292, "if (!context.push) invalid('Este cliente no tiene registro de avisos.');");
-    linea(operaciones, 3293, 'return context.push().status(params);');
-    linea(operaciones, 3296, 'return context.push().enable(params);');
-    linea(operaciones, 3299, 'return context.push().disable(params);');
-    expect(operaciones.slice(3217, 3226).join(' ')).not.toContain('session.invoke');
+    linea(operaciones, 3301, "case 'notifications.status':");
+    linea(operaciones, 3302, "if (!context.push) invalid('Este cliente no tiene registro de avisos.');");
+    linea(operaciones, 3303, 'return context.push().status(params);');
+    linea(operaciones, 3306, 'return context.push().enable(params);');
+    linea(operaciones, 3309, 'return context.push().disable(params);');
+    expect(operaciones.slice(3227, 3236).join(' ')).not.toContain('session.invoke');
   });
 
   it('el aviso que anuncia TDLib es el mismo que Android atiende', () => {
@@ -289,6 +289,6 @@ describe('ronda EH · las cuatro capas nombran lo mismo', () => {
   it('la aguja del worker cuenta los tres nuevos', () => {
     const declarada = ((/export const WEB_METHODS = \[([\s\S]*?)\] as const;/.exec(agenda.join('\n'))?.[1] ?? '').match(/'[a-z][a-zA-Z0-9._]*'/g) ?? []).length;
     expect(declarada).toBe(Number(/const TG_METODOS = (\d+)/.exec(worker.join('\n'))?.[1]));
-    expect(worker.join('\n')).toContain('const TG_METODOS = 354');
+    expect(worker.join('\n')).toContain('const TG_METODOS = 356');
   });
 });

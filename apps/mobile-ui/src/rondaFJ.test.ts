@@ -90,26 +90,26 @@ describe('el gateway: la proyección vive al final del archivo', () => {
     linea(operaciones, 2640, 'const target = await forumChat(context, params)'); // FK: el brazo pasa por la guarda del puente.
     linea(operaciones, 2642, 'return await forumTopicsDto(context, result);');
     expect(veces(operaciones.join('\n'), 'return await forumTopicsDto(context, result);'), 'una sola llamada').toBe(1);
-    linea(operaciones, 5199, 'async function forumTopicsDto(context: WebOperationContext, result: TdValue): Promise<TdValue[]> {');
-    expect(tramo(operaciones, 5199, 5230).split('\n').length).toBe(32);
-    linea(operaciones, 5200, 'topic?.info && topic.info.is_hidden !== true');
-    linea(operaciones, 5211, "name: titulo.trim() === '' ? 'Tema general' : titulo,");
-    linea(operaciones, 5216, "readInbox: String(topic.last_read_inbox_message_id ?? 0),");
-    linea(operaciones, 5224, 'fila.lastText = recorta(extractContent(last.content).text, 120);');
-    linea(operaciones, 5226, "fila.lastSender = last.is_outgoing === true ? 'Tú' : await nombre(last.sender_id);");
-    linea(operaciones, 5230, '}');
+    linea(operaciones, 5209, 'async function forumTopicsDto(context: WebOperationContext, result: TdValue): Promise<TdValue[]> {');
+    expect(tramo(operaciones, 5209, 5240).split('\n').length).toBe(32);
+    linea(operaciones, 5210, 'topic?.info && topic.info.is_hidden !== true');
+    linea(operaciones, 5221, "name: titulo.trim() === '' ? 'Tema general' : titulo,");
+    linea(operaciones, 5226, "readInbox: String(topic.last_read_inbox_message_id ?? 0),");
+    linea(operaciones, 5234, 'fila.lastText = recorta(extractContent(last.content).text, 120);');
+    linea(operaciones, 5236, "fila.lastSender = last.is_outgoing === true ? 'Tú' : await nombre(last.sender_id);");
+    linea(operaciones, 5240, '}');
   });
 
   it('pesa lo medido, y las citas por renglón del portón siguen en su sitio', () => {
-    expect(operaciones.length - 1).toBe(5496); // FK: 17 renglones de `forumChat` por debajo de la última aguja citada. La FL escribe 37 renglones de Premium debajo. La FM, 56 del regalo y la búsqueda. La FO baja los dos brazos del estado emoji y de la comunidad por debajo de `giftCodeCreator`: 82 renglones y 5.260 bytes. FP: los dos brazos caben en los renglones que ya ocupaban y sus dos ayudantes bajan de `communityStatsDto`: 46 renglones y 3.919 bytes. FQ: el canje pregunta dentro de la ficha y su brazo baja dieciocho renglones nuevos (1.696 bytes) por debajo de la última aguja citada.
-    expect(bytes(`${apiDir}web-operations.ts`)).toBe(369_460); // FL: lo mismo en bytes; la FM añade 56 renglones por debajo. La FN delega los dos brazos de alcances en `web-scopes.ts`: 239 bytes más y ni un renglón movido. La FO baja los dos brazos del estado emoji y de la comunidad por debajo de `giftCodeCreator`: 82 renglones y 5.260 bytes. FP: lo mismo en bytes. FQ: el canje pregunta dentro de la ficha y su brazo baja dieciocho renglones nuevos (1.696 bytes) por debajo de la última aguja citada.FT: el trabajo ajeno de transferencias escribe 240 bytes encima del despacho sin abrir renglón.
+    expect(operaciones.length - 1).toBe(5506); // FK: 17 renglones de `forumChat` por debajo de la última aguja citada. La FL escribe 37 renglones de Premium debajo. La FM, 56 del regalo y la búsqueda. La FO baja los dos brazos del estado emoji y de la comunidad por debajo de `giftCodeCreator`: 82 renglones y 5.260 bytes. FP: los dos brazos caben en los renglones que ya ocupaban y sus dos ayudantes bajan de `communityStatsDto`: 46 renglones y 3.919 bytes. FQ: el canje pregunta dentro de la ficha y su brazo baja dieciocho renglones nuevos (1.696 bytes) por debajo de la última aguja citada.
+    expect(bytes(`${apiDir}web-operations.ts`)).toBe(370_115); // FL: lo mismo en bytes; la FM añade 56 renglones por debajo. La FN delega los dos brazos de alcances en `web-scopes.ts`: 239 bytes más y ni un renglón movido. La FO baja los dos brazos del estado emoji y de la comunidad por debajo de `giftCodeCreator`: 82 renglones y 5.260 bytes. FP: lo mismo en bytes. FQ: el canje pregunta dentro de la ficha y su brazo baja dieciocho renglones nuevos (1.696 bytes) por debajo de la última aguja citada.FT: el trabajo ajeno de transferencias escribe 240 bytes encima del despacho sin abrir renglón.
     // La proyección se escribió por debajo de la última aguja citada (`:3189` de la FF) y `forum.open` conserva su renglón.
     linea(operaciones, 2891, "case 'forum.open': {");
-    linea(operaciones, 3189, "case 'message.edit.media': {");
+    linea(operaciones, 3199, "case 'message.edit.media': {");
   });
 
   it('la fila que arma es la del contrato compartido, ni una llave más', () => {
-    const cuerpo = tramo(operaciones, 5209, 5228);
+    const cuerpo = tramo(operaciones, 5219, 5238);
     const escritas = [...new Set([...cuerpo.matchAll(/(?:^|\s)(?:fila\.)?([a-zA-Z]+)\s*[:=]/g)].map(match => match[1]).filter(clave => CLAVES.includes(clave)))];
     expect(escritas.sort(), 'las doce llaves del contrato, escritas por la proyección').toEqual([...CLAVES].sort());
     expect(contrato.length - 1, 'contract.ts cambió de renglón').toBe(256);
@@ -165,14 +165,14 @@ describe('el andamio: lo que fingía `preview.ts`', () => {
 
 describe('la prueba del gateway: la forma ya no es ciega', () => {
   it('`web-operations.test.ts` compara la lista fila por fila', () => {
-    linea(pruebaOperaciones, 4772, "describe('la lista de temas del foro sale nombrada, como la del puente', () => {");
-    expect(tramo(pruebaOperaciones, 4772, 4805)).toContain('expect(Array.isArray(lista)).toBe(true);');
-    expect(tramo(pruebaOperaciones, 4772, 4805)).toContain("lastText: `${'x'.repeat(120)}…`, date: 1_764_000_900, lastSender: 'Tú' },");
-    expect(tramo(pruebaOperaciones, 4772, 4805)).toContain("expect(veces(invoke, 'getUser'), 'dos temas del mismo autor comparten su lectura de la persona').toBe(1);");
-    expect(tramo(pruebaOperaciones, 4772, 4805)).toContain('.resolves.toEqual([])');
-    expect(pruebaOperaciones.length - 1).toBe(5_454); // FK: tres pruebas de la guarda, 38 renglones. La FL añade cinco de Premium, 73 renglones. La FM, siete del regalo, 122. La FN escribe nueve pruebas de la pareja por debajo del bloque de la FM. La FO escribe nueve pruebas de la pareja por debajo del bloque de la FN: 142 renglones y 14.132 bytes. FP: la FP añade su bloque de nueve casos: 125 renglones; FP: la FP une su import en el renglón de arriba y baja un renglón. FQ: las cuatro pruebas del canje, por debajo del bloque de la FP: 30 renglones y 2.273 bytes.
-    expect(bytes(`${apiDir}web-operations.test.ts`)).toBe(398_933); // la FK añade la guarda del foro, la FL sus cinco pruebas y la FM sus siete. La FN escribe nueve pruebas de la pareja por debajo del bloque de la FM. La FO escribe nueve pruebas de la pareja por debajo del bloque de la FN: 142 renglones y 14.132 bytes. FP: lo mismo en bytes: 12.213. FQ: las cuatro pruebas del canje, por debajo del bloque de la FP: 30 renglones y 2.273 bytes.FT: el trabajo ajeno añade dos bytes a la prueba del despacho.
-    for (const at of [956, 3_201, 3_581, 3_599, 3_612]) expect(pruebaOperaciones[at - 1], `la aguja posicional de :${at} se movió`).toBeTruthy();
+    linea(pruebaOperaciones, 4784, "describe('la lista de temas del foro sale nombrada, como la del puente', () => {");
+    expect(tramo(pruebaOperaciones, 4784, 4817)).toContain('expect(Array.isArray(lista)).toBe(true);');
+    expect(tramo(pruebaOperaciones, 4784, 4817)).toContain("lastText: `${'x'.repeat(120)}…`, date: 1_764_000_900, lastSender: 'Tú' },");
+    expect(tramo(pruebaOperaciones, 4784, 4817)).toContain("expect(veces(invoke, 'getUser'), 'dos temas del mismo autor comparten su lectura de la persona').toBe(1);");
+    expect(tramo(pruebaOperaciones, 4784, 4817)).toContain('.resolves.toEqual([])');
+    expect(pruebaOperaciones.length - 1).toBe(5_466); // FK: tres pruebas de la guarda, 38 renglones. La FL añade cinco de Premium, 73 renglones. La FM, siete del regalo, 122. La FN escribe nueve pruebas de la pareja por debajo del bloque de la FM. La FO escribe nueve pruebas de la pareja por debajo del bloque de la FN: 142 renglones y 14.132 bytes. FP: la FP añade su bloque de nueve casos: 125 renglones; FP: la FP une su import en el renglón de arriba y baja un renglón. FQ: las cuatro pruebas del canje, por debajo del bloque de la FP: 30 renglones y 2.273 bytes.
+    expect(bytes(`${apiDir}web-operations.test.ts`)).toBe(400_059); // la FK añade la guarda del foro, la FL sus cinco pruebas y la FM sus siete. La FN escribe nueve pruebas de la pareja por debajo del bloque de la FM. La FO escribe nueve pruebas de la pareja por debajo del bloque de la FN: 142 renglones y 14.132 bytes. FP: lo mismo en bytes: 12.213. FQ: las cuatro pruebas del canje, por debajo del bloque de la FP: 30 renglones y 2.273 bytes.FT: el trabajo ajeno añade dos bytes a la prueba del despacho.
+    for (const at of [956, 3_213, 3_593, 3_611, 3_624]) expect(pruebaOperaciones[at - 1], `la aguja posicional de :${at} se movió`).toBeTruthy();
   });
 
   it('la prueba del panel sigue midiendo el enrutado, y son dos llamadas distintas', () => {

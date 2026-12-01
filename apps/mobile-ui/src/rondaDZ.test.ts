@@ -105,9 +105,9 @@ describe('Android, línea por línea', () => {
 describe('La web, punto por punto', () => {
   it('la clave está declarada, delegada y contada', () => {
     linea(agenda, 13, "'chat.saved', 'chat.find', 'chat.secret', 'chat.pin',");
-    linea(agenda, 522, "case 'chat.secret': return session.webOperation(method, params);");
+    linea(agenda, 524, "case 'chat.secret': return session.webOperation(method, params);");
     linea(brazos, 1333, "case 'chat.secret': return createSecretChat(context, params);");
-    linea(borde, 117, 'const TG_METODOS = 354;');
+    linea(borde, 117, 'const TG_METODOS = 356;');
   });
 
   it('el brazo lee las dos filas antes de escribir, con las negativas de Android', () => {
@@ -137,7 +137,7 @@ describe('La web, punto por punto', () => {
     linea(mapa, 384, '(isSecret && !secret) ||');
     linea(politica, 130, "if (chat.type?._ === 'chatTypeSecret') return secretReady(secret);");
     linea(politica, 128, 'export function chatSendsText(chat: TdValue | undefined, supergroup: TdValue | undefined, secret?: TdValue): boolean {');
-    linea(brazos, 4054, 'canSend: !!account && chatSendsText(raw, group, context.secretOf?.(raw))');
+    linea(brazos, 4064, 'canSend: !!account && chatSendsText(raw, group, context.secretOf?.(raw))');
     linea(mapa, 2249, "secretOf: (chat: TdObject | undefined) => (chat?.type?._ === 'chatTypeSecret' ? this.secretChats.get(");
   });
 

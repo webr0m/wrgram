@@ -70,19 +70,19 @@ describe('las cuatro órdenes, sobre su fila del puente', () => {
   it('están en la agenda, en el despacho del gateway y en su brazo', () => {
     linea(agenda, 15, "'message.emoji.play', 'storage.settings', 'stars.subscription.cancel', 'stars.subscription.resume', 'stars.subscription.reuse', 'stars.ads.url', 'payments.stars.prepare', 'payments.stars.confirm', 'payments.stars.cancel', 'notifications.status', 'notifications.enable', 'notifications.disable', 'share.import', ] as const;");
     linea(agenda, 237, "case 'storage.status': return session.webOperation(method, params);");
-    linea(agenda, 408, "case 'storage.details': return session.webOperation(method, params);");
-    linea(agenda, 514, "case 'storage.settings': return session.webOperation(method, params);");
+    linea(agenda, 410, "case 'storage.details': return session.webOperation(method, params);");
+    linea(agenda, 516, "case 'storage.settings': return session.webOperation(method, params);");
     linea(brazos, 2094, "case 'storage.status': return cacheStatus(context, invoke);");
     linea(brazos, 2098, "case 'storage.optimize': return cacheClear(context, invoke, params);");
     linea(brazos, 2617, "case 'storage.details': return cacheDetails(context, invoke);");
-    linea(brazos, 4191, "case 'storage.settings': return await cacheSave(context, invoke, params);");
+    linea(brazos, 4201, "case 'storage.settings': return await cacheSave(context, invoke, params);");
   });
 
   it('viajan por RPC y el navegador no las nombra', () => {
     // Aquí no hay nada que hacer en el aparato: lo que se limpia está en el disco del gateway.
     expect(navegador.join('\n')).not.toContain('storage.');
-    expect(text('../../api/src/telegram/rpc.test.ts')).toContain('expect(WEB_METHODS).toHaveLength(354);');
-    linea(borde, 117, 'const TG_METODOS = 354;');
+    expect(text('../../api/src/telegram/rpc.test.ts')).toContain('expect(WEB_METHODS).toHaveLength(356);');
+    linea(borde, 117, 'const TG_METODOS = 356;');
   });
 
   it('Windows sigue negando las cuatro y la lista lo dice por su nombre', () => {
@@ -122,7 +122,7 @@ describe('las formas que la pantalla consume', () => {
     linea(pantalla, 327, '<legend>Limpieza automática</legend>');
     linea(pantalla, 340, '<fieldset className="cache-controls" disabled={busy||!status}>');
     // Antes de la ronda el brazo no devolvía `policy` y el campo entero no llegaba a existir en el navegador.
-    linea(brazos, 4851, 'return { ...storageDto(fast), policy: await cacheOf(context).settings() };');
+    linea(brazos, 4861, 'return { ...storageDto(fast), policy: await cacheOf(context).settings() };');
   });
 
   it('cada forma está medida sobre su línea java', () => {
@@ -149,7 +149,7 @@ describe('lo que no viaja, dicho donde ocurre', () => {
   it('el reloj de seis horas se queda en el teléfono y el barrido va detrás del guardado', () => {
     linea(almac, 19, 'INTERVAL = 6 * 60 * 60 * 1000L');
     linea(almac, 81, 'schedule(3500);');
-    linea(brazos, 4910, 'void cacheMaintain(context, invoke, policy).catch(() => undefined);');
+    linea(brazos, 4920, 'void cacheMaintain(context, invoke, policy).catch(() => undefined);');
     expect(almacen.join('\n')).toContain('sin reloj de mantenimiento no hay nada que anotar');
     expect(brazos.join('\n')).toContain('El `INTERVAL`');
     expect(almacen.join('\n')).not.toContain('setInterval');
@@ -159,7 +159,7 @@ describe('lo que no viaja, dicho donde ocurre', () => {
     linea(almac, 178, 'int run = ++generation;');
     linea(almac, 183, 'session.cacheChanged();');
     linea(almac, 166, 'if (busy) { failure.accept("Hay una limpieza de caché en curso.');
-    linea(brazos, 4885, 'const refusal = store.refuse(true);');
+    linea(brazos, 4895, 'const refusal = store.refuse(true);');
     expect(almacen.join('\n')).not.toContain('generation');
     // Android avisa a la interfaz; la pantalla web recarga ella misma cuando termina la limpieza.
     linea(pantalla, 296, 'await load();');

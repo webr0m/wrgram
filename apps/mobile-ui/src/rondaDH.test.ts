@@ -216,7 +216,7 @@ describe('la ronda no inventa nada', () => {
     // DJ cerró la lista en 319 con las once de los bots administrados; DL sumó las dos del aviso de error
     // (`NativeBridge.java:690-691`) y la salida del tema (`:622`); DN sumó la ubicación en directo (`:861`); DP sumó
     // la familia de Mini Apps (`:512-515` y `:5587`). La DR abrió los cuatro de la puerta de edad (`:499-506`).
-    expect(listaRpc.length).toBe(354);
+    expect(listaRpc.length).toBe(356);
     expect(new Set(listaRpc).size).toBe(listaRpc.length);
     expect(Number(/const TG_METODOS = (\d+)/.exec(borde)?.[1])).toBe(listaRpc.length);
   });

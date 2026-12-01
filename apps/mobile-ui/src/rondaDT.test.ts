@@ -79,11 +79,11 @@ describe('las tres, sobre sus filas del puente', () => {
     linea(puente, 1376, 'PhoneChange.resendReason(params.optBoolean("verificationFailed"))');
     linea(seguridad, 10, 'static void owner(JSONObject params,long selfId) {');
     linea(telefono, 96, 'export function phoneField(value: unknown): string | null {');
-    linea(operaciones, 4154, 'ownerGuard(context, params);');
-    linea(operaciones, 4155, 'const phone = phoneField(params.phone);');
-    linea(operaciones, 4154, 'ownerGuard(context, params);');
-    linea(operaciones, 4163, 'phoneCodeField(params.code)');
-    linea(operaciones, 4154, 'ownerGuard(context, params);');
+    linea(operaciones, 4164, 'ownerGuard(context, params);');
+    linea(operaciones, 4165, 'const phone = phoneField(params.phone);');
+    linea(operaciones, 4164, 'ownerGuard(context, params);');
+    linea(operaciones, 4173, 'phoneCodeField(params.code)');
+    linea(operaciones, 4164, 'ownerGuard(context, params);');
   });
 
   it('las cuatro negativas son las de Android, palabra por palabra', () => {
@@ -151,7 +151,7 @@ describe('la medida de los dos campos', () => {
     // `BridgePolicy.text` no tiene frase en español para la forma: «Invalid text» la traduce el `refuse()` de abajo.
     linea(telefono, 79, "function refuse(message = 'Los parámetros de la operación no son válidos.'): never {");
     linea(telefono, 109, 'if (!code) refuse(PHONE_CODE);');
-    linea(operaciones, 4156, 'if (!phone) invalid(PHONE_SHAPE);');
+    linea(operaciones, 4166, 'if (!phone) invalid(PHONE_SHAPE);');
   });
 });
 
@@ -225,23 +225,23 @@ describe('el `AuthenticationCodeInfo`, campo por campo', () => {
 describe('el transporte', () => {
   it('los tres nombres están en la agenda y en el despacho, y en un solo transporte', () => {
     linea(agenda, 15, "'account.phone.change', 'account.phone.check', 'account.phone.resend', 'message.emoji.play', 'storage.settings', 'stars.subscription.cancel', 'stars.subscription.resume', 'stars.subscription.reuse', 'stars.ads.url', 'payments.stars.prepare', 'payments.stars.confirm', 'payments.stars.cancel', 'notifications.status', 'notifications.enable', 'notifications.disable', 'share.import', ] as const;");
-    linea(agenda, 506, "case 'account.phone.change': return session.webOperation(method, params);");
-    linea(agenda, 507, "case 'account.phone.check': return session.webOperation(method, params);");
-    linea(agenda, 508, "case 'account.phone.resend': return session.webOperation(method, params);");
-    linea(operaciones, 4152, "case 'account.phone.change': {");
-    linea(operaciones, 4159, "case 'account.phone.check': {");
-    linea(operaciones, 4166, "case 'account.phone.resend': {");
+    linea(agenda, 508, "case 'account.phone.change': return session.webOperation(method, params);");
+    linea(agenda, 509, "case 'account.phone.check': return session.webOperation(method, params);");
+    linea(agenda, 510, "case 'account.phone.resend': return session.webOperation(method, params);");
+    linea(operaciones, 4162, "case 'account.phone.change': {");
+    linea(operaciones, 4169, "case 'account.phone.check': {");
+    linea(operaciones, 4176, "case 'account.phone.resend': {");
     // Van por RPC, no por el navegador ni por el host: aquí sí hay una llamada que hacer.
     expect(navegador).not.toContain('account.phone');
-    linea(operaciones, 4156, 'if (!phone) invalid(PHONE_SHAPE);');
-    linea(operaciones, 4163, 'await invoke(checkPhoneCodeQuery(phoneCodeField(params.code)));');
-    linea(operaciones, 4164, 'return { verified: true };');
+    linea(operaciones, 4166, 'if (!phone) invalid(PHONE_SHAPE);');
+    linea(operaciones, 4173, 'await invoke(checkPhoneCodeQuery(phoneCodeField(params.code)));');
+    linea(operaciones, 4174, 'return { verified: true };');
     linea(operaciones, 66, "} from './web-phone';");
   });
 
   it('el contador de la puerta y la cuenta de la agenda suben juntos', () => {
-    linea(borde, 117, 'const TG_METODOS = 354;');
-    expect(text('../../api/src/telegram/rpc.test.ts')).toContain('expect(WEB_METHODS).toHaveLength(354);');
+    linea(borde, 117, 'const TG_METODOS = 356;');
+    expect(text('../../api/src/telegram/rpc.test.ts')).toContain('expect(WEB_METHODS).toHaveLength(356);');
   });
 
   it('el código no se queda en ninguna capa', () => {

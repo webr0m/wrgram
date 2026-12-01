@@ -229,14 +229,14 @@ describe('el espejo web: `web-backgrounds.ts`', () => {
 
 describe('el despacho: los dos brazos delegan sin mover su renglón', () => {
   it('pesa lo medido y las agujas de posición de las rondas anteriores siguen en su sitio', () => {
-    expect(operaciones.length - 1).toBe(5496); // FQ: el canje pregunta dentro de la ficha y su brazo baja dieciocho renglones nuevos (1.696 bytes) por debajo de la última aguja citada.
-    expect(bytes(`${apiDir}web-operations.ts`)).toBe(369_460); // FQ: el canje pregunta dentro de la ficha y su brazo baja dieciocho renglones nuevos (1.696 bytes) por debajo de la última aguja citada.FT: el trabajo ajeno de transferencias escribe 240 bytes encima del despacho sin abrir renglón.
+    expect(operaciones.length - 1).toBe(5506); // FQ: el canje pregunta dentro de la ficha y su brazo baja dieciocho renglones nuevos (1.696 bytes) por debajo de la última aguja citada.
+    expect(bytes(`${apiDir}web-operations.ts`)).toBe(370_115); // FQ: el canje pregunta dentro de la ficha y su brazo baja dieciocho renglones nuevos (1.696 bytes) por debajo de la última aguja citada.FT: el trabajo ajeno de transferencias escribe 240 bytes encima del despacho sin abrir renglón.
     linea(operaciones, 10, "from './web-backgrounds'");
     linea(operaciones, 197, 'backgrounds?: () => WebBackgroundSlotStore;');
     linea(operaciones, 2640, 'const target = await forumChat(context, params)');
-    linea(operaciones, 5240, 'async function forumChat(context: WebOperationContext, params: TdValue): Promise<string> {');
-    linea(operaciones, 5343, 'async function giftCodeCreator(context: WebOperationContext, sender: TdValue): Promise<string> {');
-    linea(operaciones, 5423, 'async function communityStatsDto(context: WebOperationContext, target: string): Promise<Td');
+    linea(operaciones, 5250, 'async function forumChat(context: WebOperationContext, params: TdValue): Promise<string> {');
+    linea(operaciones, 5353, 'async function giftCodeCreator(context: WebOperationContext, sender: TdValue): Promise<string> {');
+    linea(operaciones, 5433, 'async function communityStatsDto(context: WebOperationContext, target: string): Promise<Td');
   });
 
   it('los dos brazos caben en los renglones que ya ocupaban', () => {
@@ -253,22 +253,22 @@ describe('el despacho: los dos brazos delegan sin mover su renglón', () => {
   });
 
   it('la lectura: la dueña y el elegido antes de preguntar, la cuenta a la vuelta', () => {
-    const cuerpo = tramo(operaciones, 5441, 5449);
+    const cuerpo = tramo(operaciones, 5451, 5459);
     expect(cuerpo, 'el modo es el de `optBoolean`: lo que no es `true` vale `false`').toContain("const dark = params.dark === true;");
     expect(cuerpo.indexOf('chosenId'), 'el elegido sale de la tienda antes de gastar la orden').toBeLessThan(cuerpo.indexOf("'getInstalledBackgrounds'"));
     expect(cuerpo.indexOf("'getInstalledBackgrounds'"), 'y la cuenta se compara a la vuelta').toBeLessThan(cuerpo.indexOf('BG_ACCOUNT'));
-    expect(linea(operaciones, 5446, "const result = await context.invoke({ _: 'getInstalledBackgrounds', for_dark_theme: dark });"), ':5474').toContain('for_dark_theme');
-    expect(linea(operaciones, 5448, 'return { rows: backgroundRows(result?.backgrounds, elegido) };'), '`a.ok(new JSONObject().put("rows",…))` de `:5477`').toContain('rows');
+    expect(linea(operaciones, 5456, "const result = await context.invoke({ _: 'getInstalledBackgrounds', for_dark_theme: dark });"), ':5474').toContain('for_dark_theme');
+    expect(linea(operaciones, 5458, 'return { rows: backgroundRows(result?.backgrounds, elegido) };'), '`a.ok(new JSONObject().put("rows",…))` de `:5477`').toContain('rows');
   });
 
   it('la puesta: identificador remoto sin tipo, o relleno nuevo, o la palabra de la clase', () => {
-    const cuerpo = tramo(operaciones, 5462, 5478);
-    expect(linea(operaciones, 5469, 'if (!/^-?(?:0|[1-9]\\d{0,18})$/.test(elegido)) invalid(BG_BAD_ID);'), '`BridgePolicy.id:59` viajado tal cual').toContain('0|[1-9]');
-    expect(linea(operaciones, 5470, "crudo = await context.invoke({ _: 'setDefaultBackground', for_dark_theme: dark, background: { _: 'inputBackgroundRemote', background_id: elegido } });"), ':5496-5497').not.toContain('type:');
-    expect(linea(operaciones, 5472, "crudo = await context.invoke({ _: 'setDefaultBackground', for_dark_theme: dark, type: bgFillType(").trim(), ':5501').toContain('bgAngleOf(params.angle)');
-    expect(linea(operaciones, 5473, 'else invalid(BG_NOTHING);'), ':5503').toContain('`:5503`');
-    expect(linea(operaciones, 5474, 'const row = backgroundRow(crudo ?? {}, String(crudo?.id ?? \'\'));'), ':5506: marcada con su propio identificador').toContain('`AccountBackgrounds.java:89`');
-    expect(linea(operaciones, 5476, 'if (store) await store.put(owner, dark, row);'), ':5507-5508').toContain('`:5507-5508`');
+    const cuerpo = tramo(operaciones, 5472, 5488);
+    expect(linea(operaciones, 5479, 'if (!/^-?(?:0|[1-9]\\d{0,18})$/.test(elegido)) invalid(BG_BAD_ID);'), '`BridgePolicy.id:59` viajado tal cual').toContain('0|[1-9]');
+    expect(linea(operaciones, 5480, "crudo = await context.invoke({ _: 'setDefaultBackground', for_dark_theme: dark, background: { _: 'inputBackgroundRemote', background_id: elegido } });"), ':5496-5497').not.toContain('type:');
+    expect(linea(operaciones, 5482, "crudo = await context.invoke({ _: 'setDefaultBackground', for_dark_theme: dark, type: bgFillType(").trim(), ':5501').toContain('bgAngleOf(params.angle)');
+    expect(linea(operaciones, 5483, 'else invalid(BG_NOTHING);'), ':5503').toContain('`:5503`');
+    expect(linea(operaciones, 5484, 'const row = backgroundRow(crudo ?? {}, String(crudo?.id ?? \'\'));'), ':5506: marcada con su propio identificador').toContain('`AccountBackgrounds.java:89`');
+    expect(linea(operaciones, 5486, 'if (store) await store.put(owner, dark, row);'), ':5507-5508').toContain('`:5507-5508`');
     expect(cuerpo.indexOf('store.put'), 'la fila se guarda antes de contestar').toBeLessThan(cuerpo.lastIndexOf('return row;'));
     expect(cuerpo, 'el `schedule()` de `:5509` no sale del brazo: lo da la tienda, que es donde vive el archivo').not.toContain('schedule');
   });
@@ -286,8 +286,8 @@ describe('la sesión y el despacho de métodos: la pareja ya estaba declarada', 
   });
 
   it('`rpc.ts` delega las dos y sigue siendo el mismo archivo', () => {
-    expect(rpc.length - 1, 'rpc.ts cambió de renglón').toBe(532);
-    expect(bytes(`${apiDir}rpc.ts`)).toBe(46_169);
+    expect(rpc.length - 1, 'rpc.ts cambió de renglón').toBe(534);
+    expect(bytes(`${apiDir}rpc.ts`)).toBe(46_367);
     linea(rpc, 253, "case 'backgrounds.list': return session.webOperation(method, params);");
     expect(linea(rpc, 254, "case 'background.set': return session.webOperation(method, params);"), 'los dos nombres ya pasaban por aquí').toBeTruthy();
   });
@@ -324,10 +324,10 @@ describe('el andamio: por qué esto no se veía roto en desarrollo', () => {
 
 describe('la prueba del gateway, el portón y las fichas', () => {
   it('`web-operations.test.ts` cubre la pareja en nueve pruebas', () => {
-    expect(pruebaOperaciones.length - 1).toBe(5_454); // FQ: las cuatro pruebas del canje, por debajo del bloque de la FP: 30 renglones y 2.273 bytes.
-    expect(bytes(`${apiDir}web-operations.test.ts`)).toBe(398_933); // FQ: las cuatro pruebas del canje, por debajo del bloque de la FP: 30 renglones y 2.273 bytes.FT: el trabajo ajeno añade dos bytes a la prueba del despacho.
-    linea(pruebaOperaciones, 5301, "describe('ronda FP · los fondos de la cuenta se leen proyectados y se ponen en el modo que toca', () => {");
-    const bloque = tramo(pruebaOperaciones, 5301, 5_424);
+    expect(pruebaOperaciones.length - 1).toBe(5_466); // FQ: las cuatro pruebas del canje, por debajo del bloque de la FP: 30 renglones y 2.273 bytes.
+    expect(bytes(`${apiDir}web-operations.test.ts`)).toBe(400_059); // FQ: las cuatro pruebas del canje, por debajo del bloque de la FP: 30 renglones y 2.273 bytes.FT: el trabajo ajeno añade dos bytes a la prueba del despacho.
+    linea(pruebaOperaciones, 5313, "describe('ronda FP · los fondos de la cuenta se leen proyectados y se ponen en el modo que toca', () => {");
+    const bloque = tramo(pruebaOperaciones, 5313, 5_436);
     expect(veces(bloque, '  it('), 'nueve pruebas').toBe(9);
     expect(bloque).toContain("expect(Object.keys(answer.rows[0]), '`AccountBackgrounds.java:90-96`: id, nombre, modo, serie, elegido, tipo y CSS, en este orden')");
     expect(bloque).toContain("expect(sent(flojo, 'getInstalledBackgrounds').for_dark_theme, '`p.optBoolean(\"dark\")` de `:5473`: un texto no es un booleano y Android lo lee como `false`').toBe(false);");
@@ -337,9 +337,9 @@ describe('la prueba del gateway, el portón y las fichas', () => {
   });
 
   it('los bloques de la FN y de la FO no se movieron', () => {
-    linea(pruebaOperaciones, 5039, "describe('ronda FN · los ajustes que Telegram guarda por tipo de chat', () => {");
-    linea(pruebaOperaciones, 5159, "describe('ronda FO · los estados emoji que la cuenta puede ponerse y las estadísticas de la comunidad', () => {");
-    expect(tramo(pruebaOperaciones, 5039, 5_157).split('\n').length, 'el bloque de la FN sigue en sus ciento diecinueve renglones').toBe(119);
+    linea(pruebaOperaciones, 5051, "describe('ronda FN · los ajustes que Telegram guarda por tipo de chat', () => {");
+    linea(pruebaOperaciones, 5171, "describe('ronda FO · los estados emoji que la cuenta puede ponerse y las estadísticas de la comunidad', () => {");
+    expect(tramo(pruebaOperaciones, 5051, 5_169).split('\n').length, 'el bloque de la FN sigue en sus ciento diecinueve renglones').toBe(119);
   });
 
   it('la criba registra el módulo nuevo y su lista sigue en orden', () => {
@@ -353,13 +353,13 @@ describe('la prueba del gateway, el portón y las fichas', () => {
 
   it('el cotejo sube lo que sube: seis llamadas, cuatro tipos y el verbo de la cuenta', () => {
     for (const archivo of ['rondaIV.test.ts', 'rondaV.test.ts', 'rondaVI.test.ts']) {
-      expect(texto(`${apiDir}${archivo}`), `${archivo} dejó de contar los fondos`).toContain('822 llamadas en 43 archivos (458 tipos, 281 verbos de 1076)');
+      expect(texto(`${apiDir}${archivo}`), `${archivo} dejó de contar los fondos`).toContain('824 llamadas en 43 archivos (460 tipos, 283 verbos de 1076)');
     }
-    expect(texto('./rondaII.test.ts'), 'la suma del árbol').toContain("'llamadas `_:` del árbol').toBe(822)");
+    expect(texto('./rondaII.test.ts'), 'la suma del árbol').toContain("'llamadas `_:` del árbol').toBe(824)");
     expect(texto('./rondaII.test.ts'), 'el espejo estrena archivo porque escribe literales').toContain("'archivos del gateway con llamadas TDLib').toBe(28)");
     expect(texto('./rondaII.test.ts'), 'la lista de la criba').toContain("'la lista de la criba').toBe(43)");
-    expect(texto('./rondaII.test.ts'), 'los verbos con brazo').toContain('las 281 órdenes de primer nivel');
-    expect(texto('./rondaII.test.ts'), 'los tipos').toContain('los 458 tipos existen');
+    expect(texto('./rondaII.test.ts'), 'los verbos con brazo').toContain('las 283 órdenes de primer nivel');
+    expect(texto('./rondaII.test.ts'), 'los tipos').toContain('los 460 tipos existen');
     expect(linea(pruebaOperaciones, 6, "import { BG_ACCOUNT, BG_BAD_ANGLE, BG_BAD_COLOR, BG_BAD_ID, BG_NOTHING } from './web-backgrounds';"), 'las cinco frases entran pegadas al renglón sexto: la FP no le movió ni una línea al archivo de prueba').toContain('la FP corta el fondo');
   });
 

@@ -233,12 +233,12 @@ describe('el módulo nuevo: `web-albums.ts`', () => {
 describe('el despacho delega sin mover un renglón', () => {
   it('la importación entra en el renglón 11, que ya era una hilera de imports', () => {
     linea(operaciones, 11, "import { storyAlbum } from './web-albums';");
-    expect(operaciones.length - 1, 'web-operations.ts no creció con FH').toBe(5496); // FH cerró en 5.181 renglones y 346.884 bytes; FJ escribe la lista de temas del foro por debajo. La FK escribe la guarda del foro por debajo. La FL, las dos proyecciones de Premium. La FM, las cuatro del regalo. La FO baja los dos brazos del estado emoji y de la comunidad por debajo de `giftCodeCreator`: 82 renglones y 5.260 bytes. FP: los dos brazos caben en los renglones que ya ocupaban y sus dos ayudantes bajan de `communityStatsDto`: 46 renglones y 3.919 bytes. FQ: el canje pregunta dentro de la ficha y su brazo baja dieciocho renglones nuevos (1.696 bytes) por debajo de la última aguja citada.
-    expect(bytes(`${apiDir}web-operations.ts`)).toBe(369_460); // la FK añade la guarda del foro, la FL sus dos proyecciones y la FM las cuatro del regalo. La FN delega los dos brazos de alcances en `web-scopes.ts`: 239 bytes más y ni un renglón movido. La FO baja los dos brazos del estado emoji y de la comunidad por debajo de `giftCodeCreator`: 82 renglones y 5.260 bytes. FP: lo mismo en bytes. FQ: el canje pregunta dentro de la ficha y su brazo baja dieciocho renglones nuevos (1.696 bytes) por debajo de la última aguja citada.FT: el trabajo ajeno de transferencias escribe 240 bytes encima del despacho sin abrir renglón.
+    expect(operaciones.length - 1, 'web-operations.ts no creció con FH').toBe(5506); // FH cerró en 5.181 renglones y 346.884 bytes; FJ escribe la lista de temas del foro por debajo. La FK escribe la guarda del foro por debajo. La FL, las dos proyecciones de Premium. La FM, las cuatro del regalo. La FO baja los dos brazos del estado emoji y de la comunidad por debajo de `giftCodeCreator`: 82 renglones y 5.260 bytes. FP: los dos brazos caben en los renglones que ya ocupaban y sus dos ayudantes bajan de `communityStatsDto`: 46 renglones y 3.919 bytes. FQ: el canje pregunta dentro de la ficha y su brazo baja dieciocho renglones nuevos (1.696 bytes) por debajo de la última aguja citada.
+    expect(bytes(`${apiDir}web-operations.ts`)).toBe(370_115); // la FK añade la guarda del foro, la FL sus dos proyecciones y la FM las cuatro del regalo. La FN delega los dos brazos de alcances en `web-scopes.ts`: 239 bytes más y ni un renglón movido. La FO baja los dos brazos del estado emoji y de la comunidad por debajo de `giftCodeCreator`: 82 renglones y 5.260 bytes. FP: lo mismo en bytes. FQ: el canje pregunta dentro de la ficha y su brazo baja dieciocho renglones nuevos (1.696 bytes) por debajo de la última aguja citada.FT: el trabajo ajeno de transferencias escribe 240 bytes encima del despacho sin abrir renglón.
   });
 
-  it('los nueve brazos son cinco renglones cada uno, de `:3144` a `:3188`', () => {
-    const casos = [3144, 3149, 3154, 3159, 3164, 3169, 3174, 3179, 3184];
+  it('los nueve brazos son cinco renglones cada uno, de `:3154` a `:3198`', () => {
+    const casos = [3154, 3159, 3164, 3169, 3174, 3179, 3184, 3189, 3194]; // FV: los diez renglones del bot conectado caen por encima de los nueve brazos.
     const orden = ['create', 'delete', 'list', 'stories', 'add', 'remove', 'order', 'story.order', 'rename'];
     casos.forEach((at, indice) => {
       linea(operaciones, at, `case 'story.albums.${orden[indice]}': {`);
@@ -247,14 +247,14 @@ describe('el despacho delega sin mover un renglón', () => {
       expect(linea(operaciones, at + 1, '//'), `el brazo ${orden[indice]} cita el puente`).toContain('NativeBridge.java:4');
     });
     expect(veces(texto(`${apiDir}web-operations.ts`), 'return storyAlbum(context, method, params);')).toBe(9);
-    expect(tramo(operaciones, 3144, 3188).split('\n')).toHaveLength(45);
-    linea(operaciones, 3189, "case 'message.edit.media': {"); // el vecino de abajo no se movió.
+    expect(tramo(operaciones, 3154, 3198).split('\n')).toHaveLength(45);
+    linea(operaciones, 3199, "case 'message.edit.media': {"); // el vecino de abajo no se movió.
   });
 
   it('los nueve nombres siguen declarados en la agenda y despachados en el rpc', () => {
     const rpc = texto(`${apiDir}rpc.ts`).split('\n');
     const orden = ['create', 'delete', 'list', 'stories', 'add', 'remove', 'order', 'story.order', 'rename'];
-    orden.forEach((nombre, indice) => linea(rpc, 364 + indice, `case 'story.albums.${nombre}': return session.webOperation(method, params);`));
+    orden.forEach((nombre, indice) => linea(rpc, 366 + indice, `case 'story.albums.${nombre}': return session.webOperation(method, params);`));
     for (const nombre of NUEVE) expect(linea(rpc, 13, `'${nombre}'`), nombre).toContain(`'${nombre}'`);
   });
 
@@ -286,7 +286,7 @@ describe('el pack de stickers: el id es un int64 y viaja en texto', () => {
   });
 
   it('el conjunto instalado y el id que se pinta son la misma cadena exacta', () => {
-    linea(operaciones, 3995, "installed.add(String(info.id ?? '')); packs.push(catalogPack(info));");
+    linea(operaciones, 4005, "installed.add(String(info.id ?? '')); packs.push(catalogPack(info));");
     linea(libreria, 172, "const pack: TdValue = { id: String(info.id ?? ''), title: recorta(title, 128) };");
     // Los otros brazos del catálogo ya pasaban el id en texto: este era el único que lo convertía.
     const brazos = texto(`${apiDir}web-operations.ts`);

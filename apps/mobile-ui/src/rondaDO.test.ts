@@ -79,8 +79,8 @@ describe('las dos órdenes tienen su línea en el puente y su brazo en la web', 
   });
   it('la agenda los conoce, el borde los cuenta y la criba lee de ahí', () => {
     linea(agenda, 15, "'catalog', 'send.catalog', 'apps.list', 'apps.profile', 'apps.chat', 'apps.open', 'bot.menu.open', 'access.countries', 'access.declare', 'access.terms', 'access.privacy', 'account.phone.change', 'account.phone.check', 'account.phone.resend', 'message.emoji.play', 'storage.settings', 'stars.subscription.cancel', 'stars.subscription.resume', 'stars.subscription.reuse', 'stars.ads.url', 'payments.stars.prepare', 'payments.stars.confirm', 'payments.stars.cancel', 'notifications.status', 'notifications.enable', 'notifications.disable', 'share.import', ] as const;");
-    linea(agenda, 486, "case 'catalog': return session.webOperation(method, params);");
-    linea(agenda, 487, "case 'send.catalog': return session.webOperation(method, params);");
+    linea(agenda, 488, "case 'catalog': return session.webOperation(method, params);");
+    linea(agenda, 489, "case 'send.catalog': return session.webOperation(method, params);");
     const cuerpo = (/export const WEB_METHODS = \[([\s\S]*?)\] as const;/.exec(agenda.join('\n'))?.[1] ?? '')
       .split('\n').filter(fila => !fila.trimStart().startsWith('//')).join('\n');
     const nombres = [...cuerpo.matchAll(/'([^']+)'/g)].map(match => match[1]);

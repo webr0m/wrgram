@@ -173,10 +173,10 @@ describe('el espejo web: el módulo nuevo y los dos brazos que delegan', () => {
   });
 
   it('los dos brazos delegan sin mover su renglón y el puente ya no escribe literales', () => {
-    linea(operaciones, 3279, "case 'notify.scopes': {");
-    linea(operaciones, 3281, 'ownerGuard(context, params); return await scopesRead(invoke);');
-    linea(operaciones, 3283, "case 'notify.scope.save': {");
-    linea(operaciones, 3285, 'return await scopeSave(invoke, params, context.selfId());');
+    linea(operaciones, 3289, "case 'notify.scopes': {");
+    linea(operaciones, 3291, 'ownerGuard(context, params); return await scopesRead(invoke);');
+    linea(operaciones, 3293, "case 'notify.scope.save': {");
+    linea(operaciones, 3295, 'return await scopeSave(invoke, params, context.selfId());');
     expect(veces(operaciones.join('\n'), 'return await scopesRead(invoke);'), 'una sola delegación de lectura').toBe(1);
     expect(veces(operaciones.join('\n'), 'scopeSave(invoke, params'), 'una sola delegación de escritura').toBe(1);
     expect(veces(operaciones.join('\n'), "case 'notify."), 'los brazos de avisos son dos').toBe(2);
@@ -185,16 +185,16 @@ describe('el espejo web: el módulo nuevo y los dos brazos que delegan', () => {
   });
 
   it('pesa lo medido y las agujas de las rondas anteriores siguen en su renglón', () => {
-    expect(operaciones.length - 1).toBe(5496); // FN: los dos brazos caben en los ocho renglones que ya ocupaban. La FO baja los dos brazos del estado emoji y de la comunidad por debajo de `giftCodeCreator`: 82 renglones y 5.260 bytes. FP: los dos brazos caben en los renglones que ya ocupaban y sus dos ayudantes bajan de `communityStatsDto`: 46 renglones y 3.919 bytes. FQ: el canje pregunta dentro de la ficha y su brazo baja dieciocho renglones nuevos (1.696 bytes) por debajo de la última aguja citada.
-    expect(bytes(`${apiDir}web-operations.ts`)).toBe(369_460); // FN: 239 bytes y ni un renglón movido. La FO baja los dos brazos del estado emoji y de la comunidad por debajo de `giftCodeCreator`: 82 renglones y 5.260 bytes. FP: lo mismo en bytes. FQ: el canje pregunta dentro de la ficha y su brazo baja dieciocho renglones nuevos (1.696 bytes) por debajo de la última aguja citada.FT: el trabajo ajeno de transferencias escribe 240 bytes encima del despacho sin abrir renglón.
+    expect(operaciones.length - 1).toBe(5506); // FN: los dos brazos caben en los ocho renglones que ya ocupaban. La FO baja los dos brazos del estado emoji y de la comunidad por debajo de `giftCodeCreator`: 82 renglones y 5.260 bytes. FP: los dos brazos caben en los renglones que ya ocupaban y sus dos ayudantes bajan de `communityStatsDto`: 46 renglones y 3.919 bytes. FQ: el canje pregunta dentro de la ficha y su brazo baja dieciocho renglones nuevos (1.696 bytes) por debajo de la última aguja citada.
+    expect(bytes(`${apiDir}web-operations.ts`)).toBe(370_115); // FN: 239 bytes y ni un renglón movido. La FO baja los dos brazos del estado emoji y de la comunidad por debajo de `giftCodeCreator`: 82 renglones y 5.260 bytes. FP: lo mismo en bytes. FQ: el canje pregunta dentro de la ficha y su brazo baja dieciocho renglones nuevos (1.696 bytes) por debajo de la última aguja citada.FT: el trabajo ajeno de transferencias escribe 240 bytes encima del despacho sin abrir renglón.
     linea(operaciones, 27, "import { scopeSave, scopesRead } from './web-scopes';");
     linea(operaciones, 2640, 'const target = await forumChat(context, params)'); // FK
-    linea(operaciones, 5240, 'async function forumChat(context: WebOperationContext, params: TdValue): Promise<string> {');
-    linea(operaciones, 5258, 'async function premiumStateDto(context: WebOperationContext): Promise<TdValue> {');
-    linea(operaciones, 5286, 'async function premiumStickersDto(context: WebOperationContext): Promise<TdValue> {');
-    linea(operaciones, 5304, 'function customEmojiSearchDto(context: WebOperationContext, result: TdValue): TdValue[] {');
-    linea(operaciones, 5343, 'async function giftCodeCreator(context: WebOperationContext, sender: TdValue): Promise<string> {');
-    linea(operaciones, 5350, '}');
+    linea(operaciones, 5250, 'async function forumChat(context: WebOperationContext, params: TdValue): Promise<string> {');
+    linea(operaciones, 5268, 'async function premiumStateDto(context: WebOperationContext): Promise<TdValue> {');
+    linea(operaciones, 5296, 'async function premiumStickersDto(context: WebOperationContext): Promise<TdValue> {');
+    linea(operaciones, 5314, 'function customEmojiSearchDto(context: WebOperationContext, result: TdValue): TdValue[] {');
+    linea(operaciones, 5353, 'async function giftCodeCreator(context: WebOperationContext, sender: TdValue): Promise<string> {');
+    linea(operaciones, 5360, '}');
   });
 });
 
@@ -252,10 +252,10 @@ describe('el andamio: por qué esto se veía perfecto en desarrollo', () => {
 
 describe('la prueba del gateway: nueve casos bajo el bloque de la FM', () => {
   it('`web-operations.test.ts` cubre la pareja en nueve pruebas', () => {
-    expect(pruebaOperaciones.length - 1).toBe(5_454); // FN: nueve casos nuevos por debajo del bloque de la FM, que sigue en 4.918-5.037. La FO escribe nueve pruebas de la pareja por debajo del bloque de la FN: 142 renglones y 14.132 bytes. FP: la FP añade su bloque de nueve casos: 125 renglones; FP: la FP une su import en el renglón de arriba y baja un renglón. FQ: las cuatro pruebas del canje, por debajo del bloque de la FP: 30 renglones y 2.273 bytes.
-    expect(bytes(`${apiDir}web-operations.test.ts`)).toBe(398_933); // FN: lo mismo en bytes. La FO escribe nueve pruebas de la pareja por debajo del bloque de la FN: 142 renglones y 14.132 bytes. FP: lo mismo en bytes: 12.213. FQ: las cuatro pruebas del canje, por debajo del bloque de la FP: 30 renglones y 2.273 bytes.FT: el trabajo ajeno añade dos bytes a la prueba del despacho.
-    linea(pruebaOperaciones, 5039, "describe('ronda FN · los ajustes que Telegram guarda por tipo de chat', () => {");
-    const bloque = tramo(pruebaOperaciones, 5039, 5_158);
+    expect(pruebaOperaciones.length - 1).toBe(5_466); // FN: nueve casos nuevos por debajo del bloque de la FM, que sigue en 4.918-5.037. La FO escribe nueve pruebas de la pareja por debajo del bloque de la FN: 142 renglones y 14.132 bytes. FP: la FP añade su bloque de nueve casos: 125 renglones; FP: la FP une su import en el renglón de arriba y baja un renglón. FQ: las cuatro pruebas del canje, por debajo del bloque de la FP: 30 renglones y 2.273 bytes.
+    expect(bytes(`${apiDir}web-operations.test.ts`)).toBe(400_059); // FN: lo mismo en bytes. La FO escribe nueve pruebas de la pareja por debajo del bloque de la FN: 142 renglones y 14.132 bytes. FP: lo mismo en bytes: 12.213. FQ: las cuatro pruebas del canje, por debajo del bloque de la FP: 30 renglones y 2.273 bytes.FT: el trabajo ajeno añade dos bytes a la prueba del despacho.
+    linea(pruebaOperaciones, 5051, "describe('ronda FN · los ajustes que Telegram guarda por tipo de chat', () => {");
+    const bloque = tramo(pruebaOperaciones, 5051, 5_170);
     expect(veces(bloque, '  it('), 'nueve pruebas').toBe(9);
     expect(bloque).toContain("expect(Object.keys(answer.scopes[0]), 'ni una clave más que las once del contrato').toEqual(FILA);");
     expect(bloque).toContain("'notificationSettingsScopePrivateChats', 'notificationSettingsScopeGroupChats', 'notificationSettingsScopeChannelChats',");
@@ -266,9 +266,9 @@ describe('la prueba del gateway: nueve casos bajo el bloque de la FM', () => {
   });
 
   it('los bloques de la FK, la FL y la FM no se movieron', () => {
-    linea(pruebaOperaciones, 4806, "describe('la guarda del foro es la del puente', () => {");
-    linea(pruebaOperaciones, 4844, "describe('los dos brazos de Premium salen con la forma que pinta la pantalla', () => {");
-    linea(pruebaOperaciones, 4918, "describe('la búsqueda de emojis y el plan de regalo salen con la forma de la pantalla', () => {");
+    linea(pruebaOperaciones, 4818, "describe('la guarda del foro es la del puente', () => {");
+    linea(pruebaOperaciones, 4856, "describe('los dos brazos de Premium salen con la forma que pinta la pantalla', () => {");
+    linea(pruebaOperaciones, 4930, "describe('la búsqueda de emojis y el plan de regalo salen con la forma de la pantalla', () => {");
     expect(veces(pruebaOperaciones.join('\n'), "'notify.scope.save'"), 'la escritura, en seis casos').toBe(12);
     expect(veces(pruebaOperaciones.join('\n'), "'notify.scopes'"), 'la lectura, en cuatro').toBe(5);
   });
@@ -277,13 +277,13 @@ describe('la prueba del gateway: nueve casos bajo el bloque de la FM', () => {
 describe('el portón y las fichas', () => {
   it('el cotejo sube lo que sube: diez llamadas nuevas del espejo y cuatro que deja el puente', () => {
     for (const archivo of ['rondaIV.test.ts', 'rondaV.test.ts', 'rondaVI.test.ts']) {
-      expect(texto(`${apiDir}${archivo}`), `${archivo} dejó de contar los alcances`).toContain('822 llamadas en 43 archivos (458 tipos, 281 verbos de 1076)'); // La FO sube el cotejo con las dos lecturas nuevas del estado emoji, su segunda `getCustomEmojiStickers` y los dos tipos que traen. FP: el cotejo sube a 822 llamadas en 43 archivos: cuatro del espejo, dos del brazo, y se cae la `setChatBackground`.
+      expect(texto(`${apiDir}${archivo}`), `${archivo} dejó de contar los alcances`).toContain('824 llamadas en 43 archivos (460 tipos, 283 verbos de 1076)'); // La FO sube el cotejo con las dos lecturas nuevas del estado emoji, su segunda `getCustomEmojiStickers` y los dos tipos que traen. FP: el cotejo sube a 822 llamadas en 43 archivos: cuatro del espejo, dos del brazo, y se cae la `setChatBackground`.
     }
-    expect(texto('./rondaII.test.ts'), 'la suma del árbol').toContain("'llamadas `_:` del árbol').toBe(822)"); // La FO sube el cotejo con las dos lecturas nuevas del estado emoji, su segunda `getCustomEmojiStickers` y los dos tipos que traen. FP: la FP suma las seis llamadas del espejo y del brazo y resta la del chat.
+    expect(texto('./rondaII.test.ts'), 'la suma del árbol').toContain("'llamadas `_:` del árbol').toBe(824)"); // La FO sube el cotejo con las dos lecturas nuevas del estado emoji, su segunda `getCustomEmojiStickers` y los dos tipos que traen. FP: la FP suma las seis llamadas del espejo y del brazo y resta la del chat.
     expect(texto('./rondaII.test.ts'), 'el archivo nuevo está registrado').toContain("'archivos del gateway con llamadas TDLib').toBe(28)"); // FP: la FP estrena `web-backgrounds.ts`, que escribe cuatro.
     expect(texto('./rondaII.test.ts'), 'la lista de la criba cuenta el espejo').toContain("'la lista de la criba').toBe(43)"); // FP: la criba registra el espejo de los fondos.
     expect((espejo.join('\n').match(/_:\s*'/g) ?? []).length, 'el espejo escribe diez llamadas').toBe(10);
-    expect(texto('./rondaFM.test.ts'), 'la FM sigue midiendo su propio bloque').toContain('822 llamadas en 43 archivos (458 tipos, 281 verbos de 1076)'); // La FO sube el cotejo con las dos lecturas nuevas del estado emoji, su segunda `getCustomEmojiStickers` y los dos tipos que traen. FP: el cotejo sube a 822 llamadas en 43 archivos: cuatro del espejo, dos del brazo, y se cae la `setChatBackground`.
+    expect(texto('./rondaFM.test.ts'), 'la FM sigue midiendo su propio bloque').toContain('824 llamadas en 43 archivos (460 tipos, 283 verbos de 1076)'); // La FO sube el cotejo con las dos lecturas nuevas del estado emoji, su segunda `getCustomEmojiStickers` y los dos tipos que traen. FP: el cotejo sube a 822 llamadas en 43 archivos: cuatro del espejo, dos del brazo, y se cae la `setChatBackground`.
   });
 
   it('la ficha de la ronda existe y la torre cede el turno', () => {

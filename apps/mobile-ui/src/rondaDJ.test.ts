@@ -108,7 +108,7 @@ describe('las once órdenes salen del puente android, cada una de su línea', ()
     expect(listaRpc).toContain('bot.menu.open');
   });
   it('la ventana cuenta los once nombres nuevos', () => {
-    expect(listaRpc).toHaveLength(354);
+    expect(listaRpc).toHaveLength(356);
     expect(borde).toContain(`const TG_METODOS = ${listaRpc.length};`);
     expect(text('../../api/src/telegram/rpc.test.ts')).toContain(`${listaRpc.length}`);
   });

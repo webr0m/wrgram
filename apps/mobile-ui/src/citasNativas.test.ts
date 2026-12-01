@@ -42,8 +42,8 @@ const hosts: [string, string][] = [
     .map((name): [string, string] => [`ui/${name}`, text(`./${name}`)]),
 ];
 
-/** Las claves que despacha la línea citada, medidas el 20 de noviembre de 2026, línea por línea; las cinco del final
- *  las añadieron la DR (las cuatro de la puerta de edad) y la FS (la rama de expulsados que contó su censo). */
+/** Las claves que despacha la línea citada, medidas el 20 de noviembre de 2026, línea por línea; las filas del final
+ *  las añadieron la DR (la puerta de edad), la FS (la rama de expulsados) y la FV (las dos del bot conectado). */
 const cables: Record<number, string[]> = {
   499: ['access.countries'],
   500: ['access.declare'],
@@ -248,6 +248,9 @@ const cables: Record<number, string[]> = {
   571: ['security.timeout'],
   572: ['security.lockNow'],
   586: ['groups.banned'], // FS: la rama que la ficha de la ronda cita por su nombre; va al final, como las tres de la DR, para no mover las agujas posicionales de las rondas que leen líneas de este archivo.
+  // Las dos ramas del bot conectado, medidas el 1 de diciembre al bajar sus brazos al despacho (ronda FV).
+  657: ['business.bot.pause'],
+  658: ['business.bot.remove'],
 };
 
 /** Las claves que hoy abre la línea `NNN` del puente. */
@@ -289,9 +292,9 @@ describe('citas nativas · el despacho de Android, medido por línea', () => {
     expect(huerfanas, 'citas nuevas sobre el despacho: re-ancla o reimprime la tabla').toEqual([]);
   });
 
-  it('la tabla tiene sus ciento ochenta y dos filas medidas', () => {
-    expect(Object.keys(cables).length).toBe(182);
-    expect(cited.size).toBeGreaterThanOrEqual(711); // 711 con la rama de expulsados que contó la FS; 698 con las dos esquinas del despacho de álbumes de la FH; 588 con el aviso y el hilo de la DL; 586 con las tres ramas de voz de la DK; 581 con la familia de bots de la DJ: las apariciones no cambian, solo se juntan números que apuntan a la misma línea
+  it('la tabla tiene sus ciento ochenta y cuatro filas medidas', () => {
+    expect(Object.keys(cables).length).toBe(184); // FV: las dos ramas del bot conectado, que la ficha de la ronda cita por su número.
+    expect(cited.size).toBeGreaterThanOrEqual(712); // FV: 712 con la línea `657` que cita la ficha del bot pausado; 711 con la rama de expulsados que contó la FS; 698 con las dos esquinas del despacho de álbumes de la FH; 588 con el aviso y el hilo de la DL; 586 con las tres ramas de voz de la DK; 581 con la familia de bots de la DJ: las apariciones no cambian, solo se juntan números que apuntan a la misma línea
   });
 
   it('ninguna cita señala fuera del archivo', () => {

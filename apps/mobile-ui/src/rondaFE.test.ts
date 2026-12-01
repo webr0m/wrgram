@@ -275,7 +275,7 @@ describe('la fila y la pantalla', () => {
 
   it('el botón de pago ya tenía a dónde caer', () => {
     expect(linea(aplicacion, 413, "run<StarsPayment>('payments.stars.prepare',{id:message.id})")).toContain('startStarsPayment');
-    linea(puerta, 517, "case 'payments.stars.prepare': return session.webOperation(method, params);");
+    linea(puerta, 519, "case 'payments.stars.prepare': return session.webOperation(method, params);");
     expect(linea(operaciones, 2836, "case 'payments.stars.prepare': {")).toBeTruthy();
   });
 
@@ -330,8 +330,8 @@ describe('lo que la web no copia del teléfono', () => {
 
   it('la `eligible` de la ficha es el criterio con el que el gateway rechaza el cobro', () => {
     linea(factura, 58, "eligible: currency === 'XTR' && content.need_shipping_address !== true && receipt === 0,");
-    linea(operaciones, 4992, "if (invoice && (invoice.currency !== 'XTR' || invoice.need_shipping_address === true || Number(invoice.receipt_message_id) !== 0)) invalid(STAR_PAY_CARD_UNAVAILABLE);");
-    expect(tramo(operaciones, 4984, 4988)).toContain('content');
+    linea(operaciones, 5002, "if (invoice && (invoice.currency !== 'XTR' || invoice.need_shipping_address === true || Number(invoice.receipt_message_id) !== 0)) invalid(STAR_PAY_CARD_UNAVAILABLE);");
+    expect(tramo(operaciones, 4994, 4998)).toContain('content');
   });
 
   it('una moneda que no son Stars no se inventa', () => {
@@ -385,8 +385,8 @@ describe('ronda FE · las fichas', () => {
     expect(numero(151580)).toBe('151.580');
     expect(numero(27014)).toBe('27.014');
     // El brazo del cobro no se tocó en la ronda: sigue en su renglón de siempre. FJ: el archivo creció por detrás, con la lista de temas del foro.
-    expect(operaciones.length - 1, 'web-operations.ts').toBe(5496); // la FK escribe la guarda del foro por debajo, la FL las dos proyecciones de Premium y la FM las cuatro del regalo. La FO baja los dos brazos del estado emoji y de la comunidad por debajo de `giftCodeCreator`: 82 renglones y 5.260 bytes. FP: los dos brazos caben en los renglones que ya ocupaban y sus dos ayudantes bajan de `communityStatsDto`: 46 renglones y 3.919 bytes. FQ: el canje pregunta dentro de la ficha y su brazo baja dieciocho renglones nuevos (1.696 bytes) por debajo de la última aguja citada.
-    expect(bytes('../../api/src/telegram/web-operations.ts'), 'web-operations.ts en bytes').toBe(369460); // FL: la FK añade la guarda del foro y la FL 2.742 bytes de Premium; la FM, 3.931 del regalo. La FN delega los dos brazos de alcances en `web-scopes.ts`: 239 bytes más y ni un renglón movido. La FO baja los dos brazos del estado emoji y de la comunidad por debajo de `giftCodeCreator`: 82 renglones y 5.260 bytes. FP: lo mismo en bytes. FQ: el canje pregunta dentro de la ficha y su brazo baja dieciocho renglones nuevos (1.696 bytes) por debajo de la última aguja citada.FT: el trabajo ajeno de transferencias escribe 240 bytes encima del despacho sin abrir renglón.
+    expect(operaciones.length - 1, 'web-operations.ts').toBe(5506); // la FK escribe la guarda del foro por debajo, la FL las dos proyecciones de Premium y la FM las cuatro del regalo. La FO baja los dos brazos del estado emoji y de la comunidad por debajo de `giftCodeCreator`: 82 renglones y 5.260 bytes. FP: los dos brazos caben en los renglones que ya ocupaban y sus dos ayudantes bajan de `communityStatsDto`: 46 renglones y 3.919 bytes. FQ: el canje pregunta dentro de la ficha y su brazo baja dieciocho renglones nuevos (1.696 bytes) por debajo de la última aguja citada.
+    expect(bytes('../../api/src/telegram/web-operations.ts'), 'web-operations.ts en bytes').toBe(370115); // FL: la FK añade la guarda del foro y la FL 2.742 bytes de Premium; la FM, 3.931 del regalo. La FN delega los dos brazos de alcances en `web-scopes.ts`: 239 bytes más y ni un renglón movido. La FO baja los dos brazos del estado emoji y de la comunidad por debajo de `giftCodeCreator`: 82 renglones y 5.260 bytes. FP: lo mismo en bytes. FQ: el canje pregunta dentro de la ficha y su brazo baja dieciocho renglones nuevos (1.696 bytes) por debajo de la última aguja citada.FT: el trabajo ajeno de transferencias escribe 240 bytes encima del despacho sin abrir renglón.
   });
 
   it('las seis claves que dejó la ronda EZ bajan todas', () => {

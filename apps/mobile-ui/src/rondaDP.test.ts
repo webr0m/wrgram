@@ -114,7 +114,7 @@ describe('las cinco órdenes tienen su línea en el puente y su brazo en la web'
     linea(brazos, brazo('const target = panelChat(context, params);'), 'panelChat');
   });
   it('la agenda los conoce, el borde los cuenta y la criba los ve por su cuenta', () => {
-    for (const nombre of NOMBRES) linea(agenda, 489 + NOMBRES.indexOf(nombre) + 1, `case '${nombre}': return session.webOperation(method, params);`);
+    for (const nombre of NOMBRES) linea(agenda, 491 + NOMBRES.indexOf(nombre) + 1, `case '${nombre}': return session.webOperation(method, params);`);
     const lista = (/export const WEB_METHODS = \[([\s\S]*?)\] as const;/.exec(agenda.join('\n'))?.[1] ?? '')
       .split(',').map(item => item.trim().replace(/^'|'$/g, '')).filter(Boolean);
     for (const nombre of NOMBRES) expect(lista, nombre).toContain(nombre);

@@ -174,7 +174,7 @@ describe('ronda EL · el codec web copia la tabla del puente', () => {
     expect(veces(operaciones.join('\n'), 'fromTdEntities(full.bio)')).toBe(2);
     linea(operaciones, 1587, 'return { text: result.text ?? \'\', entities: fromTdEntities(result) };');
     linea(operaciones, 2019, 'entities: fromTdDraft(result.draft_message?.content?.text)');
-    linea(operaciones, 4708, 'botPostRow(item, bot, fromTdEntities(item.content?.text))');
+    linea(operaciones, 4718, 'botPostRow(item, bot, fromTdEntities(item.content?.text))');
   });
   it('el filtro del borrador es el mapa de escritura', () => {
     expect(codec).toContain('export function fromTdDraft(formatted: unknown): TdValue[] {');
