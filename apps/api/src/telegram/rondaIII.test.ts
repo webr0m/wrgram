@@ -216,8 +216,10 @@ describe('ronda III · la documentación, medida contra el archivo que describe'
     expect(torre).toContain('`repaintGroupRows` (`tdlib.ts:1464-1473`)');
     expect(torre).toContain('el `Contenido no compatible todavía.` de `tdlib.ts:194`');
     // Los dos avisos que la ficha dice que no tienen brazo: medidos en el archivo, no de memoria.
-    expect(puente).not.toContain('updateDefaultBackground');
+    // FR: uno de los dos ya lo tiene. El del fondo por defecto de la cuenta baja en `tdlib.ts:1434`, así que la
+    // aguja deja de medir su ausencia y mide su presencia; la otra sigue midiendo lo que midió la III.
+    expect(puente).toContain("case 'updateDefaultBackground': this.backgrounds().note(update);");
     expect(puente).not.toContain('updateChatMessageAutoDeleteTime');
-    expect(torre).toContain('cero apariciones de los dos nombres en `tdlib.ts`');
+    expect(torre).toContain('cero apariciones de los dos nombres en `tdlib.ts`'); // la frase se queda en su párrafo histórico de la III
   });
 });

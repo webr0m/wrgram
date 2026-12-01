@@ -201,8 +201,8 @@ describe('ronda FB · las fichas', () => {
       ['web-preview.ts', '../../api/src/telegram/web-preview.ts', modulo, 77, 5263],
       // FF separó los dos nombres de la foto en `:223` y el de la miniatura en `:228`, sobre renglones que ya estaban.
       ['web-media.ts', '../../../packages/telegram/src/web-media.ts', medios, 372, 23366], // HH: el nombre del documento cierra con el punto de `NativeSnapshot.java:552`. FI: el brazo de vídeo estrena once renglones al final del archivo.
-      ['tdlib.ts', '../../api/src/telegram/tdlib.ts', mapa, 2385, 152380], // FP: la FP escribe los dos huecos y su dueña en el directorio de la sesión: 532 bytes y ni un renglón.
-      ['web-state.ts', '../../../packages/telegram/src/web-state.ts', estado, 326, 27014],
+      ['tdlib.ts', '../../api/src/telegram/tdlib.ts', mapa, 2385, 153268], // FR: la FR publica los huecos en el fotograma y oye el aviso: 888 bytes y ni un renglón.
+      ['web-state.ts', '../../../packages/telegram/src/web-state.ts', estado, 326, 27305],
     ];
     for (const [nombre, ruta, filas, renglones, peso] of medidas) {
       expect(filas.length - 1, nombre).toBe(renglones);
@@ -278,8 +278,8 @@ describe('ronda FB · lo que quedó escrito', () => {
     const bloques: [string, string, number, number, number?, number?][] = [
       ['apps/api/src/telegram/web-preview.ts', '../../api/src/telegram/web-preview.ts', 77, 5_263],
       ['packages/telegram/src/web-media.ts', '../../../packages/telegram/src/web-media.ts', 361, 22_182, 20_851, 23_366], // FI: lo que pesa el árbol hoy; lo de 361/22393 fue la medida de HH.
-      ['apps/api/src/telegram/tdlib.ts', '../../api/src/telegram/tdlib.ts', 2_362, 149_000, 148_605, 152_380], // FP: el espejo de los fondos se monta en el directorio de la sesión: 532 bytes y ni un renglón.
-      ['packages/telegram/src/web-state.ts', '../../../packages/telegram/src/web-state.ts', 326, 25_496, 25_195, 27_014],
+      ['apps/api/src/telegram/tdlib.ts', '../../api/src/telegram/tdlib.ts', 2_362, 149_000, 148_605, 153_268], // FR: el aviso oído y su publicación escriben encima de `:652`, `:1434` y `:2113`: 888 bytes y ni un renglón.
+      ['packages/telegram/src/web-state.ts', '../../../packages/telegram/src/web-state.ts', 326, 25_496, 25_195, 27_305],
     ];
     for (const [nombre, ruta, renglones, peso, antes, despues] of bloques) {
       const i = viaje.indexOf(nombre);

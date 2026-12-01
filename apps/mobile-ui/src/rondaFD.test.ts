@@ -302,8 +302,8 @@ describe('ronda FD · las fichas', () => {
       ['web-paid.ts', '../../api/src/telegram/web-paid.ts', modulo, 100, 6421],
       // FF cambió el nombre de la foto con tallas (`web-media.ts:223`) y re-ancló esta aguja con su nota.
       ['web-paid.test.ts', '../../api/src/telegram/web-paid.test.ts', pruebas.split('\n'), 179, 10429],
-      ['tdlib.ts', '../../api/src/telegram/tdlib.ts', mapa, 2385, 152380], // FP: la FP escribe los dos huecos y su dueña en el directorio de la sesión: 532 bytes y ni un renglón.
-      ['web-state.ts', '../../../packages/telegram/src/web-state.ts', estado, 326, 27014],
+      ['tdlib.ts', '../../api/src/telegram/tdlib.ts', mapa, 2385, 153268], // FR: la FR publica los huecos en el fotograma y oye el aviso: 888 bytes y ni un renglón.
+      ['web-state.ts', '../../../packages/telegram/src/web-state.ts', estado, 326, 27305],
     ];
     for (const [nombre, ruta, filas, renglones, peso] of medidas) {
       expect(filas.length - 1, nombre).toBe(renglones);
@@ -383,8 +383,8 @@ describe('ronda FD · lo que quedó escrito', () => {
     expect(cuenta(validacion, '### Despliegue de la ronda FD ·'), 'la ficha del viaje').toBe(1);
     const bloques: [string, string, number, number, number, number?][] = [
       ['apps/api/src/telegram/web-paid.ts', '../../api/src/telegram/web-paid.ts', 100, 6_421, 6_421],
-      ['apps/api/src/telegram/tdlib.ts', '../../api/src/telegram/tdlib.ts', 2362, 149_443, 149_133, 152_380], // FP: el espejo de los fondos se monta en el directorio de la sesión: 532 bytes y ni un renglón.
-      ['packages/telegram/src/web-state.ts', '../../../packages/telegram/src/web-state.ts', 326, 26_302, 25_770, 27_014],
+      ['apps/api/src/telegram/tdlib.ts', '../../api/src/telegram/tdlib.ts', 2362, 149_443, 149_133, 153_268], // FR: el aviso oído y su publicación escriben encima de `:652`, `:1434` y `:2113`: 888 bytes y ni un renglón.
+      ['packages/telegram/src/web-state.ts', '../../../packages/telegram/src/web-state.ts', 326, 26_302, 25_770, 27_305],
     ];
     for (const [nombre, ruta, renglones, peso, antes, raiz] of bloques) {
       const i = viaje.indexOf(nombre);

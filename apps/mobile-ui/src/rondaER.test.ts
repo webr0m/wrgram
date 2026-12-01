@@ -129,7 +129,7 @@ describe('el gateway oye los dos avisos y arregla su sombra', () => {
 
 describe('la pestaña publicada se entera por el fotograma de estado', () => {
   it('el puerto del producto deja pasar el estado y la autenticación, y nada más', () => {
-    expect(puerto.join('\n')).toContain("if (event.type === 'state') port.onmessage?.({ data: JSON.stringify({ event: 'state', ...(event.snapshot === true ? { snapshot: true } : {}), state: event.state }) });");
+    expect(puerto.join('\n')).toContain("if (event.type === 'state') port.onmessage?.({ data: JSON.stringify({ event: 'state', ...(event.snapshot === true ? { snapshot: true } : {}), state: withHuecos(event.state) }) });"); // FR: el fotograma del stream pasa por el pliegue de los huecos; sigue siendo el mismo `JSON.stringify`.
     expect(puerto.join('\n')).toContain("if (event.type === 'auth' && typeof event.auth?.step === 'string') {");
     linea(puente, 117, "if (data.event === 'state' && data.state && typeof data.state === 'object') { applyNativeState(data.state, false, data.snapshot === true); return; }");
   });

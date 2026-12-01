@@ -13,11 +13,11 @@ import type { TdValue } from './web-text';
  * proyecta cada fila con `AccountBackgrounds.rows` (`:5477`) y escribe con `SetDefaultBackground` (`:5493-5512`).
  *
  * **De dónde sale `selected`.** Ninguna lectura dice cuál está puesto (`AccountBackgrounds.java:80-86`), así que
- * la marca viene de la tienda de los dos huecos: la escribe el propio brazo de puesta. En Android la corrige el
- * aviso `UpdateDefaultBackground` (`TdSession.java:318`); la web no tiene caso para ese aviso, así que la tienda
- * solo sabe lo que WRGram puso. Vive en el directorio privado de la sesión —como los filtros de `web-settings.ts:11`—
- * con el `owner` dentro del JSON para que el fondo de una cuenta no se pinte en la siguiente. Lo que sigue sin
- * haber es una función que pregunte a Telegram cuál está puesto: un cambio hecho desde fuera llega al revés.
+ * la marca viene de la tienda de los dos huecos: la escribe el propio brazo de puesta y la corrige, desde la FR,
+ * el aviso `UpdateDefaultBackground` (`TdSession.java:318`), que entra por el caso del mapa de avisos y se pasa a
+ * la tienda con el `rememberCloudBackgrounds` de `NativeBridge.java:5447-5458`. Vive en el directorio privado
+ * de la sesión —como los filtros de `web-settings.ts:11`— con el `owner` dentro del JSON para que el fondo de una
+ * cuenta no se pinte en la siguiente. Lo que sigue sin haber es una función que pregunte cuál está puesto.
  *
  * **Qué se niega y con qué palabra.** Un tipo sin relleno no se pinta, pero **se lista**: ocultar lo no pintable
  * dejaría sin salida a quien tiene puesto un fondo de serie (`:16-22` y `cloud-backgrounds.ts:16-28`). Las tres
@@ -172,9 +172,9 @@ export function bgFillType(top: string, bottom: string, rotation: number): TdVal
  * arranca sin fondo y la primera puesta lo reescribe.
  */
 export class WebBackgroundSlotStore {
-  private cached?: TdValue;
+  private cached?: TdValue; private warming = false; /** `TdSession.java:54-55`: lo que esta sesión oyó por el aviso, con el fondo nulo guardado como centinela. */ private readonly heard = new Map<boolean, TdValue | null>();
 
-  constructor(private readonly file: string) {}
+  constructor(private readonly file: string, private readonly schedule?: () => void) {} // `NativeBridge.java:5437`: la tienda del aparato; el segundo argumento es el `schedule()` de `:127` y de `:5509`.
 
   /** `AccountBackgrounds.java:151-157`: nunca lanza. */
   async read(): Promise<TdValue> {
@@ -208,12 +208,25 @@ export class WebBackgroundSlotStore {
     store.owner = owner;
     this.cached = store;
     await mkdir(dirname(this.file), { recursive: true, mode: 0o700 });
-    await writeFile(this.file, JSON.stringify(store), { mode: 0o600 });
+    await writeFile(this.file, JSON.stringify(store), { mode: 0o600 }); this.schedule?.(); // `NativeBridge.java:5508` escribe y `:5509` llama a `schedule()` antes de contestar la fila.
   }
 
-  /** `AccountBackgrounds.java:141-149`: los dos huecos tal y como se publican, vacíos si la cuenta no es esta. */
-  async slots(owner: string): Promise<TdValue> {
-    const store = await this.read();
+  /**
+   * `AccountBackgrounds.java:141-149` publicado por `NativeSnapshot.java:545`: los dos huecos tal y como viajan en
+   * el fotograma, vacíos si la cuenta no es esta. Es síncrono porque el bloque `appearance` de Android se arma
+   * leyendo `SharedPreferences` sin esperar a nadie; aquí la tienda es un archivo, así que se publica lo ya leído y
+   * la primera llamada que no tiene nada leído arranca la lectura y avisa por el `schedule()` del constructor —el
+   * `schedule()` de `NativeBridge.java:127`— para que salga otro fotograma con los huecos puestos.
+   */
+  slots(owner: string): TdValue {
+    const store = this.cached;
+    if (store === undefined) {
+      if (!this.warming) {
+        this.warming = true;
+        void this.read().finally(() => { this.warming = false; this.schedule?.(); });
+      }
+      return {};
+    }
     const result: TdValue = {};
     if (!owner || store.owner !== owner) return result;
     for (const key of ['light', 'dark']) {
@@ -221,5 +234,67 @@ export class WebBackgroundSlotStore {
       if (row && typeof row === 'object') result[key] = row;
     }
     return result;
+  }
+
+  /**
+   * `TdSession.java:318`: el aviso trae la fila del modo que dice `for_dark_theme` y un `background` que puede ser
+   * nulo. Nulo no es «no sé», es «sin fondo puesto», y por eso se guarda el centinela igual que Android guarda
+   * `NO_DEFAULT_BACKGROUND` (`:55`). Aquí se proyecta la fila al oírla, no al publicarla: en Android `row` se llama
+   * desde `rememberCloudBackgrounds` (`NativeBridge.java:5453`), y ese es el orden de abajo.
+   */
+  note(update: TdValue): void {
+    this.heard.set(update.for_dark_theme === true, update.background && typeof update.background === 'object' ? update.background : null);
+  }
+
+  /** `TdSession.java:1412` (`defaultBackgroundKnown`): de un modo que nadie avisó no se toca su hueco (`NativeBridge.java:5444`). */
+  known(dark: boolean): boolean { return this.heard.has(dark); }
+
+  /**
+   * `NativeBridge.java:5447-5458`: lo que el aviso dejó oído se pasa a la tienda, hueco por hueco. Un `live` nulo
+   * produce la cadena vacía de `:5453`, y esa vacía es la que deja el hueco libre en `:5455`; una fila igual a la
+   * guardada no se reescribe (`:5454`), que es lo que evita tocar el disco en cada aviso repetido. La comparación
+   * se hace contra lo que había al entrar, no contra el `next` de la vuelta anterior, igual que `slot(stored,dark)`
+   * de `:5454`. Lo que no viaja del puente es su `try` de `:5457`: proyectar un objeto de JavaScript no puede
+   * fallar, así que aquí solo puede caerse la escritura del archivo, y esa caída se traga con el mismo `return`.
+   */
+  async absorb(owner: string): Promise<boolean> {
+    if (!owner) return false; // `if(!currentAccount())return;` de `:5448`
+    const stored = await this.read();
+    let next: TdValue = { ...stored };
+    let tocado = false;
+    for (const dark of [false, true]) { // `new boolean[]{false,true}` de `:5451`
+      if (!this.known(dark)) continue;
+      const live = this.heard.get(dark);
+      const row = live ? JSON.stringify(backgroundRow(live, String(live.id ?? ''))) : ''; // `:5453`
+      if (row === this.slotOf(stored, dark)) continue; // `:5454`
+      next = this.putSlot(next, owner, dark, row === '' ? null : JSON.parse(row)); // `:5455`
+      tocado = true;
+    }
+    if (!tocado) return false; // `if(!next.equals(stored))` de `:5458`
+    this.cached = next;
+    try {
+      await mkdir(dirname(this.file), { recursive: true, mode: 0o700 });
+      await writeFile(this.file, JSON.stringify(next), { mode: 0o600 });
+    } catch {
+      return false;
+    }
+    return true;
+  }
+
+  /** `AccountBackgrounds.java:128-131`: el texto del hueco de un modo, cadena vacía si está libre. Compara textos, como `:5454`. */
+  private slotOf(store: TdValue, dark: boolean): string {
+    const row = store[dark ? 'dark' : 'light'];
+    return row && typeof row === 'object' ? JSON.stringify(row) : '';
+  }
+
+  /** `AccountBackgrounds.java:113-125`: escribe un hueco sin tocar el otro y nombra a la dueña; la fila `null` lo deja libre (`:118`). */
+  private putSlot(store: TdValue, owner: string, dark: boolean, row: TdValue | null): TdValue {
+    if (!owner) return store; // `:114`
+    const next: TdValue = { ...store };
+    const key = dark ? 'dark' : 'light';
+    if (row === null) delete next[key]; // `:118`
+    else next[key] = row;
+    next.owner = owner;
+    return next;
   }
 }

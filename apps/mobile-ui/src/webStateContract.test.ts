@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest';
 
 const contract = readFileSync(fileURLToPath(new URL('./contract.ts', import.meta.url)), 'utf8');
 const state = readFileSync(fileURLToPath(new URL('../../../packages/telegram/src/web-state.ts', import.meta.url)), 'utf8');
+const puerto = readFileSync(fileURLToPath(new URL('./httpPort.ts', import.meta.url)), 'utf8');
 
 /** Comentarios tachados, no borrados: una cita `NativeSnapshot.java:22` dentro de un bloque `/** *\/` es prosa,
  *  pero el recorrido por caracteres la leía como la clave `java:` y el contrato se quejaba de un campo inexistente. */
@@ -40,7 +41,17 @@ function topLevelKeys(name: string, source: string): string[] {
 describe('contrato del cliente web con la interfaz', () => {
   it('no emite ninguna clave que State no declare', () => {
     const declared = new Set(topLevelKeys('State', contract));
-    for (const key of topLevelKeys('WebState', state)) expect(declared.has(key), `State no declara ${key}`).toBe(true);
+    // FR: los dos huecos de fondo salen sueltos del fotograma de `stateSnapshot` y `contract.ts:210` los declara
+    // dentro de `appearance`. Se admiten solo mientras el transporte los pliegue: la lista no es de buena fe, se
+    // lee del recorte que `httpPort.ts` hace sobre el frame antes de pasárselo al puente.
+    const plegadas = new Set([...puerto.matchAll(/const \{ (\w+): \w+, \.\.\.\w+ \} = frame/g)].map(match => match[1]));
+    for (const key of topLevelKeys('WebState', state)) {
+      if (plegadas.has(key)) {
+        expect(puerto, `${key} viaja plegada pero el puerto no la mete en el aspecto`).toContain('appearance: { ...(puesto');
+        continue;
+      }
+      expect(declared.has(key), `State no declara ${key}`).toBe(true);
+    }
   });
   it('no emite ninguna clave de fila que Chat no declare', () => {
     const declared = new Set(topLevelKeys('Chat', contract));

@@ -147,9 +147,10 @@ describe('lo que el puente oye y la web deja de oír, medido', () => {
     expect(puente).toContain("_: 'pinChatMessage', chat_id: target, message_id, disable_notification: true, only_for_self: true");
   });
 
-  it('los ocho avisos que Android oye y el puente no, siguen sin proyección web', () => {
-    // No es un olvido: ninguno de los ocho tiene una clave en el estado web que repintar.
-    for (const nombre of ['updateCall', 'updateNewCallSignalingData', 'updateFileAddedToDownloads', 'updateFileDownload', 'updateFileRemovedFromDownloads', 'updateDefaultBackground', 'updateChatMessageAutoDeleteTime']) {
+  it('los siete avisos que Android oye y el puente no, siguen sin proyección web', () => {
+    // No es un olvido: ninguno de los siete tiene una clave en el estado web que repintar. La FR cerró el octavo,
+    // el del fondo por defecto de la cuenta, porque ese sí tenía qué repintar: los dos huecos del lienzo.
+    for (const nombre of ['updateCall', 'updateNewCallSignalingData', 'updateFileAddedToDownloads', 'updateFileDownload', 'updateFileRemovedFromDownloads', 'updateChatMessageAutoDeleteTime']) {
       expect(tdlib).not.toContain(`case '${nombre}'`);
     }
     expect(tdlib).toContain("case 'updateFileDownloads'");
@@ -159,7 +160,7 @@ describe('lo que el puente oye y la web deja de oír, medido', () => {
     expect(brazos.length).toBe(50);
     const sinCaso = brazos.filter(nombre => !tdlib.includes(`case '${nombre[0].toLowerCase()}${nombre.slice(1)}'`));
     expect(sinCaso.map(nombre => nombre[0].toLowerCase() + nombre.slice(1)).sort()).toEqual(
-      ['updateCall', 'updateChatMessageAutoDeleteTime', 'updateDefaultBackground', 'updateFileAddedToDownloads', 'updateFileDownload', 'updateFileRemovedFromDownloads', 'updateMessageIsPinned', 'updateNewCallSignalingData'],
+      ['updateCall', 'updateChatMessageAutoDeleteTime', 'updateFileAddedToDownloads', 'updateFileDownload', 'updateFileRemovedFromDownloads', 'updateMessageIsPinned', 'updateNewCallSignalingData'],
     );
   });
 

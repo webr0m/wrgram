@@ -167,8 +167,8 @@ describe('el puente: la clase que decide qué se pinta y los dos brazos', () => 
 
 describe('el espejo web: `web-backgrounds.ts`', () => {
   it('pesa lo medido, habla con TDLib cuatro veces y abre con la importación de siempre', () => {
-    expect(espejo.length - 1, 'web-backgrounds.ts cambió de renglón').toBe(225);
-    expect(bytes(`${apiDir}web-backgrounds.ts`), 'el espejo pesa lo que dice la ficha').toBe(11_593);
+    expect(espejo.length - 1, 'web-backgrounds.ts cambió de renglón').toBe(300); // FR: la FR le da orejas y voz al espejo: 75 renglones escritos al final.
+    expect(bytes(`${apiDir}web-backgrounds.ts`), 'el espejo pesa lo que dice la ficha').toBe(16_032);
     linea(espejo, 1, "import { mkdir, readFile, writeFile } from 'node:fs/promises';");
     linea(espejo, 3, "import { TelegramGatewayError } from './tdlib';");
     expect((espejo.join('\n').match(/_:\s*'/g) ?? []).length, 'las cuatro literales que el portón le cuenta al árbol').toBe(4);
@@ -214,7 +214,7 @@ describe('el espejo web: `web-backgrounds.ts`', () => {
   });
 
   it('la tienda escribe en el directorio privado de la sesión y nombra a su dueña', () => {
-    expect(espejo.length - 1, 'el almacén cierra el archivo, como en las otras rondas').toBe(225);
+    expect(espejo.length - 1, 'el almacén cierra el archivo, como en las otras rondas').toBe(300);
     linea(espejo, 174, 'export class WebBackgroundSlotStore {');
     linea(espejo, 196, "if (!owner || store.owner !== owner) return '';");
     expect(linea(espejo, 203, 'if (!owner) return;'), ':114').toContain('`:114`');
@@ -223,7 +223,7 @@ describe('el espejo web: `web-backgrounds.ts`', () => {
     linea(espejo, 210, 'await mkdir(dirname(this.file), { recursive: true, mode: 0o700 });');
     expect(linea(espejo, 211, 'await writeFile(this.file, JSON.stringify(store), { mode: 0o600 });'), 'el JSON de los dos huecos, solo legible por el dueño del proceso').toContain('0o600');
     expect(veces(espejo.join('\n'), 'store.owner !== owner'), 'elegido y huecos publicados pasan por la dueña').toBe(2);
-    expect(linea(mapa, 2113, "backgrounds(): WebBackgroundSlotStore { return this.backgroundStore ??= new WebBackgroundSlotStore(join(this.dir, 'backgrounds.json')); }"), 'la ruta vive dentro del directorio de la sesión').toContain('backgrounds.json');
+    expect(linea(mapa, 2113, "backgrounds(): WebBackgroundSlotStore { return this.backgroundStore ??= new WebBackgroundSlotStore(join(this.dir, 'backgrounds.json'), () => this.pushState()); }"), 'la ruta vive dentro del directorio de la sesión').toContain('backgrounds.json'); // FR: la aguja gana el segundo argumento, que es el `schedule()` de `NativeBridge.java:127`
   });
 });
 
@@ -270,14 +270,14 @@ describe('el despacho: los dos brazos delegan sin mover su renglón', () => {
     expect(linea(operaciones, 5474, 'const row = backgroundRow(crudo ?? {}, String(crudo?.id ?? \'\'));'), ':5506: marcada con su propio identificador').toContain('`AccountBackgrounds.java:89`');
     expect(linea(operaciones, 5476, 'if (store) await store.put(owner, dark, row);'), ':5507-5508').toContain('`:5507-5508`');
     expect(cuerpo.indexOf('store.put'), 'la fila se guarda antes de contestar').toBeLessThan(cuerpo.lastIndexOf('return row;'));
-    expect(cuerpo, 'el `schedule()` de `:5509` no viaja: en la web el `appearance` lo mantiene el navegador').not.toContain('schedule');
+    expect(cuerpo, 'el `schedule()` de `:5509` no sale del brazo: lo da la tienda, que es donde vive el archivo').not.toContain('schedule');
   });
 });
 
 describe('la sesión y el despacho de métodos: la pareja ya estaba declarada', () => {
   it('`tdlib.ts` no cambia de renglón y estrena los cuatro trozos escritos encima', () => {
     expect(mapa.length - 1, 'tdlib.ts cambió de renglón').toBe(2385);
-    expect(bytes(`${apiDir}tdlib.ts`)).toBe(152_380);
+    expect(bytes(`${apiDir}tdlib.ts`)).toBe(153_268); // R: la FR publica los huecos en el fotograma y oye el aviso: 888 bytes y ni un renglón.
     linea(mapa, 21, "import { WebBackgroundSlotStore } from './web-backgrounds';");
     linea(mapa, 2111, 'private backgroundStore?: WebBackgroundSlotStore;');
     linea(mapa, 2113, "'backgrounds.json'");

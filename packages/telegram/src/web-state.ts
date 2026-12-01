@@ -207,7 +207,7 @@ export interface WebState {
    * sobrepone desde `Notification.permission`; por eso `permission` aquí es lo que el servidor *registró*, no lo que
    * el sistema operó.
    */
-  notifications?: WebNotifications;
+  notifications?: WebNotifications; /** `NativeSnapshot.java:545`: el bloque `appearance` de Android lleva los dos huecos de la cuenta dentro, y aquí viajan con el fotograma para que el lienzo los pinte sin abrir el panel de fondos. */ accountBackgrounds?: { light?: Record<string, unknown>; dark?: Record<string, unknown> };
 }
 
 /** El retrato de `PushNotifications.status()` (`PushNotifications.java:23`) tal como lo arma `web-push.ts`. */

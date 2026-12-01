@@ -164,7 +164,7 @@ export function createHttpPort(options: HttpPortOptions = {}): NativePort & { cl
       if (source !== stream) return;
       reconnectDelay = 2_000;
       const event = JSON.parse(raw.data) as { type?: string; snapshot?: boolean; state?: unknown; auth?: { step?: string; qrImage?: string } };
-      if (event.type === 'state') port.onmessage?.({ data: JSON.stringify({ event: 'state', ...(event.snapshot === true ? { snapshot: true } : {}), state: event.state }) });
+      if (event.type === 'state') port.onmessage?.({ data: JSON.stringify({ event: 'state', ...(event.snapshot === true ? { snapshot: true } : {}), state: withHuecos(event.state) }) });
       if (event.type === 'auth' && typeof event.auth?.step === 'string') {
         port.onmessage?.({ data: JSON.stringify({ event: 'state', state: { auth: event.auth.step, qrImage: event.auth.qrImage ?? '' } }) }); // El `qrImage` vacío borra el fotograma viejo: `bridge` mezcla el parche sobre el estado anterior.
       }
@@ -200,7 +200,7 @@ const accessOf = (session: Record<string, unknown>) => {
 // saca el navegador. Se pega a la respuesta de `state` —el único fotograma completo que el puente aplica desde
 // cero— para que el tema sobreviva a recargar la página; los del stream son parciales y el puente los mezcla.
 const withAppearance = (method: string, answer: Record<string, unknown>) => (method !== 'state' || answer.error || typeof answer.result !== 'object' || answer.result === null
-  ? answer : { ...answer, result: { ...(answer.result as Record<string, unknown>), appearance: storedAppearance() } });
+  ? answer : { ...answer, result: withHuecos({ ...(answer.result as Record<string, unknown>), appearance: storedAppearance() }) });
 
 async function completeBrowserResult(method: string, answer: Record<string, unknown>): Promise<Record<string, unknown>> {
   // `NativeSnapshot.java:42`: el fotograma completo del estado lleva también WR IA, y `state` es el único que la interfaz aplica desde cero. La puerta de los complementos es del aparato, y la cuenta se la presta este mismo fotograma.
@@ -230,4 +230,20 @@ function rpcAnswer(id: string, response: Record<string, unknown>): Record<string
   if (response.id === id && ('result' in response || typeof response.error === 'string')) return response;
   // Las guardas del gateway pueden responder antes del despacho RPC.
   return { id, error: gatewayMessage(response) };
+}
+
+/**
+ * `NativeSnapshot.java:545` publica los dos huecos de la cuenta **dentro** del bloque `appearance`, y
+ * `App.tsx:468` los lee de ahí. El fotograma del gateway los trae sueltos porque el resto del aspecto lo guarda
+ * el navegador (`storedAppearance`, el espejo de las `SharedPreferences` de Android), así que aquí se mudan a ese
+ * bloque antes de entregarle el fotograma al puente: la clave suelta se queda fuera y el bloque sale completo —un
+ * parche con solo los huecos borraría el tema, la fuente y el tapiz del aparato, que `bridge.ts:97` mezcla tal
+ * cual. Un fotograma sin la clave (los parches de `auth`, los del sistema, los del aviso) no se toca.
+ */
+function withHuecos(frame: unknown): unknown {
+  if (!frame || typeof frame !== 'object' || Array.isArray(frame)) return frame;
+  const { accountBackgrounds: huecos, ...resto } = frame as Record<string, unknown>;
+  if (!huecos || typeof huecos !== 'object') return frame;
+  const puesto = resto.appearance;
+  return { ...resto, appearance: { ...(puesto && typeof puesto === 'object' ? puesto as Record<string, unknown> : storedAppearance()), accountBackgrounds: huecos } };
 }

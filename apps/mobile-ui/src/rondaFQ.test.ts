@@ -233,7 +233,8 @@ describe('la prueba del gateway, el portón y las fichas', () => {
     expect(validacion).toContain('### Ronda FQ web · el canje del regalo pregunta antes de escribir · 1 de diciembre de 2026');
     const ejecutado = validacion.split('## Ejecutado')[1]!.split('\n## ')[0]!;
     expect(ejecutado).toContain('(ronda FQ)');
-    const nuevo = torre.indexOf('El bloque más reciente baja a la interfaz y al gateway la pregunta del canje (ronda FQ)');
+    // FR: la torre cede su turno con la ronda de los huecos, así que la aguja se re-ancla al párrafo ya prefijado.
+    const nuevo = torre.indexOf('Antes de FR, el bloque más reciente baja a la interfaz y al gateway la pregunta del canje (ronda FQ)');
     const cedido = torre.indexOf('Antes de FQ, el bloque más reciente baja al gateway los dos brazos de los fondos de la cuenta (ronda FP)');
     expect(nuevo, 'el párrafo nuevo de la torre').toBeGreaterThanOrEqual(0);
     expect(cedido, 'el párrafo de la FP cede el turno').toBeGreaterThan(nuevo);
@@ -243,7 +244,8 @@ describe('la prueba del gateway, el portón y las fichas', () => {
     const parrafo = torre.split('\n').find(fila => fila.startsWith('Antes de FQ, el bloque más reciente baja al gateway los dos brazos de los fondos de la cuenta (ronda FP)'));
     expect(parrafo, 'el párrafo de la FP').toBeTruthy();
     expect(parrafo!, 'la frase de la FP se queda en su párrafo histórico').toContain('un par gateway↔interfaz sigue frágil');
-    const actual = torre.split('\n').find(fila => fila.startsWith('El bloque más reciente baja a la interfaz y al gateway la pregunta del canje (ronda FQ)'));
+    // FR: con el turno cedido, la aguja del párrafo propio pasa a su forma histórica.
+    const actual = torre.split('\n').find(fila => fila.startsWith('Antes de FR, el bloque más reciente baja a la interfaz y al gateway la pregunta del canje (ronda FQ)'));
     expect(actual, 'el párrafo de la FQ').toBeTruthy();
     expect(actual!, 'ningún par queda frágil').toContain('ningún par gateway↔interfaz queda frágil');
     expect(actual!, 'y se dice con qué se cerró').toContain('premium.gift.apply');
