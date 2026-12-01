@@ -251,7 +251,7 @@ describe('el brazo web, con las guardas puestas', () => {
     linea(operaciones, 3189, "case 'message.edit.media': {");
     expect(operaciones.length - 1, 'los renglones de web-operations.ts').toBe(5496); // FJ escribe la lista de temas del foro por debajo del `:3189`. La FK escribe la guarda del foro por debajo. La FL, las dos proyecciones de Premium. La FM, las cuatro del regalo. La FO baja los dos brazos del estado emoji y de la comunidad por debajo de `giftCodeCreator`: 82 renglones y 5.260 bytes. FP: los dos brazos caben en los renglones que ya ocupaban y sus dos ayudantes bajan de `communityStatsDto`: 46 renglones y 3.919 bytes. FQ: el canje pregunta dentro de la ficha y su brazo baja dieciocho renglones nuevos (1.696 bytes) por debajo de la última aguja citada.
     expect(operaciones[3198]).toContain("throw new TelegramGatewayError(502, 'Telegram no confirmó la edición.')");
-    expect(operaciones[3199]).toContain('await context.uploads?.().drop(upload.token);');
+    expect(operaciones[3199]).toContain('await (context.uploads?.().sent?.(upload.token, result) ?? context.uploads?.().drop(upload.token));'); // FU: el lote de transferencias ya no borra siempre: pasa el archivo a `sent`, que lo suelta si el mensaje llegó firme y lo retiene si sigue en vuelo.
   });
 
   it('la puerta ya despachaba el método, y FF no añadió ninguno', () => {
@@ -346,7 +346,7 @@ describe('lo que la web no copia del teléfono', () => {
   it('el borrado del archivo no se copia: ya lo hacía el brazo', () => {
     expect(tramo(modulo, 44, 95)).not.toContain('unlink');
     expect(tramo(modulo, 44, 95)).not.toContain('rm(');
-    expect(linea(operaciones, 3200, 'await context.uploads?.().drop(upload.token);').trim().startsWith('await')).toBe(true);
+    expect(linea(operaciones, 3200, 'await (context.uploads?.().sent?.(upload.token, result) ?? context.uploads?.().drop(upload.token));').trim().startsWith('await')).toBe(true); // FU: la llamada al borrado sigue siendo una sola y sigue estando en el brazo; lo que cambió es que ahora va por `sent`, que llama a `drop` (`web-uploads.ts:183`) solo cuando no hay mensaje en vuelo.
   });
 
   it('no hay reintento ni cola: la negativa lanza y el brazo para', () => {

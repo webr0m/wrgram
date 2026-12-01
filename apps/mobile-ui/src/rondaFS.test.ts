@@ -191,7 +191,7 @@ describe('ronda FS · lo que quedó escrito', () => {
 
   it('la torre cede el turno y su párrafo dice lo mismo que mide esta prueba', () => {
     const filasTorre = torre.split('\n');
-    expect(filasTorre.length - 1, 'la torre suma un renglón con el párrafo de la FS').toBe(1_098); // FT: la torre suma el renglón del párrafo de la FT.
+    expect(filasTorre.length - 1, 'la torre suma un renglón con el párrafo de la FS').toBe(1_099); // FU: la torre suma el renglón del párrafo de la FU, que deja el de la FT por debajo del de la FS y no mueve el orden que esta prueba mide.
     const actual = filasTorre.findIndex(fila => fila.startsWith(TITULO));
     const cedido = filasTorre.findIndex(fila => fila.startsWith('Antes de FS, el bloque más reciente baja al gateway el aviso del fondo por defecto'));
     expect(actual, 'el párrafo nuevo de la torre').toBeGreaterThanOrEqual(0);

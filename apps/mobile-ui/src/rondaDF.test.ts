@@ -234,7 +234,11 @@ describe('ronda DF · la tarjeta pide el archivo antes de ofrecer la vista', () 
     // La sonda `bytes=0-0` confirma que el archivo es de esta sesión antes de entregarle la URL al navegador.
     expect(navegador).toContain("headers: { Range: 'bytes=0-0' }");
     expect(navegador).toContain("if (!response.ok) throw new Error('No se pudo descargar el archivo de esta sesión.');");
-    expect(navegador).toContain('if (response.status === 206 && total !== undefined && !Object.hasOwn(IMAGE_EXT, type)) {');
+    // FU: el lote de transferencias partió el `206` en dos salidas —el documento se entrega al navegador tras cancelar
+    // la sonda, la imagen se bufferiza detrás—, así que la guarda del tipo ya no cuelga del `if` sino de su negativa.
+    expect(navegador).toContain('if (response.status === 206 && total !== undefined) {');
+    expect(navegador).toContain('await response.body?.cancel();');
+    expect(navegador).toContain("if (!Object.hasOwn(IMAGE_EXT, type)) throw new Error('No se pudo descargar una imagen compatible de esta sesión.');");
     expect(navegador).toContain('saveTo(announced, url);');
     expect(navegador).toContain("if (!announced) throw new Error('Telegram no anunció el nombre del archivo.');");
     expect(navegador).toContain('anchor.download = name;');
@@ -267,7 +271,10 @@ describe('ronda DF · el visitante no nombra caminos ni tallas', () => {
     // para poder pegar al error a cuál de las seis listas no pertenecía el id. La guarda es la misma.
     expect(imagenes).toContain("if (!Number.isInteger(id) || id <= 0 || !this.authorize(id)) throw this.notAuthorized('Archivo no autorizado por esta vista.', id);");
     expect(imagenes).toContain("if ('kind' in item && item.kind !== 'image') {");
-    expect(imagenes).toContain('this.docs.set(item.id, { mime: item.mime, name: item.name, limit: Number(item.downloadLimit) || WEB_DOC_LIMIT });');
+    // FU: la talla ya no sale de un `||` sobre la fila: el lote de transferencias la pasa por `documentLimit`, que
+    // recorta al techo de Telegram lo que una proyección anunciara más alto. La guarda del id sigue siendo la misma.
+    expect(imagenes).toContain('this.docs.set(item.id, { mime: item.mime, name: item.name, limit: documentLimit(item.downloadLimit) });');
+    expect(imagenes).toContain('return Number.isSafeInteger(limit) && limit > 0 ? Math.min(limit, WEB_DOC_LIMIT) : WEB_DOC_LIMIT;');
     // Los documentos siguen confinados a rutas canónicas en los directorios de medios de la sesión.
     expect(imagenes).toContain('const root = await realpath(this.directory);');
     expect(imagenes).toContain('const path = await realpath(raw);');

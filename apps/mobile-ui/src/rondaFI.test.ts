@@ -172,7 +172,7 @@ describe('las dos pruebas de `apps/api`: la negativa deja de ser el contrato', (
 
   it('`web-operations.test.ts` abre la historia de vídeo y conserva la negativa para la tercera forma', () => {
     linea(pruebaOperaciones, 3599, "it('la historia de vídeo se abre y anuncia su archivo como documento'");
-    expect(tramo(pruebaOperaciones, 3599, 3610)).toContain("expect(answer.media).toEqual({ id: 601, ready: false, mime: 'video/mp4', kind: 'video', name: 'Video de historia', size: 4_000_000, downloadLimit: 64 * 1024 * 1024 });");
+    expect(tramo(pruebaOperaciones, 3599, 3610)).toContain("expect(answer.media).toEqual({ id: 601, ready: false, mime: 'video/mp4', kind: 'video', name: 'Video de historia', size: 4_000_000, downloadLimit: 4000 * 1024 * 1024 });"); // FU: la prueba del despacho la reescribió el propio lote de transferencias al subir el techo del documento a los cuatro gigas de Telegram; la ventana y el resto del caso son los de FI.
     expect(tramo(pruebaOperaciones, 3599, 3610)).toContain("expect(context.storyViews?.has('100:42')).toBe(true);");
     expect(tramo(pruebaOperaciones, 3599, 3610)).toContain('expect(published).toEqual([answer.media]);');
     linea(pruebaOperaciones, 3612, "it('una historia que no es foto ni vídeo se niega con la frase de Android y no se marca como vista'");

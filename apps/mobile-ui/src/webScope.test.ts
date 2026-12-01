@@ -83,7 +83,7 @@ describe('la cola de descargas vuelve a la web', () => {
     expect(fila()[0]).toContain("!hostOnly?'El tamaño indicado arriba es el límite de esta versión, no el tamaño de tu cuenta de Telegram.':'El tamaño de cada descarga automática lo decide Telegram");
   });
   it('monta los dos paneles con la misma condición de listo', () => {
-    expect(fila()[0]).toContain('<DownloadsQueue run={run} ready={!!native&&state.ready}/><DownloadRules run={run} ready={!!native&&state.ready}/>');
+    expect(fila()[0]).toContain('<DownloadsQueue run={run} ready={!!native&&state.ready} web={hostOnly}/><DownloadRules run={run} ready={!!native&&state.ready}/>'); // FU: la cola recibe la marca de la plataforma (`web`), que es lo que el lote de transferencias usa para ofrecer bloques de 16 MiB en vez del viaje entero.
   });
   it.each([
     'downloads.status', 'downloads.pause', 'downloads.queue', 'downloads.presets', 'downloads.rules', 'downloads.rules.set',

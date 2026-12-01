@@ -200,17 +200,17 @@ describe('ronda DG · los techos salen de la fila proyectada', () => {
     expect(proyeccion).toContain("export const TGS_MIME = 'application/x-tgsticker';");
   });
 
-  it('la web no copia los cuatro gigas: el documento se queda en 64 MB y lo dice', () => {
-    const webDoc = Number(/export const WEB_DOC_LIMIT = (\d+) \* 1024 \* 1024;/.exec(proyeccion)?.[1]);
-    expect(webDoc).toBe(64);
-    const nota = /\/\*\*[\s\S]{0,900}?export const WEB_DOC_LIMIT/.exec(proyeccion)?.[0] ?? '';
-    expect(nota).toContain('NativeMediaStore.java');
-    expect(nota + proyeccion).toMatch(/disco|miniPC|compartido/i);
+  it('la web copia el techo de Telegram: cuatro gigas por documento, con la vista todavía en 64 MB', () => {
+    const limites = text('../../../packages/telegram/src/file-limits.ts'), vista = text('../../api/src/telegram/web-documents.ts');
+    expect(proyeccion).toContain('export const WEB_DOC_LIMIT = TELEGRAM_DOWNLOAD_LIMIT;'); expect(limites).toContain('export const TELEGRAM_DOWNLOAD_LIMIT = 4000 * 1024 * 1024;'); // FU: el lote de transferencias tiró el recorte propio de 64 MB y pincho la descarga al techo de la cuenta, que queda por debajo del `4096L*MB` del puente (`NativeMediaStore.java:29`).
+    expect(4_000).toBeLessThan(Number(/TELEGRAM_FILE_LIMIT=(\d+)L\*MB/.exec(lineaJava(almacen, '29'))?.[1] ?? 0));
+    expect(/\/\*\*[\s\S]{0,600}?export const WEB_DOC_LIMIT/.exec(proyeccion)?.[0]).toMatch(/streamed with HTTP ranges, without buffering/i);
+    expect(vista).toContain('export const DOC_ARCHIVE_LIMIT = 64 * 1024 * 1024;'); // FU: los sesenta y cuatro megas siguen existiendo, pero son el techo de la vista del archivo, no el de la bajada.
   });
 
   it('el techo viaja con la fila y el gateway lo lee de ahí', () => {
     expect(proyeccion).toContain("downloadLimit: kind === 'image' ? WEB_IMAGE_LIMIT : mime === TGS_MIME ? WEB_STICKER_LIMIT : WEB_DOC_LIMIT,");
-    expect(imagenes).toContain("this.docs.set(item.id, { mime: item.mime, name: item.name, limit: Number(item.downloadLimit) || WEB_DOC_LIMIT });");
+    expect(imagenes).toContain('this.docs.set(item.id, { mime: item.mime, name: item.name, limit: documentLimit(item.downloadLimit) });'); expect(imagenes).toContain('return Number.isSafeInteger(limit) && limit > 0 ? Math.min(limit, WEB_DOC_LIMIT) : WEB_DOC_LIMIT;'); // FU: la talla ya no se hereda con un `||` sobre la fila: pasa por `documentLimit`, que recorta al techo de Telegram lo que la proyección anunciara más alto.
     expect(imagenes).toContain('private ceiling(id: number): number { return this.docInfo(id)?.limit ?? WEB_IMAGE_LIMIT; }');
     expect(imagenes.split('const ceiling = this.ceiling(id);').length - 1).toBe(1);
     expect(imagenes).toContain('await this.onDisk(id, info.limit)');

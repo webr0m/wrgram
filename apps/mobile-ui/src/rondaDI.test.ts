@@ -305,7 +305,7 @@ describe('la pantalla del navegador vuelve a tener cola', () => {
     expect(filas).toHaveLength(1);
     // Una sola línea y sin `{!hostOnly&&` delante: la sección entera es también la del navegador.
     expect(filas[0].trimStart().startsWith('<Section icon={<Download/>} title="Descargas multimedia"')).toBe(true);
-    expect(filas[0]).toContain('<DownloadsQueue run={run} ready={!!native&&state.ready}/><DownloadRules run={run} ready={!!native&&state.ready}/>');
+    expect(filas[0]).toContain('<DownloadsQueue run={run} ready={!!native&&state.ready} web={hostOnly}/><DownloadRules run={run} ready={!!native&&state.ready}/>'); // FU: el lote de transferencias añade `web={hostOnly}` a la cola y una rejilla de techos propia («Hasta 4 GB, con o sin Premium») dentro de la misma sección, que sigue sin guardarse tras `!hostOnly`.
   });
   it('el estado se sigue leyendo por `downloads.status` al abrir la categoría', () => {
     expect(ajustes).toContain("void run<DownloadStatus>('downloads.status').then(value=>value&&setDownloads(value))");

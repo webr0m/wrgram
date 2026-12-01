@@ -58,7 +58,7 @@ function numeroWeb(fuente: string, nombre: string): number {
   if (!hallado) throw new Error(`${nombre} no está declarada como constante numérica`);
   return Number(hallado[1].replace(/_/g, ''));
 }
-const put = subidas.slice(subidas.indexOf('async put('));
+const criba = subidas.slice(subidas.indexOf('function details(')); // FU: la decisión de formato ya no vive dentro de `put`: el lote de transferencias la subió a `details`, que es la guarda que comparten el bloque y la petición suelta.
 
 describe('las tres ramas del puente, cada una de su línea', () => {
   it.each([
@@ -148,10 +148,9 @@ describe('las seis frases de Android, cotejadas línea por línea', () => {
 
 describe('el gateway no se fía de lo que declara la pestaña', () => {
   it('el contenedor se comprueba antes que el tamaño: un webm no gasta el viaje', () => {
-    const contenedor = put.indexOf('VOICE_BAD_CONTAINER'), minimo = put.indexOf('VOICE_MIN_BYTES');
-    expect(contenedor).toBeGreaterThan(-1);
-    expect(minimo, 'el envoltorio se niega antes de medir el cuerpo').toBeGreaterThan(contenedor);
-    expect(subidas).toContain("const VOICE_MIME = /^audio\\/(ogg|mp4|m4a|x-m4a|mpeg|mp3)$/;");
+    const contenedor = criba.indexOf('VOICE_BAD_CONTAINER'), minimo = criba.indexOf('VOICE_MIN_BYTES'); // FU: la tajada pinchada es la de `details`, no la de `put`: el lote partió la subida en dos rutas y la criba de formato subió de nivel.
+    expect(contenedor).toBeGreaterThan(-1); expect(minimo, 'el envoltorio se niega antes de medir el cuerpo').toBeGreaterThan(contenedor);
+    expect(subidas).toContain("const VOICE_MIME = /^audio\\/(ogg|mp4|m4a|x-m4a|mpeg|mp3)$/;"); expect(subidas.split('details(').length - 1).toBe(3); // FU: firma más los dos llamadores —el bloque en `:171` y la petición suelta en `:198`—: antes la guarda solo vivía dentro de `put`.
     expect(subidas).not.toContain('audio/webm');
   });
   it('la barra en cero de `:4949` es un byte, no una forma vacía', () => {
