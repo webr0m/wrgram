@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
+import { recorte } from './agujas';
 import { rosterNote } from './groupRoster';
 
 const text = (path: string) => readFileSync(new URL(path, import.meta.url), 'utf8');
@@ -263,12 +264,12 @@ describe('ronda AX · las listas de miembros, cruzadas con las tres capas', () =
   it('la pantalla pinta en Windows las seis acciones, que ya tienen brazo en el puente', () => {
     // Y las dos listas mantienen su puerta: la hoja de opciones, porque el panel lateral lo abre
     // `chatInfo`, que corta en escritorio, y la ficha de la persona pide un método que el puente no responde.
-    const desktopSheet = app.slice(app.indexOf('function chatMenu(chat:Chat){'), app.indexOf('const action=(method:string,value:boolean)'));
+    const desktopSheet = recorte(app, 'function chatMenu(chat:Chat){', 'const action=(method:string,value:boolean)');
     expect(desktopSheet).toContain('{chat.type===\'group\'&&chat.supergroup!==true&&<MenuItem icon={<Users/>} label="Ver miembros" onClick={()=>{setDialog(undefined);openGroupRoster(chat);}}/>}');
     expect(desktopSheet).toContain('{(chat.supergroup===true||chat.type===\'channel\')&&<MenuItem icon={<ShieldCheck/>} label="Administrar miembros" onClick={()=>{setDialog(undefined);openGroupMembers(chat);}}/>}');
     expect(app).toContain('function GroupAdmin({chat,run,sanction,promote,demote,unban,revenue}:{chat:Chat;run:Run;');
     expect(app).toContain('body:<GroupAdmin chat={chat} run={run} sanction=');
-    expect(app.slice(app.indexOf('function GroupAdmin'),app.indexOf('function MemberSanctionDialog'))).not.toContain('{!desktop&&<>');
+    expect(recorte(app, 'function GroupAdmin', 'function MemberSanctionDialog')).not.toContain('{!desktop&&<>');
     expect(app).not.toContain('DESKTOP_MEMBER_REFUSALS.sanctions');
     expect(app).toContain('{member.canUnban&&<button className="text-button" onClick={()=>unban(member)}>{liftTitle(!!member.banned)}</button>}');
     expect(app).toContain('.catch(report)}');
@@ -283,8 +284,8 @@ describe('ronda AX · las listas de miembros, cruzadas con las tres capas', () =
     expect(preview).toContain('if (state.platform === \'desktop\') return desktopSanction(params, state, false);');
     expect(preview).toContain('if (state.platform === \'desktop\') return desktopLift(params, state);');
     // En un básico la negación sigue siendo la de Telegram, en las dos capas.
-    const section = preview.slice(preview.indexOf("if (method === 'groups.member.restrict'"));
-    const block = section.slice(0, section.indexOf("if (method === 'groups.member.unban')"));
+    const section = recorte(preview, "if (method === 'groups.member.restrict'");
+    const block = recorte(section, 0, "if (method === 'groups.member.unban')");
     expect(block.indexOf('BAN_ACTIONS.noRestrict')).toBeLessThan(block.indexOf("state.platform === 'desktop'"));
   });
 

@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { FEED_CHANNELS, FEED_PER_CHANNEL, FEED_ROWS, FEED_TEXT, feedChats, feedRows, isFeedChannel } from './channelFeedModel';
 import { DESKTOP_AVAILABLE, DESKTOP_PENDING } from './desktopScope';
+import { recorte } from './agujas';
 
 /**
  * Ronda DE: el feed de canales, del brazo web a la tarjeta que ya existía.
@@ -39,7 +40,7 @@ const CLAVES = ['chatId', 'messageId', 'title', 'text', 'date'];
 const brazo = (() => {
   const inicio = brazos.indexOf(`    case '${NOMBRE}': {`);
   expect(inicio, 'el brazo del feed no está en web-operations.ts').toBeGreaterThan(-1);
-  return brazos.slice(inicio, brazos.indexOf('\n    }', inicio));
+  return recorte(brazos, inicio, '\n    }');
 })();
 
 describe('ronda DE · el nombre existe una sola vez en cada capa', () => {

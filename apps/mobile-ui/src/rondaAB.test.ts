@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { indice, recorte } from './agujas';
 
 const text = (path: string) => readFileSync(new URL(path, import.meta.url), 'utf8');
 
@@ -238,8 +239,8 @@ describe('ronda AB · la pantalla de Windows pregunta con el nombre que dio Tele
   });
 
   it('y Windows ofrece el cuadro de enlace, que hasta ahora solo existía en Android', () => {
-    const start = userMenu.indexOf('if(desktop) return');
-    const desktopBody = userMenu.slice(start, userMenu.indexOf('\n  return <div className="account-menu">', start));
+    const start = indice(userMenu, 'if(desktop) return');
+    const desktopBody = recorte(userMenu, start, '\n  return <div className="account-menu">');
     expect(desktopBody).toContain('<Row icon={<Link2/>} label="Abrir enlace de Telegram" detail="Las invitaciones entran aquí; lo demás, en el navegador" onClick={openLink}/>');
   });
 });

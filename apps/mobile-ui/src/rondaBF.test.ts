@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { readFileSync, readdirSync } from 'node:fs';
+import { recorte } from './agujas';
 
 const text = (path: string) => readFileSync(new URL(path, import.meta.url), 'utf8');
 
@@ -203,9 +204,9 @@ describe('ronda BF · las cuatro capas dicen lo mismo de los enlaces de invitaci
   });
 
   it('la fila y la página salen con las mismas claves, en el mismo orden', () => {
-    const built = keys(model.slice(model.indexOf('static JSONObject row('), model.indexOf('static JSONObject page(')), /\.put\("([a-zA-Z]+)"/g);
+    const built = keys(recorte(model, 'static JSONObject row(', 'static JSONObject page('), /\.put\("([a-zA-Z]+)"/g);
     expect(built).toEqual(['link', 'name', 'creator', 'created', 'edited', 'expires', 'memberLimit', 'memberCount', 'pending', 'approval', 'primary', 'revoked', 'paid']);
-    const written = keys(rules.slice(rules.indexOf('new Entry('), rules.indexOf('public readonly record struct Entry')), /^ {16}([a-zA-Z]+)(?: = |,)/gm);
+    const written = keys(recorte(rules, 'new Entry(', 'public readonly record struct Entry'), /^ {16}([a-zA-Z]+)(?: = |,)/gm);
     expect(written).toEqual(built);
     // La página: `total`, `links`, `revoked` en Java, y aquí además `next` y `cursor` siempre, vacío cuando no hay más.
     expect(modelLine(60)).toContain('.put("total", Math.max(0, total)).put("links", values).put("revoked", revoked)');

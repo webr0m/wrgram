@@ -144,6 +144,8 @@ function agujasDe(src: string, rutas: string[]) {
 }
 
 const listado = pruebasDeHEAD();
+// La FY añade dos caminos a `HEAD` (`agujas.ts` y su prueba), así que las dos cuentas del censo se leen según esté dentro.
+const FY_EN_HEAD = listado.includes(`${UI}rondaFY.test.ts`);
 const censo = listado.map((t) => {
   const src = crudo(t);
   const { agujas, muertas, resucitadas } = agujasDe(src, leidas(src, dirname(t)));
@@ -178,14 +180,14 @@ describe('ronda FX · la lectura normalizada', () => {
     }
   });
 
-  it('el censo de ayudantes: 182 crudos, 94 normalizados, 153 archivos con alguno crudo', () => {
+  it('el censo de ayudantes: 182 crudos (183 con la FY dentro de HEAD), 94 normalizados, 153 archivos con alguno crudo', () => {
     // Medido sobre el árbol de trabajo de los caminos que están en `HEAD`: la ayuda normalizada subió de **87**
     // a **94** con los siete ayudantes de la ronda y los crudos bajaron de **186** a **180**. Esta prueba aporta
     // los suyos (`crudo` y `hashCrudo` leen a propósito sin normalizar), así que el censo la cuenta cruda.
-    expect(crudosTotales).toBe(182);
-    expect(normalizadosTotales).toBe(94);
-    expect(conCrudo).toBe(153); // FX: de 158 archivos con crudo antes de la ronda a 153.
-    expect(listado.length).toBe(337); // FX: los 336 de `apps/` que están en `HEAD`, más esta prueba.
+    expect(crudosTotales, `rondaFY en HEAD: ${FY_EN_HEAD}`).toBe(FY_EN_HEAD ? 183 : 182); // FY: su prueba estrena un ayudante crudo más (`crudo` lee sin normalizar a propósito).
+    expect(normalizadosTotales).toBe(94); // FY: la prueba nueva normaliza con su propio `lf`, pero sin `readFileSync` en el cuerpo, así que el censo no la cuenta.
+    expect(conCrudo, `rondaFY en HEAD: ${FY_EN_HEAD}`).toBe(FY_EN_HEAD ? 154 : 153); // FX: de 158 archivos con crudo antes de la ronda a 153. FY: y 154 con su prueba dentro de `HEAD`.
+    expect(listado.length, `rondaFY en HEAD: ${FY_EN_HEAD}`).toBe(FY_EN_HEAD ? 338 : 337); // FX: los 336 de `apps/` en `HEAD` más esta prueba; FY: más la del lote nuevo.
   });
 });
 
@@ -251,7 +253,7 @@ describe('ronda FX · el censo de la deriva', () => {
 
   it('los caminos de HEAD están en el árbol: ninguno borrado, ninguno movido en contenido', () => {
     // La cuenta es 1.158 mientras esta prueba no está comiteada y 1.159 cuando el lote de la ronda la mete en `HEAD`.
-    expect(camino.rutas, `${camino.estaEnHead ? 'dentro de HEAD: 1.159' : 'fuera de HEAD: 1.158'}`).toBe(camino.estaEnHead ? 1_159 : 1_158);
+    expect(camino.rutas, `${camino.estaEnHead ? 'dentro de HEAD: 1.159' : 'fuera de HEAD: 1.158'}${FY_EN_HEAD ? ' + 2 de la FY' : ''}`).toBe((camino.estaEnHead ? 1_159 : 1_158) + (FY_EN_HEAD ? 2 : 0));
     expect(camino.ausentes, `${camino.ausentes} caminos de HEAD no están en el disco`).toBe(0);
     expect(camino.contenido, `${camino.contenido} caminos difieren de su blob en contenido`).toBe(0);
   });
@@ -266,9 +268,9 @@ describe('ronda FX · el censo de agujas del repo', () => {
     expect(muertas, `agujas muertas:\n${muertas.join('\n')}`).toEqual([]);
   });
 
-  it('el censo cuenta 26 agujas multi-línea repartidas entre 23 pruebas', () => {
-    expect(todas).toBe(26); // FX: el extractor con lookahead deja entrar las agujas que llevan `"`, que el de la FW no veía.
-    expect(conAgujas).toBe(23); // FX: si una ronda añade una, se re-ancle aquí.
+  it('el censo cuenta 23 agujas multi-línea repartidas entre 20 pruebas', () => {
+    expect(todas).toBe(23); // FY: eran 26; las tres que faltan vivían dentro de recortes que la ronda pasó a `recorte`, y el extractor no cuenta esa forma.
+    expect(conAgujas).toBe(20); // FY: y eran de tres archivos que se quedaron sin ninguna (`rondaAB`, `rondaBL`, `rondaDE`).
     expect(resucitadas.length, `resucitadas:\n${resucitadas.join('\n')}`).toBe(3);
     expect(resucitadas.map((r) => r.split(' ')[0]).sort()).toEqual([
       'apps/mobile-ui/src/rondaAW.test.ts', 'apps/mobile-ui/src/rondaBD.test.ts', 'apps/mobile-ui/src/rondaBY.test.ts',
@@ -313,7 +315,7 @@ describe('ronda FX · cero líneas de app', () => {
 describe('ronda FX · los documentos', () => {
   const torre = texto('docs/web-tdlib.md');
   const validacion = texto('docs/validation.md');
-  const inicio = torre.indexOf('El bloque más reciente deja de depender del fin de línea');
+  const inicio = torre.indexOf('Antes de FY, el bloque más reciente deja de depender del fin de línea'); // FY: el párrafo de la FX no se borra ni se reescribe: gana el prefijo con que cede el turno.
   const cede = torre.indexOf('Antes de FX, el bloque más reciente no baja una línea de app');
   const parrafo = torre.slice(inicio, cede);
 
@@ -344,12 +346,13 @@ describe('ronda FX · los documentos', () => {
     }
   });
 
-  it('el bullet de la FX abre `## Ejecutado`', () => {
+  it('el bullet de la FX queda bajo el de la FY en `## Ejecutado`', () => {
     const heading = validacion.split('\n').findIndex((l) => l === '## Ejecutado');
     const filas = validacion.split('\n');
     let i = heading + 1;
     while (filas[i].trim() === '') i++;
-    expect(filas[i], 'el primer bullet de `## Ejecutado` ya no es el de la FX').toContain('(ronda FX)');
-    expect(filas[i]).toContain('**53**');
+    expect(filas[i], 'el primer bullet de `## Ejecutado` ya no es el de la FX').toContain('(ronda FY)'); // FY: la ronda siguiente subió su bullet por encima del de la FX, que sigue escrito un puesto más abajo.
+    expect(filas[i + 1], 'el bullet de la FX está en su sitio').toContain('(ronda FX)');
+    expect(filas[i + 1]).toContain('**53**');
   });
 });

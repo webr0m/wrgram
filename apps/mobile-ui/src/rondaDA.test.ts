@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import { recorte } from './agujas';
 
 /**
  * Ronda DA: el panel de enlaces de invitación ya estaba escrito, pero el puente web devolvía un array pelado con
@@ -49,7 +50,7 @@ function brazo(nombre: string): string {
 
 /** Las claves del objeto que `inviteRow` devuelve, leídas del archivo web. */
 function clavesFila(): string[] {
-  const cuerpo = politica.slice(politica.indexOf('export function inviteRow'));
+  const cuerpo = recorte(politica, 'export function inviteRow');
   const literal = /return \{([\s\S]*?)\n  \};/.exec(cuerpo)?.[1] ?? '';
   return [...literal.matchAll(/^\s*([a-zA-Z]+)\s*[:,]/gm)].map(match => match[1]);
 }
@@ -124,10 +125,10 @@ describe('la política web dice los mismos números que el modelo java', () => {
 
   it('cada frase que responde el puente existe literalmente en Android', () => {
     const citas = [...politica.matchAll(/^export const INVITE_[A-Z_]+ = '([^']+)';$/gm)].map(match => match[1]);
-    const bloque = politica.slice(politica.indexOf('export const INVITE_PERMISSION = {'), politica.indexOf('};', politica.indexOf('export const INVITE_PERMISSION = {')));
+    const bloque = recorte(politica, 'export const INVITE_PERMISSION = {', '};');
     const permisos = [...bloque.matchAll(/^ {2}[a-z]+: '([^']+)',$/gm)].map(match => match[1]);
     const inicioProblema = politica.indexOf('export const INVITE_PROBLEM = {');
-    const motivos = [...politica.slice(inicioProblema, politica.indexOf('};', inicioProblema)).matchAll(/^ {2}[a-z]+: '([^']+)',$/gm)].map(match => match[1]);
+    const motivos = [...recorte(politica, inicioProblema, '};').matchAll(/^ {2}[a-z]+: '([^']+)',$/gm)].map(match => match[1]);
     const todas = [...citas, ...permisos, ...motivos].filter(frase => frase !== 'WRGram');
     expect(todas.length).toBeGreaterThan(20);
     for (const frase of todas) {
@@ -141,7 +142,7 @@ describe('los cuatro brazos del puente web siguen el orden de guardas del puente
     for (const nombre of ['chat.invitelinks', 'chat.invitelink.create', 'chat.invitelink.edit', 'chat.invitelink.revoke']) {
       una(`\n    case '${nombre}': {`, armas, `brazo ${nombre}`);
       una(`\n    case '${nombre}': return session.webOperation(method, params);`, despacho, `despacho ${nombre}`);
-      const web = despacho.slice(despacho.indexOf('export const WEB_METHODS'), despacho.indexOf('] as const'));
+      const web = recorte(despacho, 'export const WEB_METHODS', '] as const');
       expect(web.split(`'${nombre}'`).length - 1, `declaración ${nombre}`).toBe(1);
     }
   });
@@ -149,13 +150,13 @@ describe('los cuatro brazos del puente web siguen el orden de guardas del puente
   it('listar: chat, marcador, permiso y página, en ese orden', () => {
     const cuerpo = brazo('chat.invitelinks');
     // La rama del marcador: se valida lo que el puente guardó y solo entonces se lee la siguiente página.
-    const seguir = cuerpo.slice(cuerpo.indexOf('if (marker) {'));
+    const seguir = recorte(cuerpo, 'if (marker) {');
     for (const paso of ['inviteCursorHeld(context', 'return inviteLoad(context, target, revoked, marker)']) {
       expect(seguir, paso).toContain(paso);
     }
     expect(seguir.indexOf('inviteCursorHeld')).toBeLessThan(seguir.indexOf('return inviteLoad'));
     // La rama de empezar de nuevo: `NativeBridge.java:3650` tira la marca antes de preguntar el permiso.
-    const fresca = cuerpo.slice(cuerpo.indexOf('inviteClear(context)'));
+    const fresca = recorte(cuerpo, 'inviteClear(context)');
     const pasos = ['inviteClear(context)', 'await invitePermission(context, target, INVITE_PERMISSION.list)', 'return inviteLoad(context, target, revoked)'];
     for (const paso of pasos) expect(fresca, paso).toContain(paso);
     for (const [indice, paso] of pasos.entries()) {
@@ -206,7 +207,7 @@ describe('los cuatro brazos del puente web siguen el orden de guardas del puente
   });
 
   it('el creador de la lista lo fija la sesión: el visitante no elige de quién se lista', () => {
-    const carga = armas.slice(armas.indexOf('async function inviteLoad'));
+    const carga = recorte(armas, 'async function inviteLoad');
     expect(carga).toContain('creator_user_id: Number(context.selfId())');
     expect(panel).not.toContain('creator:');
     expect(transporte).not.toContain('chat.invitelinks", { creator');
@@ -296,7 +297,7 @@ describe('el panel sigue siendo un nombre del puente y el borde no cambia de cue
   });
 
   it('las tres escrituras esperan la confirmación larga del puente', () => {
-    const bloque = transporte.slice(transporte.indexOf('const USER_DRIVEN'), transporte.indexOf(']);', transporte.indexOf('const USER_DRIVEN')));
+    const bloque = recorte(transporte, 'const USER_DRIVEN', ']);');
     for (const nombre of ['chat.invitelink.create', 'chat.invitelink.edit', 'chat.invitelink.revoke']) {
       expect(bloque, nombre).toContain(`'${nombre}'`);
     }
@@ -305,7 +306,7 @@ describe('el panel sigue siendo un nombre del puente y el borde no cambia de cue
 
   it('el borde sigue prometiendo tantos métodos como el despacho declara', () => {
     const prometidos = Number(/const TG_METODOS = (\d+)/.exec(borde)?.[1]);
-    const web = despacho.slice(despacho.indexOf('export const WEB_METHODS'), despacho.indexOf('] as const'));
+    const web = recorte(despacho, 'export const WEB_METHODS', '] as const');
     expect(prometidos, 'TG_METODOS').toBe([...web.matchAll(/'([a-zA-Z.]+)'/g)].length);
   });
 });

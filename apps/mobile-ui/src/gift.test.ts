@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import { recorte } from './agujas';
 
 const ui = (name: string) => readFileSync(new URL(`./${name}`, import.meta.url), 'utf8');
 const java = (name: string) => readFileSync(new URL(`../../mobile/android/app/src/main/java/cc/webrom/wrgram/${name}.java`, import.meta.url), 'utf8');
@@ -31,10 +32,10 @@ const DISPATCH: [string, string][] = [
   ['gifts.transfer', 'giftsTransfer(p,a)'],
 ];
 
-const giftRegion = () => bridge.slice(bridge.indexOf('private TdApi.Chat giftChat'), bridge.indexOf('private static boolean hasCaption'));
+const giftRegion = () => recorte(bridge, 'private TdApi.Chat giftChat', 'private static boolean hasCaption');
 const method = (name: string) => {
   const region = giftRegion();
-  const rest = region.slice(region.indexOf(` ${name}(`));
+  const rest = recorte(region, ` ${name}(`);
   const next = rest.indexOf('\n    private ', 1);
   return next < 0 ? rest : rest.slice(0, next);
 };
@@ -50,7 +51,7 @@ const allowedMethods = () => {
 
 const userDriven = () => {
   const source = ui('bridge.ts');
-  const block = source.slice(source.indexOf('const USER_DRIVEN'), source.indexOf('export const requestTimeoutMs'));
+  const block = recorte(source, 'const USER_DRIVEN', 'export const requestTimeoutMs');
   return new Set([...block.matchAll(/'([^']+)'/g)].map(match => match[1]));
 };
 

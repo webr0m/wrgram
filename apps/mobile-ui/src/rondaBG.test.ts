@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
+import { recorte } from './agujas';
 
 const text = (path: string) => readFileSync(new URL(path, import.meta.url), 'utf8');
 
@@ -98,7 +99,7 @@ const keys = (from: string, pattern: RegExp) => [...from.matchAll(pattern)].map(
 function scaffoldSentence(key: string): string {
   const at = preview.indexOf('const JOIN_REFUSALS = {');
   if (at < 0) throw new Error('Falta la tabla JOIN_REFUSALS del andamio');
-  const match = new RegExp(`  ${key}: '((?:[^'\\\\]|\\\\.)*)',`).exec(preview.slice(at, preview.indexOf('};', at)));
+  const match = new RegExp(`  ${key}: '((?:[^'\\\\]|\\\\.)*)',`).exec(recorte(preview, at, '};'));
   if (!match) throw new Error(`Falta JOIN_REFUSALS.${key} en el andamio`);
   return match[1];
 }
@@ -187,10 +188,10 @@ describe('ronda BG · las cuatro capas dicen lo mismo de la cola de ingreso', ()
 
   it('la fila y la página salen con las mismas claves, en el mismo orden', () => {
     // Android parte la fila en dos pasos: `row` pone tres claves y `finishJoinPage` añade el nombre (`:3579`).
-    const built = keys(model.slice(model.indexOf('static JSONObject row('), model.indexOf('static JSONObject page(')), /\.put\("([a-zA-Z]+)"/g);
+    const built = keys(recorte(model, 'static JSONObject row(', 'static JSONObject page('), /\.put\("([a-zA-Z]+)"/g);
     expect(built).toEqual(['userId', 'date', 'bio']);
     expect(bridgeLine(3602)).toContain('row.put("name",');
-    const written = keys(rules.slice(rules.indexOf('new Entry('), rules.indexOf('public readonly record struct Entry')), /^ {16}([a-zA-Z]+)(?: = |,)/gm);
+    const written = keys(recorte(rules, 'new Entry(', 'public readonly record struct Entry'), /^ {16}([a-zA-Z]+)(?: = |,)/gm);
     expect(written).toEqual([...built, 'name']);
     // La página: `total` y `requests` siempre; `next` y `cursor` viajan también siempre, vacío cuando no hay más.
     expect(modelLine(33)).toContain('.put("total", Math.max(0, total)).put("requests", values)');

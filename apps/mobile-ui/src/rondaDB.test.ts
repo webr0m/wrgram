@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { AUTO_DELETE_REFUSALS } from './autoDelete';
+import { recorte } from './agujas';
 
 /**
  * Ronda DB: la agenda escribible y el correo de recuperación, del brazo http al panel ya escrito.
@@ -120,10 +121,10 @@ describe('ronda DB · los cinco nombres existen y salen por el rpc', () => {
   });
 
   it('los cinco están en la lista del transporte y en ningún otro', () => {
-    const lista = despacho.slice(despacho.indexOf('export const WEB_METHODS'), despacho.indexOf('] as const'));
+    const lista = recorte(despacho, 'export const WEB_METHODS', '] as const');
     for (const [nombre] of ORDENES) {
       expect(lista, `${nombre} no está en WEB_METHODS`).toContain(`'${nombre}'`);
-      expect(despacho.slice(despacho.indexOf('export const HOST_ONLY_METHODS')).split('\n')[0], `${nombre} no es de host`)
+      expect(recorte(despacho, 'export const HOST_ONLY_METHODS').split('\n')[0], `${nombre} no es de host`)
         .not.toContain(`'${nombre}'`);
       expect(navegador, `${nombre} no es de navegador`).not.toContain(`'${nombre}'`);
     }
@@ -280,7 +281,7 @@ describe('ronda DB · el andamio y el transporte', () => {
 describe('ronda DB · la cuenta de la ronda', () => {
   it('el borde anuncia tantos métodos como brazos hay', () => {
     const declara = Number(/const TG_METODOS = (\d+);/.exec(borde)?.[1]);
-    const lista = despacho.slice(despacho.indexOf('export const WEB_METHODS'), despacho.indexOf('] as const'));
+    const lista = recorte(despacho, 'export const WEB_METHODS', '] as const');
     expect(declara).toBe([...lista.matchAll(/'([^']+)'/g)].length);
     expect(declara).toBeGreaterThanOrEqual(290);
   });

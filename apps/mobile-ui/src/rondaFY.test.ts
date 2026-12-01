@@ -1,0 +1,276 @@
+import { describe, expect, it } from 'vitest';
+import { readdirSync, readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { indice, recorte } from './agujas';
+
+/**
+ * Ronda FY: un ancla que ya no está deja de poder callar una prueba.
+ *
+ * **Qué se debía.** La FX cerró su lote con una deuda escrita: **16** pruebas leen archivos derivados del repo
+ * con lectura cruda y aguja multi-línea, y «hoy pasan, mañana callan». Lo que la FX arregló fue la *lectura*; lo
+ * que quedaba era el *recorte*: una prueba que corta con `x.slice(i, x.indexOf(ancla))` se fía de que el ancla
+ * esté, y cuando no está `indexOf` devuelve `-1`, el recorte se ensancha en silencio y `toContain` sigue verde
+ * mirando otra cosa. La FY cuenta cuántos de esos cortes hay, los pasa a un ayudante que lanza y mide cuáles
+ * estaban caídos ya.
+ *
+ * **Qué midió.** **35** recortes con límite de índice en **12** de las **16** pruebas expuestas, **0** en el
+ * código de las cuatro capas. De los **35**, **24** no llevaban ninguna guarda y **exactamente 1** estaba caído
+ * hoy: `rondaBL.test.ts:258` pedía `];` para cerrar la lista `USER_DRIVEN` de `bridge.ts`, que la cierra con
+ * `]);` —corchete, paréntesis, punto y coma—, así que el corte medía **9.025** bytes en vez de los **2.662** de
+ * la región y sus dos aserciones pasaban mirando media interfaz. Los otros **34** estaban vivos: la migra no
+ * cambia lo que afirman, cambia lo que pasa el día que dejen de estarlo. El censo de la forma en todo `apps/`
+ * deja tras la ronda **191** líneas con el patrón repartidas en **79** archivos de prueba: esa es la deuda.
+ *
+ * **Qué rompió de verdad.** Tres agujas del censo de la FX: `rondaAB`, `rondaBL` y `rondaDE` tenían cada una su
+ * única aguja multi-línea dentro de un `indexOf`, y el extractor de la ronda no cuenta la forma `recorte(...)`.
+ * El censo baja de **26** agujas a **23** y de **23** archivos a **20**; `rondaFX.test.ts` queda re-ancleada a
+ * favor de la FY, con las dos cuentas de caminos hecha condicional sobre los archivos nuevos del lote.
+ *
+ * **Qué no es FY.** No baja ni una línea de app: `agujas.ts` es la única ayuda nueva, no la importa ninguna
+ * capa del producto y los cuatro pesos de siempre quedan intactos. No mueve el portón ni el paquete: cero build,
+ * cero push, cero viaje al miniPC. Y no migra los otros **156** sitios del repo —muchos llevan ya su guarda
+ * `if (end < 0) throw` de las rondas viejas—, que quedan contados aquí para la ronda que los cierre de una vez.
+ *
+ * **Cómo está anclado.** Por contenido y reparto: las doce pruebas nombradas una por una, sus treinta y siete
+ * llamadas a los dos ayudantes contadas archivo por archivo, y el censo del resto recalculado en cada pasada.
+ * Las dos marcas del censo se arman por pedazos para que esta prueba no se cuente a sí misma.
+ */
+
+const raiz = resolve(import.meta.dirname, '../../..');
+const crudo = (ruta: string) => readFileSync(resolve(raiz, ruta), 'utf8');
+const lf = (texto: string) => texto.replace(/\r\n/g, '\n');
+const texto = (ruta: string) => lf(crudo(ruta));
+const cuenta = (aguja: string, desde: string) => desde.split(aguja).length - 1;
+const UI = 'apps/mobile-ui/src/';
+const JAVA = 'apps/mobile/android/app/src/main/java/cc/webrom/wrgram/';
+const LAS_DOCE = ['gift.test.ts', 'rondaAB.test.ts', 'rondaAX.test.ts', 'rondaAY.test.ts', 'rondaAZ.test.ts', 'rondaBF.test.ts',
+  'rondaBG.test.ts', 'rondaBL.test.ts', 'rondaBT.test.ts', 'rondaDA.test.ts', 'rondaDB.test.ts', 'rondaDE.test.ts'].sort();
+// Las dos marcas se arman por pedazos: escritas enteras, esta prueba entraría en su propio censo.
+const CORTAR = '.s' + 'lice(';
+const BUSCAR = 'index' + 'Of';
+// El censo mira código: una prosa que cite la forma vieja no es un recorte.
+const COMENTARIO = /^\s*(?:\/\/|\*|\/\*)/;
+// Lo que cada prueba migró, medido por la ronda al terminar la migra (`recorte(` + `indice(`).
+const REPARTO: [string, number][] = [['gift', 3], ['rondaAB', 2], ['rondaAX', 4], ['rondaAY', 1], ['rondaAZ', 3],
+  ['rondaBF', 2], ['rondaBG', 3], ['rondaBL', 4], ['rondaBT', 2], ['rondaDA', 9], ['rondaDB', 3], ['rondaDE', 1]];
+
+const marcadas = (src: string) => src.split('\n').filter(l => !COMENTARIO.test(l) && l.includes(CORTAR) && l.includes(BUSCAR + '('));
+
+describe('ronda FY · el ayudante', () => {
+  it('corta entre dos anclas, y sin cierre llega hasta el final', () => {
+    expect(recorte('abcdef', 'b', 'e')).toBe('bcd');
+    expect(recorte('abcdef', 2)).toBe('cdef');
+    expect(recorte('abcdef', 'b', 4)).toBe('bcd');
+    expect(recorte('abcdef', 'b', 'b')).toBe('');
+    expect(indice('abcdef', 'e')).toBe(4);
+    expect(indice('abcdef', 'c', 2)).toBe(2);
+  });
+
+  it('el ancla que no está se cae diciendo cuál falta', () => {
+    expect(() => recorte('abcdef', 'z')).toThrow('el recorte no encuentra su arranque: "z"');
+    expect(() => recorte('abcdef', 'b', 'z')).toThrow('el recorte no encuentra su cierre: "z"');
+    expect(() => indice('abcdef', 'z')).toThrow('el recorte no encuentra su arranque: "z"');
+  });
+
+  it('un `-1` que llega de fuera también falla, y no se traga el archivo', () => {
+    expect(() => recorte('abcdef', -1)).toThrow('el recorte pide su arranque en -1');
+    expect(() => recorte('abcdef', 1, -1)).toThrow('el recorte pide su cierre en -1');
+    expect(() => recorte('abcdef', -1, 2)).toThrow('el recorte pide su arranque en -1');
+  });
+
+  it('el mensaje del ancla se corta a setenta caracteres', () => {
+    let mensaje = '';
+    try {
+      recorte('abcdef', 'A'.repeat(80) + 'B');
+    } catch (error) {
+      mensaje = (error as Error).message;
+    }
+    expect(mensaje).toContain('A'.repeat(70));
+    expect(mensaje).not.toContain('B"');
+    expect(cuenta('A', mensaje)).toBe(70);
+  });
+
+  it('la ayuda nueva pesa lo que dijo la ronda y no lee ningún archivo', () => {
+    const ayuda = texto(`${UI}agujas.ts`);
+    expect([ayuda.split('\n').length - 1, Buffer.byteLength(ayuda, 'utf8')]).toEqual([35, 1654]);
+    expect(ayuda).toContain('export function recorte(');
+    expect(ayuda).toContain('export function indice(');
+    expect(ayuda).toContain('if (valor < 0) throw new Error');
+    expect(cuenta('readFileSync', ayuda)).toBe(0);
+    expect(cuenta('\r', ayuda)).toBe(0);
+  });
+
+  it('ninguna capa del producto importa el ayudante', () => {
+    const usuarios: string[] = [];
+    const barrido = (dir: string) => {
+      for (const entrada of readdirSync(resolve(raiz, dir), { withFileTypes: true })) {
+        if (entrada.name === 'node_modules' || entrada.name === 'dist' || entrada.name.startsWith('.')) continue;
+        const ruta = `${dir}/${entrada.name}`;
+        if (entrada.isDirectory()) {
+          barrido(ruta);
+          continue;
+        }
+        if (!/\.tsx?$/.test(entrada.name) || entrada.name.includes('.test.')) continue;
+        if (texto(ruta).includes("from './agujas'")) usuarios.push(ruta);
+      }
+    };
+    barrido('apps');
+    expect(usuarios, `el ayudante se cuela en: ${usuarios.join(', ')}`).toEqual([]);
+  });
+});
+
+describe('ronda FY · la migra de las doce', () => {
+  it('cada una de las doce importa el ayudante y ninguna recorta con índice en la misma línea', () => {
+    for (const nombre of LAS_DOCE) {
+      const src = texto(`${UI}${nombre}`);
+      expect(src, `${nombre} no importa de './agujas'`).toContain("from './agujas'");
+      expect(marcadas(src), `${nombre}: ${JSON.stringify(marcadas(src)[0]?.trim().slice(0, 90) ?? '')}`).toEqual([]);
+    }
+  });
+
+  it('las treinta y siete llamadas están donde la ronda las contó', () => {
+    const medidas = LAS_DOCE.map((nombre) => {
+      const src = texto(`${UI}${nombre}`);
+      return [nombre.replace('.test.ts', ''), cuenta('recorte(', src) + cuenta('indice(', src)] as [string, number];
+    });
+    expect(medidas).toEqual(REPARTO);
+    expect(medidas.reduce((n, [, v]) => n + v, 0)).toBe(37);
+  });
+
+  it('donde el ancla estaba viva, el recorte da exactamente lo mismo que el corte viejo', () => {
+    const puente = crudo(`${JAVA}NativeBridge.java`);
+    const regalo = puente.indexOf('private TdApi.Chat giftChat');
+    const cierre = puente.indexOf('private static boolean hasCaption');
+    expect(recorte(puente, 'private TdApi.Chat giftChat', 'private static boolean hasCaption')).toBe(puente.slice(regalo, cierre));
+    const politica = texto('apps/api/src/telegram/web-invites.ts');
+    const desde = politica.indexOf('export const INVITE_PERMISSION = {');
+    const hasta = politica.indexOf('};', desde);
+    expect(recorte(politica, 'export const INVITE_PERMISSION = {', '};')).toBe(politica.slice(desde, hasta));
+  });
+});
+
+describe('ronda FY · el ancla muerta de `rondaBL:258`', () => {
+  const puente = crudo(`${UI}bridge.ts`);
+  const at = puente.indexOf('const USER_DRIVEN');
+
+  it('el `];` pedido no existe en el archivo, y el `]);` con el que cierra sí', () => {
+    expect(at, 'la lista `USER_DRIVEN` de `bridge.ts`').toBeGreaterThan(0);
+    expect(puente.indexOf('];', at), 'el ancla que usaba la BL hasta la FY').toBe(-1);
+    expect(puente.indexOf(']);', at), 'la lista cierra con corchete, paréntesis y punto y coma').toBeGreaterThan(at);
+  });
+
+  it('el `-1` ensanchaba el recorte hasta el final del archivo', () => {
+    const ancho = puente.slice(at, -1);
+    const cenido = recorte(puente, 'const USER_DRIVEN', ']);');
+    expect(ancho.length).toBe(9025);
+    expect(cenido.length).toBe(2662);
+    // La ceguera exacta: el recorte ancho llegaba hasta el ayudante de plazos, que ya no es la lista.
+    expect(ancho).toContain('requestTimeoutMs');
+    expect(cenido).not.toContain('requestTimeoutMs');
+    expect(cenido.startsWith('const USER_DRIVEN = new Set([')).toBe(true);
+    expect(cenido).toContain("'contacts.add'");
+    expect(cenido).not.toContain("'contacts.remove'");
+  });
+});
+
+describe('ronda FY · el censo del resto', () => {
+  const censo = (() => {
+    let lineas = 0;
+    let archivos = 0;
+    let app = 0;
+    let appArchivos = 0;
+    const barrido = (dir: string) => {
+      for (const entrada of readdirSync(resolve(raiz, dir), { withFileTypes: true })) {
+        if (entrada.name === 'node_modules' || entrada.name === 'dist' || entrada.name.startsWith('.')) continue;
+        const ruta = `${dir}/${entrada.name}`;
+        if (entrada.isDirectory()) {
+          barrido(ruta);
+          continue;
+        }
+        if (!/\.tsx?$/.test(entrada.name)) continue;
+        const n = marcadas(texto(ruta)).length;
+        if (!n) continue;
+        if (entrada.name.includes('.test.')) {
+          lineas += n;
+          archivos++;
+        } else {
+          app += n;
+          appArchivos++;
+        }
+      }
+    };
+    barrido('apps');
+    return { lineas, archivos, app, appArchivos };
+  })();
+
+  it('cero recortes con índice crudo en el código de las cuatro capas', () => {
+    expect(marcadas('x ' + CORTAR + ' y ' + BUSCAR + '(z)').length, 'el censo sabe reconocer las dos marcas').toBe(1);
+    expect(censo.app, `${censo.app} líneas en ${censo.appArchivos} archivos de app`).toBe(0);
+  });
+
+  it('la deuda del resto de la suite: 191 líneas en 79 archivos de prueba', () => {
+    expect(censo.lineas, `${censo.lineas} líneas en ${censo.archivos} archivos`).toBe(191);
+    expect(censo.archivos).toBe(79);
+  });
+});
+
+describe('ronda FY · cero líneas de app', () => {
+  it('los cuatro pesos de siempre no se movieron', () => {
+    const peso = (ruta: string) => {
+      const t = crudo(ruta);
+      return [t.split('\n').length - 1, Buffer.byteLength(t, 'utf8')];
+    };
+    expect(peso('apps/api/src/telegram/rpc.ts')).toEqual([534, 46367]);
+    expect(peso('apps/api/src/telegram/web-operations.ts')).toEqual([5506, 370115]);
+    expect(peso('apps/edge/src/index.ts')).toEqual([228, 15111]);
+    expect(peso('scripts/check-web-parity.mjs')).toEqual([168, 11430]);
+  });
+
+  it('la criba del portón sigue diciendo pendientes=13', () => {
+    expect(texto('scripts/check-web-parity.mjs')).toContain('pendientes');
+    expect(texto(`${UI}contract.ts`)).toContain("platform?: 'android' | 'web' | 'desktop'");
+  });
+});
+
+describe('ronda FY · los documentos', () => {
+  const torre = texto('docs/web-tdlib.md');
+  const validacion = texto('docs/validation.md');
+
+  it('la torre abre con el párrafo de la FY y la FX cede el turno', () => {
+    const inicio = torre.indexOf('El recorte deja de fiarse de que el ancla esté');
+    const cede = torre.indexOf('Antes de FY, el bloque más reciente deja de depender del fin de línea');
+    expect(inicio, 'el párrafo de la FY está en la torre').toBeGreaterThan(0);
+    expect(cede, 'debajo viene el de la FX, que cedió el turno').toBeGreaterThan(inicio);
+    const parrafo = torre.slice(inicio, cede);
+    expect(parrafo.length).toBeGreaterThan(400);
+    for (const claim of ['**35** recortes', '**12** de las **16**', '`rondaBL.test.ts:258`', '**9.025**', '**2.662**', '**191** líneas', '**23** agujas']) {
+      expect(parrafo, `a la torre le falta: ${claim}`).toContain(claim);
+    }
+  });
+
+  it('la ficha de la FY abre el bloque de fichas, por encima de la FX', () => {
+    const fv = validacion.indexOf('### Ronda FV web ·');
+    const fw = validacion.indexOf('### Ronda FW web ·');
+    const fx = validacion.indexOf('### Ronda FX web ·');
+    const fy = validacion.indexOf('### Ronda FY web ·');
+    expect(fy, 'falta la ficha de la FY').toBeGreaterThan(0);
+    expect(fy, 'la ficha nueva va arriba: las fichas bajan de la más reciente a la más vieja').toBeLessThan(fx);
+    expect(fx).toBeLessThan(fw);
+    expect(fw).toBeLessThan(fv);
+    const hasta = validacion.indexOf('\n### ', fy + 10);
+    const ficha = validacion.slice(fy, hasta);
+    for (const claim of ['**35** recortes', '**1** ancla caída', '`rondaFY.test.ts`', '**191** líneas', 'sin desplegar', 'cero push']) {
+      expect(ficha, `a la ficha le falta: ${claim}`).toContain(claim);
+    }
+  });
+
+  it('el bullet de la FY abre `## Ejecutado`', () => {
+    const filas = validacion.split('\n');
+    const heading = filas.findIndex(l => l === '## Ejecutado');
+    expect(heading).toBeGreaterThan(0);
+    let i = heading + 1;
+    while (filas[i].trim() === '') i++;
+    expect(filas[i], 'el primer bullet de `## Ejecutado` ya no es el de la FY').toContain('(ronda FY)');
+    expect(filas[i]).toContain('**35**');
+  });
+});

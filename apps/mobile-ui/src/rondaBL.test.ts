@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { DESKTOP_AVAILABLE, DESKTOP_AVAILABLE_TEXT, DESKTOP_PENDING, DESKTOP_PENDING_TEXT } from './desktopScope';
 import { desktopGapRefusal } from './desktopGap';
+import { recorte, indice } from './agujas';
 
 const text = (path: string) => readFileSync(new URL(path, import.meta.url), 'utf8');
 
@@ -37,7 +38,7 @@ function csTemplate(name: string): [string, string] {
 function javaMethod(name: string): string {
   const at = java.indexOf(`private void ${name}(`);
   if (at < 0) throw new Error(`Falta ${name} en NativeBridge.java`);
-  return java.slice(at, java.indexOf('\n', at));
+  return recorte(java, at, '\n');
 }
 
 /** El cuerpo de un método de `WRGram.Desktop`, con llave o con flecha. */
@@ -50,8 +51,8 @@ function csBody(name: string, from = flow): string {
     if (from[i] === '(') depth++;
     else if (from[i] === ')' && --depth === 0) break;
   }
-  const end = from.slice(i, i + 60).includes('=>') ? from.indexOf(';', i) : from.indexOf('\n    }', i);
-  if (end < 0) throw new Error(`Sin cierre para ${name}`);
+  const cierre = recorte(from, i, i + 60).includes('=>') ? ';' : '\n    }';
+  const end = indice(from, cierre, i, 'cierre');
   return from.slice(match.index, end);
 }
 
@@ -254,8 +255,7 @@ describe('ronda BL · el aviso y la puerta del andamio', () => {
   });
 
   it('añadir sigue siendo una orden que espera a la persona, y quitar no', () => {
-    const at = bridge.indexOf('const USER_DRIVEN');
-    const waiting = bridge.slice(at, bridge.indexOf('];', at));
+    const waiting = recorte(bridge, 'const USER_DRIVEN', ']);');
     expect(waiting).toContain("'contacts.add'");
     // El quitar no abre diálogo nativo en ninguna de las dos capas: la pantalla confirma con su `confirm()`.
     expect(waiting).not.toContain("'contacts.remove'");

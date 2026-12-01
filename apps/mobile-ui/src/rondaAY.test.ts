@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
+import { recorte } from './agujas';
 import { ROSTER_UNKNOWN_NAME, rosterInvitedName } from './groupRoster';
 
 const text = (path: string) => readFileSync(new URL(path, import.meta.url), 'utf8');
@@ -74,7 +75,7 @@ describe('ronda AY · la firma de la invitación', () => {
     const ui = /export interface RosterMember \{([^}]*)\}/.exec(contract);
     if (!ui) throw new Error('Falta RosterMember en el contrato');
     expect(ui[1].split(';').map(field => field.trim().split(/[:?]/)[0])).toEqual(keys);
-    expect(roster.slice(roster.indexOf('public static object Row(ChatParticipantBase part, User? user, long selfId, User? inviter)')))
+    expect(recorte(roster, 'public static object Row(ChatParticipantBase part, User? user, long selfId, User? inviter)'))
       .toContain('invitedByName = InvitedName(who, Name(inviter)),\n            tag = ""');
   });
 

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { COMPOSER_TYPES, MAX_ENTITIES, MAX_LENGTH } from './richDraft';
+import { recorte } from './agujas';
 
 /**
  * La ronda BT convierte el compositor de mensajes en un WYSIWYG cuyo estado **es** el cable: una cadena y sus
@@ -99,8 +100,8 @@ describe('ronda BT · el pegamento DOM', () => {
     expect(glue).toContain('if(root.childNodes.length&&painted.text===props.text&&painted.shape===modelSignature(props.text,props.entities))return;');
     expect(glue).toContain('if(line)parts.push(`t${line.length}:${marks}`)');
     // Las dos firmas se construyen con la misma cadena: si una cambia de formato, la otra tiene que cambiarla.
-    expect(glue.slice(glue.indexOf('function domState'), glue.indexOf('function wrap'))).toContain("parts.push('b')");
-    expect(glue.slice(glue.indexOf('function modelSignature'), glue.indexOf('function wrap'))).toContain("parts.push('b')");
+    expect(recorte(glue, 'function domState', 'function wrap')).toContain("parts.push('b')");
+    expect(recorte(glue, 'function modelSignature', 'function wrap')).toContain("parts.push('b')");
   });
 
   it('el caret que el navegador dejó es el que se restaura, sin fotograma intermedio', () => {

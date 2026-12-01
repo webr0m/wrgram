@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
+import { recorte } from './agujas';
 import {
   ADMIN_RIGHT_RULES, ADMIN_RIGHT_SUMMARY, NO_ADMIN_RIGHTS, SANCTION_DURATION, SANCTION_LABELS, SANCTION_REFUSALS,
   adminRightsSummary, demoteBody, liftBody, liftTitle, promoteBody, promoteTitle, requestedRights, sanctionAction,
@@ -68,7 +69,7 @@ function saysInParts(number: number, ...parts: string[]): void {
 function delegable(): { key: string; right: string; gate: string }[] {
   const start = supergroup.indexOf('Delegable =');
   if (start < 0) throw new Error('Falta la tabla de delegación');
-  const block = supergroup.slice(start, supergroup.indexOf('};', start));
+  const block = recorte(supergroup, start, '};');
   return [...block.matchAll(/\("([a-zA-Z]+)", "([a-z_]+)", Gate\.(\w+)\)/g)]
     .map(match => ({ key: match[1], right: match[2], gate: match[3].toLowerCase() }));
 }
@@ -282,7 +283,7 @@ describe('ronda AZ · las cinco escrituras de una fila, cruzadas con las tres ca
       expect(needle.startsWith('return') ? mirror : preview).toContain(needle);
     }
     // Las tres fases, en el mismo orden, también aquí.
-    const sanction = preview.slice(preview.indexOf('function desktopSanction'), preview.indexOf('function desktopLift'));
+    const sanction = recorte(preview, 'function desktopSanction', 'function desktopLift');
     expect(sanction.indexOf('sanctionPreProblem')).toBeLessThan(sanction.indexOf('sanctionRightProblem'));
     expect(sanction.indexOf('sanctionRightProblem')).toBeLessThan(sanction.indexOf('memberRow('));
     expect(sanction.indexOf('memberRow(')).toBeLessThan(sanction.indexOf('sanctionTargetProblem'));
@@ -294,7 +295,7 @@ describe('ronda AZ · las cinco escrituras de una fila, cruzadas con las tres ca
     // Doce fases declaradas y doce llamadas: cada escritura pregunta una sola vez por cada una.
     expect(mirror.match(/export function (?:sanction|lift|promote|demote)(?:Pre|Right|Target)Problem/g)?.length).toBe(12);
     for (const name of ['sanction', 'lift', 'promote', 'demote']) {
-      const body = preview.slice(preview.indexOf(`function desktop${name[0].toUpperCase()}${name.slice(1)}`));
+      const body = recorte(preview, `function desktop${name[0].toUpperCase()}${name.slice(1)}`);
       for (const phase of ['Pre', 'Right', 'Target']) {
         expect(body.match(new RegExp(`${name}${phase}Problem\\(`, 'g'))?.length).toBe(1);
       }
