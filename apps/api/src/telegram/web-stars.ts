@@ -366,7 +366,7 @@ export function starOwnerInput(selfId: string, asked: string, chat: TdValue | un
 /**
  * La compra con Stars, tal como la porta el puente. `NativeBridge.java:2934-3023` son tres métodos —preparar,
  * confirmar y cancelar— que en Android terminan en un `AlertDialog` y aquí terminan en el diálogo que la pantalla ya
- * monta (`App.tsx:411`). Viaja lo que el puente decide: qué mensaje es comprable, qué importe anunció Telegram, qué
+ * monta (`App.tsx:413`). Viaja lo que el puente decide: qué mensaje es comprable, qué importe anunció Telegram, qué
  * se recuerda mientras la persona mira la factura y qué se manda a TDLib cuando pulsa «Continuar». Lo que no viaja
  * es el `true` con que el brazo web respondía antes de la ronda DY: anunciar un cobro que no se mandó es lo peor
  * que puede hacer un cliente de pagos.

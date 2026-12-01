@@ -90,7 +90,7 @@ describe('el gateway: la guarda portada', () => {
     linea(operaciones, 2891, "case 'forum.open': {");
     linea(operaciones, 3189, "case 'message.edit.media': {");
     expect(operaciones.length - 1).toBe(5350); // FL: las dos proyecciones de Premium se escribieron por debajo de `forumChat`. La FM, las cuatro del regalo por debajo de esas dos.
-    expect(bytes(`${apiDir}web-operations.ts`)).toBe(358_106); // FM: lo mismo en bytes
+    expect(bytes(`${apiDir}web-operations.ts`)).toBe(358_345); // FM: lo mismo en bytes. La FN delega los dos brazos de alcances en `web-scopes.ts`: 239 bytes más y ni un renglón movido.
   });
 
   it('cada frase del puente tiene su literal, uno por frase', () => {
@@ -145,8 +145,8 @@ describe('la prueba del gateway: las dos negativas y el paso', () => {
     expect(tramo(prueba, 4806, 4843)).toContain("expect(veces(invoke, verbo), `${verbo} no puede escribirse fuera de un foro`).toBe(0);");
     expect(tramo(prueba, 4806, 4843)).toContain("expect(veces(invoke, 'createForumTopic')).toBe(0);");
     expect(tramo(prueba, 4806, 4843)).toContain("orden.indexOf('getSupergroup'), 'la guarda va delante del tema'");
-    expect(prueba.length - 1).toBe(5_038); // FL: el bloque de Premium entra por debajo del de la guarda. La FM entra otro por debajo, con siete pruebas.
-    expect(bytes(`${apiDir}web-operations.test.ts`)).toBe(358_735); // FM: lo mismo en bytes
+    expect(prueba.length - 1).toBe(5_158); // FL: el bloque de Premium entra por debajo del de la guarda. La FM entra otro por debajo, con siete pruebas. La FN escribe nueve pruebas de la pareja por debajo del bloque de la FM.
+    expect(bytes(`${apiDir}web-operations.test.ts`)).toBe(370_313); // FM: lo mismo en bytes. La FN escribe nueve pruebas de la pareja por debajo del bloque de la FM.
   });
 
   it('la lista del foro ya no se prueba a ciegas: el enrutado sigue siendo una llamada', () => {
@@ -159,10 +159,10 @@ describe('el portón y las fichas', () => {
   it('la llamada nueva está contada en la paridad', () => {
     expect(veces(porton, "'getSupergroup'"), 'el portón no lista verbos, los cuenta del archivo').toBe(0);
     for (const archivo of ['rondaIV.test.ts', 'rondaV.test.ts', 'rondaVI.test.ts']) {
-      expect(texto(`${apiDir}${archivo}`), `${archivo} dejó de contar la guarda`).toContain('807 llamadas en 41 archivos (448 tipos, 278 verbos de 1076)');
+      expect(texto(`${apiDir}${archivo}`), `${archivo} dejó de contar la guarda`).toContain('813 llamadas en 42 archivos (452 tipos, 279 verbos de 1076)'); // La FN sube el cotejo con los tres alcances y los sonidos.
     }
     // La redondez del árbol se mide aparte: `rondaII` suma las llamadas `_:` de los archivos que las tienen.
-    expect(texto('./rondaII.test.ts'), 'la suma del árbol dejó de contar la guarda').toContain("'llamadas `_:` del árbol').toBe(807)");
+    expect(texto('./rondaII.test.ts'), 'la suma del árbol dejó de contar la guarda').toContain("'llamadas `_:` del árbol').toBe(813)"); // La FN sube el cotejo con los tres alcances y los sonidos.
   });
 
   it('la ficha de la ronda existe y la deuda queda cerrada', () => {

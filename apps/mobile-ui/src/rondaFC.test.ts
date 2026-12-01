@@ -241,7 +241,7 @@ describe('ronda FC · las fichas', () => {
       ['web-album.test.ts', '../../api/src/telegram/web-album.test.ts', pruebas.split('\n'), 161, 8954],
       ['tdlib.ts', '../../api/src/telegram/tdlib.ts', mapa, 2385, 151848],
       // FF añadió dos guardas en `:3150` y `:3153` sin mover ningún renglón: la aguja sigue en 5.141, el peso subió.
-      ['web-operations.ts', '../../api/src/telegram/web-operations.ts', operaciones, 5350, 358106], // FJ: la proyección de los temas del foro se añade al final del archivo. La FK escribe la guarda del foro por debajo. La FL escribe las dos proyecciones de Premium debajo. La FM escribe las cuatro del regalo por debajo de esas dos
+      ['web-operations.ts', '../../api/src/telegram/web-operations.ts', operaciones, 5350, 358345], // FJ: la proyección de los temas del foro se añade al final del archivo. La FK escribe la guarda del foro por debajo. La FL escribe las dos proyecciones de Premium debajo. La FM escribe las cuatro del regalo por debajo de esas dos. La FN delega los dos brazos de alcances en `web-scopes.ts`: 239 bytes más y ni un renglón movido.
       ['web-state.ts', '../../../packages/telegram/src/web-state.ts', estado, 326, 27014],
     ];
     for (const [nombre, ruta, filas, renglones, peso] of medidas) {
@@ -323,7 +323,7 @@ describe('ronda FC · lo que quedó escrito', () => {
     const bloques: [string, string, number, number, number, number?][] = [
       ['apps/api/src/telegram/web-album.ts', '../../api/src/telegram/web-album.ts', 97, 6_814, 6_814],
       ['apps/api/src/telegram/tdlib.ts', '../../api/src/telegram/tdlib.ts', 2362, 149_133, 149_000, 151_848],
-      ['apps/api/src/telegram/web-operations.ts', '../../api/src/telegram/web-operations.ts', 5141, 339_971, 339_526, 358_106], // FJ: lo que pesa el árbol hoy desde la lista de temas del foro. La FK añade la guarda del foro. La FL, las dos proyecciones de Premium. La FM, las cuatro del regalo
+      ['apps/api/src/telegram/web-operations.ts', '../../api/src/telegram/web-operations.ts', 5141, 339_971, 339_526, 358_345], // FJ: lo que pesa el árbol hoy desde la lista de temas del foro. La FK añade la guarda del foro. La FL, las dos proyecciones de Premium. La FM, las cuatro del regalo. La FN delega los dos brazos de alcances en `web-scopes.ts`: 239 bytes más y ni un renglón movido.
       ['packages/telegram/src/web-state.ts', '../../../packages/telegram/src/web-state.ts', 326, 25_770, 25_496, 27_014],
     ];
     for (const [nombre, ruta, renglones, peso, antes, raiz] of bloques) {

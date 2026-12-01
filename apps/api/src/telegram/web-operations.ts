@@ -24,7 +24,7 @@ import {
 import {
   CALL_LOG_CHAT_LIMIT, CALL_LOG_LIMIT, CALL_LOG_STALE_CURSOR, callLabel, callMatches, callMore, callOffset,
   callPage, callParticipants, callRow, isCall,
-} from './web-calllog'; import { threadLoad } from './web-thread'; // la ronda EZ baja el hilo de comentarios al gateway
+} from './web-calllog'; import { threadLoad } from './web-thread'; import { scopeSave, scopesRead } from './web-scopes'; // la ronda EZ baja el hilo de comentarios al gateway y la FN los dos brazos de alcances al módulo que espeja `ScopeSettings.java:14-242`
 import {
   INVITE_BAD_URL, INVITE_DEFAULT_NAME, INVITE_FOREIGN, INVITE_FOREIGN_REVOKE, INVITE_GONE, INVITE_NAME, INVITE_NO_LINK,
   INVITE_PAGE, INVITE_PERMISSION, INVITE_PRIMARY, INVITE_REVOKED, INVITE_SCOPE, INVITE_STALE, INVITE_SUBSCRIPTION,
@@ -3277,12 +3277,12 @@ async function dispatchWebOperation(context: WebOperationContext, method: string
     // Los cuatro de la puerta de edad (`NativeBridge.java:499-506`) no pasan por aquí: Android los atiende en el
     // puente, antes de que la cuenta esté lista, y aquí `webOperation` exige sesión preparada (`requireReady`).
     case 'notify.scopes': {
-      const result = await invoke({ _: 'getScopeNotificationSettings', scope: { _: 'notificationSettingsScopePrivateChats' } });
-      return result;
+      // `NativeBridge.java:1462-1489`: los tres alcances se leen uno tras otro —no hay caché que se adelante— y la lista de sonidos solo aporta nombres.
+      ownerGuard(context, params); return await scopesRead(invoke);
     }
     case 'notify.scope.save': {
-      await invoke({ _: 'setScopeNotificationSettings', scope: { _: 'notificationSettingsScopePrivateChats' }, notification_settings: params.settings ?? {} });
-      return true;
+      // `:1490-1528`: se parte de lo que Telegram dice en ese instante porque `setScopeNotificationSettings` sustituye el objeto entero.
+      return await scopeSave(invoke, params, context.selfId());
     }
     // Los tres de `NativeBridge.java:520-522` (ronda EH). Ninguno habla con TDLib: `PushNotifications` trata con el
     // proveedor de avisos del aparato, que en la web es el servicio de push del navegador. Lo que se lee y se escribe

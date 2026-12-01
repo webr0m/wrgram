@@ -314,7 +314,7 @@ describe('ronda FD · las fichas', () => {
     expect(numero(27014)).toBe('27.014');
     // El brazo del cobro no se tocó en la ronda: sigue en su renglón de siempre. // FJ: el archivo creció por detrás, con la lista de temas del foro.
     expect(operaciones.length - 1, 'web-operations.ts').toBe(5350); // la FK escribe la guarda del foro por debajo, la FL las dos proyecciones de Premium y la FM las cuatro del regalo
-    expect(bytes('../../api/src/telegram/web-operations.ts'), 'web-operations.ts en bytes').toBe(358106); // FL: la FK añade la guarda del foro y la FL 2.742 bytes de Premium; la FM suma 3.931 del regalo y la búsqueda
+    expect(bytes('../../api/src/telegram/web-operations.ts'), 'web-operations.ts en bytes').toBe(358345); // FL: la FK añade la guarda del foro y la FL 2.742 bytes de Premium; la FM suma 3.931 del regalo y la búsqueda. La FN delega los dos brazos de alcances en `web-scopes.ts`: 239 bytes más y ni un renglón movido.
   });
 
   it('las dos claves de la fila que FD dejó pendientes ya bajan', () => {

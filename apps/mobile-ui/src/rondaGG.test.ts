@@ -223,8 +223,8 @@ describe('ronda GG · las fichas', () => {
     const medidas: [string, string, string[], number, number][] = [
       ['web-search.ts', '../../api/src/telegram/web-search.ts', modulo, 78, 5182],
       ['web-search.test.ts', '../../api/src/telegram/web-search.test.ts', pruebaModulo.split('\n'), 130, 6653],
-      ['web-operations.ts', '../../api/src/telegram/web-operations.ts', operaciones, 5350, 358106], // FJ: la proyección de los temas del foro cierra el archivo. La FK escribe la guarda del foro por debajo. La FL escribe los dos brazos de Premium debajo. La FM escribe las cuatro del regalo debajo
-      ['web-operations.test.ts', '../../api/src/telegram/web-operations.test.ts', pruebaBrazo.split('\n'), 5038, 358735], // FI: la historia de vídeo se abre, la prueba cambia de número. FJ: la lista de temas se prueba por debajo. La FK prueba la guarda tres veces. La FL añade los cinco casos de Premium. La FM, siete del regalo
+      ['web-operations.ts', '../../api/src/telegram/web-operations.ts', operaciones, 5350, 358345], // FJ: la proyección de los temas del foro cierra el archivo. La FK escribe la guarda del foro por debajo. La FL escribe los dos brazos de Premium debajo. La FM escribe las cuatro del regalo debajo. La FN delega los dos brazos de alcances en `web-scopes.ts`: 239 bytes más y ni un renglón movido.
+      ['web-operations.test.ts', '../../api/src/telegram/web-operations.test.ts', pruebaBrazo.split('\n'), 5158, 370313], // FI: la historia de vídeo se abre, la prueba cambia de número. FJ: la lista de temas se prueba por debajo. La FK prueba la guarda tres veces. La FL añade los cinco casos de Premium. La FM, siete del regalo. La FN escribe nueve pruebas de la pareja por debajo del bloque de la FM.
       ['tdlib.ts', '../../api/src/telegram/tdlib.ts', mapa, 2385, 151848],
       ['web-media-edit.ts', '../../api/src/telegram/web-media-edit.ts', [], 95, 7021],
       ['web-state.ts', '../../../packages/telegram/src/web-state.ts', [], 326, 27014],
@@ -279,7 +279,7 @@ describe('ronda GG · lo que quedó escrito', () => {
   it('la ficha del viaje mide los tres archivos que subieron', () => {
     const bloques: [string, string, number, number, number?, number?][] = [
       ['apps/api/src/telegram/web-search.ts', '../../api/src/telegram/web-search.ts', 78, 5_182],
-      ['apps/api/src/telegram/web-operations.ts', '../../api/src/telegram/web-operations.ts', 5_141, 342_181, 340_746, 358_106], // FH volvió a escribir encima, sin mover un renglón; FJ añade los temas del foro al final. La FK añade la guarda del foro. La FL, las dos proyecciones de Premium. La FM, las cuatro del regalo
+      ['apps/api/src/telegram/web-operations.ts', '../../api/src/telegram/web-operations.ts', 5_141, 342_181, 340_746, 358_345], // FH volvió a escribir encima, sin mover un renglón; FJ añade los temas del foro al final. La FK añade la guarda del foro. La FL, las dos proyecciones de Premium. La FM, las cuatro del regalo. La FN delega los dos brazos de alcances en `web-scopes.ts`: 239 bytes más y ni un renglón movido.
       // III añadió veintitrés renglones de aviso de grupo encima de la aguja `chatKnown`: lo que subió GG queda
       // congelado en su ficha y la sexta columna es el peso del árbol hoy.
       ['apps/api/src/telegram/tdlib.ts', '../../api/src/telegram/tdlib.ts', 2_362, 150_072, 149_929, 151_848],

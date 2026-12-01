@@ -70,6 +70,7 @@ const auditados = [
   "apps/api/src/telegram/web-quote.ts",
   "apps/api/src/telegram/web-report.ts",
   "apps/api/src/telegram/web-safety.ts",
+  "apps/api/src/telegram/web-scopes.ts", // la FN registra el módulo que espeja `ScopeSettings.java`
   "apps/api/src/telegram/web-service.ts",
   "apps/api/src/telegram/web-settings.ts",
   "apps/api/src/telegram/web-sponsor.ts",

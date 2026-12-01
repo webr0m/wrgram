@@ -279,7 +279,7 @@ const MEDIDAS: [string, string, number, number, string?][] = [
   ['web-business.ts', `${apiDir}web-business.ts`, 240, 11_949],
   ['web-account-safety.ts', `${apiDir}web-account-safety.ts`, 148, 8_559],
   ['web-extras.ts', `${apiDir}web-extras.ts`, 391, 22_610, '391/22434'], // FI: `storyMedia` bifurca foto y vídeo sobre renglones que ya estaban.
-  ['web-operations.ts', `${apiDir}web-operations.ts`, 5_350, 358_106, '5141/342490'], // FJ: la lista de temas del foro se proyecta en el gateway y cierra el archivo. La FK escribe la guarda del foro por debajo. La FL, los dos brazos de Premium. La FM, las cuatro del regalo
+  ['web-operations.ts', `${apiDir}web-operations.ts`, 5_350, 358_345, '5141/342490'], // FJ: la lista de temas del foro se proyecta en el gateway y cierra el archivo. La FK escribe la guarda del foro por debajo. La FL, los dos brazos de Premium. La FM, las cuatro del regalo. La FN delega los dos brazos de alcances en `web-scopes.ts`: 239 bytes más y ni un renglón movido.
   ['web-members.ts', `${apiDir}web-members.ts`, 455, 26_731],
   ['web-cache.ts', `${apiDir}web-cache.ts`, 266, 13_967],
   ['web-documents.ts', `${apiDir}web-documents.ts`, 205, 11_091],
@@ -295,7 +295,7 @@ const PRUEBAS: [string, string, number, number][] = [
   ['web-business.test.ts', `${apiDir}web-business.test.ts`, 181, 12_147],
   ['web-account-safety.test.ts', `${apiDir}web-account-safety.test.ts`, 331, 21_748],
   ['extras.test.ts', `${apiDir}extras.test.ts`, 269, 18_472], // FI: los tres `it` del brazo de vídeo, escritos por debajo de la aguja de `:232`.
-  ['web-operations.test.ts', `${apiDir}web-operations.test.ts`, 5_038, 358_735], // FI: la historia de vídeo se abre y la negativa pasa a `storyContentUnsupported`. FJ: las dos pruebas de los temas del foro. La FK prueba la guarda tres veces. La FL, los cinco casos de Premium. La FM, los seis del regalo
+  ['web-operations.test.ts', `${apiDir}web-operations.test.ts`, 5_158, 370_313], // FI: la historia de vídeo se abre y la negativa pasa a `storyContentUnsupported`. FJ: las dos pruebas de los temas del foro. La FK prueba la guarda tres veces. La FL, los cinco casos de Premium. La FM, los seis del regalo. La FN escribe nueve pruebas de la pareja por debajo del bloque de la FM.
   ['web-cache.test.ts', `${apiDir}web-cache.test.ts`, 409, 27_352],
   ['web-documents.test.ts', `${apiDir}web-documents.test.ts`, 255, 15_307],
   ['web-report.test.ts', `${apiDir}web-report.test.ts`, 138, 7_290],

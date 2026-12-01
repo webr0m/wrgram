@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { executeWebOperation, type WebOperationContext } from './web-operations';
-import type { WebUpload, WebUploadStore } from './web-uploads';
+import type { WebUpload, WebUploadStore } from './web-uploads'; import { SAFETY_ACCOUNT } from './web-account-safety'; import { SCOPE_BAD, SCOPE_BAD_KEY, SCOPE_BAD_MUTE, SCOPE_BAD_SOUND, SCOPE_MAX_MUTE, SCOPE_MUTE_CONFLICT, SCOPE_NOT_FLAG, SCOPE_NOTHING, SCOPE_SOUNDS_FAILED, SCOPE_UNKNOWN_SOUND } from './web-scopes'; // las nueve frases con las que la FN rechaza lo que Telegram no va a aceptar
 import type { WebSearchFilterStore } from './web-settings'; import { MEDIA_ALBUM_TYPE, MEDIA_CHANGED, MEDIA_NOT_MEDIA, MEDIA_REFUSED } from './web-media-edit'; // las cuatro frases con las que la FF corta el cambio de medio
 import { MEMBERSHIP_ACCOUNT, MEMBERSHIP_BLOCKED, MEMBERSHIP_INSIDE, MEMBERSHIP_OUTSIDE, MEMBERSHIP_UNKNOWN, MEMBERSHIP_UNSUPPORTED } from './web-members'; import { STORE_PURCHASE_UNAVAILABLE, STAR_BAD_GIFT_CODE } from './web-stars'; // la FL lee la frase de tienda del puente // la FM la del código de regalo
 import { UNSENT_ACCOUNT, UNSENT_ALREADY_SENT, UNSENT_DELETE_INCOMING, UNSENT_DELETE_SENT, UNSENT_INCOMING, UNSENT_NO_RETRY, UNSENT_NOT_ALLOWED, UNSENT_NOT_LOADED, UNSENT_PENDING, UNSENT_QUOTE, UNSENT_SENDER } from './web-unsent'; import { FEED_ACCOUNT } from './web-feed'; import { DOC_NOT_TEXT, DOC_TEXT_BYTES, type WebDocumentReader } from './web-documents'; import { DOWN_ADD_FAILED } from './web-downloads';
@@ -5033,6 +5033,126 @@ describe('la búsqueda de emojis y el plan de regalo salen con la forma de la pa
     expect(veces(aplicar, 'applyPremiumGiftCode'), 'ningún código dudoso llega a Telegram').toBe(0);
     await executeWebOperation(context, 'premium.gift.apply', { code: 'https://t.me/premium/AAAA-BBBB_CCCC?x=1' });
     expect(sent(aplicar, 'applyPremiumGiftCode'), '`NativeBridge.java:4442` criba a dos mil cuarenta y ocho, como el check de `:4437`').toEqual({ _: 'applyPremiumGiftCode', code: 'AAAA-BBBB_CCCC' });
+  });
+});
+
+describe('ronda FN · los ajustes que Telegram guarda por tipo de chat', () => {
+  /** Las once claves de `contract.ts:70`, en el orden en que las escribe `ScopeSettings.java:50-61`. */
+  const FILA = ['scope', 'muted', 'muteFor', 'sound', 'preview', 'muteStories', 'storyDefault', 'storySound', 'storyPoster', 'quietPinned', 'quietMentions'];
+  const crudo = (over: Record<string, any> = {}) => ({
+    _: 'scopeNotificationSettings', mute_for: 0, sound_id: -1, show_preview: true, use_default_mute_stories: true,
+    mute_stories: false, story_sound_id: 4812, show_story_poster: true, disable_pinned_message_notifications: false,
+    disable_mention_notifications: true, ...over,
+  });
+  const lista = (sonido: Record<string, any>[]) => ({ _: 'notificationSounds', notification_sounds: sonido });
+  const sonido = (id: number, title: string, duration = 1) => ({ _: 'notificationSound', id, title, duration });
+
+  it('los tres alcances se leen uno tras otro y cada fila sale con sus once claves', async () => {
+    const leer = vi.fn(async (query: Record<string, any>) => {
+      if (query._ === 'getSavedNotificationSounds') return lista([sonido(4812, 'Campana', 2)]);
+      const nombre = String(query.scope?._ ?? '');
+      return crudo(nombre === 'notificationSettingsScopeGroupChats' ? { mute_for: 3_600 } : nombre === 'notificationSettingsScopeChannelChats' ? { sound_id: 0 } : {});
+    });
+    const answer = await executeWebOperation(fixture({ invoke: leer }).context, 'notify.scopes', { accountId: '9' }) as Record<string, any>;
+    expect(leer.mock.calls.filter(([q]) => q._ === 'getScopeNotificationSettings').map(([q]) => q.scope._), '`ScopeSettings.java:20`: los tres, en el orden en que la pantalla los pinta').toEqual([
+      'notificationSettingsScopePrivateChats', 'notificationSettingsScopeGroupChats', 'notificationSettingsScopeChannelChats',
+    ]);
+    expect(Object.keys(answer.scopes[0]), 'ni una clave más que las once del contrato').toEqual(FILA);
+    expect(answer.scopes[0]).toEqual({ scope: 'private', muted: false, muteFor: 0, sound: '-1', preview: true, muteStories: false, storyDefault: true, storySound: '4812', storyPoster: true, quietPinned: false, quietMentions: true });
+    expect(answer.scopes[1], '`ScopeSettings.java:52`: lo mudo sale del tiempo restante, no de un campo propio').toMatchObject({ muted: true, muteFor: 3_600 });
+    expect(answer.scopes[2], 'un canal silenciado con `sound_id: 0` sigue teniendo su fila').toMatchObject({ muted: false, sound: '0' });
+    expect(answer.sounds, 'el identificador viaja en texto: un int64 no sobrevive a un double (`:46`)').toEqual([{ id: '4812', title: 'Campana', duration: 2 }]);
+  });
+
+  it('sin la lista de sonidos la lectura sigue en pie, y con la lista sucia solo salen los candidatos', async () => {
+    const falla = vi.fn(async (query: Record<string, any>) => {
+      if (query._ === 'getSavedNotificationSounds') throw new Error('Telegram no devolvió la lista.');
+      return crudo();
+    });
+    const answer = await executeWebOperation(fixture({ invoke: falla }).context, 'notify.scopes', { accountId: '9' }) as Record<string, any>;
+    expect(answer.sounds, '`NativeBridge.java:1486`: contesta con la lista vacía, los dos estados siguen valiendo').toEqual([]);
+    expect(answer.scopes).toHaveLength(3);
+    const sucia = vi.fn(async (query: Record<string, any>) => (query._ === 'getSavedNotificationSounds'
+      ? lista([sonido(-1, 'aplicación'), sonido(0, 'silencio'), sonido(-9, 'raro'), sonido(77, 'X'.repeat(70)), ...Array.from({ length: 70 }, (_, i) => sonido(i + 1, `S${i}`))])
+      : crudo()));
+    const limpia = await executeWebOperation(fixture({ invoke: sucia }).context, 'notify.scopes', { accountId: '9' }) as Record<string, any>;
+    expect(limpia.sounds[0].id, '`ScopeSettings.java:70`: -1, 0 y los negativos no son candidatos').toBe('77');
+    expect(limpia.sounds[0].title, 'el título se poda como lo poda `NativeSnapshot.limit`').toBe(`${'X'.repeat(64)}…`);
+    expect(limpia.sounds.length, 'sesenta y cuatro y ni uno más').toBe(64);
+    expect(limpia.sounds[63].id).toBe('63');
+  });
+
+  it('la lectura exige la cuenta con la que se abrió el panel', async () => {
+    const leer = vi.fn(async (_query: Record<string, any>) => crudo());
+    const { context } = fixture({ invoke: leer });
+    await expect(executeWebOperation(context, 'notify.scopes', {})).rejects.toThrow('Identificador no válido.');
+    await expect(executeWebOperation(context, 'notify.scopes', { accountId: '11' })).rejects.toThrow(SAFETY_ACCOUNT);
+    expect(veces(leer, 'getScopeNotificationSettings'), '`NativeBridge.java:1464`: `AccountSafetyPolicy.owner` antes de la primera pregunta').toBe(0);
+  });
+
+  it('la escritura parte de lo que Telegram dice en ese instante y solo cambia lo tocado', async () => {
+    const aplicar = vi.fn(async (query: Record<string, any>) => (query._ === 'getScopeNotificationSettings' ? crudo({ mute_for: 600, show_preview: false }) : { _: 'ok' }));
+    const answer = await executeWebOperation(fixture({ invoke: aplicar }).context, 'notify.scope.save', { accountId: '9', scope: 'group', patch: { muteFor: 3_600, muted: true } }) as Record<string, any>;
+    expect(sent(aplicar, 'setScopeNotificationSettings'), '`SetScopeNotificationSettings` sustituye el objeto entero: lo que no se tocó viaja tal como lo dio la lectura').toEqual({
+      _: 'setScopeNotificationSettings', scope: { _: 'notificationSettingsScopeGroupChats' },
+      notification_settings: { _: 'scopeNotificationSettings', mute_for: 3_600, sound_id: '-1', show_preview: false, use_default_mute_stories: true, mute_stories: false, story_sound_id: '4812', show_story_poster: true, disable_pinned_message_notifications: false, disable_mention_notifications: true },
+    });
+    expect(aplicar.mock.calls.map(([q]) => q._), 'leer, escribir y releer (`NativeBridge.java:1499-1526`)').toEqual(['getScopeNotificationSettings', 'setScopeNotificationSettings', 'getScopeNotificationSettings']);
+    expect(answer.scope, '`respondScope:1530`: la pantalla pinta la fila releída, no el parche').toBe('group');
+    expect(Object.keys(answer)).toEqual(FILA);
+  });
+
+  it('la lista de sonidos solo se pide cuando el parche toca un sonido', async () => {
+    const aplicar = vi.fn(async (query: Record<string, any>) => (query._ === 'getSavedNotificationSounds' ? lista([sonido(77, 'Suave')]) : crudo()));
+    await executeWebOperation(fixture({ invoke: aplicar }).context, 'notify.scope.save', { accountId: '9', scope: 'private', patch: { preview: false } });
+    expect(veces(aplicar, 'getSavedNotificationSounds'), '`NativeBridge.java:1500`: sin sonido en el parche no hace falta la lista').toBe(0);
+    await executeWebOperation(fixture({ invoke: aplicar }).context, 'notify.scope.save', { accountId: '9', scope: 'private', patch: { sound: '77' } });
+    expect(veces(aplicar, 'getSavedNotificationSounds'), 'con sonido, la lista es la guarda del identificador').toBe(1);
+    expect(sent(aplicar, 'setScopeNotificationSettings').notification_settings.sound_id).toBe('77');
+  });
+
+  it('un sonido nuevo tiene que ser -1, 0 o uno que la cuenta tenga guardado', async () => {
+    const aplicar = vi.fn(async (query: Record<string, any>) => (query._ === 'getSavedNotificationSounds' ? lista([sonido(77, 'Suave')]) : crudo()));
+    const { context } = fixture({ invoke: aplicar });
+    await expect(executeWebOperation(context, 'notify.scope.save', { accountId: '9', scope: 'private', patch: { sound: '4812' } })).rejects.toThrow(SCOPE_UNKNOWN_SOUND);
+    await expect(executeWebOperation(context, 'notify.scope.save', { accountId: '9', scope: 'private', patch: { storySound: 'novecuenta' } })).rejects.toThrow(SCOPE_BAD_SOUND('sonido de las historias'));
+    expect(veces(aplicar, 'setScopeNotificationSettings'), '`ScopeSettings.java:137-146`: nada de esto llega a escribirse').toBe(0);
+    await executeWebOperation(context, 'notify.scope.save', { accountId: '9', scope: 'private', patch: { storySound: '-1' } });
+    expect(sent(aplicar, 'setScopeNotificationSettings').notification_settings.story_sound_id, 'los dos estados pasan sin estar en la lista').toBe('-1');
+  });
+
+  it('la lista no puede afirmarse y el sonido viaja: la escritura se detiene antes', async () => {
+    const aplicar = vi.fn(async (query: Record<string, any>) => {
+      if (query._ === 'getSavedNotificationSounds') throw new Error('Telegram no devolvió la lista.');
+      return crudo();
+    });
+    await expect(executeWebOperation(fixture({ invoke: aplicar }).context, 'notify.scope.save', { accountId: '9', scope: 'group', patch: { sound: '77' } })).rejects.toThrow(SCOPE_SOUNDS_FAILED);
+    expect(veces(aplicar, 'setScopeNotificationSettings'), '`NativeBridge.java:1504`: aquí la lista no es ornamento').toBe(0);
+  });
+
+  it('las claves y los valores que Telegram no admite se rechazan por su nombre', async () => {
+    const aplicar = vi.fn(async (query: Record<string, any>) => (query._ === 'getScopeNotificationSettings' ? crudo() : { _: 'ok' }));
+    const { context } = fixture({ invoke: aplicar });
+    const pedir = (patch: Record<string, any>) => executeWebOperation(context, 'notify.scope.save', { accountId: '9', scope: 'private', patch });
+    await expect(pedir({ mudo: true })).rejects.toThrow(SCOPE_BAD_KEY);
+    await expect(pedir({ muteFor: 3_600, muted: false })).rejects.toThrow(SCOPE_MUTE_CONFLICT);
+    await expect(pedir({ muteFor: 2_147_483_648 })).rejects.toThrow(SCOPE_BAD_MUTE);
+    await expect(pedir({ muteFor: 1.5 })).rejects.toThrow(SCOPE_BAD_MUTE);
+    await expect(pedir({ preview: 'sí' })).rejects.toThrow(SCOPE_NOT_FLAG);
+    await expect(pedir({})).rejects.toThrow(SCOPE_NOTHING);
+    expect(veces(aplicar, 'setScopeNotificationSettings'), 'ninguna de las seis escrituras salió del gateway').toBe(0);
+    await executeWebOperation(context, 'notify.scope.save', { accountId: '9', scope: 'private', patch: { muted: true } });
+    expect(sent(aplicar, 'setScopeNotificationSettings').notification_settings.mute_for, '`muted` solo escribe el tope del puente').toBe(SCOPE_MAX_MUTE);
+  });
+
+  it('un parche que no cambia nada no escribe, y la cuenta que cambió responde `false`', async () => {
+    const aplicar = vi.fn(async (query: Record<string, any>) => (query._ === 'getScopeNotificationSettings' ? crudo({ mute_for: 0, show_preview: true }) : { _: 'ok' }));
+    const { context } = fixture({ invoke: aplicar });
+    await expect(executeWebOperation(context, 'notify.scope.save', { accountId: '9', scope: 'private', patch: { preview: true } })).rejects.toThrow(SCOPE_NOTHING);
+    expect(veces(aplicar, 'setScopeNotificationSettings'), '`NativeBridge.java:1520`: sin diferencia no hay orden que mandar').toBe(0);
+    expect(await executeWebOperation(context, 'notify.scope.save', { accountId: '11', scope: 'private', patch: { preview: false } }), ':1493 — no es un error, es la barra que sigue ahí').toBe(false);
+    await expect(executeWebOperation(context, 'notify.scope.save', { accountId: '9', scope: 'supergroup', patch: { preview: false } })).rejects.toThrow(SCOPE_BAD);
+    expect(veces(aplicar, 'getScopeNotificationSettings'), '`ScopeSettings.java:23-29`: un alcance inventado no llega a preguntarse').toBe(1);
   });
 });
 

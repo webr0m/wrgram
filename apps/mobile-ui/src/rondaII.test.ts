@@ -151,7 +151,7 @@ describe('ronda II · la lista del cotejo', () => {
       expect(lista, `${ruta} sigue fuera de la lista`).toContain(ruta);
       expect(llamadasDe(texto(ruta)), `${ruta} ya no escribe ${llamadas} llamadas`).toBe(llamadas);
     }
-    expect(lista.length, 'la lista de la criba').toBe(41); // FH registró su espejo de álbumes.
+    expect(lista.length, 'la lista de la criba').toBe(42); // FH registró su espejo de álbumes y la FN el de los alcances.
   });
 
   it('el orden alfabético que exigen las rondas DD, DE y DF se conserva', () => {
@@ -162,8 +162,8 @@ describe('ronda II · la lista del cotejo', () => {
 
   it('la guarda muerde: con la lista de HH, la criba nombra exactamente los trece', () => {
     const hubieran = llaman.filter(ruta => !ANTES.includes(ruta)).sort();
-    expect(hubieran).toEqual([...CIEGOS.map(([ruta]) => ruta), 'apps/api/src/telegram/web-boosts.ts', 'apps/api/src/telegram/web-albums.ts'].sort()); // V y FH sumaron sus espejos a los trece que registró II.
-    expect(hubieran.length).toBe(15);
+    expect(hubieran).toEqual([...CIEGOS.map(([ruta]) => ruta), 'apps/api/src/telegram/web-boosts.ts', 'apps/api/src/telegram/web-albums.ts', 'apps/api/src/telegram/web-scopes.ts'].sort()); // V, FH y FN sumaron sus espejos a los trece que registró II.
+    expect(hubieran.length).toBe(16);
   });
 
   it('el renglón que cita rpc.test.ts no se movió', () => {
@@ -173,8 +173,8 @@ describe('ronda II · la lista del cotejo', () => {
 
 describe('ronda II · los números que la criba ahora ve', () => {
   it('el árbol completa lo que la lista prometía', () => {
-    expect(llaman.length, 'archivos del gateway con llamadas TDLib').toBe(26);
-    expect(llaman.reduce((total, ruta) => total + llamadasDe(texto(ruta)), 0), 'llamadas `_:` del árbol').toBe(807); // la FK sube el `getSupergroup` de la guarda del foro
+    expect(llaman.length, 'archivos del gateway con llamadas TDLib').toBe(27); // La FN registra `web-scopes.ts`, que escribe diez y deja cuatro en el puente.
+    expect(llaman.reduce((total, ruta) => total + llamadasDe(texto(ruta)), 0), 'llamadas `_:` del árbol').toBe(813); // la FK sube el `getSupergroup` de la guarda del foro. La FN sube el cotejo con los tres alcances y los sonidos.
     for (const ruta of llaman) expect(lista, `${ruta} no está en la lista`).toContain(ruta);
   });
 
@@ -189,14 +189,14 @@ describe('ronda II · los números que la criba ahora ve', () => {
     expect(verbos.has('chatPermissions')).toBe(false);
   });
 
-  it('las 278 órdenes de primer nivel son verbos de TDLib', () => {
+  it('las 279 órdenes de primer nivel son verbos de TDLib', () => {
     const escritas = new Set<string>();
     for (const ruta of lista) for (const match of texto(ruta).matchAll(/\b[\w$.]*\.?invoke\s*(?:<[^(]*)?\(\s*\{\s*_: '([A-Za-z0-9]+)'/g)) escritas.add(match[1]);
     const renglones = schema.split('\n');
     const cabecera = renglones.findIndex(renglon => renglon.startsWith('  export type $Function ='));
     const verbos = new Set<string>();
     for (let i = cabecera + 1; i < renglones.length && /^\s*\|/.test(renglones[i]); i++) verbos.add(renglones[i].trim().slice(1).trim());
-    expect(escritas.size).toBe(278);
+    expect(escritas.size).toBe(279); // La FN aporta `getSavedNotificationSounds`, que el gateway no escribía.
     expect([...escritas].filter(nombre => !verbos.has(nombre))).toEqual([]);
     expect(criba).toContain('Orden TDLib inexistente');
   });
@@ -208,10 +208,10 @@ describe('ronda II · los números que la criba ahora ve', () => {
 });
 
 describe('ronda II · el cotejo de campos, medido por su cuenta', () => {
-  it('los 448 tipos existen y ninguno se lee por encima de su cuerpo', () => {
+  it('los 452 tipos existen y ninguno se lee por encima de su cuerpo', () => {
     const nombres = new Set<string>();
     for (const ruta of lista) for (const match of texto(ruta).matchAll(/_:\s*'([A-Za-z0-9]+)'/g)) nombres.add(match[1]);
-    expect(nombres.size).toBe(448);
+    expect(nombres.size).toBe(452); // Los cuatro nuevos son los dos alcances que faltaban, `scopeNotificationSettings` y la lista de sonidos.
     const sinCuerpo = [...nombres].filter(nombre => camposDe(nombre) === null).sort();
     expect(sinCuerpo, 'tipos cuyo cuerpo no se recorta: el cotejo de campos no se haría').toEqual([]);
     expect(criba).toContain('Tipo TDLib sin cuerpo en la schema');
