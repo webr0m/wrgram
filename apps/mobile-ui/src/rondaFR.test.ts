@@ -222,7 +222,7 @@ describe('la tienda del gateway: oye, absorbe y publica', () => {
 describe('el fotograma: entra el aviso y salen los huecos', () => {
   it('`tdlib.ts` no cambia de renglón y estrena el caso del aviso', () => {
     expect(mapa.length - 1, 'tdlib.ts cambió de renglón').toBe(2_385);
-    expect(bytes(`${apiDir}tdlib.ts`), 'el mapa pesa lo que mide el árbol hoy').toBe(153_281); // FS: el fix ajeno reescribió tres renglones del mapa sin abrir uno —`ageGranted` y `ageStateOf` entran en el `import` de `:21`, `:608` y `:2122`— y trece bytes suben sobre lo que midió la ficha de la FR, que queda con su **153.268** histórico.
+    expect(bytes(`${apiDir}tdlib.ts`), 'el mapa pesa lo que mide el árbol hoy').toBe(154_110); // FS: el fix ajeno reescribió tres renglones del mapa sin abrir uno —`ageGranted` y `ageStateOf` entran en el `import` de `:21`, `:608` y `:2122`— y trece bytes suben sobre lo que midió la ficha de la FR, que queda con su **153.268** histórico. FT: el trabajo ajeno del premium oye `updateOption` y `updateUser` y escribe 829 bytes encima del mapa sin abrir renglón.
     expect(veces(mapa.join('\n'), "case 'updateDefaultBackground'"), 'un solo caso para un solo aviso').toBe(1);
     const fila = linea(mapa, 1_434, "case 'updateDefaultBackground': this.backgrounds().note(update); void this.backgrounds().absorb(this.meId).then(() => this.pushState()); break;");
     expect(fila, ':318: el aviso entra por el mapa de avisos').toContain('`TdSession.java:318`');
@@ -269,8 +269,8 @@ describe('el puerto: los huecos se pliegan dentro del aspecto', () => {
   });
 
   it('el puente sigue mezclando el parche de un golpe, que es por lo que el pliegue va en el puerto', () => {
-    expect(envio.length - 1, 'bridge.ts cambió de renglón').toBe(136);
-    expect(linea(envio, 97, 'acceptState({ ...base, ...next, startupError: undefined });'), ':97: un parche con solo los huecos borraría el tema').toContain('...next');
+    expect(envio.length - 1, 'bridge.ts cambió de renglón').toBe(137); // FT: el trabajo ajeno añade `WEB_TRANSFERS` y su puerta de 24 h: un renglón más.
+    expect(linea(envio, 98, 'acceptState({ ...base, ...next, startupError: undefined });'), ':97: un parche con solo los huecos borraría el tema').toContain('...next');
   });
 
   it('el `state` del rpc sale con los huecos dentro de `appearance` y sin la clave suelta', async () => {
@@ -354,7 +354,7 @@ describe('el portón, los pesos y las fichas', () => {
   });
 
   it('el despacho de la FP no tocó un byte y el andamio seguía fingiendo lo que el gateway no publicaba', () => {
-    expect(bytes(`${apiDir}web-operations.ts`), 'el despacho no cambia con la FR').toBe(369_220);
+    expect(bytes(`${apiDir}web-operations.ts`), 'el despacho no cambia con la FR').toBe(369_460); // FT: el trabajo ajeno de transferencias escribe 240 bytes encima del despacho sin abrir renglón.
     expect(texto(`${apiDir}web-operations.ts`).split('\n').length - 1, 'web-operations.ts cambió de renglón').toBe(5_496);
     expect(veces(andamio.join('\n'), 'accountBackgrounds'), '`preview.ts` los escribe una sola vez, dentro del aspecto').toBe(1);
     linea(andamio, 2_674, 'accountBackgrounds: { light: rows.find(row => row.selected && !row.dark), dark: rows.find(row => row.selected && row.dark) },');
@@ -364,16 +364,16 @@ describe('el portón, los pesos y las fichas', () => {
     expect(validacion).toContain('### Ronda FR web · el aviso del fondo por defecto baja al lienzo · 1 de diciembre de 2026');
     const ejecutado = validacion.split('## Ejecutado')[1]!.split('\n## ')[0]!;
     expect(ejecutado, 'el bullet de la ronda está en «Ejecutado»').toContain('(ronda FR)');
-    const nuevo = torre.indexOf('Antes de FS, el bloque más reciente baja al gateway el aviso del fondo por defecto de la cuenta y sube sus dos huecos hasta el lienzo (ronda FR)'); // FS: la torre cede el turno con su prefijo, como cedieron la FP, la FQ y la propia FR.
+    const nuevo = torre.indexOf('Antes de FT, el bloque más reciente no baja código al gateway: le da la vuelta al cotejo de nombres y cuenta los'); // FT: el párrafo de la FS no se borra ni se reescribe: gana el prefijo con que cede el turno, como cedió el de la FR ante él.
     const cedido = torre.indexOf('Antes de FR, el bloque más reciente baja a la interfaz y al gateway la pregunta del canje (ronda FQ)');
     expect(nuevo, 'el párrafo nuevo de la torre').toBeGreaterThanOrEqual(0);
     expect(cedido, 'el párrafo de la FQ cede el turno').toBeGreaterThan(nuevo);
-    expect(torre.split('\n').length - 1, 'la torre suma un renglón con el párrafo de la FR').toBe(1_097); // FS: el párrafo de la FS entra al principio.
-    expect(bytes('../../../docs/web-tdlib.md'), 'la torre pesa lo que dice la ficha').toBe(194_913); // FS: el párrafo de la FS entra al principio y suma su cuenta de agujas; los renglones y las frases de la FR quedan intactos.
+    expect(torre.split('\n').length - 1, 'la torre suma un renglón con el párrafo de la FR').toBe(1_098); // FT: el párrafo de la FT entra al principio.
+    expect(bytes('../../../docs/web-tdlib.md'), 'la torre pesa lo que dice la ficha').toBe(200_288); // FT: el párrafo de la FT suma los cinco mil trescientos bytes de su cuenta; las frases de la FS y de la FR quedan intactas.
   });
 
   it('las dos carreras que la FP nombró quedan cerradas y se dice dónde', () => {
-    const actual = torre.split('\n').find(fila => fila.startsWith('Antes de FS, el bloque más reciente baja al gateway el aviso del fondo por defecto de la cuenta y sube sus dos huecos hasta el lienzo (ronda FR)')); // FS: la frase sigue siendo la de la FR, con el prefijo que le puso su sucesora.
+    const actual = torre.split('\n').find(fila => fila.startsWith('Antes de FS, el bloque más reciente baja al gateway el aviso del fondo por defecto')); // FT: el párrafo de la FR no cambió con la ronda: sigue cedido ante la FS, que a su vez cedió ante la FT.
     expect(actual, 'el párrafo de la FR').toBeTruthy();
     expect(actual!, 'la primera carrera: `slots()` sin consumidor').toContain('`slots()` ya tiene consumidor');
     expect(actual!, 'la segunda: el aviso sin caso').toContain('`UpdateDefaultBackground` ya tiene caso');

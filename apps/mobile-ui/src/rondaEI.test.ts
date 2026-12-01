@@ -249,7 +249,7 @@ describe('ronda EI · el gateway', () => {
     expect(linea(operaciones, 1689, 'upload.chat = target;')).toBeTruthy();
     expect(linea(operaciones, 1690, 'moved.push(upload);')).toBeTruthy();
     expect(linea(operaciones, 1696, 'for (const upload of moved) await context.uploads?.().drop(upload.token);')).toBeTruthy();
-    expect(linea(almacena, 49, 'chat?: string;')).toBeTruthy();
+    expect(linea(almacena, 56, 'chat?: string;')).toBeTruthy();
   });
 
   it('send.attachment no saca un archivo compartido de su conversación', () => {
@@ -261,10 +261,10 @@ describe('ronda EI · el gateway', () => {
   });
 
   it('el techo web es el del almacén, no el de `UploadPolicy`', () => {
-    expect(linea(almacena, 7, 'export const WEB_UPLOAD_LIMIT = 64 * 1024 * 1024;')).toBeTruthy();
-    expect(linea(almacena, 146, 'El archivo supera el límite web de')).toBeTruthy();
+    expect(linea(almacena, 10, 'export const WEB_UPLOAD_LIMIT = 64 * 1024 * 1024;')).toBeTruthy();
+    expect(linea(almacena, 193, 'El archivo supera el límite web de')).toBeTruthy();
     // Diez piezas caben en los doce huecos del almacén; si no cupieran, el desalojo decide.
-    expect(linea(almacena, 8, 'const MAX_UPLOADS = 12;')).toBeTruthy();
+    expect(linea(almacena, 11, 'const MAX_UPLOADS = 12;')).toBeTruthy();
   });
 });
 

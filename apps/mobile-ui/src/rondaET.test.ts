@@ -106,7 +106,7 @@ describe('la pestaña publicada ya leía esas claves', () => {
     linea(marca, 37, 'const premium = useSyncExternalStore(subscribe,() => snapshot().wallet?.premium);');
   });
   it('el puente no tiene lista blanca de claves', () => {
-    linea(puente, 97, 'acceptState({ ...base, ...next, startupError: undefined });');
+    linea(puente, 98, 'acceptState({ ...base, ...next, startupError: undefined });');
   });
 });
 
@@ -145,8 +145,8 @@ describe('el gateway escribe las claves en la fila', () => {
     linea(sombra, 469, 'folders: this.folders, profilePhoto: this.selfPhoto, selfEmojiStatus: this.selfStatus,');
   });
   it('el avatar usa la escalera de tallas del retrato', () => {
-    linea(medios, 92, 'return media ? { ...media, name } : undefined;');
-    linea(medios, 95, "return photoMedia(photo, 'Foto de perfil');");
+    linea(medios, 91, 'return media ? { ...media, name } : undefined;');
+    linea(medios, 94, "return photoMedia(photo, 'Foto de perfil');");
   });
 });
 

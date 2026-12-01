@@ -82,7 +82,7 @@ describe('el cliente lleva la marca por los dos caminos', () => {
 
   it('la tarjeta de Android no paga la marca: el host del puente no tiene log que leer', () => {
     linea(puente, 1, "import { mediaHrefWithTag } from './web-build';");
-    const firma = linea(puente, 127, 'export const mediaUrl = (id: number) =>');
+    const firma = linea(puente, 128, 'export const mediaUrl = (id: number) =>');
     expect(firma).toContain('appassets.androidplatform.net');
     expect(firma).toContain('mediaHrefWithTag(base, id)');
     expect(cuenta(texto('./bridge.ts'), 'export const mediaUrl')).toBe(1);
@@ -116,45 +116,45 @@ describe('el borde escribe lo que antes solo contaba', () => {
     linea(rutas, 83, "'escritura rechazada por el origen'");
     linea(rutas, 87, "'escritura sin la marca del cliente web'");
     linea(rutas, 105, "'sesión sin el recibo de edad'");
-    linea(rutas, 392, "'flujo de actualizaciones con origen no permitido'");
-    linea(rutas, 437, "'archivo con origen no permitido'");
+    linea(rutas, 387, "'flujo de actualizaciones con origen no permitido'");
+    linea(rutas, 432, "'archivo con origen no permitido'");
     expect(cuenta(cuerpo, 'request.log.warn'), 'los cinco accesos, el rpc y el archivo: nada más escribe el lote').toBe(7);
     expect(cuenta(cuerpo, "reply.code(401)"), 'el 401 sin sesión sigue mudo: el escáner del túnel lo llena' ).toBe(1);
   });
 
   it('el 404 del rpc y el del archivo salen por una función al final del archivo', () => {
-    linea(rutas, 386, 'logRpcRejection(request, method, error);');
-    linea(rutas, 468, 'logMediaRejection(request, value, error);');
-    linea(rutas, 481, 'function logRpcRejection(request: FastifyRequest, method: string, error: unknown): void {');
-    linea(rutas, 483, 'if (status === 404 || status >= 500)');
-    linea(rutas, 485, 'function logMediaRejection(request: FastifyRequest, value: string, error: unknown): void {');
-    linea(rutas, 486, "'archivo rechazado por el almacén'");
-    expect(rutas.length, 'los diecisiete renglones nuevos cayeron todos después del último ancla').toBe(488);
+    linea(rutas, 381, 'logRpcRejection(request, method, error);');
+    linea(rutas, 463, 'logMediaRejection(request, value, error);');
+    linea(rutas, 476, 'function logRpcRejection(request: FastifyRequest, method: string, error: unknown): void {');
+    linea(rutas, 478, 'if (status === 404 || status >= 500)');
+    linea(rutas, 480, 'function logMediaRejection(request: FastifyRequest, value: string, error: unknown): void {');
+    linea(rutas, 481, "'archivo rechazado por el almacén'");
+    expect(rutas.length, 'los diecisiete renglones nuevos cayeron todos después del último ancla').toBe(483); // FT: el arreglo ajeno del acceso por QR se lleva cinco renglones del borde.
   });
 
   it('ninguna línea anclada por las rondas VI, VII y VIII se movió', () => {
-    linea(rutas, 144, "app.get('/v1/telegram/session'");
-    linea(rutas, 379, 'const value = await handleRpc(session, method, params);');
-    linea(rutas, 383, 'session.publishMedia(value);');
-    linea(rutas, 384, 'return JSON.parse(rpcBody(id, value));');
-    linea(rutas, 407, 'const send = (payload: unknown) => {');
-    linea(rutas, 413, "session.publishMedia(event?.type === 'state' ? event.state : payload);");
-    linea(rutas, 417, 'const unsubscribe = session.subscribe(send);');
-    linea(rutas, 435, "'/v1/telegram/media/:fileId', { config: { rateLimit: { max: 240, timeWindow: '1 minute' } } }");
+    linea(rutas, 139, "app.get('/v1/telegram/session'");
+    linea(rutas, 374, 'const value = await handleRpc(session, method, params);');
+    linea(rutas, 378, 'session.publishMedia(value);');
+    linea(rutas, 379, 'return JSON.parse(rpcBody(id, value));');
+    linea(rutas, 402, 'const send = (payload: unknown) => {');
+    linea(rutas, 408, "session.publishMedia(event?.type === 'state' ? event.state : payload);");
+    linea(rutas, 412, 'const unsubscribe = session.subscribe(send);');
+    linea(rutas, 430, "'/v1/telegram/media/:fileId', { config: { rateLimit: { max: 240, timeWindow: '1 minute' } } }");
   });
 
   it('el almacén cuenta sus seis listas sin tocar el reloj de ninguna', () => {
-    expect(imagenes.length, 'el diagnóstico y las comprobaciones de rutas caben en el almacén').toBe(470);
+    expect(imagenes.length, 'el diagnóstico y las comprobaciones de rutas caben en el almacén').toBe(477); // FT: el trabajo ajeno añade `documentLimit` y la comprobación de talla en el sitio: siete renglones más, sin comitear.
     linea(imagenes, 5, "import type { MediaDiagnosis } from './web-diagnostics';");
-    linea(imagenes, 443, 'diagnose(id: number): MediaDiagnosis {');
-    expect(tramo(imagenes, 443, 452)).toContain('allowed: this.allowed.has(id)');
-    expect(tramo(imagenes, 443, 452)).toContain("lease: !live ? 'none' : lease!.expiresAt === Infinity ? 'infinite' : 'grace'");
-    linea(imagenes, 454, 'private notAuthorized(message: string, id: number): TelegramGatewayError {');
-    linea(imagenes, 455, 'mediaDiagnosis: this.diagnose(id)');
+    linea(imagenes, 450, 'diagnose(id: number): MediaDiagnosis {');
+    expect(tramo(imagenes, 450, 459)).toContain('allowed: this.allowed.has(id)'); // FT: el trabajo ajeno añade `documentLimit` y su comprobación: el diagnóstico sube siete renglones.
+    expect(tramo(imagenes, 450, 459)).toContain("lease: !live ? 'none' : lease!.expiresAt === Infinity ? 'infinite' : 'grace'"); // FT: el trabajo ajeno añade `documentLimit` y su comprobación: el diagnóstico sube siete renglones.
+    linea(imagenes, 461, 'private notAuthorized(message: string, id: number): TelegramGatewayError {');
+    linea(imagenes, 462, 'mediaDiagnosis: this.diagnose(id)');
     expect(cuenta(texto('../../api/src/telegram/web-images.ts'), 'this.notAuthorized('), 'las cuatro guardas de siempre, con la razón pegada').toBe(4);
-    linea(imagenes, 381, 'const why = this.diagnose(id); this.discard(id);');
+    linea(imagenes, 388, 'const why = this.diagnose(id); this.discard(id);');
     expect(cuenta(texto('../../api/src/telegram/web-images.ts'), 'mediaDiagnosis')).toBe(2);
-    expect(linea(imagenes, 399, 'private touch(id: number): boolean {'), 'la ventana por uso sigue en su renglón').toBeTruthy();
+    expect(linea(imagenes, 406, 'private touch(id: number): boolean {'), 'la ventana por uso sigue en su renglón').toBeTruthy();
   });
 });
 

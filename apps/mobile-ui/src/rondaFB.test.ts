@@ -125,10 +125,10 @@ describe('las tres guardias, leídas del módulo', () => {
   });
 
   it('la elección de talla vive donde está la escalera', () => {
-    linea(medios, 344, 'export const LINK_PREVIEW_WIDTH = 640;');
-    linea(medios, 356, 'let best = sizes[0];');
-    linea(medios, 357, 'if (size.width > 0 && size.width <= LINK_PREVIEW_WIDTH && size.width > best.width) best = size;');
-    expect(linea(medios, 353, 'export function linkPreviewPhotoMedia(photo: Td | undefined, label: string): WebMedia | undefined {')).toBeTruthy();
+    linea(medios, 343, 'export const LINK_PREVIEW_WIDTH = 640;');
+    linea(medios, 355, 'let best = sizes[0];');
+    linea(medios, 356, 'if (size.width > 0 && size.width <= LINK_PREVIEW_WIDTH && size.width > best.width) best = size;');
+    expect(linea(medios, 352, 'export function linkPreviewPhotoMedia(photo: Td | undefined, label: string): WebMedia | undefined {')).toBeTruthy();
   });
 
   it('la tarjeta corta los dos textos y no mide el sitio', () => {
@@ -200,8 +200,8 @@ describe('ronda FB · las fichas', () => {
     const medidas: [string, string, string[], number, number][] = [
       ['web-preview.ts', '../../api/src/telegram/web-preview.ts', modulo, 77, 5263],
       // FF separó los dos nombres de la foto en `:223` y el de la miniatura en `:228`, sobre renglones que ya estaban.
-      ['web-media.ts', '../../../packages/telegram/src/web-media.ts', medios, 372, 23366], // HH: el nombre del documento cierra con el punto de `NativeSnapshot.java:552`. FI: el brazo de vídeo estrena once renglones al final del archivo.
-      ['tdlib.ts', '../../api/src/telegram/tdlib.ts', mapa, 2385, 153281], // FR: la FR publica los huecos en el fotograma y oye el aviso: 888 bytes y ni un renglón. FS: el fix ajeno de tópicos y acceso reescribe tres renglones del mapa sin abrir uno y le suma trece bytes.
+      ['web-media.ts', '../../../packages/telegram/src/web-media.ts', medios, 371, 23155], // HH: el nombre del documento cierra con el punto de `NativeSnapshot.java:552`. FI: el brazo de vídeo estrena once renglones al final del archivo. FT: el trabajo ajeno sube el techo del documento a 4 GB desde el módulo nuevo `file-limits.ts`: una línea y 211 bytes menos.
+      ['tdlib.ts', '../../api/src/telegram/tdlib.ts', mapa, 2385, 154110], // FR: la FR publica los huecos en el fotograma y oye el aviso: 888 bytes y ni un renglón. FS: el fix ajeno de tópicos y acceso reescribe tres renglones del mapa sin abrir uno y le suma trece bytes. FT: el trabajo ajeno del premium oye `updateOption` y `updateUser` y escribe 829 bytes encima del mapa sin abrir renglón.
       ['web-state.ts', '../../../packages/telegram/src/web-state.ts', estado, 326, 27305],
     ];
     for (const [nombre, ruta, filas, renglones, peso] of medidas) {
@@ -277,8 +277,8 @@ describe('ronda FB · lo que quedó escrito', () => {
     expect(cuenta(validacion, '### Despliegue de la ronda FB ·'), 'la ficha del viaje').toBe(1);
     const bloques: [string, string, number, number, number?, number?][] = [
       ['apps/api/src/telegram/web-preview.ts', '../../api/src/telegram/web-preview.ts', 77, 5_263],
-      ['packages/telegram/src/web-media.ts', '../../../packages/telegram/src/web-media.ts', 361, 22_182, 20_851, 23_366], // FI: lo que pesa el árbol hoy; lo de 361/22393 fue la medida de HH.
-      ['apps/api/src/telegram/tdlib.ts', '../../api/src/telegram/tdlib.ts', 2_362, 149_000, 148_605, 153_281], // FR: el aviso oído y su publicación escriben encima de `:652`, `:1434` y `:2113`: 888 bytes y ni un renglón. FS: el fix ajeno suma trece bytes al mapa sin abrirle renglón.
+      ['packages/telegram/src/web-media.ts', '../../../packages/telegram/src/web-media.ts', 361, 22_182, 20_851, 23_155], // FI: lo que pesa el árbol hoy; lo de 361/22393 fue la medida de HH. FT: el trabajo ajeno del techo de 4 GB le quita una línea al módulo: la ventana y su peso bajan con ella.
+      ['apps/api/src/telegram/tdlib.ts', '../../api/src/telegram/tdlib.ts', 2_362, 149_000, 148_605, 154_110], // FR: el aviso oído y su publicación escriben encima de `:652`, `:1434` y `:2113`: 888 bytes y ni un renglón. FS: el fix ajeno suma trece bytes al mapa sin abrirle renglón. FT: el trabajo ajeno del premium oye `updateOption` y `updateUser` y escribe 829 bytes encima del mapa sin abrir renglón.
       ['packages/telegram/src/web-state.ts', '../../../packages/telegram/src/web-state.ts', 326, 25_496, 25_195, 27_305],
     ];
     for (const [nombre, ruta, renglones, peso, antes, despues] of bloques) {

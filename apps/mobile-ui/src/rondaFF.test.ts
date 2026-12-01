@@ -291,7 +291,7 @@ describe('la pantalla, que prometía las guardas sin tenerlas', () => {
 
 describe('el nombre de la foto, que es el del puente', () => {
   it('con tallas el archivo se llama «Foto», como lo registra `media.register`', () => {
-    linea(multimedia, 223, "mime: 'image/jpeg', kind: 'image', name: sizes.length ? 'Foto' : 'Foto de Telegram',");
+    linea(multimedia, 222, "mime: 'image/jpeg', kind: 'image', name: sizes.length ? 'Foto' : 'Foto de Telegram',");
     linea(ficha, 398, 'media.register(best.photo,"image/jpeg","image","Foto")');
     expect(sangria(ficha, 398)).toBe(9);
   });
@@ -300,11 +300,11 @@ describe('el nombre de la foto, que es el del puente', () => {
     linea(ficha, 398, 'put("name","Foto de Telegram")');
     expect(tramo(multimedia, 214, 219)).toContain('if (!sizes.length && !mini) return undefined;');
     expect(tramo(multimedia, 214, 230)).not.toMatch(/name: 'Foto'/);
-    expect(tramo(multimedia, 214, 222)).not.toContain("'Foto de Telegram'");
+    expect(tramo(multimedia, 214, 221)).not.toContain("'Foto de Telegram'"); // FT: el trabajo ajeno del techo de 4 GB le quita una línea al módulo: la ventana y su peso bajan con ella.
   });
 
   it('la talla pequeña se registra como «Miniatura de foto»', () => {
-    linea(multimedia, 228, "thumbnail: mediaName('Miniatura de foto', smallest)");
+    linea(multimedia, 227, "thumbnail: mediaName('Miniatura de foto', smallest)");
     expect(linea(ficha, 398, 'media.register(small.photo,"image/jpeg","image","Miniatura de foto")')).toBeTruthy();
   });
 
@@ -334,12 +334,12 @@ describe('lo que la web no copia del teléfono', () => {
   it('el sello solo se comprueba cuando el vale lo trae', () => {
     linea(operaciones, 1689, 'upload.chat = target;');
     linea(modulo, 94, "chat !== '' && chat !== target");
-    expect(tramo(uploads, 47, 49)).toContain('chat?: string;');
+    expect(tramo(uploads, 55, 57)).toContain('chat?: string;');
   });
 
   it('la guarda usa la regla estricta del puente, no la del almacén', () => {
-    linea(uploads, 75, "if (mime.startsWith('image/')) return 'photo';");
-    expect(tramo(uploads, 73, 82)).not.toContain('image/webp');
+    linea(uploads, 82, "if (mime.startsWith('image/')) return 'photo';");
+    expect(tramo(uploads, 80, 89)).not.toContain('image/webp'); // FT: el trabajo ajeno estrena los campos del vale: la función de la clase sube siete renglones.
     expect(tramo(modulo, 59, 61)).toContain("'image/jpeg', 'image/png', 'image/webp'");
   });
 
@@ -393,10 +393,10 @@ describe('ronda FF · las fichas', () => {
     const medidas: [string, string, string[], number, number][] = [
       ['web-media-edit.ts', '../../api/src/telegram/web-media-edit.ts', modulo, 95, 7021],
       ['web-media-edit.test.ts', '../../api/src/telegram/web-media-edit.test.ts', pruebaModulo.split('\n'), 142, 8368],
-      ['web-operations.ts', '../../api/src/telegram/web-operations.ts', operaciones, 5496, 369220], // FJ: la proyección de los temas del foro cierra el archivo. La FK escribe la guarda del foro por debajo. La FL escribe los dos brazos de Premium debajo. La FM escribe las cuatro del regalo debajo. La FN delega los dos brazos de alcances en `web-scopes.ts`: 239 bytes más y ni un renglón movido. La FO baja los dos brazos del estado emoji y de la comunidad por debajo de `giftCodeCreator`: 82 renglones y 5.260 bytes. FP: la FP baja los dos brazos de los fondos y sus dos ayudantes bajo el umbral: 46 renglones y 3.919 bytes. FQ: el canje pregunta dentro de la ficha y su brazo baja dieciocho renglones nuevos (1.696 bytes) por debajo de la última aguja citada.
-      ['web-operations.test.ts', '../../api/src/telegram/web-operations.test.ts', pruebaBrazo.split('\n'), 5454, 398931], // FI: la historia de vídeo se abre; la negativa se queda con `storyContentUnsupported`. FJ: la lista de temas se prueba por debajo de la aguja de `:3617`. La FK prueba la guarda tres veces. La FL añade los cinco casos de Premium. La FM, siete de la búsqueda y el regalo. La FN escribe nueve pruebas de la pareja por debajo del bloque de la FM. La FO escribe nueve pruebas de la pareja por debajo del bloque de la FN: 142 renglones y 14.132 bytes. FP: la FP añade su bloque de nueve casos: 125 renglones y 12.213 bytes. FQ: las cuatro pruebas del canje, por debajo del bloque de la FP: 30 renglones y 2.273 bytes.
-      ['web-media.ts', '../../../packages/telegram/src/web-media.ts', multimedia, 372, 23366], // FI: `storyVideoMedia` cierra el archivo.
-      ['tdlib.ts', '../../api/src/telegram/tdlib.ts', mapa, 2385, 153281], // FR: la FR publica los huecos en el fotograma y oye el aviso: 888 bytes y ni un renglón. FS: el fix ajeno de tópicos y acceso reescribe tres renglones del mapa sin abrir uno y le suma trece bytes.
+      ['web-operations.ts', '../../api/src/telegram/web-operations.ts', operaciones, 5496, 369460], // FJ: la proyección de los temas del foro cierra el archivo. La FK escribe la guarda del foro por debajo. La FL escribe los dos brazos de Premium debajo. La FM escribe las cuatro del regalo debajo. La FN delega los dos brazos de alcances en `web-scopes.ts`: 239 bytes más y ni un renglón movido. La FO baja los dos brazos del estado emoji y de la comunidad por debajo de `giftCodeCreator`: 82 renglones y 5.260 bytes. FP: la FP baja los dos brazos de los fondos y sus dos ayudantes bajo el umbral: 46 renglones y 3.919 bytes. FQ: el canje pregunta dentro de la ficha y su brazo baja dieciocho renglones nuevos (1.696 bytes) por debajo de la última aguja citada.FT: el trabajo ajeno de transferencias escribe 240 bytes encima del despacho sin abrir renglón.
+      ['web-operations.test.ts', '../../api/src/telegram/web-operations.test.ts', pruebaBrazo.split('\n'), 5454, 398933], // FI: la historia de vídeo se abre; la negativa se queda con `storyContentUnsupported`. FJ: la lista de temas se prueba por debajo de la aguja de `:3617`. La FK prueba la guarda tres veces. La FL añade los cinco casos de Premium. La FM, siete de la búsqueda y el regalo. La FN escribe nueve pruebas de la pareja por debajo del bloque de la FM. La FO escribe nueve pruebas de la pareja por debajo del bloque de la FN: 142 renglones y 14.132 bytes. FP: la FP añade su bloque de nueve casos: 125 renglones y 12.213 bytes. FQ: las cuatro pruebas del canje, por debajo del bloque de la FP: 30 renglones y 2.273 bytes.FT: el trabajo ajeno añade dos bytes a la prueba del despacho.
+      ['web-media.ts', '../../../packages/telegram/src/web-media.ts', multimedia, 371, 23155], // FI: `storyVideoMedia` cierra el archivo. FT: el trabajo ajeno sube el techo del documento a 4 GB desde el módulo nuevo `file-limits.ts`: una línea y 211 bytes menos.
+      ['tdlib.ts', '../../api/src/telegram/tdlib.ts', mapa, 2385, 154110], // FR: la FR publica los huecos en el fotograma y oye el aviso: 888 bytes y ni un renglón. FS: el fix ajeno de tópicos y acceso reescribe tres renglones del mapa sin abrir uno y le suma trece bytes. FT: el trabajo ajeno del premium oye `updateOption` y `updateUser` y escribe 829 bytes encima del mapa sin abrir renglón.
       ['web-state.ts', '../../../packages/telegram/src/web-state.ts', estado, 326, 27305],
     ];
     for (const [nombre, ruta, filas, renglones, peso] of medidas) {
@@ -450,8 +450,8 @@ describe('ronda FF · lo que quedó escrito', () => {
   it('la ficha del viaje mide los tres archivos que subieron', () => {
     const bloques: [string, string, number, number, number?, number?][] = [
       ['apps/api/src/telegram/web-media-edit.ts', '../../api/src/telegram/web-media-edit.ts', 95, 7_021],
-      ['apps/api/src/telegram/web-operations.ts', '../../api/src/telegram/web-operations.ts', 5_141, 340_746, 339_971, 369_220], // FJ: lo que pesa el árbol hoy. La FK añade la guarda del foro. La FL, las dos proyecciones de Premium. La FM, las cuatro del regalo. La FN delega los dos brazos de alcances en `web-scopes.ts`: 239 bytes más y ni un renglón movido. La FO baja los dos brazos del estado emoji y de la comunidad por debajo de `giftCodeCreator`: 82 renglones y 5.260 bytes. FP: la FP baja los dos brazos de los fondos y sus dos ayudantes bajo el umbral: 46 renglones y 3.919 bytes. FQ: el canje pregunta dentro de la ficha y su brazo baja dieciocho renglones nuevos (1.696 bytes) por debajo de la última aguja citada.
-      ['packages/telegram/src/web-media.ts', '../../../packages/telegram/src/web-media.ts', 361, 22_202, 22_182, 23_366], // FI: lo que pesa el árbol hoy; HH midió 22_393.
+      ['apps/api/src/telegram/web-operations.ts', '../../api/src/telegram/web-operations.ts', 5_141, 340_746, 339_971, 369_460], // FJ: lo que pesa el árbol hoy. La FK añade la guarda del foro. La FL, las dos proyecciones de Premium. La FM, las cuatro del regalo. La FN delega los dos brazos de alcances en `web-scopes.ts`: 239 bytes más y ni un renglón movido. La FO baja los dos brazos del estado emoji y de la comunidad por debajo de `giftCodeCreator`: 82 renglones y 5.260 bytes. FP: la FP baja los dos brazos de los fondos y sus dos ayudantes bajo el umbral: 46 renglones y 3.919 bytes. FQ: el canje pregunta dentro de la ficha y su brazo baja dieciocho renglones nuevos (1.696 bytes) por debajo de la última aguja citada.FT: el trabajo ajeno de transferencias escribe 240 bytes encima del despacho sin abrir renglón.
+      ['packages/telegram/src/web-media.ts', '../../../packages/telegram/src/web-media.ts', 361, 22_202, 22_182, 23_155], // FI: lo que pesa el árbol hoy; HH midió 22_393. FT: el trabajo ajeno del techo de 4 GB le quita una línea al módulo: la ventana y su peso bajan con ella.
     ];
     for (const [nombre, ruta, renglones, peso, antes, despues] of bloques) {
       const i = viaje.indexOf(nombre);

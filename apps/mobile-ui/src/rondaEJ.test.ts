@@ -328,8 +328,8 @@ describe('ronda EJ · la cuenta de la ronda', () => {
       'tdlib.ts:1946': [filas('../../api/src/telegram/tdlib.ts'), "this.auth.step !== 'emailCode'"],
       'rpc.ts:90': [filas('../../api/src/telegram/rpc.ts'), "step === 'email' ? normalizeEmail(value)"],
       'rpc.ts:98': [filas('../../api/src/telegram/rpc.ts'), "await session.loginEmail(credential)"],
-      'routes.ts:218': [filas('../../api/src/telegram/routes.ts'), "app.post('/v1/telegram/login/email'"],
-      'routes.ts:231': [filas('../../api/src/telegram/routes.ts'), "app.post('/v1/telegram/login/email-code'"],
+      'routes.ts:213': [filas('../../api/src/telegram/routes.ts'), "app.post('/v1/telegram/login/email'"], // FT: el arreglo ajeno del compartir por QR se lleva cinco renglones del borde.
+      'routes.ts:226': [filas('../../api/src/telegram/routes.ts'), "app.post('/v1/telegram/login/email-code'"], // FT: el arreglo ajeno del compartir por QR se lleva cinco renglones del borde.
       'web-protocol.ts:9': [filas('../../../packages/telegram/src/web-protocol.ts'), "| 'email'"],
       'web-state.ts:190': [filas('../../../packages/telegram/src/web-state.ts'), 'authEmailPattern?: string; authCodeLength?: number;'],
       'App.tsx:1603': [filas('./App.tsx'), "state.auth==='email'"],

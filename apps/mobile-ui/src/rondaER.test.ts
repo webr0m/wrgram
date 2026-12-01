@@ -131,10 +131,10 @@ describe('la pestaña publicada se entera por el fotograma de estado', () => {
   it('el puerto del producto deja pasar el estado y la autenticación, y nada más', () => {
     expect(puerto.join('\n')).toContain("if (event.type === 'state') port.onmessage?.({ data: JSON.stringify({ event: 'state', ...(event.snapshot === true ? { snapshot: true } : {}), state: withHuecos(event.state) }) });"); // FR: el fotograma del stream pasa por el pliegue de los huecos; sigue siendo el mismo `JSON.stringify`.
     expect(puerto.join('\n')).toContain("if (event.type === 'auth' && typeof event.auth?.step === 'string') {");
-    linea(puente, 117, "if (data.event === 'state' && data.state && typeof data.state === 'object') { applyNativeState(data.state, false, data.snapshot === true); return; }");
+    linea(puente, 118, "if (data.event === 'state' && data.state && typeof data.state === 'object') { applyNativeState(data.state, false, data.snapshot === true); return; }");
   });
   it('el fotograma reemplaza la ventana en lugar de mezclarla', () => {
-    linea(puente, 97, 'acceptState({ ...base, ...next, startupError: undefined });');
+    linea(puente, 98, 'acceptState({ ...base, ...next, startupError: undefined });');
   });
   it('cada aviso arrastra su fotograma, y por eso la sombra alcanza', () => {
     linea(gateway, 1079, "[event, { type: 'state', state: this.stateSnapshot() }]");

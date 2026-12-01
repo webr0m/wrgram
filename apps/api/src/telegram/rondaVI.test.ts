@@ -167,9 +167,9 @@ describe('el borde está donde sale la respuesta', () => {
   const mapaFilas = filas(mapa);
 
   it('la puerta del rpc registra antes de serializar', () => {
-    linea(rutasFilas, 379, 'const value = await handleRpc(session, method, params);');
-    linea(rutasFilas, 383, 'session.publishMedia(value);');
-    expect(linea(rutasFilas, 384, 'return JSON.parse(rpcBody(id, value));'), 'se responde lo que se registró, no una segunda lectura').not.toContain('handleRpc');
+    linea(rutasFilas, 374, 'const value = await handleRpc(session, method, params);');
+    linea(rutasFilas, 378, 'session.publishMedia(value);');
+    expect(linea(rutasFilas, 379, 'return JSON.parse(rpcBody(id, value));'), 'se responde lo que se registró, no una segunda lectura').not.toContain('handleRpc');
   });
 
   it('la sesión expone el registro y el fotograma del SSE pasa por él', () => {

@@ -267,12 +267,12 @@ describe('las agujas de la ronda', () => {
     for (const n of [38, 39, 40, 41]) expect(filas(imagenes)[n - 1], `el comentario oculta el renglón ${n}`).toMatch(/^ \* \S/);
     linea(filas(imagenes), 42, ' */');
     linea(filas(imagenes), 43, 'const TREE_NODES = 20_000;');
-    linea(filas(imagenes), 399, 'private touch(id: number): boolean {');
+    linea(filas(imagenes), 406, 'private touch(id: number): boolean {');
   });
 
   it('las tres puertas siguen en el borde de publicación', () => {
-    linea(filas(rutas), 383, 'session.publishMedia(value);');
-    linea(filas(rutas), 413, "session.publishMedia(event?.type === 'state' ? event.state : payload);");
+    linea(filas(rutas), 378, 'session.publishMedia(value);');
+    linea(filas(rutas), 408, "session.publishMedia(event?.type === 'state' ? event.state : payload);");
     expect(cuenta(rutas, 'session.publishMedia('), 'dos: el rpc y el flujo vivo').toBe(2);
     linea(filas(mapa), 652, 'this.images().rememberTree(state);');
     expect(imagenes).toContain('if (!this.touch(item.id)) this.allowed.add(item.id);');

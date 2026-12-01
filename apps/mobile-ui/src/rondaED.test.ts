@@ -293,7 +293,7 @@ describe('ronda ED · el diálogo de revisión', () => {
     linea(panel, 44, 'function soltar() { releaseAttachment(draft.token); }');
     linea(panel, 47, "soltar(); void send('attachment.discard', { token: draft.token })");
     linea(panel, 66, 'close={cancelar}');
-    linea(adjuntos, 187, 'export function releaseAttachment(token: unknown): void {');
+    linea(adjuntos, 196, 'export function releaseAttachment(token: unknown): void {');
   });
 
   it('publicado y verificado: el mensaje lo pone la pantalla, no el puente', () => {
@@ -317,7 +317,7 @@ describe('ronda ED · lo que la web no finge', () => {
 
   it('la miniatura del vídeo es la de los adjuntos, y se dice en vez de callar', () => {
     linea(vídeo, 58, 'Bitmap.createScaledBitmap(frame,270,480,true)');
-    linea(adjuntos, 98, 'canvas.width = Math.min(320, width);');
+    linea(adjuntos, 100, 'canvas.width = Math.min(320, width);');
     expect(preparador.join('\n')).toContain('en lugar del rectángulo exacto de `:58`');
   });
 

@@ -114,7 +114,7 @@ describe('la carta, campo por campo', () => {
 
 describe('el medio, con los tres brazos del puente', () => {
   it('sale de `stickerMedia`, no de un archivo inventado', () => {
-    linea(proyeccion, 197, 'export function stickerMedia(sticker: Td | undefined): WebMedia | undefined {');
+    linea(proyeccion, 196, 'export function stickerMedia(sticker: Td | undefined): WebMedia | undefined {');
     linea(instantanea, 446, 'JSONObject sticker(TdApi.Sticker sticker)throws Exception{');
     linea(instantanea, 447, 'media.register(sticker.sticker,"image/webp","image",sticker.emoji)');
     linea(instantanea, 448, 'application/x-tgsticker');
@@ -135,7 +135,7 @@ describe('el medio, con los tres brazos del puente', () => {
     linea(tarjeta, 103, 'if (file != null && protect) {');
     linea(tarjeta, 105, 'file.put("exportable", false);');
     linea(extras, 373, 'const media = protect && sticker ? { ...sticker, exportable: false } : sticker;');
-    linea(proyeccion, 5, 'exportable?: boolean');
+    linea(proyeccion, 6, 'exportable?: boolean');
     // Lo que no viaja: el almacén de la web no tiene la marca de `NativeSnapshot.protect`, solo la pantalla la lee.
     expect(text('../../api/src/telegram/web-images.ts')).not.toContain('exportable');
     expect(text('./MediaView.tsx')).toContain('media.exportable!==false');

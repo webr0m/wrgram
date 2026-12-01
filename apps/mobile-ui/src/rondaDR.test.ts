@@ -117,7 +117,7 @@ describe('el muro, en el sitio donde estaba', () => {
     linea(rutas, 104, 'if (!AGE_ALLOWED_METHODS.has(method) && !ageGranted(session)) {');
     linea(rutas, 105, 'reply.code(403).send({ message: AGE_REFUSALS.gate });');
     expect(rutas.filter(fila => fila.includes('await sessionFrom(request, manager, reply);')).length).toBe(13);
-    linea(rutas, 372, "const session = await sessionFrom(request, manager, reply, typeof body.method === 'string' ? body.method : '');");
+    linea(rutas, 367, "const session = await sessionFrom(request, manager, reply, typeof body.method === 'string' ? body.method : '');");
   });
 });
 
@@ -158,9 +158,9 @@ describe('los cuatro brazos', () => {
 describe('la pantalla, servida por el puente web', () => {
   it('el recibo entra por `/session` y sale como evento de estado', () => {
     linea(protocolo, 48, 'access?: { checked: true; allowed: boolean; blocked: boolean; expiresAt: number };');
-    linea(rutas, 154, 'const body: TelegramWebSessionResponse = { enabled: true, active: true, auth: session.authSnapshot(), access: ageStateOf(session) };');
-    linea(rutas, 166, 'auth: existing.authSnapshot(), access: ageStateOf(existing) };');
-    linea(rutas, 171, 'auth: session.authSnapshot(), access: ageStateOf(session) };');
+    linea(rutas, 149, 'const body: TelegramWebSessionResponse = { enabled: true, active: true, auth: session.authSnapshot(), access: ageStateOf(session) };');
+    linea(rutas, 161, 'auth: existing.authSnapshot(), access: ageStateOf(existing) };');
+    linea(rutas, 166, 'auth: session.authSnapshot(), access: ageStateOf(session) };');
     linea(puenteWeb, 195, 'const accessOf = (session: Record<string, unknown>) => {');
     linea(puenteWeb, 197, "return typeof access?.allowed === 'boolean' ? { access } : {};");
     linea(puenteWeb, 94, "deliver({ event: 'state', state: { consent: true, auth: step(session), ...accessOf(session) } });");

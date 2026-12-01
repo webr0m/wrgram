@@ -116,7 +116,7 @@ describe('ronda FS · el corte nuevo del portón', () => {
     expect(lista('WEB_METHODS').length, 'la lista RPC').toBe(354);
     expect(lista('HOST_ONLY_METHODS').length, 'la lista de host').toBe(5);
     expect(rpc.split('\n').length - 1, 'rpc.ts cambió de renglón').toBe(532);
-    expect(bytes('apps/api/src/telegram/web-operations.ts'), 'el despacho no se tocó').toBe(369_220);
+    expect(bytes('apps/api/src/telegram/web-operations.ts'), 'el despacho no se tocó').toBe(369_460); // FT: el trabajo ajeno de transferencias escribe 240 bytes encima del despacho sin abrir renglón.
   });
 });
 
@@ -178,7 +178,7 @@ describe('ronda FS · el censo, sacado del árbol', () => {
 describe('ronda FS · lo que quedó escrito', () => {
   const validacion = texto('docs/validation.md');
   const torre = texto('docs/web-tdlib.md');
-  const TITULO = 'El bloque más reciente no baja código al gateway: le da la vuelta al cotejo de nombres y cuenta los';
+  const TITULO = 'Antes de FT, el bloque más reciente no baja código al gateway: le da la vuelta al cotejo de nombres y cuenta los'; // FT: la torre cede el turno con su prefijo, como cedieron la FQ ante la FR y la FR ante la FS.
 
   it('la ficha está en su sitio y el bullet de «Ejecutado» también', () => {
     expect(validacion).toContain('### Ronda FS web · el portón cuenta los diecisiete nombres de Android sin brazo web · 1 de diciembre de 2026');
@@ -191,7 +191,7 @@ describe('ronda FS · lo que quedó escrito', () => {
 
   it('la torre cede el turno y su párrafo dice lo mismo que mide esta prueba', () => {
     const filasTorre = torre.split('\n');
-    expect(filasTorre.length - 1, 'la torre suma un renglón con el párrafo de la FS').toBe(1_097);
+    expect(filasTorre.length - 1, 'la torre suma un renglón con el párrafo de la FS').toBe(1_098); // FT: la torre suma el renglón del párrafo de la FT.
     const actual = filasTorre.findIndex(fila => fila.startsWith(TITULO));
     const cedido = filasTorre.findIndex(fila => fila.startsWith('Antes de FS, el bloque más reciente baja al gateway el aviso del fondo por defecto'));
     expect(actual, 'el párrafo nuevo de la torre').toBeGreaterThanOrEqual(0);
