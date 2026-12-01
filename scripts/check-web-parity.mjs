@@ -43,6 +43,7 @@ const auditados = [
   "apps/api/src/telegram/web-account-safety.ts",
   "apps/api/src/telegram/web-album.ts",
   "apps/api/src/telegram/web-albums.ts",
+  "apps/api/src/telegram/web-backgrounds.ts", // la FP registra el módulo que espeja `AccountBackgrounds.java`
   "apps/api/src/telegram/web-boosts.ts",
   "apps/api/src/telegram/web-botapi.ts",
   "apps/api/src/telegram/web-bots.ts",

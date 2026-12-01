@@ -185,8 +185,8 @@ describe('el espejo web: el módulo nuevo y los dos brazos que delegan', () => {
   });
 
   it('pesa lo medido y las agujas de las rondas anteriores siguen en su renglón', () => {
-    expect(operaciones.length - 1).toBe(5432); // FN: los dos brazos caben en los ocho renglones que ya ocupaban. La FO baja los dos brazos del estado emoji y de la comunidad por debajo de `giftCodeCreator`: 82 renglones y 5.260 bytes.
-    expect(bytes(`${apiDir}web-operations.ts`)).toBe(363_605); // FN: 239 bytes y ni un renglón movido. La FO baja los dos brazos del estado emoji y de la comunidad por debajo de `giftCodeCreator`: 82 renglones y 5.260 bytes.
+    expect(operaciones.length - 1).toBe(5478); // FN: los dos brazos caben en los ocho renglones que ya ocupaban. La FO baja los dos brazos del estado emoji y de la comunidad por debajo de `giftCodeCreator`: 82 renglones y 5.260 bytes. FP: los dos brazos caben en los renglones que ya ocupaban y sus dos ayudantes bajan de `communityStatsDto`: 46 renglones y 3.919 bytes.
+    expect(bytes(`${apiDir}web-operations.ts`)).toBe(367_524); // FN: 239 bytes y ni un renglón movido. La FO baja los dos brazos del estado emoji y de la comunidad por debajo de `giftCodeCreator`: 82 renglones y 5.260 bytes. FP: lo mismo en bytes.
     linea(operaciones, 27, "import { scopeSave, scopesRead } from './web-scopes';");
     linea(operaciones, 2640, 'const target = await forumChat(context, params)'); // FK
     linea(operaciones, 5240, 'async function forumChat(context: WebOperationContext, params: TdValue): Promise<string> {');
@@ -252,8 +252,8 @@ describe('el andamio: por qué esto se veía perfecto en desarrollo', () => {
 
 describe('la prueba del gateway: nueve casos bajo el bloque de la FM', () => {
   it('`web-operations.test.ts` cubre la pareja en nueve pruebas', () => {
-    expect(pruebaOperaciones.length - 1).toBe(5_300); // FN: nueve casos nuevos por debajo del bloque de la FM, que sigue en 4.918-5.037. La FO escribe nueve pruebas de la pareja por debajo del bloque de la FN: 142 renglones y 14.132 bytes.
-    expect(bytes(`${apiDir}web-operations.test.ts`)).toBe(384_445); // FN: lo mismo en bytes. La FO escribe nueve pruebas de la pareja por debajo del bloque de la FN: 142 renglones y 14.132 bytes.
+    expect(pruebaOperaciones.length - 1).toBe(5_424); // FN: nueve casos nuevos por debajo del bloque de la FM, que sigue en 4.918-5.037. La FO escribe nueve pruebas de la pareja por debajo del bloque de la FN: 142 renglones y 14.132 bytes. FP: la FP añade su bloque de nueve casos: 125 renglones; FP: la FP une su import en el renglón de arriba y baja un renglón.
+    expect(bytes(`${apiDir}web-operations.test.ts`)).toBe(396_658); // FN: lo mismo en bytes. La FO escribe nueve pruebas de la pareja por debajo del bloque de la FN: 142 renglones y 14.132 bytes. FP: lo mismo en bytes: 12.213.
     linea(pruebaOperaciones, 5039, "describe('ronda FN · los ajustes que Telegram guarda por tipo de chat', () => {");
     const bloque = tramo(pruebaOperaciones, 5039, 5_158);
     expect(veces(bloque, '  it('), 'nueve pruebas').toBe(9);
@@ -277,13 +277,13 @@ describe('la prueba del gateway: nueve casos bajo el bloque de la FM', () => {
 describe('el portón y las fichas', () => {
   it('el cotejo sube lo que sube: diez llamadas nuevas del espejo y cuatro que deja el puente', () => {
     for (const archivo of ['rondaIV.test.ts', 'rondaV.test.ts', 'rondaVI.test.ts']) {
-      expect(texto(`${apiDir}${archivo}`), `${archivo} dejó de contar los alcances`).toContain('816 llamadas en 42 archivos (454 tipos, 281 verbos de 1076)'); // La FO sube el cotejo con las dos lecturas nuevas del estado emoji, su segunda `getCustomEmojiStickers` y los dos tipos que traen.
+      expect(texto(`${apiDir}${archivo}`), `${archivo} dejó de contar los alcances`).toContain('822 llamadas en 43 archivos (458 tipos, 281 verbos de 1076)'); // La FO sube el cotejo con las dos lecturas nuevas del estado emoji, su segunda `getCustomEmojiStickers` y los dos tipos que traen. FP: el cotejo sube a 822 llamadas en 43 archivos: cuatro del espejo, dos del brazo, y se cae la `setChatBackground`.
     }
-    expect(texto('./rondaII.test.ts'), 'la suma del árbol').toContain("'llamadas `_:` del árbol').toBe(816)"); // La FO sube el cotejo con las dos lecturas nuevas del estado emoji, su segunda `getCustomEmojiStickers` y los dos tipos que traen.
-    expect(texto('./rondaII.test.ts'), 'el archivo nuevo está registrado').toContain("'archivos del gateway con llamadas TDLib').toBe(27)");
-    expect(texto('./rondaII.test.ts'), 'la lista de la criba cuenta el espejo').toContain("'la lista de la criba').toBe(42)");
+    expect(texto('./rondaII.test.ts'), 'la suma del árbol').toContain("'llamadas `_:` del árbol').toBe(822)"); // La FO sube el cotejo con las dos lecturas nuevas del estado emoji, su segunda `getCustomEmojiStickers` y los dos tipos que traen. FP: la FP suma las seis llamadas del espejo y del brazo y resta la del chat.
+    expect(texto('./rondaII.test.ts'), 'el archivo nuevo está registrado').toContain("'archivos del gateway con llamadas TDLib').toBe(28)"); // FP: la FP estrena `web-backgrounds.ts`, que escribe cuatro.
+    expect(texto('./rondaII.test.ts'), 'la lista de la criba cuenta el espejo').toContain("'la lista de la criba').toBe(43)"); // FP: la criba registra el espejo de los fondos.
     expect((espejo.join('\n').match(/_:\s*'/g) ?? []).length, 'el espejo escribe diez llamadas').toBe(10);
-    expect(texto('./rondaFM.test.ts'), 'la FM sigue midiendo su propio bloque').toContain('816 llamadas en 42 archivos (454 tipos, 281 verbos de 1076)'); // La FO sube el cotejo con las dos lecturas nuevas del estado emoji, su segunda `getCustomEmojiStickers` y los dos tipos que traen.
+    expect(texto('./rondaFM.test.ts'), 'la FM sigue midiendo su propio bloque').toContain('822 llamadas en 43 archivos (458 tipos, 281 verbos de 1076)'); // La FO sube el cotejo con las dos lecturas nuevas del estado emoji, su segunda `getCustomEmojiStickers` y los dos tipos que traen. FP: el cotejo sube a 822 llamadas en 43 archivos: cuatro del espejo, dos del brazo, y se cae la `setChatBackground`.
   });
 
   it('la ficha de la ronda existe y la torre cede el turno', () => {

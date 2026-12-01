@@ -374,7 +374,7 @@ describe('ronda FE · las fichas', () => {
       ['web-gift.test.ts', '../../api/src/telegram/web-gift.test.ts', pruebaRegalo.split('\n'), 190, 9369],
       ['web-invoice.ts', '../../api/src/telegram/web-invoice.ts', factura, 62, 4316],
       ['web-invoice.test.ts', '../../api/src/telegram/web-invoice.test.ts', pruebaFactura.split('\n'), 172, 9107],
-      ['tdlib.ts', '../../api/src/telegram/tdlib.ts', mapa, 2385, 151848],
+      ['tdlib.ts', '../../api/src/telegram/tdlib.ts', mapa, 2385, 152380], // FP: la FP escribe los dos huecos y su dueña en el directorio de la sesión: 532 bytes y ni un renglón.
       ['web-state.ts', '../../../packages/telegram/src/web-state.ts', estado, 326, 27014],
     ];
     for (const [nombre, ruta, filas, renglones, peso] of medidas) {
@@ -385,8 +385,8 @@ describe('ronda FE · las fichas', () => {
     expect(numero(151580)).toBe('151.580');
     expect(numero(27014)).toBe('27.014');
     // El brazo del cobro no se tocó en la ronda: sigue en su renglón de siempre. FJ: el archivo creció por detrás, con la lista de temas del foro.
-    expect(operaciones.length - 1, 'web-operations.ts').toBe(5432); // la FK escribe la guarda del foro por debajo, la FL las dos proyecciones de Premium y la FM las cuatro del regalo. La FO baja los dos brazos del estado emoji y de la comunidad por debajo de `giftCodeCreator`: 82 renglones y 5.260 bytes.
-    expect(bytes('../../api/src/telegram/web-operations.ts'), 'web-operations.ts en bytes').toBe(363605); // FL: la FK añade la guarda del foro y la FL 2.742 bytes de Premium; la FM, 3.931 del regalo. La FN delega los dos brazos de alcances en `web-scopes.ts`: 239 bytes más y ni un renglón movido. La FO baja los dos brazos del estado emoji y de la comunidad por debajo de `giftCodeCreator`: 82 renglones y 5.260 bytes.
+    expect(operaciones.length - 1, 'web-operations.ts').toBe(5478); // la FK escribe la guarda del foro por debajo, la FL las dos proyecciones de Premium y la FM las cuatro del regalo. La FO baja los dos brazos del estado emoji y de la comunidad por debajo de `giftCodeCreator`: 82 renglones y 5.260 bytes. FP: los dos brazos caben en los renglones que ya ocupaban y sus dos ayudantes bajan de `communityStatsDto`: 46 renglones y 3.919 bytes.
+    expect(bytes('../../api/src/telegram/web-operations.ts'), 'web-operations.ts en bytes').toBe(367524); // FL: la FK añade la guarda del foro y la FL 2.742 bytes de Premium; la FM, 3.931 del regalo. La FN delega los dos brazos de alcances en `web-scopes.ts`: 239 bytes más y ni un renglón movido. La FO baja los dos brazos del estado emoji y de la comunidad por debajo de `giftCodeCreator`: 82 renglones y 5.260 bytes. FP: lo mismo en bytes.
   });
 
   it('las seis claves que dejó la ronda EZ bajan todas', () => {
@@ -460,7 +460,7 @@ describe('ronda FE · lo que quedó escrito', () => {
     const bloques: [string, string, number, number, number?][] = [
       ['apps/api/src/telegram/web-gift.ts', '../../api/src/telegram/web-gift.ts', 68, 4_429],
       ['apps/api/src/telegram/web-invoice.ts', '../../api/src/telegram/web-invoice.ts', 62, 4_316],
-      ['apps/api/src/telegram/tdlib.ts', '../../api/src/telegram/tdlib.ts', 2_362, 149_929, 151_848],
+      ['apps/api/src/telegram/tdlib.ts', '../../api/src/telegram/tdlib.ts', 2_362, 149_929, 152_380], // FP: el espejo de los fondos se monta en el directorio de la sesión: 532 bytes y ni un renglón.
       ['packages/telegram/src/web-state.ts', '../../../packages/telegram/src/web-state.ts', 326, 27_014],
     ];
     for (const [nombre, ruta, renglones, peso, despues] of bloques) {

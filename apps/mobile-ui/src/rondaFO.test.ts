@@ -194,8 +194,8 @@ describe('el espejo web: el módulo nuevo y los dos brazos que delegan', () => {
 
 describe('el gateway: las cuatro funciones nuevas, por debajo de la última aguja', () => {
   it('pesa lo medido y las agujas de posición de las rondas anteriores siguen en su renglón', () => {
-    expect(operaciones.length - 1).toBe(5432); // FO: ochenta y dos renglones nuevos, todos por debajo de `giftCodeCreator`.
-    expect(bytes(`${apiDir}web-operations.ts`)).toBe(363_605); // FO: lo mismo en bytes.
+    expect(operaciones.length - 1).toBe(5478); // FO: ochenta y dos renglones nuevos, todos por debajo de `giftCodeCreator`. FP: los dos brazos caben en los renglones que ya ocupaban y sus dos ayudantes bajan de `communityStatsDto`: 46 renglones y 3.919 bytes.
+    expect(bytes(`${apiDir}web-operations.ts`)).toBe(367_524); // FO: lo mismo en bytes. FP: lo mismo en bytes.
     linea(operaciones, 27, "import { scopeSave, scopesRead } from './web-scopes';");
     linea(operaciones, 2640, 'const target = await forumChat(context, params)'); // FK
     linea(operaciones, 5240, 'async function forumChat(context: WebOperationContext, params: TdValue): Promise<string> {');
@@ -306,8 +306,8 @@ describe('el andamio: por qué esto no se veía roto en desarrollo', () => {
 
 describe('la prueba del gateway, el portón y las fichas', () => {
   it('`web-operations.test.ts` cubre la pareja en nueve pruebas', () => {
-    expect(pruebaOperaciones.length - 1).toBe(5_300); // FO: nueve casos nuevos por debajo del bloque de la FN, que sigue en 5.039-5.157.
-    expect(bytes(`${apiDir}web-operations.test.ts`)).toBe(384_445); // FO: lo mismo en bytes.
+    expect(pruebaOperaciones.length - 1).toBe(5_424); // FO: nueve casos nuevos por debajo del bloque de la FN, que sigue en 5.039-5.157. FP: la FP añade su bloque de nueve casos: 125 renglones; FP: la FP une su import en el renglón de arriba y baja un renglón.
+    expect(bytes(`${apiDir}web-operations.test.ts`)).toBe(396_658); // FO: lo mismo en bytes. FP: lo mismo en bytes: 12.213.
     linea(pruebaOperaciones, 5159, "describe('ronda FO · los estados emoji que la cuenta puede ponerse y las estadísticas de la comunidad', () => {");
     const bloque = tramo(pruebaOperaciones, 5159, 5_299);
     expect(veces(bloque, '  it('), 'nueve pruebas').toBe(9);
@@ -326,28 +326,28 @@ describe('la prueba del gateway, el portón y las fichas', () => {
 
   it('el cotejo sube lo que sube: tres llamadas nuevas y dos verbos que no se mandaban', () => {
     for (const archivo of ['rondaIV.test.ts', 'rondaV.test.ts', 'rondaVI.test.ts']) {
-      expect(texto(`${apiDir}${archivo}`), `${archivo} dejó de contar los estados emoji`).toContain('816 llamadas en 42 archivos (454 tipos, 281 verbos de 1076)');
+      expect(texto(`${apiDir}${archivo}`), `${archivo} dejó de contar los estados emoji`).toContain('822 llamadas en 43 archivos (458 tipos, 281 verbos de 1076)'); // FP: el cotejo sube a 822 llamadas en 43 archivos: cuatro del espejo, dos del brazo, y se cae la `setChatBackground`.
     }
-    expect(texto('./rondaII.test.ts'), 'la suma del árbol').toContain("'llamadas `_:` del árbol').toBe(816)");
-    expect(texto('./rondaII.test.ts'), 'el espejo no escribe órdenes, así que no estrena archivo').toContain("'archivos del gateway con llamadas TDLib').toBe(27)");
-    expect(texto('./rondaII.test.ts'), 'la lista de la criba').toContain("'la lista de la criba').toBe(42)");
+    expect(texto('./rondaII.test.ts'), 'la suma del árbol').toContain("'llamadas `_:` del árbol').toBe(822)"); // FP: la FP suma las seis llamadas del espejo y del brazo y resta la del chat.
+    expect(texto('./rondaII.test.ts'), 'el espejo no escribe órdenes, así que no estrena archivo').toContain("'archivos del gateway con llamadas TDLib').toBe(28)"); // FP: la FP estrena `web-backgrounds.ts`, que escribe cuatro.
+    expect(texto('./rondaII.test.ts'), 'la lista de la criba').toContain("'la lista de la criba').toBe(43)"); // FP: la criba registra el espejo de los fondos.
     expect(texto('./rondaII.test.ts'), 'los verbos con brazo').toContain('las 281 órdenes de primer nivel');
-    expect(texto('./rondaII.test.ts'), 'los tipos').toContain('los 454 tipos existen');
-    expect(texto('./rondaFN.test.ts'), 'la FN sigue midiendo el cotejo de su turno').toContain('816 llamadas en 42 archivos (454 tipos, 281 verbos de 1076)');
+    expect(texto('./rondaII.test.ts'), 'los tipos').toContain('los 458 tipos existen'); // FP: la FP aporta cinco tipos y saca uno.
+    expect(texto('./rondaFN.test.ts'), 'la FN sigue midiendo el cotejo de su turno').toContain('822 llamadas en 43 archivos (458 tipos, 281 verbos de 1076)'); // FP: el cotejo sube a 822 llamadas en 43 archivos: cuatro del espejo, dos del brazo, y se cae la `setChatBackground`.
   });
 
   it('la ficha de la ronda existe y la torre cede el turno', () => {
     expect(validacion).toContain('### Ronda FO web · el estado emoji y las estadísticas de la comunidad salen con forma · 30 de noviembre de 2026');
     const ejecutado = validacion.split('## Ejecutado')[1]!.split('\n## ')[0]!;
     expect(ejecutado).toContain('(ronda FO)');
-    const nuevo = torre.indexOf('El bloque más reciente baja al gateway los dos brazos de lectura que quedaban frágiles (ronda FO)');
+    const nuevo = torre.indexOf('Antes de FP, el bloque más reciente baja al gateway los dos brazos de lectura que quedaban frágiles (ronda FO)'); // FP: la torre cede el turno y la aguja sigue la frase nueva.
     const cedido = torre.indexOf('Antes de FO, el bloque más reciente baja al gateway los dos brazos de los alcances de notificación (ronda FN)');
     expect(nuevo, 'el párrafo nuevo de la torre').toBeGreaterThanOrEqual(0);
     expect(cedido, 'el párrafo de la FN cede el turno').toBeGreaterThan(nuevo);
   });
 
   it('la deuda que FO deja escrita son los dos pares que quedan', () => {
-    const parrafo = torre.split('\n').find(fila => fila.startsWith('El bloque más reciente baja al gateway los dos brazos de lectura que quedaban frágiles (ronda FO)'));
+    const parrafo = torre.split('\n').find(fila => fila.startsWith('Antes de FP, el bloque más reciente baja al gateway los dos brazos de lectura que quedaban frágiles (ronda FO)')); // FP: la torre cede el turno y la aguja sigue la frase nueva.
     expect(parrafo, 'el párrafo de la FO').toBeTruthy();
     for (const par of ['premium.gift.apply', 'backgrounds.list']) expect(parrafo!, `la deuda de ${par} sigue nombrada`).toContain(par);
     expect(parrafo!, 'dos pares, no cuatro').toContain('dos pares gateway↔interfaz siguen frágiles');

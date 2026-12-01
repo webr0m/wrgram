@@ -222,7 +222,7 @@ describe('ronda VI · la documentación, medida contra el archivo que describe',
     const [linea] = salida.split('\n').filter(l => l.startsWith('Paridad web:'));
     // La ronda VI no añadió ni un nombre ni una llamada: cerró una fuga dentro de los brazos que ya existían.
     expect(linea).toContain('RPC=354, navegador=26, sesión=2, host-null=5, invocados-literales=325, pendientes=13, nombrados-sin-brazo=14');
-    expect(linea).toContain('816 llamadas en 42 archivos (454 tipos, 281 verbos de 1076)'); // FK: el `getSupergroup` de la guarda del foro. La FN sube el cotejo con los tres alcances y los sonidos. La FO sube el cotejo con las dos lecturas nuevas del estado emoji, su segunda `getCustomEmojiStickers` y los dos tipos que traen.
+    expect(linea).toContain('822 llamadas en 43 archivos (458 tipos, 281 verbos de 1076)'); // FK: el `getSupergroup` de la guarda del foro. La FN sube el cotejo con los tres alcances y los sonidos. La FO sube el cotejo con las dos lecturas nuevas del estado emoji, su segunda `getCustomEmojiStickers` y los dos tipos que traen. FP: el cotejo sube a 822 llamadas en 43 archivos: cuatro del espejo, dos del brazo, y se cae la `setChatBackground`.
     expect(torre).toContain('**804 llamadas en 40 archivos (448 tipos, 278 verbos de 1076)**');
   });
 });

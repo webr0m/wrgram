@@ -215,7 +215,7 @@ describe('ronda FA · las fichas', () => {
     const medidas: [string, string, number, number][] = [
       ['apps/api/src/telegram/web-forward.ts', '../../api/src/telegram/web-forward.ts', 97, 5_958],
       ['apps/api/src/telegram/web-forward.test.ts', '../../api/src/telegram/web-forward.test.ts', 134, 8_795],
-      ['apps/api/src/telegram/tdlib.ts', '../../api/src/telegram/tdlib.ts', 2_385, 151_848],
+      ['apps/api/src/telegram/tdlib.ts', '../../api/src/telegram/tdlib.ts', 2_385, 152_380], // FP: la FP escribe los dos huecos y su dueña en el directorio de la sesión: 532 bytes y ni un renglón.
       ['packages/telegram/src/web-state.ts', '../../../packages/telegram/src/web-state.ts', 326, 27_014],
     ];
     for (const [nombre, ruta, renglones, peso] of medidas) {
@@ -301,7 +301,7 @@ describe('ronda FA · el viaje', () => {
     expect(validacion).toContain('### Despliegue de la ronda FA · la chapa del reenvío, subida al gateway · 28 de noviembre de 2026');
     const bloques: [string, string, number, number, number?][] = [
       ['apps/api/src/telegram/web-forward.ts', '../../api/src/telegram/web-forward.ts', 97, 5_958],
-      ['apps/api/src/telegram/tdlib.ts', '../../api/src/telegram/tdlib.ts', 2_362, 148_605, 151_848],
+      ['apps/api/src/telegram/tdlib.ts', '../../api/src/telegram/tdlib.ts', 2_362, 148_605, 152_380], // FP: el espejo de los fondos se monta en el directorio de la sesión: 532 bytes y ni un renglón.
       ['packages/telegram/src/web-state.ts', '../../../packages/telegram/src/web-state.ts', 326, 25_195, 27_014],
     ];
     for (const [nombre, ruta, renglones, peso, despues] of bloques) {

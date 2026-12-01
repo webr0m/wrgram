@@ -3,7 +3,7 @@ import { executeWebOperation, type WebOperationContext } from './web-operations'
 import type { WebUpload, WebUploadStore } from './web-uploads'; import { SAFETY_ACCOUNT } from './web-account-safety'; import { SCOPE_BAD, SCOPE_BAD_KEY, SCOPE_BAD_MUTE, SCOPE_BAD_SOUND, SCOPE_MAX_MUTE, SCOPE_MUTE_CONFLICT, SCOPE_NOT_FLAG, SCOPE_NOTHING, SCOPE_SOUNDS_FAILED, SCOPE_UNKNOWN_SOUND } from './web-scopes'; import { STATS_BROKEN, STATS_CHANGED, STATS_NOT_A_COMMUNITY, STATS_NO_RIGHT } from './web-statistics'; // las nueve frases con las que la FN rechaza lo que Telegram no va a aceptar, y las cuatro con las que la FO niega lo que la comunidad no contesta
 import type { WebSearchFilterStore } from './web-settings'; import { MEDIA_ALBUM_TYPE, MEDIA_CHANGED, MEDIA_NOT_MEDIA, MEDIA_REFUSED } from './web-media-edit'; // las cuatro frases con las que la FF corta el cambio de medio
 import { MEMBERSHIP_ACCOUNT, MEMBERSHIP_BLOCKED, MEMBERSHIP_INSIDE, MEMBERSHIP_OUTSIDE, MEMBERSHIP_UNKNOWN, MEMBERSHIP_UNSUPPORTED } from './web-members'; import { STORE_PURCHASE_UNAVAILABLE, STAR_BAD_GIFT_CODE } from './web-stars'; // la FL lee la frase de tienda del puente // la FM la del código de regalo
-import { UNSENT_ACCOUNT, UNSENT_ALREADY_SENT, UNSENT_DELETE_INCOMING, UNSENT_DELETE_SENT, UNSENT_INCOMING, UNSENT_NO_RETRY, UNSENT_NOT_ALLOWED, UNSENT_NOT_LOADED, UNSENT_PENDING, UNSENT_QUOTE, UNSENT_SENDER } from './web-unsent'; import { FEED_ACCOUNT } from './web-feed'; import { DOC_NOT_TEXT, DOC_TEXT_BYTES, type WebDocumentReader } from './web-documents'; import { DOWN_ADD_FAILED } from './web-downloads';
+import { UNSENT_ACCOUNT, UNSENT_ALREADY_SENT, UNSENT_DELETE_INCOMING, UNSENT_DELETE_SENT, UNSENT_INCOMING, UNSENT_NO_RETRY, UNSENT_NOT_ALLOWED, UNSENT_NOT_LOADED, UNSENT_PENDING, UNSENT_QUOTE, UNSENT_SENDER } from './web-unsent'; import { FEED_ACCOUNT } from './web-feed'; import { DOC_NOT_TEXT, DOC_TEXT_BYTES, type WebDocumentReader } from './web-documents'; import { DOWN_ADD_FAILED } from './web-downloads'; import type { WebBackgroundSlotStore } from './web-backgrounds'; import { BG_ACCOUNT, BG_BAD_ANGLE, BG_BAD_COLOR, BG_BAD_ID, BG_NOTHING } from './web-backgrounds'; // las cinco frases con las que la FP corta el fondo que la cuenta no va a aceptar
 
 /** Archivos ya subidos: la ruta la pone el servidor, nunca aparece en los parámetros del visitante. */
 const uploaded = (token: string, over: Partial<WebUpload> = {}): WebUpload => ({
@@ -5295,6 +5295,130 @@ describe('ronda FO · los estados emoji que la cuenta puede ponerse y las estad�
     const rara = vi.fn(async (query: Record<string, any>) => (query._ === 'getChatStatistics' ? { _: 'chatStatisticsBasicGroup' } : { _: 'ok' }));
     await expect(executeWebOperation(fixture({ ...comunidad, invoke: rara }).context, 'groups.stats', { id: '100' })).rejects.toThrow(STATS_BROKEN);
     expect(veces(rara, 'getUser'), '`GroupChatStats.java:77`: sin forma no hay nombre que preguntar').toBe(0);
+  });
+});
+
+describe('ronda FP · los fondos de la cuenta se leen proyectados y se ponen en el modo que toca', () => {
+  /** La tienda de los dos huecos (`AccountBackgrounds.java:113-157`) simulada sin tocar el disco, como los filtros de `:63`. */
+  const huecos = (inicial: Record<string, any> = {}) => {
+    let store: Record<string, any> = { ...inicial };
+    return {
+      get crudo() { return store; },
+      chosenId: async (owner: string, dark: boolean) => (store.owner === owner && store[dark ? 'dark' : 'light'] ? String(store[dark ? 'dark' : 'light'].id ?? '') : ''),
+      put: async (owner: string, dark: boolean, row: Record<string, any> | null) => {
+        if (!owner) return; // `AccountBackgrounds.java:114`
+        const key = dark ? 'dark' : 'light';
+        const next = { ...store };
+        if (row === null) delete next[key]; else next[key] = row; // `:118-119`
+        next.owner = owner; // `:120`
+        store = next;
+      },
+      slots: async (owner: string) => (store.owner === owner ? { light: store.light, dark: store.dark } : {}),
+    };
+  };
+  /** El `Background` de `TdApi.java:4982` tal y como lo devuelve TDLib, con su relleno liso por defecto. */
+  const fondo = (id: number, over: Record<string, any> = {}) => ({
+    _: 'background', id, is_default: false, is_dark: false, name: 'Fondo', document: { _: 'document', id: 1 },
+    type: { _: 'backgroundTypeFill', fill: { _: 'backgroundFillSolid', color: 0x112233 } }, ...over,
+  });
+
+  it('la lectura proyecta las siete claves de la fila y en el orden del puente', async () => {
+    const leer = vi.fn(async (_query: Record<string, any>) => ({
+      _: 'backgrounds', backgrounds: [fondo(4_810_000_000_000, { name: 'Clásico', is_default: true }), fondo(12, { is_dark: true })],
+    }));
+    const answer = await executeWebOperation(fixture({ invoke: leer }).context, 'backgrounds.list', {}) as Record<string, any>;
+    expect(answer.rows, '`AccountBackgrounds.java:99-104`: ninguna fila se pierde y ninguna se reordena').toHaveLength(2);
+    expect(Object.keys(answer.rows[0]), '`AccountBackgrounds.java:90-96`: id, nombre, modo, serie, elegido, tipo y CSS, en este orden').toEqual(['id', 'name', 'dark', 'stock', 'selected', 'kind', 'css']);
+    expect(answer.rows[0].id, '`AccountBackgrounds.java:79-80`: el identificador viaja en texto, no como número').toBe('4810000000000');
+    expect(answer.rows[0], 'el de serie trae su marca y su relleno pintable; sin tienda nadie está elegido').toEqual({ id: '4810000000000', name: 'Clásico', dark: false, stock: true, selected: false, kind: 'fill', css: '#112233' });
+    expect(answer.rows[1].dark, '`AccountBackgrounds.java:92`: la oscuridad sale del `isDark` de cada fila, no del modo pedido').toBe(true);
+  });
+
+  it('el modo pedido solo cambia el orden, y lo que no es `true` vale `false`', async () => {
+    const leer = vi.fn(async (_query: Record<string, any>) => ({ _: 'backgrounds', backgrounds: [] }));
+    await executeWebOperation(fixture({ invoke: leer }).context, 'backgrounds.list', { dark: true });
+    expect(sent(leer, 'getInstalledBackgrounds').for_dark_theme, '`NativeBridge.java:5474`: el `forDarkTheme` del puente').toBe(true);
+    const flojo = vi.fn(async (_query: Record<string, any>) => ({ _: 'backgrounds', backgrounds: [] }));
+    await executeWebOperation(fixture({ invoke: flojo }).context, 'backgrounds.list', { dark: 'sí' });
+    expect(sent(flojo, 'getInstalledBackgrounds').for_dark_theme, '`p.optBoolean("dark")` de `:5473`: un texto no es un booleano y Android lo lee como `false`').toBe(false);
+  });
+
+  it('el elegido sale de la tienda del modo pedido, con su dueña delante', async () => {
+    const tienda = huecos({ owner: '9', light: { id: '12' }, dark: { id: '77' } });
+    const leer = vi.fn(async (_query: Record<string, any>) => ({ _: 'backgrounds', backgrounds: [fondo(12), fondo(77)] }));
+    const claro = await executeWebOperation(fixture({ invoke: leer, backgrounds: () => tienda as unknown as WebBackgroundSlotStore }).context, 'backgrounds.list', { dark: false }) as Record<string, any>;
+    expect(claro.rows.map((row: Record<string, any>) => row.selected), '`AccountBackgrounds.java:94`: la marca la pone la tienda, no la lectura').toEqual([true, false]);
+    const oscuro = await executeWebOperation(fixture({ invoke: leer, backgrounds: () => tienda as unknown as WebBackgroundSlotStore }).context, 'backgrounds.list', { dark: true }) as Record<string, any>;
+    expect(oscuro.rows.map((row: Record<string, any>) => row.selected), '`AccountBackgrounds.java:134-138`: el hueco del modo pedido, y solo ese').toEqual([false, true]);
+    const ajena = huecos({ owner: '11', light: { id: '12' } });
+    const huérfana = await executeWebOperation(fixture({ invoke: leer, backgrounds: () => ajena as unknown as WebBackgroundSlotStore }).context, 'backgrounds.list', {}) as Record<string, any>;
+    expect(huérfana.rows.map((row: Record<string, any>) => row.selected), '`chosenId:135`: la cuenta guardada no es esta, así que nadie está elegido').toEqual([false, false]);
+  });
+
+  it('una cuenta que cambió entre la orden y la respuesta se niega, y el fondo de una conversación no se toca', async () => {
+    let cuenta = '9';
+    const mutante = vi.fn(async (_query: Record<string, any>) => { cuenta = '10'; return { _: 'backgrounds', backgrounds: [fondo(12)] }; });
+    await expect(executeWebOperation(fixture({ selfId: () => cuenta, invoke: mutante }).context, 'backgrounds.list', {})).rejects.toThrow(BG_ACCOUNT);
+    const intacta = vi.fn(async (query: Record<string, any>) => (query._ === 'getInstalledBackgrounds' ? { _: 'backgrounds', backgrounds: [] } : { _: 'ok' }));
+    await executeWebOperation(fixture({ invoke: intacta }).context, 'backgrounds.list', {});
+    expect(veces(intacta, 'setChatBackground'), '`NativeBridge.java:5491-5513` escribe con `setDefaultBackground`: el de la cuenta, no el de un chat').toBe(0);
+  });
+
+  it('con identificador se elige el fondo instalado y el tipo se deja nulo', async () => {
+    const tienda = huecos();
+    const escrito = vi.fn(async (query: Record<string, any>) => (query._ === 'setDefaultBackground' ? fondo(12, { name: 'Elegido' }) : { _: 'ok' }));
+    const answer = await executeWebOperation(fixture({ invoke: escrito, backgrounds: () => tienda as unknown as WebBackgroundSlotStore }).context, 'background.set', { id: '12', dark: true }) as Record<string, any>;
+    expect(sent(escrito, 'setDefaultBackground').background, '`NativeBridge.java:5497`: `InputBackgroundRemote` con el identificador de `BridgePolicy.id`').toEqual({ _: 'inputBackgroundRemote', background_id: '12' });
+    expect(sent(escrito, 'setDefaultBackground').type === undefined, '`:16-17` del documento: «pass null to use the default type of the remote background»').toBe(true);
+    expect(sent(escrito, 'setDefaultBackground').for_dark_theme, '`set.forDarkTheme=p.optBoolean("dark")` de `:5493`').toBe(true);
+    expect(answer.selected, '`AccountBackgrounds.java:89`: la fila que devuelve Telegram se marca con su propio identificador').toBe(true);
+    expect(tienda.crudo.dark, '`NativeBridge.java:5507-5508`: el hueco del modo pedido, con la dueña delante').toEqual(expect.objectContaining({ id: '12', name: 'Elegido' }));
+    expect(tienda.crudo.owner, '`:120`: sin dueña en la tienda, la siguiente cuenta heredaría este fondo').toBe('9');
+    expect(tienda.crudo.light, '`putSlot:113-125`: el otro modo no se toca').toBeUndefined();
+  });
+
+  it('un color solo crea relleno liso y no mira el giro', async () => {
+    const escrito = vi.fn(async (_query: Record<string, any>) => fondo(90, { name: 'Relleno' }));
+    await executeWebOperation(fixture({ invoke: escrito }).context, 'background.set', { top: '#0a141e', angle: 37, dark: false });
+    expect(sent(escrito, 'setDefaultBackground').type, '`AccountBackgrounds.java:167`: sin segundo color no hay degradado, y el ánglo que no se usa no se discute').toEqual({ _: 'backgroundTypeFill', fill: { _: 'backgroundFillSolid', color: 0x0a141e } });
+    expect(sent(escrito, 'setDefaultBackground').background === undefined, '`:5485-5486`: `background` nulo es lo que TDLib pide para crear un fondo relleno nuevo').toBe(true);
+  });
+
+  it('dos colores crean degradado con el giro que Telegram admite, y el octeto final se descarta', async () => {
+    const escrito = vi.fn(async (_query: Record<string, any>) => fondo(91));
+    await executeWebOperation(fixture({ invoke: escrito }).context, 'background.set', { top: '#ff0000', bottom: '#0000ffff', angle: '315' });
+    expect(sent(escrito, 'setDefaultBackground').type.fill, '`AccountBackgrounds.java:169-172`: color de arriba, de abajo y su giro; `Palette.parse:129-134` deja el RGB sin alfa').toEqual({ _: 'backgroundFillGradient', top_color: 0xff0000, bottom_color: 0x0000ff, rotation_angle: 315 });
+    expect(sent(escrito, 'setDefaultBackground').type.fill.rotation_angle, '`AccountBackgrounds.java:177-181`: el giro puede llegar como texto y viaja como número').toBe(315);
+  });
+
+  it('las tres negaciones del puente salen con su palabra y sin llamar a Telegram', async () => {
+    const mudo = vi.fn(async (_query: Record<string, any>) => { throw new Error('no se llega'); });
+    await expect(executeWebOperation(fixture({ invoke: mudo }).context, 'background.set', {})).rejects.toThrow(BG_NOTHING);
+    await expect(executeWebOperation(fixture({ invoke: mudo }).context, 'background.set', { id: 'once' })).rejects.toThrow(BG_BAD_ID);
+    await expect(executeWebOperation(fixture({ invoke: mudo }).context, 'background.set', { top: 'ff0000' })).rejects.toThrow(BG_BAD_COLOR);
+    await expect(executeWebOperation(fixture({ invoke: mudo }).context, 'background.set', { top: '#ff0000', bottom: '#00ff00', angle: 30 })).rejects.toThrow(BG_BAD_ANGLE);
+    expect(veces(mudo, 'setDefaultBackground'), '`NativeBridge.java:5495-5503`: la orden se arma antes de salir y lo que no vale no se envía').toBe(0);
+  });
+
+  it('un fondo sin relleno se lista sin pintarse, y el estampado pinta su relleno', async () => {
+    const leer = vi.fn(async (_query: Record<string, any>) => ({
+      _: 'backgrounds', backgrounds: [
+        fondo(1, { type: { _: 'backgroundTypeWallpaper', is_blurred: true, is_moving: false } }),
+        fondo(2, { type: { _: 'backgroundTypePattern', fill: { _: 'backgroundFillGradient', top_color: 0x102030, bottom_color: 0x405060, rotation_angle: 90 } } }),
+        fondo(3, { type: { _: 'backgroundTypeChatTheme', theme_name: 'classic' } }),
+        fondo(4, { type: { _: 'backgroundTypeFill', fill: { _: 'backgroundFillFreeformGradient', colors: [0x111111, 0x222222, 0x333333] } } }),
+        fondo(5, { type: { _: 'backgroundTypeFill', fill: { _: 'backgroundFillFreeformGradient', colors: [0x111111, 0x222222] } } }),
+        fondo(6, { name: '' }),
+      ],
+    }));
+    const answer = await executeWebOperation(fixture({ invoke: leer }).context, 'backgrounds.list', {}) as Record<string, any>;
+    const [papel, estampado, tema, libre, corto] = answer.rows;
+    expect([papel.kind, papel.css, estampado.kind, estampado.css], '`AccountBackgrounds.java:17-21`: la imagen no se baja y el estampado pinta su relleno, no su PNG').toEqual(['wallpaper', null, 'pattern', 'linear-gradient(270deg, #102030, #405060)']);
+    expect([tema.kind, tema.css], '`AccountBackgrounds.java:19-20`: el tema de conversación no tiene nada que pintar aquí').toEqual(['chatTheme', null]);
+    expect(libre.css, '`AccountBackgrounds.java:59-68`: tres o cuatro colores, en su orden, siempre de arriba abajo').toBe('linear-gradient(180deg, #111111, #222222, #333333)');
+    expect(corto.css, '`AccountBackgrounds.java:61`: dos colores no son un degradado libre').toBeNull();
+    expect(estampado.name, '`AccountBackgrounds.java:91`: la fila conserva el nombre que dio Telegram').toBe('Fondo');
+    expect(answer.rows[5].name, '`AccountBackgrounds.java:91`: un nombre vacío viaja vacío, la palabra la pone la pantalla').toBe('');
   });
 });
 

@@ -50,10 +50,12 @@ function linea(filas: string[], at: number, aguja: string): string {
   return fila;
 }
 
-/** El brazo entero: desde su firma hasta el final del archivo, sin los comentarios de doc del camino. */
+/** El brazo entero: desde su firma hasta la firma siguiente, sin los comentarios de doc del camino. */
 function cuerpo(nombre: string): string {
   const inicio = brazos.findIndex(fila => fila.includes(`function ${nombre}(`));
-  return brazos.slice(inicio).filter(fila => !/^\s*(\/\/|\*|\/\*)/.test(fila)).join('\n'); /** Sin los comentarios de doc: lo que se mide es el código. */
+  // La FP mete dos ayudantes al final del despacho: llegar «hasta el final del archivo» volvía a medir código ajeno al brazo.
+  const hasta = brazos.findIndex((fila, i) => i > inicio && /^(?:async )?function /.test(fila));
+  return brazos.slice(inicio, hasta < 0 ? brazos.length : hasta).filter(fila => !/^\s*(\/\/|\*|\/\*)/.test(fila)).join('\n'); /** Sin los comentarios de doc: lo que se mide es el código. */
 }
 
 describe('Android, línea por línea', () => {

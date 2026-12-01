@@ -7,7 +7,7 @@ import { linkArm, linkBoostUrl, linkInvite, linkInvitePreview, linkJoinOutcome, 
 import { LOCATION_PROTECTED, LIVE_ALREADY, LIVE_IN_FLIGHT, liveExpiresAt, liveHeading, livePeriod, STORY_ACTOR, STORY_DELETE, STORY_EDIT, STORY_FORMAT, STORY_SECRET, STORY_VISIBILITY, liveStopError, locationOpenLink, sharedStoryTarget, storyActorKey, storyInteractionsDto, storyKey, storyOpenDto, storyReactionType, storyReactionsDto, storyMedia, EMOJI_NO_EFFECT, clickEmojiQuery, emojiPlayBlocked } from './web-extras';
 import { fromTdDraft, fromTdEntities, recorta, toTdText, type TdValue } from './web-text'; import { toTdQuote } from './web-quote'; import { deleteProblem, retryProblem, UNSENT_ACCOUNT, UNSENT_NOT_ALLOWED, UNSENT_NOT_LOADED } from './web-unsent'; import { CHANNEL_LIMIT, CHAT_SCAN, FEED_ACCOUNT, PER_CHANNEL, feedRow, isChannelChat, mergeFeed } from './web-feed'; import { documentArchive, documentText, type WebDocumentReader } from './web-documents'; import { JOIN_CURSOR_STALE, JOIN_NAME, JOIN_NOT_GROUP, JOIN_NO_READ, JOIN_NO_WRITE, JOIN_PAGE, JOIN_SELF, joinCursor, joinOffset, joinPage, joinRow } from './web-joinrequests';
 import type { WebUpload, WebUploadStore } from './web-uploads'; import { GIF_DENIED, VIDEO_NOTE_DENIED, VOICE_DENIED, VOICE_SILENT_WAVEFORM } from './web-uploads'; import { DOWNLOAD_PAGE, downloadFileId, downloadOffset, downloadPresets, downloadQuery, downloadSource, onlyActive, onlyCompleted, type WebDownloadStore } from './web-downloads';
-import type { WebSearchFilterStore } from './web-settings'; import type { BotCaller } from './web-botapi'; import { validToken } from './web-botapi'; import type { WebBotStore } from './web-bots'; import { BOT_ACTION_PREP, BOT_ACTION_SUPER, BOT_BAD_FORMAT, BOT_CIPHER_FAILED, BOT_EDIT_EMPTY, BOT_EMPTY, BOT_AUTHOR, BOT_CHAT_MOVED, BOT_ACCOUNT_CALL, BOT_ACCOUNT_RETRY, BOT_ACCOUNT_SAVED, BOT_ACCOUNT_STORED, BOT_DELETE_MOVED, BOT_FATHER_NOT, BOT_FATHER_VERIFY, BOT_MOVED, BOT_NAME_LIMIT, BOT_NO_CONFIG, BOT_NOT_A_BOT, BOT_NO_USERNAME, BOT_NOT_SUPER, BOT_NO_NETWORK, BOT_NO_STORE, BOT_OTHER_TOKEN, BOT_PICK, BOT_POSTS_PAGE, BOT_POSTS_SUPER, BOT_PUBLISH_MOVED, BOT_PUBLISH_PREP, BOT_READ_FAILED, BOT_SELF_DESTRUCT, BOT_STALE, BOT_TEXT_LIMIT, BOT_TEXT_ONLY, BOT_TOO_LONG, BOT_TOKEN_LIMIT, BOT_TOPIC, BOT_UNREADABLE, botPostRow, botPublishProblem, botRecordDto, botTextPayload, botUsername, sameBot } from './web-bots'; import { CACHE_BAD_CATEGORY, CACHE_CHAT_SCAN_LIMIT, CACHE_CHAT_UNCLEANABLE, CACHE_DETAILS_LIMIT, CACHE_GIB, CACHE_STORAGE_GONE, WebCacheStore, cacheAgeSweep, cacheBreakdown, cacheBuckets, cacheChatKind, cacheQuotaSweep, cacheRetentionsTied, cacheSweepQuery, cacheUniformSweep, storageDays, storageDto, type WebCachePolicy } from './web-cache';
+import type { WebSearchFilterStore } from './web-settings'; import type { BotCaller } from './web-botapi'; import { validToken } from './web-botapi'; import type { WebBotStore } from './web-bots'; import { BOT_ACTION_PREP, BOT_ACTION_SUPER, BOT_BAD_FORMAT, BOT_CIPHER_FAILED, BOT_EDIT_EMPTY, BOT_EMPTY, BOT_AUTHOR, BOT_CHAT_MOVED, BOT_ACCOUNT_CALL, BOT_ACCOUNT_RETRY, BOT_ACCOUNT_SAVED, BOT_ACCOUNT_STORED, BOT_DELETE_MOVED, BOT_FATHER_NOT, BOT_FATHER_VERIFY, BOT_MOVED, BOT_NAME_LIMIT, BOT_NO_CONFIG, BOT_NOT_A_BOT, BOT_NO_USERNAME, BOT_NOT_SUPER, BOT_NO_NETWORK, BOT_NO_STORE, BOT_OTHER_TOKEN, BOT_PICK, BOT_POSTS_PAGE, BOT_POSTS_SUPER, BOT_PUBLISH_MOVED, BOT_PUBLISH_PREP, BOT_READ_FAILED, BOT_SELF_DESTRUCT, BOT_STALE, BOT_TEXT_LIMIT, BOT_TEXT_ONLY, BOT_TOO_LONG, BOT_TOKEN_LIMIT, BOT_TOPIC, BOT_UNREADABLE, botPostRow, botPublishProblem, botRecordDto, botTextPayload, botUsername, sameBot } from './web-bots'; import { CACHE_BAD_CATEGORY, CACHE_CHAT_SCAN_LIMIT, CACHE_CHAT_UNCLEANABLE, CACHE_DETAILS_LIMIT, CACHE_GIB, CACHE_STORAGE_GONE, WebCacheStore, cacheAgeSweep, cacheBreakdown, cacheBuckets, cacheChatKind, cacheQuotaSweep, cacheRetentionsTied, cacheSweepQuery, cacheUniformSweep, storageDays, storageDto, type WebCachePolicy } from './web-cache'; import { BG_ACCOUNT, BG_BAD_ID, BG_NOTHING, WebBackgroundSlotStore, backgroundRow, backgroundRows, bgAngleOf, bgFillType } from './web-backgrounds';
 import { safetyDismissible, safetyNotice, safetySignals } from './web-safety'; import { postStory } from './web-stories'; import { CONTACTS_IMPORT_EMPTY, importContacts, importMatched } from './web-contacts'; import { storyAlbum } from './web-albums'; // la ronda FH baja los nueve brazos de álbumes al módulo que espeja `NativeBridge.java:434-446`
 import {
   giftAvailable, giftCanSend, giftCatalog, giftMessage, giftOffset, giftPage, giftFilters, giftModels,
@@ -194,7 +194,7 @@ export interface WebOperationContext {
    */
   publishImages?(items: (WebMedia | undefined)[]): void;
   /** Vuelve a leer `getMe` para que el avatar recién publicado o borrado llegue a la interfaz. */
-  refreshSelf?(): Promise<void>; /** Los bytes y el mime que la sesión anunció de sus documentos: `media.text` y `media.archive` leen de aquí, nunca de una ruta escrita por el visitante. */ documents?: WebDocumentReader; /** `NativeBridge.java:846`: reanuda la lista de descargas fallidas de la sesión y avisa a la pantalla; devuelve cuántas volvió a pedir. */ retryMedia?(): number; /** Dueña de las cuatro cifras de la cola, de la pausa y del JSON de las reglas por red: los diez brazos de `NativeBridge.java:629-638` leen de aquí. */ downloads?: () => WebDownloadStore; /** `BotAccounts.java`: el registro cifrado del bot propio de esta sesión, con su `read`/`write`/`clear`. Los once brazos de `NativeBridge.java:812-813` y `:820-828` leen y escriben solo aquí. */ bots?: () => WebBotStore; /** Único camino hacia api.telegram.org (`BotApi.java`): la llamada que confirma un token y la que publica. */ botCall?: BotCaller; /** `TelegramCache.java:64` y `NativeBridge.java:878`: la política de caché de esta cuenta, en el directorio privado de la sesión. */ cachePolicy?: () => WebCacheStore; /** `NativeBridge.java:3069` y `:3077`: las dos lecturas de la cartera que refrescan el saldo de la sesión. Aquí se guarda (`TdSession.java:160`) y desde aquí se proyecta (`NativeSnapshot.java:47-49`): el brazo no decide qué se pinta. */ rememberStars?: (amount: TdValue | undefined) => void; /** `NativeSnapshot.java:47-49`: el pago preparado muestra el saldo con el que Telegram va a cobrar, y ese saldo lo cachea la sesión (`TdSession.java:90`); el brazo lo lee, nunca lo pregunta. */ wallet?: () => WebWallet; /** `PushNotifications.java:21-25`: las ventanas de navegador registradas para avisar a esta sesión, con su marca y su identidad VAPID. Los tres brazos de `NativeBridge.java:520-522` leen y escriben solo aquí; ningún número de Telegram se toca. */ push?: () => WebPushManager;
+  refreshSelf?(): Promise<void>; /** Los bytes y el mime que la sesión anunció de sus documentos: `media.text` y `media.archive` leen de aquí, nunca de una ruta escrita por el visitante. */ documents?: WebDocumentReader; /** `NativeBridge.java:846`: reanuda la lista de descargas fallidas de la sesión y avisa a la pantalla; devuelve cuántas volvió a pedir. */ retryMedia?(): number; /** Dueña de las cuatro cifras de la cola, de la pausa y del JSON de las reglas por red: los diez brazos de `NativeBridge.java:629-638` leen de aquí. */ downloads?: () => WebDownloadStore; /** `BotAccounts.java`: el registro cifrado del bot propio de esta sesión, con su `read`/`write`/`clear`. Los once brazos de `NativeBridge.java:812-813` y `:820-828` leen y escriben solo aquí. */ bots?: () => WebBotStore; /** Único camino hacia api.telegram.org (`BotApi.java`): la llamada que confirma un token y la que publica. */ botCall?: BotCaller; /** `TelegramCache.java:64` y `NativeBridge.java:878`: la política de caché de esta cuenta, en el directorio privado de la sesión. */ cachePolicy?: () => WebCacheStore; /** `NativeBridge.java:3069` y `:3077`: las dos lecturas de la cartera que refrescan el saldo de la sesión. Aquí se guarda (`TdSession.java:160`) y desde aquí se proyecta (`NativeSnapshot.java:47-49`): el brazo no decide qué se pinta. */ rememberStars?: (amount: TdValue | undefined) => void; /** `NativeSnapshot.java:47-49`: el pago preparado muestra el saldo con el que Telegram va a cobrar, y ese saldo lo cachea la sesión (`TdSession.java:90`); el brazo lo lee, nunca lo pregunta. */ wallet?: () => WebWallet; /** `PushNotifications.java:21-25`: las ventanas de navegador registradas para avisar a esta sesión, con su marca y su identidad VAPID. Los tres brazos de `NativeBridge.java:520-522` leen y escriben solo aquí; ningún número de Telegram se toca. */ push?: () => WebPushManager; /** `NativeBridge.java:5437-5439` y `AccountBackgrounds.java:113-157`: la tienda de los dos huecos —claro y oscuro— con la dueña dentro, en el directorio privado de la sesión. */ backgrounds?: () => WebBackgroundSlotStore;
 }
 
 function invalid(message = 'Los parámetros de la operación no son válidos.'): never { throw new TelegramGatewayError(400, message); }
@@ -2208,13 +2208,13 @@ async function dispatchWebOperation(context: WebOperationContext, method: string
       return true;
     }
     case 'backgrounds.list': {
-      const result = await invoke({ _: 'getInstalledBackgrounds', for_dark_theme: boolean(params.dark, false) });
-      return (result.backgrounds ?? []).map((b: any) => ({ name: b.name, type: b.type?._, ...b }));
+      // `NativeBridge.java:5471-5480` sobre `AccountBackgrounds.java:99-104`: la lista sale proyectada, con `selected` de la tienda.
+      return await backgroundsListDto(context, params);
     }
     case 'background.set': {
-      const target = chatId(context, params);
-      await invoke({ _: 'setChatBackground', chat_id: target, background: null, type: null, dark_theme_dimming: integer(params.dimming, 0, 100, 0), only_for_self: boolean(params.onlyForSelf, true) });
-      await context.refreshChat(target); return true;
+      // `NativeBridge.java:5491-5513`: el verbo es `setDefaultBackground` —el de la cuenta, no `setChatBackground`, el de una
+      // conversación— y la fila que devuelve Telegram se guarda en el hueco del modo pedido antes de contestar.
+      return await backgroundSetDto(context, params);
     }
     case 'message.readDate': {
       const result = await invoke({ _: 'getMessageReadDate', chat_id: chatId(context, params), message_id: messageId(params.id) });
@@ -5429,4 +5429,50 @@ async function communityStatsDto(context: WebOperationContext, target: string): 
   const plano = await groupStatsDto(crudo, async (userId: string) => personName(await userOf(context, userId)));
   if (!plano) invalid(STATS_BROKEN);
   return plano;
+}
+
+/**
+ * `NativeBridge.java:5471-5480`: el modo pedido es el que está pintado, y `forDarkTheme` solo cambia el orden de
+ * la respuesta —la documentación dice «Pass true to order returned backgrounds for a dark theme», no un filtro—, así
+ * que se pide una sola vez y la oscuridad de cada fila sale de su propio `isDark`. El identificador elegido se lee
+ * **antes** de preguntar, como `chosenBackground(dark)` de `:5477`, y la cuenta se compara a la vuelta (`:5476`).
+ * El `message->a.fail(message)` de `:5479` ya lo hace el gateway: el error de Telegram sube con su texto.
+ */
+async function backgroundsListDto(context: WebOperationContext, params: TdValue): Promise<TdValue> {
+  const owner = context.selfId();
+  const dark = params.dark === true; // `p.optBoolean("dark")` de `:5473`: lo que no es `true` vale `false`
+  const store = context.backgrounds?.();
+  const elegido = store ? await store.chosenId(owner, dark) : '';
+  const result = await context.invoke({ _: 'getInstalledBackgrounds', for_dark_theme: dark });
+  if (context.selfId() !== owner) invalid(BG_ACCOUNT); // `:5476`
+  return { rows: backgroundRows(result?.backgrounds, elegido) };
+}
+
+/**
+ * `NativeBridge.java:5491-5513`: las dos ramas del puente. Con `id` se elige un fondo ya instalado con
+ * `InputBackgroundRemote` (`:5497`) y el `type` se deja nulo —el documento dice «pass null to use the default type
+ * of the remote background»—; con `top`, y opcionalmente `bottom`, se crea un relleno nuevo (`:5501`), que es lo
+ * único que no sube archivo. Sin las dos cosas el puente se niega con su palabra (`:5503`). La fila que devuelve
+ * Telegram se marca como elegida con su propio identificador (`AccountBackgrounds.java:89`, que pasa
+ * `String.valueOf(result.id)` como `chosen`) y se escribe en el hueco del modo pedido (`:5507-5508`). Lo que no
+ * viaja es el `schedule()` de `:5509`: en Android republish del `appearance` del puente publica los dos huecos
+ * (`NativeSnapshot.java:545`) y en la web el bloque `appearance` lo guarda el aparato (`web-appearance.ts:6-12`),
+ * que no tiene canal para recibirlos; la pantalla se refresca leyendo otra vez, como ya hace `CloudBackgrounds.tsx:65`.
+ */
+async function backgroundSetDto(context: WebOperationContext, params: TdValue): Promise<TdValue> {
+  const owner = context.selfId();
+  const dark = params.dark === true; // `:5493`, el mismo `optBoolean` de la lectura
+  const elegido = typeof params.id === 'string' ? params.id.trim() : ''; // `p.optString("id","").trim()` de `:5494`
+  const arriba = typeof params.top === 'string' ? params.top.trim() : ''; // `:5494`
+  let crudo: TdValue | undefined; // Las dos ramas arman su orden escrita literal, no un objeto que se rellena: así el cotejo ve el verbo.
+  if (elegido) {
+    if (!/^-?(?:0|[1-9]\d{0,18})$/.test(elegido)) invalid(BG_BAD_ID); // `BridgePolicy.id:59` a través de `:5497`
+    crudo = await context.invoke({ _: 'setDefaultBackground', for_dark_theme: dark, background: { _: 'inputBackgroundRemote', background_id: elegido } }); // `:5496-5497`
+  } else if (arriba) {
+    crudo = await context.invoke({ _: 'setDefaultBackground', for_dark_theme: dark, type: bgFillType(arriba, typeof params.bottom === 'string' ? params.bottom.trim() : '', bgAngleOf(params.angle)) }); // `:5501`
+  } else invalid(BG_NOTHING); // `:5503`
+  const row = backgroundRow(crudo ?? {}, String(crudo?.id ?? '')); // `:5505-5506` y `AccountBackgrounds.java:89`
+  const store = context.backgrounds?.();
+  if (store) await store.put(owner, dark, row); // `:5507-5508`
+  return row;
 }
