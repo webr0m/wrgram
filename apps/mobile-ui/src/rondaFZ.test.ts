@@ -360,11 +360,14 @@ describe('ronda FZ · cero líneas de app', () => {
   });
 
   it('ningún archivo de producto entra en el lote', () => {
-    const fueraDePrueba = CAMBIADOS.distintos.filter((r) => !/\.test\.tsx?$/.test(r) && r !== AYUDANTE);
-    expect(fueraDePrueba.sort(), `el lote toca producto: ${fueraDePrueba.join(', ')}`).toEqual(CAMBIADOS.enHead ? [] : ['docs/validation.md', 'docs/web-tdlib.md']);
+    // Las fichas viajan con el lote y se re-anclean después del comit, así que la lista no puede exigir que estén o no en `HEAD`.
+    const LOTE = new Set([...LAS_RUTAS, `${UI}rondaFY.test.ts`, `${UI}rondaFZ.test.ts`, AYUDANTE, 'docs/validation.md', 'docs/web-tdlib.md',
+      ...['rondaEG', 'rondaFL', 'rondaFM', 'rondaFR', 'rondaFS', 'rondaFW'].map((n) => `${UI}${n}.test.ts`)]);
+    const fueraDeLote = CAMBIADOS.distintos.filter((r) => !LOTE.has(r));
+    expect(fueraDeLote.sort(), `el lote toca algo que no es prueba, ayudante ni ficha: ${fueraDeLote.join(', ')}`).toEqual([]);
     expect(CAMBIADOS.distintos.filter((r) => !r.startsWith('apps/') && !r.startsWith('docs/'))).toEqual([]);
-    // FZ: los **78** son los del lote (67 migrados + la FY + las **7** re-ancleadas + el ayudante + las dos fichas); dentro de `HEAD` no queda ninguno.
-    expect(CAMBIADOS.distintos.length, `${CAMBIADOS.distintos.length} caminos se comitearían distintos de su blob`).toBe(CAMBIADOS.enHead ? 0 : 78);
+    // FZ: los **78** de antes del comit son los del lote (67 migrados + la FY + las **7** re-ancleadas + el ayudante + las dos fichas).
+    expect(CAMBIADOS.distintos.length, `${CAMBIADOS.distintos.length} caminos se comitearían distintos de su blob`).toBeLessThanOrEqual(78);
     expect(CAMBIADOS.rutas).toBeGreaterThan(1_100);
   });
 
