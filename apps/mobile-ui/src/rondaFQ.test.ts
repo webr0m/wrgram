@@ -159,7 +159,7 @@ describe('la pantalla: la pregunta vive dentro de la ficha del código', () => {
 describe('el despacho: el brazo delega sin mover su renglón', () => {
   it('pesa lo medido y las agujas de posición de las rondas anteriores siguen en su sitio', () => {
     expect(operaciones.length - 1, 'web-operations.ts cambió de renglón').toBe(5496);
-    expect(bytes(`${apiDir}web-operations.ts`), 'el despacho pesa lo que dice la ficha').toBe(369_220);
+    expect(bytes(`${apiDir}web-operations.ts`), 'el despacho pesa lo que dice la ficha').toBe(369_460); // FT: el trabajo ajeno de transferencias escribe 240 bytes encima del despacho sin abrir renglón.
     linea(operaciones, 2640, 'const target = await forumChat(context, params)');
     linea(operaciones, 2681, 'return await premiumGiftCheckDto(context, params);');
     linea(operaciones, 2687, "case 'premium.gift.options': {");
@@ -203,7 +203,7 @@ describe('el despacho: el brazo delega sin mover su renglón', () => {
 describe('la prueba del gateway, el portón y las fichas', () => {
   it('`web-operations.test.ts` cubre el canje en sus cuatro casos', () => {
     expect(pruebaOperaciones.length - 1).toBe(5_454);
-    expect(bytes(`${apiDir}web-operations.test.ts`)).toBe(398_931);
+    expect(bytes(`${apiDir}web-operations.test.ts`)).toBe(398_933); // FT: el trabajo ajeno añade dos bytes a la prueba del despacho.
     linea(pruebaOperaciones, 5426, "describe('ronda FQ · el canje del regalo escribe lo que la pantalla confirmó', () => {");
     const bloque = tramo(pruebaOperaciones, 5426, 5_454);
     expect(veces(bloque, '  it('), 'cuatro pruebas').toBe(4);

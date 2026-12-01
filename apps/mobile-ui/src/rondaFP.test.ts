@@ -230,7 +230,7 @@ describe('el espejo web: `web-backgrounds.ts`', () => {
 describe('el despacho: los dos brazos delegan sin mover su renglón', () => {
   it('pesa lo medido y las agujas de posición de las rondas anteriores siguen en su sitio', () => {
     expect(operaciones.length - 1).toBe(5496); // FQ: el canje pregunta dentro de la ficha y su brazo baja dieciocho renglones nuevos (1.696 bytes) por debajo de la última aguja citada.
-    expect(bytes(`${apiDir}web-operations.ts`)).toBe(369_220); // FQ: el canje pregunta dentro de la ficha y su brazo baja dieciocho renglones nuevos (1.696 bytes) por debajo de la última aguja citada.
+    expect(bytes(`${apiDir}web-operations.ts`)).toBe(369_460); // FQ: el canje pregunta dentro de la ficha y su brazo baja dieciocho renglones nuevos (1.696 bytes) por debajo de la última aguja citada.FT: el trabajo ajeno de transferencias escribe 240 bytes encima del despacho sin abrir renglón.
     linea(operaciones, 10, "from './web-backgrounds'");
     linea(operaciones, 197, 'backgrounds?: () => WebBackgroundSlotStore;');
     linea(operaciones, 2640, 'const target = await forumChat(context, params)');
@@ -277,7 +277,7 @@ describe('el despacho: los dos brazos delegan sin mover su renglón', () => {
 describe('la sesión y el despacho de métodos: la pareja ya estaba declarada', () => {
   it('`tdlib.ts` no cambia de renglón y estrena los cuatro trozos escritos encima', () => {
     expect(mapa.length - 1, 'tdlib.ts cambió de renglón').toBe(2385);
-    expect(bytes(`${apiDir}tdlib.ts`)).toBe(153_281); // R: la FR publica los huecos en el fotograma y oye el aviso: 888 bytes y ni un renglón. FS: el fix ajeno de tópicos y acceso reescribe tres renglones del mapa sin abrir uno y le suma trece bytes.
+    expect(bytes(`${apiDir}tdlib.ts`)).toBe(154_110); // R: la FR publica los huecos en el fotograma y oye el aviso: 888 bytes y ni un renglón. FS: el fix ajeno de tópicos y acceso reescribe tres renglones del mapa sin abrir uno y le suma trece bytes. FT: el trabajo ajeno del premium oye `updateOption` y `updateUser` y escribe 829 bytes encima del mapa sin abrir renglón.
     linea(mapa, 21, "import { WebBackgroundSlotStore } from './web-backgrounds';");
     linea(mapa, 2111, 'private backgroundStore?: WebBackgroundSlotStore;');
     linea(mapa, 2113, "'backgrounds.json'");
@@ -325,7 +325,7 @@ describe('el andamio: por qué esto no se veía roto en desarrollo', () => {
 describe('la prueba del gateway, el portón y las fichas', () => {
   it('`web-operations.test.ts` cubre la pareja en nueve pruebas', () => {
     expect(pruebaOperaciones.length - 1).toBe(5_454); // FQ: las cuatro pruebas del canje, por debajo del bloque de la FP: 30 renglones y 2.273 bytes.
-    expect(bytes(`${apiDir}web-operations.test.ts`)).toBe(398_931); // FQ: las cuatro pruebas del canje, por debajo del bloque de la FP: 30 renglones y 2.273 bytes.
+    expect(bytes(`${apiDir}web-operations.test.ts`)).toBe(398_933); // FQ: las cuatro pruebas del canje, por debajo del bloque de la FP: 30 renglones y 2.273 bytes.FT: el trabajo ajeno añade dos bytes a la prueba del despacho.
     linea(pruebaOperaciones, 5301, "describe('ronda FP · los fondos de la cuenta se leen proyectados y se ponen en el modo que toca', () => {");
     const bloque = tramo(pruebaOperaciones, 5301, 5_424);
     expect(veces(bloque, '  it('), 'nueve pruebas').toBe(9);
