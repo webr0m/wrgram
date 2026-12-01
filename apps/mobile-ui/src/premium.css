@@ -37,6 +37,7 @@
 .premium-code>header strong{font-size:calc(13px * var(--ui-scale,1));font-weight:600}
 .premium-code>small{font-size:calc(10px * var(--ui-scale,1));color:var(--muted);line-height:1.5;overflow-wrap:anywhere}
 .premium-code .settings-actions{padding:6px 0 0;margin:0}
+.premium-ask small{flex:1 1 100%;font-size:calc(11px * var(--ui-scale,1));line-height:1.6;color:var(--text)}
 .premium-done{display:flex;align-items:flex-start;gap:9px;margin:8px 18px;padding:11px 13px;border:1px solid var(--gold-line);border-radius:11px;background:var(--soft);font-size:calc(11px * var(--ui-scale,1));line-height:1.6}
 .premium-done>svg{flex:none;margin-top:2px;color:var(--accent)}
 .premium-plans{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:9px;padding:10px 18px}

@@ -150,7 +150,7 @@ describe('la pantalla: ya sabía pedir y ya sabía reproducir', () => {
     expect(visor.length - 1).toBe(242);
     expect(bytes('./MediaView.tsx')).toBe(21_725);
     expect(contrato.length - 1).toBe(256);
-    expect(bytes('./contract.ts')).toBe(35_103);
+    expect(bytes('./contract.ts')).toBe(35_597); // FQ: las dos frases con las que Android pregunta el canje viajan pegadas al tipo del regalo: 494 bytes y ni un renglón.
   });
 
   it('la orden la sigue mandando `App.tsx` con el id de la conversación y el número de historia', () => {
@@ -178,8 +178,8 @@ describe('las dos pruebas de `apps/api`: la negativa deja de ser el contrato', (
     linea(pruebaOperaciones, 3612, "it('una historia que no es foto ni vídeo se niega con la frase de Android y no se marca como vista'");
     expect(tramo(pruebaOperaciones, 3612, 3617)).toContain("rejects.toThrow('Este formato de historia todavía no está disponible.')");
     expect(tramo(pruebaOperaciones, 3612, 3617)).toContain("expect(veces(invoke, 'openStory')).toBe(0);");
-    expect(pruebaOperaciones.length - 1).toBe(5_424); // FI cerró en 4.770 renglones y 336.386 bytes; FJ prueba la lista de temas por debajo de la aguja de `:3617`. La FK añade tres pruebas de la guarda. La FL suma cinco de Premium y la FM siete del regalo. La FN escribe nueve pruebas de la pareja por debajo del bloque de la FM. La FO escribe nueve pruebas de la pareja por debajo del bloque de la FN: 142 renglones y 14.132 bytes. FP: la FP añade su bloque de nueve casos: 125 renglones; FP: la FP une su import en el renglón de arriba y baja un renglón.
-    expect(bytes(`${apiDir}web-operations.test.ts`)).toBe(396_658); // la FK añade la guarda del foro, la FL sus cinco pruebas y la FM sus siete. La FN escribe nueve pruebas de la pareja por debajo del bloque de la FM. La FO escribe nueve pruebas de la pareja por debajo del bloque de la FN: 142 renglones y 14.132 bytes. FP: lo mismo en bytes: 12.213.
+    expect(pruebaOperaciones.length - 1).toBe(5_454); // FI cerró en 4.770 renglones y 336.386 bytes; FJ prueba la lista de temas por debajo de la aguja de `:3617`. La FK añade tres pruebas de la guarda. La FL suma cinco de Premium y la FM siete del regalo. La FN escribe nueve pruebas de la pareja por debajo del bloque de la FM. La FO escribe nueve pruebas de la pareja por debajo del bloque de la FN: 142 renglones y 14.132 bytes. FP: la FP añade su bloque de nueve casos: 125 renglones; FP: la FP une su import en el renglón de arriba y baja un renglón. FQ: las cuatro pruebas del canje, por debajo del bloque de la FP: 30 renglones y 2.273 bytes.
+    expect(bytes(`${apiDir}web-operations.test.ts`)).toBe(398_931); // la FK añade la guarda del foro, la FL sus cinco pruebas y la FM sus siete. La FN escribe nueve pruebas de la pareja por debajo del bloque de la FM. La FO escribe nueve pruebas de la pareja por debajo del bloque de la FN: 142 renglones y 14.132 bytes. FP: lo mismo en bytes: 12.213. FQ: las cuatro pruebas del canje, por debajo del bloque de la FP: 30 renglones y 2.273 bytes.
     for (const at of [956, 3_201, 3_581]) expect(pruebaOperaciones[at - 1], `la aguja posicional de :${at} se movió`).toBeTruthy();
   });
 });

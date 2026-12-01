@@ -185,8 +185,8 @@ describe('el espejo web: el módulo nuevo y los dos brazos que delegan', () => {
   });
 
   it('pesa lo medido y las agujas de las rondas anteriores siguen en su renglón', () => {
-    expect(operaciones.length - 1).toBe(5478); // FN: los dos brazos caben en los ocho renglones que ya ocupaban. La FO baja los dos brazos del estado emoji y de la comunidad por debajo de `giftCodeCreator`: 82 renglones y 5.260 bytes. FP: los dos brazos caben en los renglones que ya ocupaban y sus dos ayudantes bajan de `communityStatsDto`: 46 renglones y 3.919 bytes.
-    expect(bytes(`${apiDir}web-operations.ts`)).toBe(367_524); // FN: 239 bytes y ni un renglón movido. La FO baja los dos brazos del estado emoji y de la comunidad por debajo de `giftCodeCreator`: 82 renglones y 5.260 bytes. FP: lo mismo en bytes.
+    expect(operaciones.length - 1).toBe(5496); // FN: los dos brazos caben en los ocho renglones que ya ocupaban. La FO baja los dos brazos del estado emoji y de la comunidad por debajo de `giftCodeCreator`: 82 renglones y 5.260 bytes. FP: los dos brazos caben en los renglones que ya ocupaban y sus dos ayudantes bajan de `communityStatsDto`: 46 renglones y 3.919 bytes. FQ: el canje pregunta dentro de la ficha y su brazo baja dieciocho renglones nuevos (1.696 bytes) por debajo de la última aguja citada.
+    expect(bytes(`${apiDir}web-operations.ts`)).toBe(369_220); // FN: 239 bytes y ni un renglón movido. La FO baja los dos brazos del estado emoji y de la comunidad por debajo de `giftCodeCreator`: 82 renglones y 5.260 bytes. FP: lo mismo en bytes. FQ: el canje pregunta dentro de la ficha y su brazo baja dieciocho renglones nuevos (1.696 bytes) por debajo de la última aguja citada.
     linea(operaciones, 27, "import { scopeSave, scopesRead } from './web-scopes';");
     linea(operaciones, 2640, 'const target = await forumChat(context, params)'); // FK
     linea(operaciones, 5240, 'async function forumChat(context: WebOperationContext, params: TdValue): Promise<string> {');
@@ -252,8 +252,8 @@ describe('el andamio: por qué esto se veía perfecto en desarrollo', () => {
 
 describe('la prueba del gateway: nueve casos bajo el bloque de la FM', () => {
   it('`web-operations.test.ts` cubre la pareja en nueve pruebas', () => {
-    expect(pruebaOperaciones.length - 1).toBe(5_424); // FN: nueve casos nuevos por debajo del bloque de la FM, que sigue en 4.918-5.037. La FO escribe nueve pruebas de la pareja por debajo del bloque de la FN: 142 renglones y 14.132 bytes. FP: la FP añade su bloque de nueve casos: 125 renglones; FP: la FP une su import en el renglón de arriba y baja un renglón.
-    expect(bytes(`${apiDir}web-operations.test.ts`)).toBe(396_658); // FN: lo mismo en bytes. La FO escribe nueve pruebas de la pareja por debajo del bloque de la FN: 142 renglones y 14.132 bytes. FP: lo mismo en bytes: 12.213.
+    expect(pruebaOperaciones.length - 1).toBe(5_454); // FN: nueve casos nuevos por debajo del bloque de la FM, que sigue en 4.918-5.037. La FO escribe nueve pruebas de la pareja por debajo del bloque de la FN: 142 renglones y 14.132 bytes. FP: la FP añade su bloque de nueve casos: 125 renglones; FP: la FP une su import en el renglón de arriba y baja un renglón. FQ: las cuatro pruebas del canje, por debajo del bloque de la FP: 30 renglones y 2.273 bytes.
+    expect(bytes(`${apiDir}web-operations.test.ts`)).toBe(398_931); // FN: lo mismo en bytes. La FO escribe nueve pruebas de la pareja por debajo del bloque de la FN: 142 renglones y 14.132 bytes. FP: lo mismo en bytes: 12.213. FQ: las cuatro pruebas del canje, por debajo del bloque de la FP: 30 renglones y 2.273 bytes.
     linea(pruebaOperaciones, 5039, "describe('ronda FN · los ajustes que Telegram guarda por tipo de chat', () => {");
     const bloque = tramo(pruebaOperaciones, 5039, 5_158);
     expect(veces(bloque, '  it('), 'nueve pruebas').toBe(9);

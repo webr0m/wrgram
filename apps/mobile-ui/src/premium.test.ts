@@ -132,7 +132,7 @@ describe('panel de Premium en la interfaz', () => {
   it('descarta el código inspeccionado si la persona edita el campo', () => {
     expect(panels).toContain("setCode(event.target.value);setInfo(undefined);setDone('')");
     expect(panels).toContain("if(!info||info.used||working)return;");
-    expect(panels).toContain("request<boolean>('premium.gift.apply',{code:code.trim()})");
+    expect(panels).toContain("request<boolean>('premium.gift.apply',{code:code.trim(),accountId:selfId})"); // FQ: la pantalla ya resolvió el cuadro, así que le dice al brazo de qué cuenta es el canje.
   });
 
   it('no muestra un fallo de stickers mientras todavía están cargando ni oculta las ventajas', () => {

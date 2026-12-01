@@ -2681,8 +2681,8 @@ async function dispatchWebOperation(context: WebOperationContext, method: string
       return await premiumGiftCheckDto(context, params);
     }
     case 'premium.gift.apply': {
-      const result = await invoke({ _: 'applyPremiumGiftCode', code: starGiftCode(text(params.code, 2048, true)) }); // `NativeBridge.java:4442`: la criba del `check`, con su mismo techo.
-      return result;
+      // `NativeBridge.java:4442-4443`: el cuadro que Android muestra lo resuelve la pantalla antes de llamar; lo que baja
+      return await premiumGiftApplyDto(context, params); // del brazo es la comparación de `a.owner` y el `a.ok(true)` de después, que es lo que la ficha lee.
     }
     case 'premium.gift.options': {
       // `NativeBridge.java:4436`: `{options,notice}` con las cinco claves de `StarsPolicy.java:428`, como en `:2788`.
@@ -5475,4 +5475,22 @@ async function backgroundSetDto(context: WebOperationContext, params: TdValue): 
   const store = context.backgrounds?.();
   if (store) await store.put(owner, dark, row); // `:5507-5508`
   return row;
+}
+
+/**
+ * `NativeBridge.java:4442-4443`: el brazo del canje, que es escritura. La criba es la del `check` —`BridgePolicy.text`
+ * con el techo de `:4442` y `StarsPolicy.giftCode:461`— y la orden viaja escrita igual: `applyPremiumGiftCode` con su
+ * `code`. El `requireAccount()` de `:4442` no se repite aquí: lo hace el borde (`rpc.ts:109`), que exige sesión
+ * activa con su 401, mira el muro de edad, y el `accountId` no lo criba nadie más —`rpc.ts:505` lo deja en manos
+ * del brazo—, así que la comparación con la cuenta activa es lo que sí baja de `:4443`: negarse con su palabra exacta sin
+ * escribir nada, y contestar `true` solo después de que Telegram responda, que es lo que la ficha declara
+ * (`PremiumPanels.tsx:100`, `request<boolean>`), no el objeto `Ok` pelado. Lo que no viaja: el `schedule()` de `:4443`,
+ * que en Android republish del snapshot y aquí no tiene canal —la pestaña vuelve a preguntar `premium.state`—, y el
+ * «Cancelar» de `:4443`, porque la web pregunta dentro de la ficha y, si se niega, ni llama: su brazo nunca devuelve `false`.
+ */
+async function premiumGiftApplyDto(context: WebOperationContext, params: TdValue): Promise<boolean> {
+  const code = starGiftCode(text(params.code, 2048, true)); // `BridgePolicy.text:61` con el techo de `:4442`
+  if (params.accountId !== undefined && id(String(params.accountId)) !== context.selfId()) invalid('La cuenta cambió. No se canjeó el código.'); // `session.selfId!=a.owner` de `:4443`
+  await context.invoke({ _: 'applyPremiumGiftCode', code });
+  return true; // `ignored->{schedule();a.ok(true);}` de `:4443`
 }

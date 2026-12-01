@@ -5422,3 +5422,33 @@ describe('ronda FP · los fondos de la cuenta se leen proyectados y se ponen en 
   });
 });
 
+
+describe('ronda FQ · el canje del regalo escribe lo que la pantalla confirmó', () => {
+  it('canjea el código cribado y contesta el booleano que lee la ficha', async () => {
+    const aplicar = vi.fn(async (_query: Record<string, any>) => ({ _: 'ok' }));
+    const { context } = fixture({ invoke: aplicar });
+    await expect(executeWebOperation(context, 'premium.gift.apply', { code: 'https://t.me/premium/AAAA-BBBB_CCCC?x=1', accountId: '9' })).resolves.toBe(true);
+    expect(sent(aplicar, 'applyPremiumGiftCode'), '`NativeBridge.java:4443`: la orden viaja con el código que salió de la criba').toEqual({ _: 'applyPremiumGiftCode', code: 'AAAA-BBBB_CCCC' });
+  });
+
+  it('la cuenta que abrió la pregunta ya no es la activa: no se canjea nada', async () => {
+    const aplicar = vi.fn(async (_query: Record<string, any>) => ({ _: 'ok' }));
+    const { context } = fixture({ invoke: aplicar });
+    await expect(executeWebOperation(context, 'premium.gift.apply', { code: 'AAAA-BBBB-CCCC', accountId: '11' })).rejects.toThrow('La cuenta cambió. No se canjeó el código.');
+    expect(veces(aplicar, 'applyPremiumGiftCode'), 'el guarda de `:4443` cae antes del `perform`, como en el puente').toBe(0);
+  });
+
+  it('la criba manda sobre la guarda: el código dudoso se rechaza con su palabra', async () => {
+    const aplicar = vi.fn(async (_query: Record<string, any>) => ({ _: 'ok' }));
+    const { context } = fixture({ invoke: aplicar });
+    await expect(executeWebOperation(context, 'premium.gift.apply', { code: 'corto', accountId: '11' })).rejects.toThrow(STAR_BAD_GIFT_CODE);
+    expect(veces(aplicar, 'applyPremiumGiftCode'), '`StarsPolicy.giftCode:461` se ejecuta al entrar, como `:4442`').toBe(0);
+  });
+
+  it('un identificador mal formado se descarta sin llegar a comparar con la cuenta', async () => {
+    const aplicar = vi.fn(async (_query: Record<string, any>) => ({ _: 'ok' }));
+    const { context } = fixture({ invoke: aplicar });
+    await expect(executeWebOperation(context, 'premium.gift.apply', { code: 'AAAA-BBBB-CCCC', accountId: 'no-es-id' })).rejects.toThrow('Identificador no válido.');
+    expect(veces(aplicar, 'applyPremiumGiftCode'), 'la misma criba de `inviteStaleAccount:1188`, que no inventa un segundo error').toBe(0);
+  });
+});

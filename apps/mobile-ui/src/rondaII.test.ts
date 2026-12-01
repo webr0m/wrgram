@@ -275,7 +275,7 @@ describe('ronda II · lo que quedó escrito', () => {
 
 describe('ronda II · la pantalla y el gateway no se tocan', () => {
   it('II escribe sobre el portón: ningún archivo desplegado cambió de renglón', () => {
-    expect(texto('apps/api/src/telegram/web-operations.ts').split('\n').length - 1).toBe(5_478); // II congeló 5.181; FJ añade la lista de temas del foro al final del archivo. La FK añade `forumChat` al final. La FL, las dos proyecciones de Premium. La FM, las cuatro del regalo. La FO baja los dos brazos del estado emoji y de la comunidad por debajo de `giftCodeCreator`: 82 renglones y 5.260 bytes. FP: la FP escribe sus cuatro renglones nuevos por debajo de `communityStatsDto`.
+    expect(texto('apps/api/src/telegram/web-operations.ts').split('\n').length - 1).toBe(5_496); // II congeló 5.181; FJ añade la lista de temas del foro al final del archivo. La FK añade `forumChat` al final. La FL, las dos proyecciones de Premium. La FM, las cuatro del regalo. La FO baja los dos brazos del estado emoji y de la comunidad por debajo de `giftCodeCreator`: 82 renglones y 5.260 bytes. FP: la FP escribe sus cuatro renglones nuevos por debajo de `communityStatsDto`. FQ: el canje pregunta dentro de la ficha y su brazo baja dieciocho renglones nuevos (1.696 bytes) por debajo de la última aguja citada.
     // II no borró nada del portón, pero III escribió veintitrés renglones de aviso de grupo encima, así que la
     // medida que conserva su sentido es el piso: el archivo no perdió ni un renglón de los que II dejó.
     expect(texto('apps/api/src/telegram/tdlib.ts').split('\n').length - 1).toBeGreaterThanOrEqual(2_362);

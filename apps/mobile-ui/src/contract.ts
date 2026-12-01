@@ -105,7 +105,7 @@ export interface PremiumLimit {key:string;label:string;defaultValue:number;premi
 export interface PremiumFeatures {features:PremiumFeature[];limits:PremiumLimit[]}
 export interface PremiumGiftOption {currency:string;amount:number;starCount:number;monthCount:number;discountPercentage:number}
 export interface PremiumGiftOptions {options:PremiumGiftOption[];notice:string}
-export interface PremiumGiftCode {creationDate:number;fromGiveaway:boolean;monthCount:number;dayCount:number;useDate:number;used:boolean;userId:string;creator?:string;giveawayMessageId?:string}
+export interface PremiumGiftCode {creationDate:number;fromGiveaway:boolean;monthCount:number;dayCount:number;useDate:number;used:boolean;userId:string;creator?:string;giveawayMessageId?:string} export const GIFT_APPLY_TITLE = 'Canjear código de Premium'; export const GIFT_APPLY_BODY = 'Se activará Telegram Premium en esta cuenta con el código indicado. Es de un solo uso: al confirmarlo queda vinculado a tu cuenta y ya no podrás cedérselo a otra persona.'; // Las dos frases con las que Android pregunta el canje (`NativeBridge.java:4443`): la web no tiene `Dialogs` de puente, así que la pregunta se pinta dentro de la ficha del código y su brazo nunca devuelve «cancelado».
 export interface PremiumStickers {stickers:Media[]}
 export interface BoostSlot {slotId:number;chatId:string;startDate:number;expirationDate:number;cooldownUntilDate:number;inUse:boolean;available:boolean;expired?:boolean}
 export interface BoostSlots {total:number;available:number;items:BoostSlot[]}

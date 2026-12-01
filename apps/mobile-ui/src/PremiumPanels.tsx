@@ -3,7 +3,7 @@ import { BadgeCheck, Check, Crown, Gift, LoaderCircle, RefreshCw, Sparkles, Tria
 import { request } from './bridge';
 import { EmojiStatusSettings } from './EmojiStatusSettings';
 import { MediaView } from './MediaView';
-import type { PremiumFeatures, PremiumGiftCode, PremiumGiftOptions, PremiumLimit, PremiumStatus, PremiumStickers, State } from './contract';
+import { GIFT_APPLY_BODY, GIFT_APPLY_TITLE, type PremiumFeatures, type PremiumGiftCode, type PremiumGiftOptions, type PremiumLimit, type PremiumStatus, type PremiumStickers, type State } from './contract';
 import { money, starCount } from './starsModel';
 import './premium.css';
 
@@ -81,23 +81,23 @@ function PremiumFeaturesTab(){
   </div>;
 }
 
-function PremiumGiftTab(){
+function PremiumGiftTab({selfId,web}:{selfId:string;web:boolean}){
   const [code,setCode]=useState(''),[info,setInfo]=useState<PremiumGiftCode>(),[options,setOptions]=useState<PremiumGiftOptions>();
-  const [busy,setBusy]=useState(false),[loading,setLoading]=useState(false),[working,setWorking]=useState(false),[error,setError]=useState(''),[done,setDone]=useState('');
+  const [busy,setBusy]=useState(false),[loading,setLoading]=useState(false),[working,setWorking]=useState(false),[asking,setAsking]=useState(false),[error,setError]=useState(''),[done,setDone]=useState('');
   async function loadOptions(){setLoading(true);setError('');try{setOptions(await request<PremiumGiftOptions>('premium.gift.options'));}catch(caught){setError(failure(caught,'No se pudieron leer las opciones de regalo.'));}finally{setLoading(false);}}
   useEffect(()=>{void loadOptions();},[]);
   async function check(){
     const raw=code.trim();if(!raw||busy||working)return;
-    setBusy(true);setError('');setDone('');setInfo(undefined);
+    setBusy(true);setError('');setDone('');setInfo(undefined);setAsking(false);
     try{setInfo(await request<PremiumGiftCode>('premium.gift.check',{code:raw}));}
     catch(caught){setError(failure(caught,'Telegram no reconoció ese código.'));}
     finally{setBusy(false);}
   }
   async function apply(){
     if(!info||info.used||working)return;
-    setWorking(true);setError('');
+    setWorking(true);setError('');setAsking(false);
     try{
-      if(await request<boolean>('premium.gift.apply',{code:code.trim()})){setDone('Código canjeado: Telegram Premium queda activo en esta cuenta.');setInfo(undefined);setCode('');}
+      if(await request<boolean>('premium.gift.apply',{code:code.trim(),accountId:selfId})){setDone('Código canjeado: Telegram Premium queda activo en esta cuenta.');setInfo(undefined);setCode('');}
     }catch(caught){setError(failure(caught,'Telegram no canjeó el código.'));}
     finally{setWorking(false);}
   }
@@ -111,9 +111,9 @@ function PremiumGiftTab(){
       <small>{info.creator?`Regalo de ${info.creator}`:'Telegram no identificó al creador'}{info.fromGiveaway?' · Sorteo de un canal':''}</small>
       <small>Creado el {date(info.creationDate)}</small>
       {info.used&&<small>Canjeado el {date(info.useDate)}{info.userId!=='0'?` por la cuenta ${info.userId}`:''}.</small>}
-      {!info.used&&<div className="settings-actions"><button type="button" className="primary" disabled={working||busy} onClick={()=>void apply()}>{working?<LoaderCircle className="spin" size={16}/>:<Sparkles size={16}/>}Canjear en mi cuenta</button></div>}
+      {!info.used&&(asking?<div className="settings-actions premium-ask"><small><strong>{GIFT_APPLY_TITLE}</strong> {GIFT_APPLY_BODY}</small><button type="button" className="secondary" disabled={working} onClick={()=>setAsking(false)}>Cancelar</button><button type="button" className="primary" disabled={working} onClick={()=>void apply()}>{working?<LoaderCircle className="spin" size={16}/>:<Sparkles size={16}/>}Canjear</button></div>:<div className="settings-actions"><button type="button" className="primary" disabled={working||busy} onClick={()=>web?setAsking(true):void apply()}>{working?<LoaderCircle className="spin" size={16}/>:<Sparkles size={16}/>}Canjear en mi cuenta</button></div>)}
     </article>}
-    <p className="settings-note">El canje es de un solo uso y vincula el Premium a esta cuenta. WRGram pide la confirmación nativa antes de aplicarlo. Los códigos de sorteo se canjean igual que los regalos personales.</p>
+    <p className="settings-note">El canje es de un solo uso y vincula el Premium a esta cuenta. WRGram pregunta antes de aplicarlo: en Android lo hace el cuadro del puente y en la web la propia ficha, con las mismas palabras. Los códigos de sorteo se canjean igual que los regalos personales.</p>
     <Notice text={options?.notice}/>
     {options&&options.options.length>0&&<>
       <p className="settings-note premium-subtitle">Regalar Premium a otra cuenta · paquetes que publica Telegram</p>
@@ -157,6 +157,6 @@ export function PremiumPanel({state}:{state:State}){
   return <div className="premium-panel">
     <header className="premium-head"><span className="premium-head-icon"><Crown/></span><div><strong>Telegram Premium</strong><small>{premium===undefined?'Consultando el estado de tu cuenta…':premium?'Suscripción activa en esta cuenta':'Esta cuenta no tiene Premium activo'}</small></div>{premium?<BadgeCheck size={20}/>:null}</header>
     <nav className="settings-subnav" aria-label="Telegram Premium">{TABS.map(([id,label])=><button type="button" key={id} aria-pressed={tab===id} onClick={()=>setTab(id)}>{label}</button>)}</nav>
-    {tab==='status'?<PremiumStatusTab/>:tab==='features'?<PremiumFeaturesTab/>:tab==='emoji'?<EmojiStatusSettings initial="featured"/>:tab==='gift'?<PremiumGiftTab/>:<PremiumPlansTab/>}
+    {tab==='status'?<PremiumStatusTab/>:tab==='features'?<PremiumFeaturesTab/>:tab==='emoji'?<EmojiStatusSettings initial="featured"/>:tab==='gift'?<PremiumGiftTab selfId={state.selfId} web={state.platform==='web'}/>:<PremiumPlansTab/>}
   </div>;
 }

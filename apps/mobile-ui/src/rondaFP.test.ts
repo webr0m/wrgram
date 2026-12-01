@@ -229,8 +229,8 @@ describe('el espejo web: `web-backgrounds.ts`', () => {
 
 describe('el despacho: los dos brazos delegan sin mover su renglón', () => {
   it('pesa lo medido y las agujas de posición de las rondas anteriores siguen en su sitio', () => {
-    expect(operaciones.length - 1).toBe(5478);
-    expect(bytes(`${apiDir}web-operations.ts`)).toBe(367_524);
+    expect(operaciones.length - 1).toBe(5496); // FQ: el canje pregunta dentro de la ficha y su brazo baja dieciocho renglones nuevos (1.696 bytes) por debajo de la última aguja citada.
+    expect(bytes(`${apiDir}web-operations.ts`)).toBe(369_220); // FQ: el canje pregunta dentro de la ficha y su brazo baja dieciocho renglones nuevos (1.696 bytes) por debajo de la última aguja citada.
     linea(operaciones, 10, "from './web-backgrounds'");
     linea(operaciones, 197, 'backgrounds?: () => WebBackgroundSlotStore;');
     linea(operaciones, 2640, 'const target = await forumChat(context, params)');
@@ -324,8 +324,8 @@ describe('el andamio: por qué esto no se veía roto en desarrollo', () => {
 
 describe('la prueba del gateway, el portón y las fichas', () => {
   it('`web-operations.test.ts` cubre la pareja en nueve pruebas', () => {
-    expect(pruebaOperaciones.length - 1).toBe(5_424);
-    expect(bytes(`${apiDir}web-operations.test.ts`)).toBe(396_658);
+    expect(pruebaOperaciones.length - 1).toBe(5_454); // FQ: las cuatro pruebas del canje, por debajo del bloque de la FP: 30 renglones y 2.273 bytes.
+    expect(bytes(`${apiDir}web-operations.test.ts`)).toBe(398_931); // FQ: las cuatro pruebas del canje, por debajo del bloque de la FP: 30 renglones y 2.273 bytes.
     linea(pruebaOperaciones, 5301, "describe('ronda FP · los fondos de la cuenta se leen proyectados y se ponen en el modo que toca', () => {");
     const bloque = tramo(pruebaOperaciones, 5301, 5_424);
     expect(veces(bloque, '  it('), 'nueve pruebas').toBe(9);
@@ -367,14 +367,14 @@ describe('la prueba del gateway, el portón y las fichas', () => {
     expect(validacion).toContain('### Ronda FP web · los dos brazos de los fondos salen con la forma de la cuenta · 1 de diciembre de 2026');
     const ejecutado = validacion.split('## Ejecutado')[1]!.split('\n## ')[0]!;
     expect(ejecutado).toContain('(ronda FP)');
-    const nuevo = torre.indexOf('El bloque más reciente baja al gateway los dos brazos de los fondos de la cuenta (ronda FP)');
+    const nuevo = torre.indexOf('Antes de FQ, el bloque más reciente baja al gateway los dos brazos de los fondos de la cuenta (ronda FP)'); // FQ: la torre cede el turno y la aguja sigue la frase nueva.
     const cedido = torre.indexOf('Antes de FP, el bloque más reciente baja al gateway los dos brazos de lectura que quedaban frágiles (ronda FO)');
     expect(nuevo, 'el párrafo nuevo de la torre').toBeGreaterThanOrEqual(0);
     expect(cedido, 'el párrafo de la FO cede el turno').toBeGreaterThan(nuevo);
   });
 
   it('la deuda que FP deja escrita es el par del regalo', () => {
-    const parrafo = torre.split('\n').find(fila => fila.startsWith('El bloque más reciente baja al gateway los dos brazos de los fondos de la cuenta (ronda FP)'));
+    const parrafo = torre.split('\n').find(fila => fila.startsWith('Antes de FQ, el bloque más reciente baja al gateway los dos brazos de los fondos de la cuenta (ronda FP)')); // FQ: su párrafo histórico conserva las dos frases, solo cambió el arranque.
     expect(parrafo, 'el párrafo de la FP').toBeTruthy();
     expect(parrafo!, 'un par, no dos').toContain('un par gateway↔interfaz sigue frágil');
     expect(parrafo!, 'el que queda nombrado').toContain('premium.gift.apply');
