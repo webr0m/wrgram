@@ -54,7 +54,8 @@ const USER_DRIVEN = new Set([
 const STORAGE_SCAN = new Set(['storage.details', 'storage.optimize']); const IMPORT_COPY = new Set(['attachment.pick', 'attachment.album', 'share.import']); // Copiar gigas al almacén privado puede pasar de los 300 s del diálogo.
 // Cada fase nativa de CT puede tardar 25 s: propiedades, lectura/lectores e hidratación concurrente.
 const READ_RECEIPT = new Set(['message.readDate', 'message.viewers']); const CHANNEL_FEED = new Set(['feed.channels']); const BOT_API = new Set(['bot.save', 'bot.publish', 'bot.edit', 'bot.pin', 'bot.unpin']); // El feed recorre hasta 25 canales y cada búsqueda puede ser un viaje de red aparte; las de bot además hacen un viaje HTTPS al servicio de la Bot API desde el gateway, y `BotApi.java:33-36` le da 10 s de conexión y 15 de lectura con dos viajes por orden.
-export const requestTimeoutMs = (method: string) => IMPORT_COPY.has(method) ? 900000 : READ_RECEIPT.has(method) ? 120000 : USER_DRIVEN.has(method) ? 300000 : CHANNEL_FEED.has(method) ? 120000 : STORAGE_SCAN.has(method) ? 130000 : BOT_API.has(method) ? 120000 : 35000;
+const WEB_TRANSFERS = new Set(['attachment.pick', 'attachment.album', 'attachment.videoNote', 'share.import']); const browserTransfer = (method: string) => typeof window !== 'undefined' && !!window.WRGRAM_MEDIA_BASE && !window.WRGRAM_MEDIA_BASE.includes('appassets.androidplatform.net') && WEB_TRANSFERS.has(method);
+export const requestTimeoutMs = (method: string) => browserTransfer(method) ? 24 * 60 * 60 * 1000 : IMPORT_COPY.has(method) ? 900000 : READ_RECEIPT.has(method) ? 120000 : USER_DRIVEN.has(method) ? 300000 : CHANNEL_FEED.has(method) ? 120000 : STORAGE_SCAN.has(method) ? 130000 : BOT_API.has(method) ? 120000 : 35000;
 export function request<T = unknown>(method: string, params: Record<string, unknown> = {}): Promise<T> {
   return sendRequest(method, params, requestTimeoutMs(method));
 }

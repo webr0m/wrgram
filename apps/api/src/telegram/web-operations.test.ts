@@ -3603,7 +3603,7 @@ describe('ronda CY · abrir una historia', () => {
     // `publishImages` al caminar el árbol (`web-images.ts:418`), y el resto del brazo es el de la foto: leer, marcar, publicar, devolver.
     const { context, invoke, published } = storyFixture({}, videoStory);
     const answer = await executeWebOperation(context, 'story.open', { id: '100', storyId: 42 }) as Record<string, any>;
-    expect(answer.media).toEqual({ id: 601, ready: false, mime: 'video/mp4', kind: 'video', name: 'Video de historia', size: 4_000_000, downloadLimit: 64 * 1024 * 1024 });
+    expect(answer.media).toEqual({ id: 601, ready: false, mime: 'video/mp4', kind: 'video', name: 'Video de historia', size: 4_000_000, downloadLimit: 4000 * 1024 * 1024 });
     expect(veces(invoke, 'openStory')).toBe(1);
     expect(context.storyViews?.has('100:42')).toBe(true);
     expect(published).toEqual([answer.media]);

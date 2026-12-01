@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { browserOperation } from './web-browser';
 import { createHttpPort } from './httpPort';
-import { releaseAttachment, WEB_UPLOAD_LIMIT } from './web-attachments';
+import { releaseAttachment } from './web-attachments';
 
 type Fake = { listeners: Record<string, ((...args: unknown[]) => void)[]>; files: unknown[]; addEventListener(name: string, fn: (...args: unknown[]) => void): void; click(): void; remove(): void; setAttribute(): void; style: Record<string, string>; accept: string; multiple: boolean; capture: string; type: string };
 
@@ -76,9 +76,10 @@ describe('adjuntos elegidos en el navegador', () => {
     expect(fetch).not.toHaveBeenCalled();
   });
   it('no sube lo que pasa del tope web', async () => {
-    stubDom(input => { input.files = [photo('pelicula.mp4', WEB_UPLOAD_LIMIT + 1)]; dispatch(input, 'change'); });
+    const huge = photo('pelicula.mp4', 1); Object.defineProperty(huge, 'size', { value: 4 * 1024 ** 3 + 1 });
+    stubDom(input => { input.files = [huge]; dispatch(input, 'change'); });
     const fetch = stubUpload();
-    await expect(browserOperation('attachment.pick', {})).rejects.toThrow(/64 MB/);
+    await expect(browserOperation('attachment.pick', {})).rejects.toThrow(/4 GB/);
     expect(fetch).not.toHaveBeenCalled();
   });
   it('el error del servidor llega con su texto', async () => {

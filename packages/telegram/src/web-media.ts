@@ -1,3 +1,4 @@
+import { TELEGRAM_DOWNLOAD_LIMIT } from './file-limits';
 /** Datos de presentación, nunca rutas locales de TDLib ni URLs con credenciales. */
 export interface WebMedia {
   id: number; ready: boolean; mime: string; kind: 'image' | 'video' | 'audio' | 'file' | 'sticker'; name: string; size: number;
@@ -7,13 +8,11 @@ export interface WebMedia {
 type Td = Record<string, any>;
 export const WEB_IMAGE_LIMIT = 8 * 1024 * 1024;
 /**
- * Lo que el gateway admite bajar de un documento. Android deja que TDLib use todo el disco del teléfono
- * (`NativeMediaStore.java:29`, cuatro GB); la web lo baja al directorio de la sesión y lo sirve con rangos HTTP, así
- * que lo que se gasta es disco del miniPC y no memoria de la pestaña. La raya de 64 MB es deliberada y es la de
- * Android para su única vista de archivo grande: por encima no enseña ni el índice de un ZIP
- * (`NativeBridge.java:5241`), así que un archivo mayor no tendría nada que mostrar mientras se descarga.
+ * Telegram lets every account download files up to 4 GB, including files sent by Premium users.
+ * Files are downloaded to the session directory and streamed with HTTP ranges, without buffering them.
+ * Archive/text preview limits are separate from the transfer limit.
  */
-export const WEB_DOC_LIMIT = 64 * 1024 * 1024;
+export const WEB_DOC_LIMIT = TELEGRAM_DOWNLOAD_LIMIT;
 /**
  * `NativeMediaStore.downloadLimit` (`NativeMediaStore.java:61`): el único archivo al que Android le pone un techo
  * propio es el sticker animado, y son dos megabytes. No es un capricho —un `.tgs` es un ZIP con el JSON de Lottie y

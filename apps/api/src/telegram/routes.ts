@@ -4,7 +4,7 @@ import { readTelegramWebConfig, type TelegramWebConfig } from './config';
 import { clearSessionCookie, readCookie, sessionCookie, TelegramSessionManager } from './sessions';
 import { safeTdlibError, TelegramGatewayError, TdlibSession } from './tdlib';
 import { normalizeEmail, normalizePhone, requireCode, requireEmailCode, requirePassword } from './login-credentials'; import { AGE_ALLOWED_METHODS, AGE_REFUSALS, ageGranted, ageStateOf } from './web-access';
-import { uploadView, WEB_UPLOAD_LIMIT } from './web-uploads';
+import { uploadView, WEB_UPLOAD_LIMIT } from './web-uploads'; import { registerWebTransferRoutes } from './web-transfer-routes';
 import { RpcError, handleRpc, rpcBody, rpcErrorBody } from './rpc'; import { byteRange } from './web-documents'; import { accessRejection, mediaRejection, requestBuild, rpcRejection, type MediaDiagnosis } from './web-diagnostics';
 
 export interface TelegramWebGateway {
@@ -120,12 +120,7 @@ export async function registerTelegramWebRoutes(app: FastifyInstance, gateway: T
   app.addHook('onClose', async () => { await gateway.close(); });
   // El cuerpo de una subida no es JSON, así que necesita su propio parser dentro de este alcance.
   // `bodyLimit` corta el flujo en cuanto pasa del tope: el resto de la app sigue con el suyo de 192 KB.
-  app.addContentTypeParser('application/octet-stream', { bodyLimit: WEB_UPLOAD_LIMIT }, (_request, payload, done) => {
-    const chunks: Buffer[] = [];
-    payload.on('data', (chunk: Buffer) => chunks.push(chunk));
-    payload.on('error', (error: Error) => done(error, undefined));
-    payload.on('end', () => done(null, Buffer.concat(chunks)));
-  });
+  app.addContentTypeParser('application/octet-stream', { parseAs: 'buffer', bodyLimit: WEB_UPLOAD_LIMIT }, (_request, body, done) => done(null, body));
 
   app.get('/v1/telegram/status', { config: { rateLimit: { max: 60, timeWindow: '1 minute' } } }, async (_request, reply) => {
     reply.header('Cache-Control', 'no-store');
@@ -187,7 +182,7 @@ export async function registerTelegramWebRoutes(app: FastifyInstance, gateway: T
     }
   });
 
-  const loginOptions = { config: { rateLimit: { max: 10, timeWindow: '5 minutes' } } };
+  const uploadBodyGate = await registerWebTransferRoutes(app, { resolve: (request, reply) => sessionFrom(request, manager, reply), write: (request, reply) => requireBrowserWrite(request, reply, config), failure }); const loginOptions = { config: { rateLimit: { max: 10, timeWindow: '5 minutes' } } };
 
   app.post('/v1/telegram/login/phone', loginOptions, async (request, reply) => {
     reply.header('Cache-Control', 'no-store');
@@ -338,7 +333,7 @@ export async function registerTelegramWebRoutes(app: FastifyInstance, gateway: T
     // Doce subidas por minuto y dirección: el panel de adjuntos reutiliza el vale, no pide uno nuevo
     // en cada pulsación, y una persona que arrastra diez fotos sigue cabiendo.
     config: { rateLimit: { max: 12, timeWindow: '1 minute' } },
-    bodyLimit: WEB_UPLOAD_LIMIT,
+    bodyLimit: WEB_UPLOAD_LIMIT, onRequest: uploadBodyGate,
   }, async (request, reply) => {
     reply.header('Cache-Control', 'no-store');
     if (!requireBrowserWrite(request, reply, config)) return;

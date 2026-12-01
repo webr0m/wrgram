@@ -17,7 +17,7 @@ import {
   type WebState, type WebWallet,
 } from '@wrgram/telegram';
 import type { TelegramWebConfig } from './config';
-import { WebPushManager } from './web-push';
+import { telegramUploadLimit } from '@wrgram/telegram'; import { WebPushManager } from './web-push';
 import { WebChatStore } from './web-store'; import { executeWebOperation } from './web-operations'; import { fromTdDraft, fromTdEntities } from './web-text'; import { WebImageStore } from './web-images'; import { WebSearchFilterStore } from './web-settings'; import { WebAgeStore, ageAccessFile, ageGranted, ageStateOf } from './web-access'; import { WebDownloadStore } from './web-downloads'; import { WebBotStore } from './web-bots'; import { callBotApi, httpsTransport, type BotCaller } from './web-botapi'; import { WebUploadStore } from './web-uploads'; import { safetyNotice } from './web-safety'; import { chatKeyboard, inlineKeyboard, type WebInlineBatch, type WebInlineSelection } from './web-keyboard'; import { chatPhotoMedia, messageMedia, photoMedia, profilePhotoMedia, stickerMedia, messageRow } from '@wrgram/telegram'; import { projectSponsored, supportsSponsored, SPONSORED_UNAVAILABLE, type WebSponsoredReport } from './web-sponsor'; import { messageExtra } from './web-extras'; import { unsentInfo } from './web-unsent'; import { chatSendsExpressions, type CatalogSelection } from './web-catalog'; import { type WebReportFlow } from './web-report'; import { WebCacheStore } from './web-cache'; import type { WebPendingStarPayment } from './web-stars'; import { SECRET_CLOSED, SECRET_WAIT_KEY, secretFingerprint, secretReady, secretStateOf } from './web-secret'; import { qrLoginImage } from './web-qr'; import { citation, citedSource, type CitedOriginal } from './web-quote'; import { richMessage, richSummary } from './web-rich'; import { serviceCaption, serviceInfo, serviceText, type ServiceNames } from './web-service'; import { summaryLine } from './web-summary'; import { threadBadge } from './web-thread'; import { forwardNames, forwardOrigin, type ForwardNames } from './web-forward'; import { linkPreview } from './web-preview'; import { albumIdOf } from './web-album'; import { paidMediaInfo } from './web-paid'; import { giftInfo } from './web-gift'; import { invoiceInfo } from './web-invoice'; import { WebBackgroundSlotStore } from './web-backgrounds'; // la ronda FA baja la chapa de procedencia de un reenvío al fotograma, la FB la tarjeta del eslabón y la FC la del álbum; la FD escribe la ficha de la multimedia de pago y la FE las del regalo y de la factura
 
 type TdObject = Record<string, any>;
@@ -587,7 +587,7 @@ export class TdlibSession {
   private readonly quickReplies = new Map<number, TdObject>();
   private quickReplyOrder: number[] = [];
   private readonly quickReplyMessages = new Map<number, TdObject[]>(); private readonly secretChats = new Map<string, TdObject>(); /** `TdSession.java:32`: los `SecretChat` que la sesión oyó por `UpdateSecretChat` (`TdSession.java:317`), la única fuente del estado y de la huella de `NativeSnapshot.java:120`. El cache no se pide a Telegram: `TdSession.java:728` lo lee y aquí se lee igual. */ private readonly activeStories = new Map<string, number>(); /** `TdSession.java:52`: Android recuerda el objeto entero, pero lo que `NativeSnapshot.java:91` escribe es `activeStoryCount` (`TdSession.java:156`), el largo de las historias. Aquí se guarda ese número, que es lo único que la pantalla lee. */
-  private meId = ''; /** `TdSession.java:90`: el saldo que la sesión oyó, crudo como lo devolvió TDLib. `undefined` es «nunca lo dijo», y `wallet()` lo traduce a ceros igual que `NativeSnapshot.java:49`. */ private starAmount?: TdObject;
+  private meId = ''; private premiumOption?: boolean; /** `TdSession.java:90`: el saldo que la sesión oyó, crudo como lo devolvió TDLib. `undefined` es «nunca lo dijo», y `wallet()` lo traduce a ceros igual que `NativeSnapshot.java:49`. */ private starAmount?: TdObject;
   private chatExhausted = false;
   private chatLock: Promise<void> = Promise.resolve();
   private mappingQueue: Promise<void> = Promise.resolve();
@@ -605,7 +605,7 @@ export class TdlibSession {
 
   async open(): Promise<void> {
     try {
-      await mkdir(this.dir, { recursive: true, mode: 0o700 }); this.store.access = () => ageStateOf(this)!; await this.age().load(); void this.push().ready();
+      await mkdir(this.dir, { recursive: true, mode: 0o700 }); this.store.access = () => ageStateOf(this)!; await this.age().load(); await this.uploads().restore(); void this.push().ready();
     } catch {
       throw new TelegramGatewayError(503, 'No se pudo preparar el directorio privado de TDLib en el servidor. Revisa WRGRAM_TELEGRAM_DATA_DIR y sus permisos.');
     }
@@ -646,7 +646,7 @@ export class TdlibSession {
   authSnapshot(): TelegramWebAuth { return { ...this.auth }; } /** `NativeBridge.java:528` llama a `session.requestQrAuthentication()` y `TdSession.java:584-590` es el cuerpo: solo mientras Telegram espera teléfono, código o contraseña, y un 408 se contesta con la frase de Android, no con un mutis. En el navegador no hay otras cuentas locales que ofrecer, así que `other_user_ids` va vacío. */ async loginQr(): Promise<void> { const paso = this.auth.step; if (paso !== 'phone' && paso !== 'code' && paso !== 'password') throw new TelegramGatewayError(409, 'El QR solo se puede solicitar durante el inicio de sesión.'); try { await this.invoke({ _: 'requestQrCodeAuthentication', other_user_ids: [] }); } catch (error) { if (/408/.test(String((error as { message?: unknown } | undefined)?.message ?? error))) throw new TelegramGatewayError(504, 'Telegram no confirmó la solicitud QR. Puedes seguir con teléfono y código.'); throw error; } }
   getConnectionState(): LiveConnectionState { return this.connection; }
   get streamCount(): number { return this.listeners.size; }
-  get accountId(): string { return this.meId; } /** `TdSession.java:160`: `rememberStars` guarda el saldo y avisa; el aviso web es `pushState()`, el fotograma entero. Un saldo que no vino no borra el que ya se tenía. */ rememberStars(value: TdObject | undefined): void { if (!value) return; this.starAmount = value; this.pushState(); } /** `NativeSnapshot.java:47-49`: la cartera del fotograma, leída del cache de la sesión y del usuario propio —nunca de una consulta—, con los mismos ceros de `:49` cuando la sesión aún no oyó nada. */ wallet(): WebWallet { const self = this.meId ? this.users.get(this.meId) : undefined; return { stars: Number(this.starAmount?.star_count) || 0, nanostars: Number(this.starAmount?.nanostar_count) || 0, premium: self?.is_premium === true }; } /** `NativeMediaStore.register` (`NativeMediaStore.java:56`) en el borde: lo que sale de la sesión hacia el navegador da de alta los archivos que trae dentro, para que `/media/:id` conozca el id antes de que la pestaña lo pida. */ publishMedia(value: unknown): void { if (typeof value === 'object' && value !== null && Array.isArray((value as { mediaReady?: unknown }).mediaReady)) this.images().advertiseReadyIds((value as { mediaReady: unknown[] }).mediaReady); else this.images().rememberTree(value); }
+  get accountId(): string { return this.meId; } /** `TdSession.java:160`: `rememberStars` guarda el saldo y avisa; el aviso web es `pushState()`, el fotograma entero. Un saldo que no vino no borra el que ya se tenía. */ rememberStars(value: TdObject | undefined): void { if (!value) return; this.starAmount = value; this.pushState(); } /** `NativeSnapshot.java:47-49`: la cartera del fotograma, leída del cache de la sesión y del usuario propio —nunca de una consulta—, con los mismos ceros de `:49` cuando la sesión aún no oyó nada. */ wallet(): WebWallet { const self = this.meId ? this.users.get(this.meId) : undefined; return { stars: Number(this.starAmount?.star_count) || 0, nanostars: Number(this.starAmount?.nanostar_count) || 0, premium: this.premiumOption ?? self?.is_premium === true }; } /** `NativeMediaStore.register` (`NativeMediaStore.java:56`) en el borde: lo que sale de la sesión hacia el navegador da de alta los archivos que trae dentro, para que `/media/:id` conozca el id antes de que la pestaña lo pida. */ publishMedia(value: unknown): void { if (typeof value === 'object' && value !== null && Array.isArray((value as { mediaReady?: unknown }).mediaReady)) this.images().advertiseReadyIds((value as { mediaReady: unknown[] }).mediaReady); else this.images().rememberTree(value); }
 
   /** El mismo objeto que viaja por el SSE: `state` por rpc y el flujo empujante coinciden por construcción. */
   stateSnapshot(): WebState { const state = this.store.project(); this.images().beginStatePublication(); this.images().rememberTree(state); return { ...state, notifications: this.push().status(), mediaReady: this.images().readyIds(), mediaLoading: this.images().loadingIds(), mediaFailed: this.images().failedIds(), accountBackgrounds: this.backgrounds().slots(this.meId) }; } // `NativeSnapshot.java:545` mete `AccountBackgrounds.slots` en el bloque `appearance`; aquí el campo sale suelto y `httpPort.ts` lo pliega antes de entregarle el fotograma a la interfaz.
@@ -1220,7 +1220,7 @@ export class TdlibSession {
     // lastSeen refleja actividad del navegador/API, no el tráfico continuo de Telegram:
     // una pestaña cerrada no debe mantener la autorización indefinidamente.
     switch (update._) {
-      case 'updateAuthorizationState':
+      case 'updateOption': { if (update.name === 'is_premium' && update.value?._ === 'optionValueBoolean' && typeof update.value.value === 'boolean') { this.premiumOption = update.value.value; this.pushState(); } break; } case 'updateAuthorizationState':
         this.handleAuthorizationState(update.authorization_state ?? {});
         break;
       case 'updateConnectionState':
@@ -1365,7 +1365,7 @@ export class TdlibSession {
       case 'updateUser': {
         if (update.user?.id == null) break;
         const userId = idString(update.user.id);
-        this.users.set(userId, update.user);
+        this.users.set(userId, update.user); if (userId === this.meId && typeof update.user.is_premium === 'boolean') this.premiumOption = update.user.is_premium;
         // `TdSession.java:361-364`: con cada persona Android emite bandeja e historial enteros, porque su fotograma
         // se reconstruye desde cero. Aquí la bandeja y la ventana ya están proyectadas, así que se repinta solo lo
         // que depende de esa persona: el retrato propio (`NativeSnapshot.java:27-28`), la fila de los chats privados y
@@ -1421,10 +1421,10 @@ export class TdlibSession {
       // `TdSession.java:471-475`: el aviso trae la fila definitiva con su identificador de Telegram y el
       // `old_message_id` del borrador. La ventana se arregla en `applyToStore`, que quita el provisional antes
       // de volcar la buena, igual que el `window.remove` + `putMessage` de Android.
-      case 'updateMessageSendSucceeded':
+      case 'updateMessageSendSucceeded': void this.uploadStore?.messageFinished(update.message?.chat_id, update.old_message_id).catch(() => undefined);
         this.enqueueMapping(() => this.handleNewMessage(update.message, positiveNumber(update.old_message_id)));
         break;
-      case 'updateMessageSendFailed':
+      case 'updateMessageSendFailed': void this.uploadStore?.messageFailed(update.message?.chat_id, update.old_message_id, update.message?.id).catch(() => undefined);
         // `TdSession.java:476-481`: el mismo cambio de fila, pero la que llega va con `sending_state` fallido
         // y además Android avisa a gritos, porque el texto pudo haber salido de la cuenta. El grito entra por las
         // dos ventanas: `error`, que el store compartido proyecta en `state.error`, y `notice`, que es el campo que
@@ -2022,7 +2022,7 @@ export class TdlibSession {
     this.disposed = true; this.imageStore?.dispose();
     // Los archivos que alguien eligió sin llegar a enviarlos no pueden sobrevivir a la sesión ni
     // quedarse en el disco cuando la persistencia mantiene el directorio autorizado.
-    await this.uploadStore?.clear();
+    await this.uploadStore?.clear({ preserveInFlight: !(options.purge ?? !this.config.persist) });
     const purge = options.purge ?? !this.config.persist;
     // Borrar la sesión es el equivalente del `RegisterDevice` con token vacío de `PushNotifications.java:25`: se avisa
     // al servicio del navegador y se suelta la marca. Con la persistencia encendida la ventana sigue registrada.
@@ -2146,7 +2146,7 @@ export class TdlibSession {
     return next;
   }
   /** Directorio de la sesión: lo que se sube aquí solo lo lee TDLib y lo borra el cierre de sesión. */
-  uploads(): WebUploadStore { return this.uploadStore ??= new WebUploadStore(this.dir); }
+  uploads(): WebUploadStore { return this.uploadStore ??= new WebUploadStore(this.dir, () => telegramUploadLimit(this.wallet().premium)); }
 
   async readWebImage(id: number): Promise<{ bytes: Buffer; mime: string }> {
     this.requireReady();

@@ -82,7 +82,7 @@ describe('panel de descargas en Ajustes', () => {
 
   it('Ajustes monta la cola y las reglas dentro de la sección de descargas', () => {
     expect(settings).toContain("import { DownloadRules, DownloadsQueue } from './DownloadsPanels';");
-    expect(settings).toContain('<DownloadsQueue run={run} ready={!!native&&state.ready}/>');
+    expect(settings).toContain('<DownloadsQueue run={run} ready={!!native&&state.ready} web={hostOnly}/>');
     expect(settings).toContain('<DownloadRules run={run} ready={!!native&&state.ready}/>');
   });
 

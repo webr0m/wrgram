@@ -179,14 +179,14 @@ describe('ronda DF · el mensaje que trae un documento', () => {
 });
 
 describe('ronda DF · las dos cotas, medidas en el archivo de Android', () => {
-  it('los 64 MB del índice están en la línea que los escribe', () => {
+  it('el límite del índice ZIP es independiente del límite de descarga de Telegram', () => {
     expect(bridge[5240], 'NativeBridge.java:5241 ya no es la raya del ZIP').toContain('64L*1024*1024');
-    expect(WEB_DOC_LIMIT).toBe(64 * 1024 * 1024);
+    expect(WEB_DOC_LIMIT).toBe(4000 * 1024 * 1024);
   });
 
-  it('Android deja que TDLib llene cuatro GB del teléfono y la web no llega a ese número', () => {
+  it('la web admite los archivos de cuatro GB que pueden recibir cuentas gratuitas y Premium', () => {
     expect(store[28], 'NativeMediaStore.java:29 ya no es el techo de TDLib').toContain('4096L*MB');
-    expect(WEB_DOC_LIMIT).toBeLessThan(4096 * 1024 * 1024);
+    expect(WEB_DOC_LIMIT).toBe(4000 * 1024 * 1024);
     expect(WEB_DOC_LIMIT).toBeGreaterThan(WEB_IMAGE_LIMIT);
   });
 

@@ -8,6 +8,15 @@ const MARCA = buildTag();
 
 afterEach(() => { vi.unstubAllGlobals(); vi.restoreAllMocks(); vi.useRealTimers(); });
 describe('integraciones propias del navegador', () => {
+  it('guarda un documento con MIME de imagen y tamaño de varios GB por flujo, sin crear un Blob completo', async () => {
+    const createObjectURL = vi.spyOn(URL, 'createObjectURL');
+    vi.stubGlobal('fetch', vi.fn(async () => new Response('', { status: 206, headers: { 'content-type': 'image/jpeg', 'content-range': `bytes 0-0/${3 * 1024 ** 3}` } })));
+    const anchor = { click: vi.fn(), remove: vi.fn(), href: '', download: '' };
+    vi.stubGlobal('document', { createElement: () => anchor, body: { append: vi.fn() } });
+    await browserOperation('media.export', { id: 41, title: 'original.jpg' });
+    expect(anchor.href).toBe(`/api/v1/telegram/media/41?b=${MARCA}`); expect(anchor.download).toBe('original.jpg');
+    expect(createObjectURL).not.toHaveBeenCalled();
+  });
   it('prepara un enlace explícito, sin abrir ventanas a escondidas', async () => {
     expect(await browserOperation('link.open', { url: 'https://example.com/foto' })).toEqual({ action: 'link', url: 'https://example.com/foto' });
   });

@@ -1,16 +1,23 @@
 import { randomBytes } from 'node:crypto';
-import { mkdir, rm, writeFile } from 'node:fs/promises';
+import { mkdir, rename, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { TelegramGatewayError } from './tdlib';
+import { telegramUploadLimit } from '@wrgram/telegram';
+import { WebUploadParts } from './web-upload-parts';
+import { WebUploadHandoff } from './web-upload-handoff';
 
-/** Archivo saliente más grande que la web acepta. Por encima hay que usar el cliente de escritorio. */
+/** Single-request transport limit. Larger files use bounded chunks, up to Telegram's account limit. */
 export const WEB_UPLOAD_LIMIT = 64 * 1024 * 1024;
 const MAX_UPLOADS = 12;
-const MAX_TOTAL = 256 * 1024 * 1024;
+const MAX_TOTAL = 16 * 1024 * 1024 * 1024;
 /** Un vale sin usar se borra del disco: el panel de adjuntos puede cerrarse sin avisar al servidor. */
 const TTL_MS = 30 * 60 * 1000;
 
 export type WebUploadKind = 'photo' | 'video' | 'videoNote' | 'voiceNote' | 'animation' | 'audio' | 'document';
+export interface WebUploadMetadata {
+  name: unknown; mime: unknown; width?: unknown; height?: unknown; duration?: unknown;
+  note?: unknown; voice?: unknown; waveform?: unknown; document?: unknown;
+}
 
 /**
  * Lo que `NativeBridge.java` fija alrededor del micrófono y no admite regateo: la grabación corta por debajo
@@ -118,6 +125,21 @@ const declaredMime = (value: unknown): string => {
   return /^[a-z0-9.+-]{1,40}\/[a-z0-9.+-]{1,60}$/.test(raw) ? raw : '';
 };
 
+function details(input: WebUploadMetadata, head: Buffer, size: number) {
+  const declared = declaredMime(input.mime);
+  const announced = input.voice === true && VOICE_MIME.test(declared) ? declared : sniff(head) ?? declared;
+  const mime = announced || 'application/octet-stream';
+  if (input.voice === true) {
+    if (!VOICE_MIME.test(mime)) throw new TelegramGatewayError(400, VOICE_BAD_CONTAINER);
+    if (size < VOICE_MIN_BYTES) throw new TelegramGatewayError(400, VOICE_EMPTY);
+  }
+  return {
+    name: uploadName(input.name), mime, kind: input.document === true ? 'document' as const : kindOf(mime, input.note === true, input.voice === true),
+    width: dim(input.width, 10000), height: dim(input.height, 10000), waveform: voiceWaveform(input.waveform),
+    duration: input.voice === true ? Math.min(dim(input.duration, 86400), VOICE_MAX_SECONDS) : dim(input.duration, 86400),
+  };
+}
+
 interface Slot { upload: WebUpload; at: number }
 
 /** Lo que ve el cliente: el vale y lo que hay que pintar, nunca la ruta del miniPC. */
@@ -134,40 +156,50 @@ export class WebUploadStore {
   private readonly dir: string;
   private readonly slots = new Map<string, Slot>();
   private total = 0;
+  private parts?: WebUploadParts;
+  private readonly handoff: WebUploadHandoff;
+  private recovery?: Promise<void>;
 
-  constructor(sessionDir: string) {
+  constructor(sessionDir: string, private readonly accountLimit: () => number = () => telegramUploadLimit(false)) {
     this.dir = join(sessionDir, 'uploads');
+    this.handoff = new WebUploadHandoff(this.dir, bytes => { this.total -= bytes; });
   }
 
-  async put(input: { name: unknown; mime: unknown; width?: unknown; height?: unknown; duration?: unknown; note?: unknown; voice?: unknown; waveform?: unknown; bytes: Buffer }): Promise<WebUpload> {
+  maximumSize(): number { return this.accountLimit() >= telegramUploadLimit(true) ? telegramUploadLimit(true) : telegramUploadLimit(false); }
+  chunks(): WebUploadParts {
+    return this.parts ??= new WebUploadParts(this.dir, () => this.maximumSize(), () => ({ count: this.slots.size + this.handoff.count, bytes: this.total }), async part => {
+      const info = details(part.input, part.head, part.size);
+      const path = join(this.dir, `${part.token}.${EXTENSIONS[info.mime] ?? 'bin'}`);
+      const upload: WebUpload = { ...info, token: part.token, path, size: part.size };
+      await rename(part.path, path);
+      this.slots.set(part.token, { upload, at: Date.now() }); this.total += part.size;
+      return upload;
+    }, token => this.get(token));
+  }
+
+  restore(): Promise<void> { return this.recovery ??= this.handoff.restore().then(bytes => { this.total += bytes; }); }
+  async sent(token: string, message: { chat_id?: unknown; id?: unknown; sending_state?: unknown }): Promise<void> {
+    const upload = this.get(token); if (!upload) return;
+    if (!message.sending_state) { await this.drop(token); return; }
+    await this.handoff.retain(upload, message); this.slots.delete(token);
+  }
+  messageFinished(chat: unknown, id: unknown): Promise<void> { return this.handoff.finish(chat, id); }
+  messageFailed(chat: unknown, oldId: unknown, newId: unknown): Promise<void> { return this.handoff.move(chat, oldId, newId); }
+
+  async put(input: WebUploadMetadata & { bytes: Buffer }): Promise<WebUpload> {
     const bytes = input.bytes;
     if (!Buffer.isBuffer(bytes) || bytes.length === 0) throw new TelegramGatewayError(400, 'El archivo llegó vacío.');
     if (bytes.length > WEB_UPLOAD_LIMIT) {
       throw new TelegramGatewayError(413, `El archivo supera el límite web de ${Math.floor(WEB_UPLOAD_LIMIT / 1024 / 1024)} MB.`);
     }
     if (this.slots.size >= MAX_UPLOADS || this.total + bytes.length > MAX_TOTAL) await this.evict(1);
-    const declared = declaredMime(input.mime);
-    // El `MediaRecorder` de Chrome y de Android etiqueta el m4a como `audio/mp4` y el olfateo solo alcanza a ver
-    // el `ftyp` genérico, que sirve igual para un vídeo (`:4937-4938`): cuando la persona grabó una nota manda lo
-    // que el navegador declara, porque un mp4 de vídeo jamás fue audio.
-    const announced = input.voice === true && VOICE_MIME.test(declared) ? declared : sniff(bytes) ?? declared;
-    const mime = announced || 'application/octet-stream';
-    if (input.voice === true) {
-      // Un webm o un wav no son nota de voz para Telegram, y descubrirlo al enviar el mensaje sería dejar el
-      // viaje hecho: se niega aquí, antes de gastar el disco y el ida y vuelta.
-      if (!VOICE_MIME.test(mime)) throw new TelegramGatewayError(400, VOICE_BAD_CONTAINER);
-      if (bytes.length < VOICE_MIN_BYTES) throw new TelegramGatewayError(400, VOICE_EMPTY);
-    }
+    if (this.total + (this.parts?.reserved ?? 0) + bytes.length > MAX_TOTAL || this.slots.size + this.handoff.count + (this.parts?.count ?? 0) >= MAX_UPLOADS) throw new TelegramGatewayError(507, 'Termina o descarta archivos pendientes antes de añadir otro.');
     const token = randomBytes(12).toString('base64url');
+    const info = details(input, bytes.subarray(0, 32), bytes.length);
+    const path = join(this.dir, `${token}.${EXTENSIONS[info.mime] ?? 'bin'}`);
+    const upload: WebUpload = { ...info, token, path, size: bytes.length };
     await mkdir(this.dir, { recursive: true, mode: 0o700 });
-    const path = join(this.dir, `${token}.${EXTENSIONS[mime] ?? 'bin'}`);
     await writeFile(path, bytes, { mode: 0o600 });
-    const upload: WebUpload = {
-      token, path, name: uploadName(input.name), mime, size: bytes.length, kind: kindOf(mime, input.note === true, input.voice === true),
-      width: dim(input.width, 10000), height: dim(input.height, 10000), waveform: voiceWaveform(input.waveform),
-      // La nota corta en sesenta segundos por contrato de Telegram; el resto de los archivos mide lo que mida.
-      duration: input.voice === true ? Math.min(dim(input.duration, 86400), VOICE_MAX_SECONDS) : dim(input.duration, 86400),
-    };
     this.slots.set(token, { upload, at: Date.now() });
     this.total += bytes.length;
     return upload;
@@ -190,6 +222,7 @@ export class WebUploadStore {
   }
 
   async drop(token: string): Promise<void> {
+    await this.parts?.cancel(token);
     const slot = this.slots.get(token);
     if (!slot) return;
     this.slots.delete(token);
@@ -203,7 +236,10 @@ export class WebUploadStore {
     for (const [token] of oldest.slice(0, Math.max(target, 1))) await this.drop(token);
   }
 
-  async clear(): Promise<void> {
+  async clear(options: { preserveInFlight?: boolean } = {}): Promise<void> {
+    await this.parts?.clear();
+    await this.handoff.clear(options.preserveInFlight === true);
+    if (options.preserveInFlight) { for (const { upload } of this.slots.values()) { await rm(upload.path, { force: true }).catch(() => undefined); this.total -= upload.size; } this.slots.clear(); return; }
     this.slots.clear();
     this.total = 0;
     await rm(this.dir, { recursive: true, force: true }).catch(() => undefined);

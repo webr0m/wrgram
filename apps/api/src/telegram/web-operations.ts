@@ -1708,7 +1708,7 @@ async function dispatchWebOperation(context: WebOperationContext, method: string
         input_message_content: mediaContent(upload, captionOf(params), boolean(params.spoiler, false)),
       });
       if (result._ !== 'message') throw new TelegramGatewayError(502, 'Telegram no confirmó el envío. Comprueba el chat antes de repetirlo.');
-      await context.uploads?.().drop(upload.token);
+      await (context.uploads?.().sent?.(upload.token, result) ?? context.uploads?.().drop(upload.token));
       await context.refreshHistory(); await context.refreshChat(target); return true;
     }
     case 'send.album': {
@@ -1723,7 +1723,7 @@ async function dispatchWebOperation(context: WebOperationContext, method: string
       if (sent.length !== contents.length || sent.some((item: TdValue) => item?._ !== 'message')) {
         throw new TelegramGatewayError(502, 'Telegram no confirmó el álbum. Comprueba el chat antes de repetirlo.');
       }
-      for (const upload of tokens) await context.uploads?.().drop(upload.token);
+      for (const [index, upload] of tokens.entries()) await (context.uploads?.().sent?.(upload.token, sent[index]) ?? context.uploads?.().drop(upload.token));
       await context.refreshHistory(); await context.refreshChat(target); return true;
     }
     case 'poll.send': {
@@ -1898,7 +1898,7 @@ async function dispatchWebOperation(context: WebOperationContext, method: string
         },
       });
       if (result._ !== 'message') throw new TelegramGatewayError(502, 'Telegram no confirmó el envío. Comprueba el canal antes de repetirlo.');
-      for (const upload of uploads) await context.uploads?.().drop(upload.token);
+      for (const upload of uploads) await (context.uploads?.().sent?.(upload.token, result) ?? context.uploads?.().drop(upload.token));
       await context.refreshHistory(); await context.refreshChat(target); return true;
     }
     case 'account.photo.delete': {
@@ -3197,7 +3197,7 @@ async function dispatchWebOperation(context: WebOperationContext, method: string
         input_message_content: mediaContent(upload, caption, current?.content?.has_spoiler === true),
       });
       if (result._ !== 'message') throw new TelegramGatewayError(502, 'Telegram no confirmó la edición.');
-      await context.uploads?.().drop(upload.token);
+      await (context.uploads?.().sent?.(upload.token, result) ?? context.uploads?.().drop(upload.token));
       await context.refreshHistory(); await context.refreshChat(target); return true;
     }
     // ── Colecciones: los orígenes de Guardados y la galería compartida de una conversación ──────

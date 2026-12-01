@@ -1,3 +1,4 @@
+import { transferSize } from './transferSize';
 import { useEffect, useRef, useState } from 'react';
 import { Ban, Check, Download, LoaderCircle, Pause, Play, RefreshCw, Search, X } from 'lucide-react';
 
@@ -19,11 +20,11 @@ const NETWORKS:[string,string][]=[['wifi','Wi-Fi'],['mobile','Datos móviles'],[
 const LEVELS:[string,string][]=[['off','Sin descarga automática'],['low','Bajo'],['medium','Medio'],['high','Alto']];
 const STATE_LABEL:Record<DownloadEntry['state'],string>={downloading:'Descargando',paused:'En pausa',completed:'Completado',stopped:'Detenido'};
 const failure=(error:unknown,fallback:string)=>error instanceof Error?error.message:fallback;
-const sizeText=(value:number)=>value<=0?'0 B':value<1048576?`${Math.ceil(value/1024)} KB`:`${(value/1048576).toFixed(1)} MB`;
+const sizeText=transferSize;
 
 function ErrorNote({text}:{text:string}){return text?<p className="settings-note settings-error" role="alert">{text}</p>:null;}
 
-export function DownloadsQueue({run,ready}:{run:Run;ready:boolean}){
+export function DownloadsQueue({run,ready,web=false}:{run:Run;ready:boolean;web?:boolean}){
   const [items,setItems]=useState<DownloadEntry[]>([]),[counts,setCounts]=useState<DownloadCounts|undefined>(),[nextOffset,setNextOffset]=useState('');
   const [tab,setTab]=useState('all'),[query,setQuery]=useState(''),[busy,setBusy]=useState(false),[loaded,setLoaded]=useState(false),[error,setError]=useState(''),[status,setStatus]=useState('');
   const [appliedQuery,setAppliedQuery]=useState(''),[paged,setPaged]=useState(false);
@@ -51,9 +52,9 @@ export function DownloadsQueue({run,ready}:{run:Run;ready:boolean}){
   const watching=ready&&!paged&&!error&&items.some(item=>item.state==='downloading');
   useEffect(()=>{
     if(!watching)return;
-    const timer=window.setInterval(()=>{if(!document.hidden)void load(true,tab,appliedQuery,true);},2500);
-    return()=>window.clearInterval(timer);
-  },[watching,tab,appliedQuery]);
+    const refresh=()=>{if(!document.hidden)void load(true,tab,appliedQuery,true);};const timer=window.setInterval(refresh,web?15000:2500);document.addEventListener('visibilitychange',refresh);
+    return()=>{window.clearInterval(timer);document.removeEventListener('visibilitychange',refresh);};
+  },[watching,tab,appliedQuery,web]);
   async function act(method:string,params:Record<string,unknown>,message:string){
     if(pending.current)return;
     pending.current=true;setBusy(true);setError('');setStatus('');

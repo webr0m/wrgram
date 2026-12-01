@@ -8,9 +8,9 @@ import { loadMedia } from './mediaQueue';
 import { imageTargetWidth, largestImageVariant, pickImageVariant } from './mediaSizes';
 import { DocumentViewer, documentFormat } from './DocumentViewer';
 import { TgsSticker } from './TgsSticker';
-import './media-viewer.css';
+import './media-viewer.css'; import { transferSize } from './transferSize';
 
-const bytes=(size:number)=>size<1048576?`${Math.ceil(size/1024)} KB`:`${(size/1048576).toFixed(1)} MB`;
+const bytes=transferSize;
 const density=()=>typeof window==='undefined'?1:window.devicePixelRatio||1;
 
 export function MediaView({media,auto=false,eager=false,fallback,passive=false,fileControls=false,playInView=false}:{media:Media;auto?:boolean;eager?:boolean;fallback?:ReactNode;passive?:boolean;fileControls?:boolean;playInView?:boolean}){

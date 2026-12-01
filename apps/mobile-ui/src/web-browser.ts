@@ -70,7 +70,7 @@ export async function browserOperation(method: string, params: Record<string, un
     const total = servedTotal(response);
     // Un documento no pasa por la memoria de la pestaña: la misma URL autenticada se le entrega al navegador para
     // que baje él lo que la sonda ya confirmó. Android hace lo propio con `exportFile.getName()` (`NativeBridge.java:847`).
-    if (response.status === 206 && total !== undefined && !Object.hasOwn(IMAGE_EXT, type)) {
+    if (response.status === 206 && total !== undefined) {
       await response.body?.cancel();
       if (!announced) throw new Error('Telegram no anunció el nombre del archivo.');
       saveTo(announced, url);

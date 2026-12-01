@@ -3,8 +3,10 @@
  * un vale opaco. Ni el nombre ni la ruta del visitante llegan a TDLib: la ruta la escribe el servidor.
  */
 
+import { TELEGRAM_PREMIUM_UPLOAD_LIMIT } from '../../../packages/telegram/src/file-limits';
+import { uploadInParts } from './web-upload-client';
 const UPLOAD_URL = '/api/v1/telegram/upload';
-/** Tiene que coincidir con `WEB_UPLOAD_LIMIT` del api. Pasar un archivo mayor sería subirlo para nada. */
+/** Small-file transport threshold; larger files use bounded chunks. */
 export const WEB_UPLOAD_LIMIT = 64 * 1024 * 1024;
 const ALBUM_MAX = 10;
 const UPLOAD_TIMEOUT_MS = 600_000;
@@ -30,7 +32,7 @@ const acceptFor = (kind: unknown): string => kind === 'photo' ? 'image/*'
   : kind === 'audio' ? 'audio/*'
   : '';
 
-const tooBig = () => new Error(`La web de WRGram admite archivos de hasta ${Math.floor(WEB_UPLOAD_LIMIT / 1024 / 1024)} MB. Para archivos más grandes, usa la aplicación de Android o el cliente de escritorio.`);
+const tooBig = () => new Error('Telegram admite archivos de hasta 4 GB; las cuentas normales pueden subir hasta 2 GB.');
 
 /**
  * `cancel` lo soportan los navegadores actuales y es lo que distingue «cerré el selector» de «todavía
@@ -151,8 +153,9 @@ async function measure(file: File): Promise<Measure> {
 
 export async function upload(file: File, note: boolean): Promise<WebAttachment> {
   if (!file.size) throw new Error('El archivo está vacío.');
-  if (file.size > WEB_UPLOAD_LIMIT) throw tooBig();
-  const data = await measure(file);
+  if (file.size > TELEGRAM_PREMIUM_UPLOAD_LIMIT) throw tooBig();
+  const originalImage = file.type.startsWith('image/') && file.size > 10 * 1024 * 1024;
+  const data = originalImage ? { width: 0, height: 0, duration: 0 } : await measure(file);
   // TDLib rechaza el videomensaje de más de 60 s y el error de Telegram llega en inglés: se corta antes.
   if (note && data.duration > 60) throw new Error('Un videomensaje de Telegram dura como máximo 60 segundos. Recorta el vídeo y vuelve a elegirlo.');
   const headers: Record<string, string> = {
@@ -165,13 +168,19 @@ export async function upload(file: File, note: boolean): Promise<WebAttachment> 
   if (data.height) headers['x-wrgram-height'] = String(data.height);
   if (data.duration) headers['x-wrgram-duration'] = String(data.duration);
   if (note) headers['x-wrgram-note'] = '1';
+  let answer: { token?: string; name?: string; size?: number; mime?: string; kind?: string; message?: string } | null;
+  if (file.size > WEB_UPLOAD_LIMIT || originalImage) {
+    answer = await uploadInParts(file, { name: file.name, mime: file.type, width: String(data.width), height: String(data.height), duration: String(data.duration), note, document: originalImage });
+  } else {
   const response = await fetch(UPLOAD_URL, {
     method: 'POST', credentials: 'same-origin', headers, body: file, signal: AbortSignal.timeout(UPLOAD_TIMEOUT_MS),
   });
-  const answer = await response.json().catch(() => null) as { token?: string; name?: string; size?: number; mime?: string; kind?: string; message?: string } | null;
+  answer = await response.json().catch(() => null);
   if (!response.ok || typeof answer?.token !== 'string') {
     throw new Error(answer?.message ?? 'No se pudo subir el archivo. Comprueba tu conexión.');
   }
+  }
+  if (typeof answer?.token !== 'string') throw new Error('El servidor no confirmó el archivo completo.');
   if (data.thumbnail) objectUrls.set(answer.token, data.thumbnail);
   const length = Math.min(data.width, data.height);
   return {

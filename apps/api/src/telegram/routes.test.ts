@@ -28,6 +28,7 @@ function fakeSession(directory = tmpdir()) {
   let uploads: WebUploadStore | undefined; let ageOk = true; // El muro de `NativeBridge.java:166`: las pruebas lo levantan y lo bajan con `denyAge()`.
   const session = {
     lastSeen: Date.now(),
+    wallet: () => ({ premium: false, stars: 0, nanostars: 0 }),
     authSnapshot: () => auth,
     open: vi.fn(async () => undefined),
     resume: vi.fn(async () => auth),
@@ -500,6 +501,37 @@ describe('subida de archivos desde la web', () => {
     expect(response.statusCode).toBe(409);
     expect(response.headers['set-cookie']).toBeUndefined();
     expect(session.dispose).not.toHaveBeenCalled();
+    await app.close();
+  });
+});
+
+describe('transferencias web con la cuenta autenticada', () => {
+  const json = (cookie: string) => ({ cookie, 'content-type': 'application/json', 'x-wrgram-client': 'web' });
+  it('exige autenticación real y rechaza una marca Premium inventada por el navegador', async () => {
+    const { app, session } = await enabledApp(); const cookie = await createCookie(app);
+    expect((await app.inject({ method: 'GET', url: '/v1/telegram/transfers/limits', headers: { cookie } })).statusCode).toBe(401);
+    vi.spyOn(session, 'authSnapshot').mockReturnValue({ step: 'ready' } as never);
+    const limits = await app.inject({ method: 'GET', url: '/v1/telegram/transfers/limits', headers: { cookie } });
+    expect(limits.json()).toMatchObject({ download: 4000 * 1024 ** 2, upload: 2000 * 1024 ** 2 - 1, chunkSize: 16 * 1024 ** 2, premium: false });
+    const large = await app.inject({ method: 'POST', url: '/v1/telegram/upload/start', headers: json(cookie), payload: { name: 'archivo', size: 3 * 1024 ** 3, premium: true } });
+    expect(large.statusCode).toBe(413);
+    const origin = await app.inject({ method: 'POST', url: '/v1/telegram/upload/start', headers: { ...json(cookie), origin: 'https://evil.example' }, payload: { name: 'archivo', size: 2 } });
+    expect(origin.statusCode).toBe(403); await app.close();
+  });
+  it('recibe bloques, confirma el adjunto y permite descartarlo sin enviar mensajes a Telegram', async () => {
+    const { app, session } = await enabledApp(); const cookie = await createCookie(app);
+    vi.spyOn(session, 'authSnapshot').mockReturnValue({ step: 'ready' } as never);
+    const start = await app.inject({ method: 'POST', url: '/v1/telegram/upload/start', headers: json(cookie), payload: { name: 'archivo.txt', mime: 'text/plain', size: 6 } });
+    expect(start.statusCode).toBe(200); const token = start.json().token;
+    const oversized = await app.inject({ method: 'POST', url: `/v1/telegram/upload/${token}/chunk?offset=0`, headers: { ...json(cookie), 'content-type': 'application/octet-stream' }, payload: Buffer.alloc(16 * 1024 ** 2 + 1) });
+    expect(oversized.statusCode).toBe(413);
+    const chunk = await app.inject({ method: 'POST', url: `/v1/telegram/upload/${token}/chunk?offset=0`, headers: { ...json(cookie), 'content-type': 'application/octet-stream' }, payload: Buffer.from('prueba') });
+    expect(chunk.statusCode).toBe(200); expect(chunk.json().received).toBe(6);
+    const finish = await app.inject({ method: 'POST', url: `/v1/telegram/upload/${token}/finish`, headers: json(cookie), payload: {} });
+    expect(finish.statusCode).toBe(200); expect(finish.json()).toMatchObject({ token, size: 6, kind: 'document' });
+    expect(finish.json()).not.toHaveProperty('path');
+    const cancel = await app.inject({ method: 'POST', url: `/v1/telegram/upload/${token}/cancel`, headers: json(cookie), payload: {} });
+    expect(cancel.statusCode).toBe(200); expect(session.uploads().get(token)).toBeUndefined();
     await app.close();
   });
 });

@@ -42,6 +42,12 @@ function isMedia(value: unknown): value is WebMedia {
  */
 const TREE_NODES = 20_000;
 
+/** Only trusted projections supply a class limit; none may exceed Telegram's file ceiling. */
+function documentLimit(value: unknown): number {
+  const limit = Number(value);
+  return Number.isSafeInteger(limit) && limit > 0 ? Math.min(limit, WEB_DOC_LIMIT) : WEB_DOC_LIMIT;
+}
+
 /**
  * La puerta de los archivos que esta sesión publicó: ids y mimes que decidió la proyección, nunca el visitante.
  * Sirve las fotos (tal como las trajo Telegram, sniffadas) y los documentos (con el mime anunciado), y abre la
@@ -76,7 +82,7 @@ export class WebImageStore {
       // que anunció Telegram —vídeo, audio, documento y sticker animado, que es un ZIP de Lottie— y con el techo
       // que la proyección trajo encima (`WEB_STICKER_LIMIT`, `NativeMediaStore.java:61`).
       if ('kind' in item && item.kind !== 'image') {
-        this.docs.set(item.id, { mime: item.mime, name: item.name, limit: Number(item.downloadLimit) || WEB_DOC_LIMIT });
+        this.docs.set(item.id, { mime: item.mime, name: item.name, limit: documentLimit(item.downloadLimit) });
       }
       if ('ready' in item && item.ready === true) this.ready.add(item.id);
     }
@@ -245,11 +251,11 @@ export class WebImageStore {
    */
   async prepare(id: number): Promise<boolean> {
     if (!Number.isInteger(id) || id <= 0 || !this.authorize(id)) throw this.notAuthorized('Archivo no autorizado por esta vista.', id);
-    if (this.ready.has(id)) { this.failed.delete(id); return true; }
     const file = await this.invoke({ _: 'getFile', file_id: id });
     const size = Math.max(Number(file.size) || 0, Number(file.expected_size) || 0);
     const ceiling = this.ceiling(id);
     if (size > ceiling) { this.discard(id); throw new TelegramGatewayError(413, `Este archivo supera el límite de descarga de esta versión (${Math.floor(ceiling / (1024 * 1024))} MB).`); }
+    if (this.ready.has(id)) { this.failed.delete(id); return true; }
     if (file.local?.is_downloading_completed) { this.ready.add(id); this.failed.delete(id); this.ordered.delete(id); return true; }
     if (this.ordered.has(id)) return false;
     this.ordered.add(id);
@@ -348,6 +354,7 @@ export class WebImageStore {
     if (size > ceiling) throw new TelegramGatewayError(413, `Este archivo supera el límite de descarga de esta versión (${Math.floor(ceiling / (1024 * 1024))} MB).`);
     const path = file.local?.is_downloading_completed === true ? await this.located(file) : undefined;
     if (!path) throw new TelegramGatewayError(503, 'Descarga primero el archivo.');
+    if ((await stat(path)).size > ceiling) throw new TelegramGatewayError(413, 'El archivo supera el límite de descarga de Telegram de 4 GB.');
     // `NativeMediaStore.java:74-78`: el puente refresca antes de enseñar el archivo, y un documento que ya está en su
     // sitio privado sale de las dos listas de espera y entra en la de listos. Aquí se lee en el mismo momento en que
     // alguien lo abre, que es la prueba de que existe.
@@ -415,7 +422,7 @@ export class WebImageStore {
     for (const item of [media, media.thumbnail, ...(media.variants ?? [])]) {
       if (!item || !Number.isInteger(item.id) || item.id <= 0) continue;
       const previous = target.get(item.id);
-      const doc = 'kind' in item && item.kind !== 'image' ? { mime: item.mime, name: item.name, limit: Number(item.downloadLimit) || WEB_DOC_LIMIT } : undefined;
+      const doc = 'kind' in item && item.kind !== 'image' ? { mime: item.mime, name: item.name, limit: documentLimit(item.downloadLimit) } : undefined;
       const ready = 'ready' in item && item.ready === true;
       target.set(item.id, { doc: doc ?? previous?.doc, ready: ready || previous?.ready === true });
     }
