@@ -176,7 +176,7 @@ describe('ronda EZ · las fichas', () => {
     // Los renglones se cuentan sobre el texto normalizado; los bytes, sobre el archivo tal como sube el zip.
     const medidas: [string, string, string[], number, number][] = [
       ['web-thread.ts', '../../api/src/telegram/web-thread.ts', modulo, 74, 5395],
-      ['tdlib.ts', '../../api/src/telegram/tdlib.ts', mapa, 2385, 153268], // FR: la FR publica los huecos en el fotograma y oye el aviso: 888 bytes y ni un renglón.
+      ['tdlib.ts', '../../api/src/telegram/tdlib.ts', mapa, 2385, 153281], // FR: la FR publica los huecos en el fotograma y oye el aviso: 888 bytes y ni un renglón. FS: el fix ajeno de tópicos y acceso reescribe tres renglones del mapa sin abrir uno y le suma trece bytes.
       // FF escribió sus dos guardas encima de `:3150` y `:3153`: los renglones no se movieron, el peso sí.
       ['web-operations.ts', '../../api/src/telegram/web-operations.ts', operaciones, 5496, 369220], // FH escribió sus nueve brazos de álbumes encima de los renglones de siempre; FJ añade la proyección de los temas del foro al final del archivo. La FK escribe la guarda del foro por debajo. La FL proyecta los dos brazos de Premium debajo de esa guarda. La FM, las cuatro del regalo y la búsqueda. La FN delega los dos brazos de alcances en `web-scopes.ts`: 239 bytes más y ni un renglón movido. La FO baja los dos brazos del estado emoji y de la comunidad por debajo de `giftCodeCreator`: 82 renglones y 5.260 bytes. FP: la FP baja los dos brazos y sus dos ayudantes: 46 renglones y 3.919 bytes. FQ: el canje pregunta dentro de la ficha y su brazo baja dieciocho renglones nuevos (1.696 bytes) por debajo de la última aguja citada.
       ['web-state.ts', '../../../packages/telegram/src/web-state.ts', estado, 326, 27305],
@@ -257,7 +257,7 @@ describe('ronda EZ · lo que quedó escrito', () => {
     expect(cuenta(validacion, '### Despliegue de la ronda EZ ·'), 'la ficha del viaje').toBe(1);
     const bloques: [string, string, number, number, number?][] = [
       ['apps/api/src/telegram/web-thread.ts', '../../api/src/telegram/web-thread.ts', 74, 5_395],
-      ['apps/api/src/telegram/tdlib.ts', '../../api/src/telegram/tdlib.ts', 2362, 148_047, 153_268], // FR: el aviso oído y su publicación escriben encima de `:652`, `:1434` y `:2113`: 888 bytes y ni un renglón.
+      ['apps/api/src/telegram/tdlib.ts', '../../api/src/telegram/tdlib.ts', 2362, 148_047, 153_281], // FR: el aviso oído y su publicación escriben encima de `:652`, `:1434` y `:2113`: 888 bytes y ni un renglón. FS: el fix ajeno suma trece bytes al mapa sin abrirle renglón.
       ['apps/api/src/telegram/web-operations.ts', '../../api/src/telegram/web-operations.ts', 5141, 339_526, 369_220], // FJ: la lista de temas del foro se proyecta en el gateway. La FK añade la guarda del foro. La FL, las dos proyecciones de Premium. La FM, las cuatro del regalo. La FN delega los dos brazos de alcances en `web-scopes.ts`: 239 bytes más y ni un renglón movido. La FO baja los dos brazos del estado emoji y de la comunidad por debajo de `giftCodeCreator`: 82 renglones y 5.260 bytes. FP: la FP baja los dos brazos de los fondos y sus dos ayudantes bajo el umbral: 46 renglones y 3.919 bytes. FQ: el canje pregunta dentro de la ficha y su brazo baja dieciocho renglones nuevos (1.696 bytes) por debajo de la última aguja citada.
       ['packages/telegram/src/web-state.ts', '../../../packages/telegram/src/web-state.ts', 326, 24_852, 27_305], // FR: la FR declara los huecos junto a `notifications`: 291 bytes y ni un renglón.
     ];

@@ -146,7 +146,7 @@ describe('los cuatro brazos', () => {
     linea(mapa, 2144, 'const next = await this.age().declare(params);');
     linea(mapa, 2105, 'this.pushState();');
     linea(mapa, 608, 'await mkdir(this.dir, { recursive: true, mode: 0o700 });');
-    expect(mapa[607]).toContain('this.store.access = () => this.age().state();');
+    expect(mapa[607]).toContain('this.store.access = () => ageStateOf(this)!;'); // FS: el fix ajeno saca la lectura del estado de acceso a la función libre de `web-access.ts` (`ageStateOf`), que ya es la que usan las rutas; el recibo sigue cuelgado del mismo renglón del `open()`.
     expect(mapa[607]).toContain('await this.age().load();');
     linea(proyeccion, 68, 'access?: () => { checked: true; allowed: boolean; blocked: boolean; expiresAt: number };');
     linea(proyeccion, 471, 'sponsored: this.sponsored, sponsoredError: this.sponsoredError, access: this.access?.(),');
@@ -171,7 +171,7 @@ describe('la pantalla, servida por el puente web', () => {
     linea(AgeGate, 28, "if(next&&typeof next.allowed==='boolean')acceptState({...snapshot(),access:{checked:true,allowed:next.allowed,blocked:next.blocked===true,expiresAt:Number(next.expiresAt)||0}});");
     expect(AgeGate[35]).toContain("run<{action?:string;url?:string}>('access.privacy').then(openDoc)");
     expect(AgeGate[35]).toContain("run<{action?:string;url?:string}>('access.terms').then(openDoc)");
-    linea(aplicacion, 1265, 'if(native&&!state.access.allowed)return <AgeGate state={state} run={run} openUrl={openUrl}/>;');
+    linea(aplicacion, 1265, 'if(native&&!state.access.allowed&&!web)return <AgeGate state={state} run={run} openUrl={openUrl}/>;'); // FS: la puerta ya no se levanta en la pestaña —el fix ajeno le quita la declaración regional al acceso web y deja `&&!web`—, así que esta aguja mide el brazo nativo y de escritorio, no la web.
     // La lista de países no se escribe a mano: sale del mismo orden español que arma `TdSession.java:121`.
     expect(puenteTexto).toContain("new Intl.DisplayNames('es', { type: 'region' })");
     expect(puenteTexto).toContain("new Intl.Collator('es')");

@@ -146,13 +146,21 @@ function walk(directory) {
 walk(resolve(root, 'apps/mobile-ui/src'));
 const pending = [...invoked].filter(name => !all.has(name)).sort();
 const named = [...quoted].filter(name => android.has(name) && !all.has(name)).sort();
+// El revés de la pastilla: `BridgePolicy.java` declara cuatrocientos seis nombres y los dos cortes de arriba sólo
+// miran los que la interfaz compartida nombra. Lo que Android tiene y nadie nombra desde la interfaz queda ciego
+// (`business.bot.pause` y `business.bot.remove` son el caso), así que se cuenta aquí y `rondaFS.test.ts` fija a qué
+// familia pertenece cada uno. `id` y `params` son cadenas de parámetro del propio `BridgePolicy`, no métodos: el mismo
+// ruido que ya se descarta con `method` más arriba.
+const artifacts = new Set(['id', 'params']);
+const orphan = [...android].filter(name => !all.has(name) && !artifacts.has(name)).sort();
 const report = {
   rpc: methods.length, browser: browser.length, sessionRoutes: sessionRoutes.length, hostOnlyNull: host.length,
   invokedLiteral: invoked.size, pendingLiteral: pending.length, pending, quotedGap: named.length, quotedGapList: named,
+  androidNoArm: orphan.length, androidNoArmList: orphan,
   tdlibArchivos: auditados.length, tdlibLlamantes: llamantes.length, tdlibLlamadas: llamadas, tdlibTipos: tipos.size, tdlibVerbos: verbos.size, tdlibFunciones: funciones.size,
 };
 if (process.argv.includes('--json')) console.log(JSON.stringify(report, null, 2));
-else console.log(`Paridad web: RPC=${report.rpc}, navegador=${report.browser}, sesión=${report.sessionRoutes}, host-null=${report.hostOnlyNull}, invocados-literales=${report.invokedLiteral}, pendientes=${report.pendingLiteral}, nombrados-sin-brazo=${report.quotedGap}. TDLib: ${report.tdlibLlamadas} llamadas en ${report.tdlibArchivos} archivos (${report.tdlibTipos} tipos, ${report.tdlibVerbos} verbos de ${report.tdlibFunciones}).`);
+else console.log(`Paridad web: RPC=${report.rpc}, navegador=${report.browser}, sesión=${report.sessionRoutes}, host-null=${report.hostOnlyNull}, invocados-literales=${report.invokedLiteral}, pendientes=${report.pendingLiteral}, nombrados-sin-brazo=${report.quotedGap}, android-sin-brazo=${report.androidNoArm}. TDLib: ${report.tdlibLlamadas} llamadas en ${report.tdlibArchivos} archivos (${report.tdlibTipos} tipos, ${report.tdlibVerbos} verbos de ${report.tdlibFunciones}).`);
 for (const name of named) console.error(`Método nombrado por la interfaz y sin brazos en el puente: ${name}`);
 for (const error of errors) console.error(error);
 // Los brazos que faltan se listan, pero lo que rompe el portón es la estructura: una lista RPC que no cuadra

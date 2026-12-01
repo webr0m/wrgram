@@ -42,8 +42,8 @@ const hosts: [string, string][] = [
     .map((name): [string, string] => [`ui/${name}`, text(`./${name}`)]),
 ];
 
-/** Las claves que despacha la línea citada, medidas el 20 de noviembre de 2026, línea por línea; las cuatro de arriba
- *  las añadió la DR, que es la tanda que escribió la puerta de edad en el puente web. */
+/** Las claves que despacha la línea citada, medidas el 20 de noviembre de 2026, línea por línea; las cinco del final
+ *  las añadieron la DR (las cuatro de la puerta de edad) y la FS (la rama de expulsados que contó su censo). */
 const cables: Record<number, string[]> = {
   499: ['access.countries'],
   500: ['access.declare'],
@@ -247,6 +247,7 @@ const cables: Record<number, string[]> = {
   570: ['security.lock'],
   571: ['security.timeout'],
   572: ['security.lockNow'],
+  586: ['groups.banned'], // FS: la rama que la ficha de la ronda cita por su nombre; va al final, como las tres de la DR, para no mover las agujas posicionales de las rondas que leen líneas de este archivo.
 };
 
 /** Las claves que hoy abre la línea `NNN` del puente. */
@@ -288,9 +289,9 @@ describe('citas nativas · el despacho de Android, medido por línea', () => {
     expect(huerfanas, 'citas nuevas sobre el despacho: re-ancla o reimprime la tabla').toEqual([]);
   });
 
-  it('la tabla tiene sus ciento ochenta y una filas medidas', () => {
-    expect(Object.keys(cables).length).toBe(181);
-    expect(cited.size).toBeGreaterThanOrEqual(698); // 698 con las dos esquinas del despacho de álbumes de la FH; 588 con el aviso y el hilo de la DL; 586 con las tres ramas de voz de la DK; 581 con la familia de bots de la DJ: las apariciones no cambian, solo se juntan números que apuntan a la misma línea
+  it('la tabla tiene sus ciento ochenta y dos filas medidas', () => {
+    expect(Object.keys(cables).length).toBe(182);
+    expect(cited.size).toBeGreaterThanOrEqual(711); // 711 con la rama de expulsados que contó la FS; 698 con las dos esquinas del despacho de álbumes de la FH; 588 con el aviso y el hilo de la DL; 586 con las tres ramas de voz de la DK; 581 con la familia de bots de la DJ: las apariciones no cambian, solo se juntan números que apuntan a la misma línea
   });
 
   it('ninguna cita señala fuera del archivo', () => {

@@ -253,7 +253,7 @@ describe('lo que no viaja', () => {
 describe('la cadena queda medida', () => {
   it('el contrato del worker subió con los tres brazos', () => {
     linea(borde, 117, 'const TG_METODOS = 354;');
-    linea(pruebaAgenda, 74, 'toHaveLength(354)');
+    linea(pruebaAgenda, 73, 'toHaveLength(354)'); // FS: el fix ajeno recorta el bloque de la agenda en `rpc.test.ts` y la cifra sube un renglón; la lista sigue en 354.
     expect(pruebaAgenda.join('\n')).toContain("'payments.stars.prepare', 'payments.stars.confirm', 'payments.stars.cancel'");
   });
 

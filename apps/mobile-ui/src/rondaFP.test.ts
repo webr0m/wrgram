@@ -277,7 +277,7 @@ describe('el despacho: los dos brazos delegan sin mover su renglón', () => {
 describe('la sesión y el despacho de métodos: la pareja ya estaba declarada', () => {
   it('`tdlib.ts` no cambia de renglón y estrena los cuatro trozos escritos encima', () => {
     expect(mapa.length - 1, 'tdlib.ts cambió de renglón').toBe(2385);
-    expect(bytes(`${apiDir}tdlib.ts`)).toBe(153_268); // R: la FR publica los huecos en el fotograma y oye el aviso: 888 bytes y ni un renglón.
+    expect(bytes(`${apiDir}tdlib.ts`)).toBe(153_281); // R: la FR publica los huecos en el fotograma y oye el aviso: 888 bytes y ni un renglón. FS: el fix ajeno de tópicos y acceso reescribe tres renglones del mapa sin abrir uno y le suma trece bytes.
     linea(mapa, 21, "import { WebBackgroundSlotStore } from './web-backgrounds';");
     linea(mapa, 2111, 'private backgroundStore?: WebBackgroundSlotStore;');
     linea(mapa, 2113, "'backgrounds.json'");
@@ -343,7 +343,7 @@ describe('la prueba del gateway, el portón y las fichas', () => {
   });
 
   it('la criba registra el módulo nuevo y su lista sigue en orden', () => {
-    expect(criba.length - 1, 'check-web-parity.mjs cambió de renglón').toBe(160);
+    expect(criba.length - 1, 'check-web-parity.mjs cambió de renglón').toBe(168); // FS: el portón aprende a contar los nombres de Android sin brazo web; ocho renglones suyos, ninguno de ellos una lista a mano.
     linea(criba, 41, 'const auditados = [');
     expect(linea(criba, 46, '"apps/api/src/telegram/web-backgrounds.ts"'), 'el espejo entra en el cotejo por su nombre').toContain('AccountBackgrounds.java');
     const lista = [...criba.slice(40, criba.findIndex(l => l.trim() === '];')).join('\n').matchAll(/"([^"]+\.ts)"/g)].map(match => match[1]);

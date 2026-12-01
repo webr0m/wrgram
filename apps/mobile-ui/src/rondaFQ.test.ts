@@ -221,7 +221,7 @@ describe('la prueba del gateway, el portón y las fichas', () => {
   });
 
   it('la criba no registró ningún archivo nuevo', () => {
-    expect(texto('../../../scripts/check-web-parity.mjs').split('\n').length - 1, 'check-web-parity.mjs cambió de renglón').toBe(160);
+    expect(texto('../../../scripts/check-web-parity.mjs').split('\n').length - 1, 'check-web-parity.mjs cambió de renglón').toBe(168); // FS: los ocho renglones del inventario de Android sin brazo web.
     for (const archivo of ['rondaIV.test.ts', 'rondaV.test.ts', 'rondaVI.test.ts']) {
       expect(texto(`${apiDir}${archivo}`), `${archivo} dejó de contar el canje`).toContain('822 llamadas en 43 archivos (458 tipos, 281 verbos de 1076)');
     }

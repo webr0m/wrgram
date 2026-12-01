@@ -222,7 +222,7 @@ describe('la tienda del gateway: oye, absorbe y publica', () => {
 describe('el fotograma: entra el aviso y salen los huecos', () => {
   it('`tdlib.ts` no cambia de renglón y estrena el caso del aviso', () => {
     expect(mapa.length - 1, 'tdlib.ts cambió de renglón').toBe(2_385);
-    expect(bytes(`${apiDir}tdlib.ts`), 'el mapa pesa lo que dice la ficha').toBe(153_268);
+    expect(bytes(`${apiDir}tdlib.ts`), 'el mapa pesa lo que mide el árbol hoy').toBe(153_281); // FS: el fix ajeno reescribió tres renglones del mapa sin abrir uno —`ageGranted` y `ageStateOf` entran en el `import` de `:21`, `:608` y `:2122`— y trece bytes suben sobre lo que midió la ficha de la FR, que queda con su **153.268** histórico.
     expect(veces(mapa.join('\n'), "case 'updateDefaultBackground'"), 'un solo caso para un solo aviso').toBe(1);
     const fila = linea(mapa, 1_434, "case 'updateDefaultBackground': this.backgrounds().note(update); void this.backgrounds().absorb(this.meId).then(() => this.pushState()); break;");
     expect(fila, ':318: el aviso entra por el mapa de avisos').toContain('`TdSession.java:318`');
@@ -253,7 +253,7 @@ describe('el fotograma: entra el aviso y salen los huecos', () => {
 describe('el puerto: los huecos se pliegan dentro del aspecto', () => {
   it('pesa lo medido y pliega en los dos caminos del fotograma', () => {
     expect(puerto.length - 1, 'httpPort.ts cambió de renglón').toBe(249);
-    expect(bytes('./httpPort.ts'), 'el puerto pesa lo que dice la ficha').toBe(18_172);
+    expect(bytes('./httpPort.ts'), 'el puerto pesa lo que mide el árbol hoy').toBe(18_290); // FS: el `logout` del puerto lleva ahora el cuerpo `{onlyPending}` del acceso pendiente, ciento dieciocho bytes más sobre el peso que midió la FR y los mismos **249** renglones.
     expect(veces(puerto.join('\n'), 'withHuecos('), 'el pliegue se llama en el rpc y en el stream, y se define una vez').toBe(3);
     expect(linea(puerto, 167, 'state: withHuecos(event.state) }) });'), ':167: el fotograma del stream pasa por el pliegue').toContain('event.snapshot === true');
     expect(linea(puerto, 203, 'result: withHuecos({ ...(answer.result as Record<string, unknown>), appearance: storedAppearance() }) });'), ':203: el de `state` se pliega después de pegar el aspecto del navegador').toBeTruthy();
@@ -334,7 +334,7 @@ describe('el puerto: los huecos se pliegan dentro del aspecto', () => {
 
 describe('el portón, los pesos y las fichas', () => {
   it('la criba no cobra ni una llamada ni un archivo: la FR no habla con TDLib', () => {
-    expect(texto('../../../scripts/check-web-parity.mjs').split('\n').length - 1, 'check-web-parity.mjs cambió de renglón').toBe(160);
+    expect(texto('../../../scripts/check-web-parity.mjs').split('\n').length - 1, 'check-web-parity.mjs cambió de renglón').toBe(168); // FS: la FS le añade el inventario de Android sin brazo web; ocho renglones, ninguna lista a mano.
     for (const archivo of ['rondaIV.test.ts', 'rondaV.test.ts', 'rondaVI.test.ts']) {
       expect(texto(`${apiDir}${archivo}`), `${archivo} dejó de contar los huecos`).toContain('822 llamadas en 43 archivos (458 tipos, 281 verbos de 1076)');
     }
@@ -364,16 +364,16 @@ describe('el portón, los pesos y las fichas', () => {
     expect(validacion).toContain('### Ronda FR web · el aviso del fondo por defecto baja al lienzo · 1 de diciembre de 2026');
     const ejecutado = validacion.split('## Ejecutado')[1]!.split('\n## ')[0]!;
     expect(ejecutado, 'el bullet de la ronda está en «Ejecutado»').toContain('(ronda FR)');
-    const nuevo = torre.indexOf('El bloque más reciente baja al gateway el aviso del fondo por defecto de la cuenta y sube sus dos huecos hasta el lienzo (ronda FR)');
+    const nuevo = torre.indexOf('Antes de FS, el bloque más reciente baja al gateway el aviso del fondo por defecto de la cuenta y sube sus dos huecos hasta el lienzo (ronda FR)'); // FS: la torre cede el turno con su prefijo, como cedieron la FP, la FQ y la propia FR.
     const cedido = torre.indexOf('Antes de FR, el bloque más reciente baja a la interfaz y al gateway la pregunta del canje (ronda FQ)');
     expect(nuevo, 'el párrafo nuevo de la torre').toBeGreaterThanOrEqual(0);
     expect(cedido, 'el párrafo de la FQ cede el turno').toBeGreaterThan(nuevo);
-    expect(torre.split('\n').length - 1, 'la torre suma un renglón con el párrafo de la FR').toBe(1_096);
-    expect(bytes('../../../docs/web-tdlib.md'), 'la torre pesa lo que dice la ficha').toBe(190_373);
+    expect(torre.split('\n').length - 1, 'la torre suma un renglón con el párrafo de la FR').toBe(1_097); // FS: el párrafo de la FS entra al principio.
+    expect(bytes('../../../docs/web-tdlib.md'), 'la torre pesa lo que dice la ficha').toBe(194_913); // FS: el párrafo de la FS entra al principio y suma su cuenta de agujas; los renglones y las frases de la FR quedan intactos.
   });
 
   it('las dos carreras que la FP nombró quedan cerradas y se dice dónde', () => {
-    const actual = torre.split('\n').find(fila => fila.startsWith('El bloque más reciente baja al gateway el aviso del fondo por defecto de la cuenta y sube sus dos huecos hasta el lienzo (ronda FR)'));
+    const actual = torre.split('\n').find(fila => fila.startsWith('Antes de FS, el bloque más reciente baja al gateway el aviso del fondo por defecto de la cuenta y sube sus dos huecos hasta el lienzo (ronda FR)')); // FS: la frase sigue siendo la de la FR, con el prefijo que le puso su sucesora.
     expect(actual, 'el párrafo de la FR').toBeTruthy();
     expect(actual!, 'la primera carrera: `slots()` sin consumidor').toContain('`slots()` ya tiene consumidor');
     expect(actual!, 'la segunda: el aviso sin caso').toContain('`UpdateDefaultBackground` ya tiene caso');
