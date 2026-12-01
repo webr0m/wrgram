@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { SavedFilter } from './contract';
+import { indice as indiceDe } from './agujas';
 
 const text = (path: string) => readFileSync(new URL(path, import.meta.url), 'utf8');
 
@@ -37,7 +38,7 @@ function csBody(name: string, from = rules): string {
 function caseKeys(source: string, from: string): string[] {
   const start = source.indexOf(from);
   expect(start, from).toBeGreaterThan(-1);
-  const body = source.slice(start, source.indexOf('}', start));
+  const body = source.slice(start, indiceDe(source, '}', start, 'cierre'));
   return [...body.matchAll(/case "([^"]*)"|"([^"]*)"\s*=>/g)].map(match => match[1] ?? match[2] ?? '');
 }
 
@@ -94,9 +95,9 @@ describe('ronda T · guardar un filtro dice lo mismo en Android y en Windows', (
       'animations', 'links', 'polls', 'mentions'];
     expect(caseKeys(java, 'private static TdApi.SearchMessagesFilter messageFilter')).toEqual(expected);
     expect(caseKeys(parity, 'private static MessagesFilter? SearchFilter(string key)')).toEqual(expected);
-    const declared = rules.slice(rules.indexOf('public static readonly string[] Keys'));
-    expect([...declared.slice(0, declared.indexOf('};')).matchAll(/"([^"]*)"/g)].map(match => match[1])).toEqual(expected);
-    const media = preview.slice(preview.indexOf('const SEARCH_MEDIA'), preview.indexOf('};', preview.indexOf('const SEARCH_MEDIA')));
+    const declared = rules.slice(indiceDe(rules, 'public static readonly string[] Keys'));
+    expect([...declared.slice(0, indiceDe(declared, '};', 0, 'cierre')).matchAll(/"([^"]*)"/g)].map(match => match[1])).toEqual(expected);
+    const media = preview.slice(indiceDe(preview, 'const SEARCH_MEDIA'), indiceDe(preview, '};', indiceDe(preview, 'const SEARCH_MEDIA'), 'cierre'));
     for (const key of expected.slice(1)) expect(media, `la vista de diseño conoce "${key}"`).toContain(`${key}:`);
     expect(preview).toContain("if (filter !== '' && !(filter in SEARCH_MEDIA)) throw new Error('Filtro de búsqueda no válido.');");
   });

@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import { indice as indiceDe } from './agujas';
 
 /**
  * Ronda DL: los dos hilos de un foro, la ventana de cada uno y los tres botones que pedían su orden.
@@ -246,7 +247,7 @@ describe('ronda DL · nada se quedó sin su aguja', () => {
   });
   it('los tres nombres están documentados en la ficha de la ronda', () => {
     const validacion = text('../../../docs/validation.md');
-    const bloque = validacion.slice(validacion.indexOf('### Ronda DL web'));
+    const bloque = validacion.slice(indiceDe(validacion, '### Ronda DL web'));
     expect(bloque).toContain('`NativeBridge.java:690-691`');
     expect(bloque).toContain('`:622`');
     expect(bloque).toContain('queueNetworkRefresh');

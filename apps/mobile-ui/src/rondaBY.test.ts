@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { DESKTOP_AVAILABLE, DESKTOP_PENDING } from './desktopScope';
 import { desktopGapRefusal } from './desktopGap';
+import { indice as indiceDe } from './agujas';
 
 /**
  * Ronda BY — la familia del emoji en Windows, medida contra el puente que la inventó.
@@ -213,7 +214,7 @@ describe('ronda BY · el cable de la familia del emoji en Windows', () => {
   });
 
   it('el orden de emojiStatus.set es el de Android y la quita se niega después del filtro de Premium', () => {
-    const body = flow.slice(flow.indexOf('private async Task<object?> EmojiStatusSetAsync('), flow.indexOf('/// `customEmoji.get`'));
+    const body = flow.slice(indiceDe(flow, 'private async Task<object?> EmojiStatusSetAsync('), indiceDe(flow, '/// `customEmoji.get`', 0, 'cierre'));
     const order = ['BadStatusId', 'BadExpiry', 'StatusNeedsPremium', 'NoRemoval', 'Account_UpdateEmojiStatus'];
     let previous = -1;
     for (const needle of order) {
@@ -232,7 +233,7 @@ describe('ronda BY · el cable de la familia del emoji en Windows', () => {
   });
 
   it('la bandeja sale de dos listas porque el tema no está en la librería', () => {
-    const steps = flow.slice(flow.indexOf('var steps = new'), flow.indexOf('foreach (var (fetch, keepExpiration) in steps)'));
+    const steps = flow.slice(indiceDe(flow, 'var steps = new'), indiceDe(flow, 'foreach (var (fetch, keepExpiration) in steps)', 0, 'cierre'));
     expect([...steps.matchAll(/Account_Get(\w+)EmojiStatuses/g)].map(m => m[1])).toEqual(['Default', 'Recent']);
     expect(steps).not.toContain('Themed');
     expect(jrow(323)).toContain('GetDefaultEmojiStatuses');
@@ -246,7 +247,7 @@ describe('ronda BY · el cable de la familia del emoji en Windows', () => {
   it('la firma de acceso se apunta en cada lista y se reintenta una sola vez', () => {
     expect(flow).toContain('private readonly Dictionary<long, long> _packKeys = new();');
     expect(flow).toContain('private bool _packKeysRefreshed;');
-    const key = flow.slice(flow.indexOf('private async Task<InputStickerSet> PackKeyAsync('));
+    const key = flow.slice(indiceDe(flow, 'private async Task<InputStickerSet> PackKeyAsync('));
     expect(key.indexOf('_packKeysRefreshed')).toBeLessThan(key.indexOf('Messages_GetAllStickers'));
     expect(key.indexOf('Messages_GetAllStickers')).toBeLessThan(key.indexOf('NoAccessHash'));
     expect(flow.match(/Remember\(/g) ?? []).toHaveLength(5);
@@ -258,7 +259,7 @@ describe('ronda BY · el cable de la familia del emoji en Windows', () => {
   it('la marca y la cartera salen del estado de la sesión y se borran con la sesión', () => {
     expect(state).toContain('public EmojiStatusDto? EmojiStatus { get; set; }');
     expect(state).toContain('public WalletDto? Wallet { get; set; }');
-    expect(state.slice(state.indexOf('public void ResetSession()'))).toMatch(/EmojiStatus = null;\s*\n\s*Wallet = null;/);
+    expect(state.slice(indiceDe(state, 'public void ResetSession()'))).toMatch(/EmojiStatus = null;\s*\n\s*Wallet = null;/);
     // La ventana se mide sobre el bloque, no por número: la ronda CI metió tres brazos en el despacho y lo desplazó.
     const loginAt = service.findIndex(row => row.includes('_state.SelfId = user.id.ToString();')) + 1;
     expect(loginAt, 'el puente ya no escribe `_state.SelfId`').toBeGreaterThan(0);
@@ -296,7 +297,7 @@ describe('ronda BY · el cable de la familia del emoji en Windows', () => {
   });
 
   it('el menú de cuenta ofrece el catálogo y la pantalla no ofrece el mando que el host niega', () => {
-    const desktop = menu.slice(0, menu.indexOf('return <div className="account-menu">\n    <button className="user-menu-profile" onClick={openProfile}>'));
+    const desktop = menu.slice(0, indiceDe(menu, 'return <div className="account-menu">\n    <button className="user-menu-profile" onClick={openProfile}>', 0, 'cierre'));
     expect(desktop).toContain('label={state.wallet?.premium?\'Cambiar estado emoji\':\'Packs de emojis\'}');
     expect(desktop).toContain('onClick={openEmoji}');
     expect(desktop).toContain('detail="Packs de Telegram, guardados y estado emoji escritos en tu cuenta"');

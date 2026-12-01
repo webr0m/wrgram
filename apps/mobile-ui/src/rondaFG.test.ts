@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { buildTag, mediaHrefWithTag } from './web-build';
 import { mediaUrl } from './bridge';
+import { indice as indiceDe } from './agujas';
 
 /**
  * Lote de diagnóstico del 404 de archivos (29 de noviembre de 2026).
@@ -170,8 +171,8 @@ describe('las pruebas del lote y su ficha', () => {
   it('la ficha del lote está escrita y dice lo que no se hizo', () => {
     const aguja = '### Lote de diagnóstico web · el cliente dice qué bundle ejecuta y el almacén por qué rebotó · 29 de noviembre de 2026';
     expect(validacion, 'falta la ficha del lote').toContain(aguja);
-    const desde = validacion.indexOf(aguja);
-    const cuerpo = validacion.slice(desde, validacion.indexOf('\n### ', desde));
+    const desde = indiceDe(validacion, aguja);
+    const cuerpo = validacion.slice(desde, indiceDe(validacion, '\n### ', desde, 'cierre'));
     for (const frase of ['**Nada contra una cuenta real**', 'ningún archivo viajó al miniPC', '524', 'x-wrgram-build', '`sin-marca`']) {
       expect(cuerpo, `la ficha no escribe ${frase}`).toContain(frase);
     }

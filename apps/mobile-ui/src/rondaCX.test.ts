@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
+import { indice as indiceDe } from './agujas';
 
 /**
  * Ronda CX: la tarjeta de contenido del mensaje llega hasta el navegador y `message.location.open` tiene brazo.
@@ -168,7 +169,7 @@ describe('ronda CX · la tarjeta viaja del puente a la pantalla', () => {
     expect(card).toContain("const open=async()=>{const answer=run?await run<{action?:string;url?:string}>('message.location.open',{id:message.id}):undefined;");
     expect(card).toContain("if(answer?.action==='link'&&answer.url)openUrl?.(answer.url);};");
     expect(card).toContain('{hasPoint&&location.canOpen&&run&&openUrl&&<button');
-    expect(count('return true', card.slice(card.indexOf('function LocationCard'), card.indexOf('function ContactCard')))).toBe(0);
+    expect(count('return true', card.slice(indiceDe(card, 'function LocationCard'), indiceDe(card, 'function ContactCard', 0, 'cierre')))).toBe(0);
   });
 
   it('el contenido le pasa a la tarjeta el mismo `openUrl` que ya usa el texto', () => {
@@ -191,7 +192,7 @@ describe('ronda CX · los dos brazos del puente', () => {
   });
 
   it('el brazo de la dirección relee Telegram y niega con el código de la protección', () => {
-    const bloque = brazos.slice(brazos.indexOf("case 'message.location.open':"), brazos.indexOf("case 'location.live.stop':"));
+    const bloque = brazos.slice(indiceDe(brazos, "case 'message.location.open':"), indiceDe(brazos, "case 'location.live.stop':", 0, 'cierre'));
     for (const llamada of ["_: 'getMessage'", "_: 'getChat'", "_: 'getMessageProperties'"]) expect(bloque, llamada).toContain(llamada);
     // El brazo de leer no escribe nada: `editMessageLiveLocation` es del otro, y aquí no se cuela.
     expect(bloque).not.toContain('editMessageLiveLocation');
@@ -200,7 +201,7 @@ describe('ronda CX · los dos brazos del puente', () => {
   });
 
   it('apagar la ubicación escribe el apagado y refresca el historial', () => {
-    const bloque = brazos.slice(brazos.indexOf("case 'location.live.stop':"), brazos.indexOf("case 'message.translate':"));
+    const bloque = brazos.slice(indiceDe(brazos, "case 'location.live.stop':"), indiceDe(brazos, "case 'message.translate':", 0, 'cierre'));
     expect(bloque).toContain("await invoke({ _: 'editMessageLiveLocation', chat_id: target, message_id, location: null, reply_markup: null });");
     expect(bloque).toContain('await context.refreshHistory();');
     expect(bloque).toContain('return true;');

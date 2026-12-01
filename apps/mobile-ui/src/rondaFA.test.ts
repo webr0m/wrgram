@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
+import { indice as indiceDe } from './agujas';
 
 /**
  * Ronda FA: la chapa de procedencia de un reenvío baja por fin al gateway.
@@ -262,7 +263,7 @@ describe('ronda FA · lo que quedó escrito', () => {
   const validacion = texto('../../../docs/validation.md');
   const capas = texto('../../../docs/web-tdlib.md');
   const plan = texto('../../../docs/superpowers/plans/2026-11-25-web-parity.md');
-  const ronda = validacion.slice(validacion.indexOf('### Ronda FA web'), validacion.indexOf('### Despliegue de la ronda FA'));
+  const ronda = validacion.slice(indiceDe(validacion, '### Ronda FA web'), indiceDe(validacion, '### Despliegue de la ronda FA', 0, 'cierre'));
 
   it('la ronda está escrita donde se lee', () => {
     expect(cuenta(validacion, '### Ronda FA web ·'), 'la ficha de la ronda').toBe(1);
@@ -294,7 +295,7 @@ describe('ronda FA · lo que quedó escrito', () => {
 
 describe('ronda FA · el viaje', () => {
   const validacion = texto('../../../docs/validation.md');
-  const viaje = validacion.slice(validacion.indexOf('### Despliegue de la ronda FA'), validacion.indexOf('### Despliegue de la ronda EZ'));
+  const viaje = validacion.slice(indiceDe(validacion, '### Despliegue de la ronda FA'), indiceDe(validacion, '### Despliegue de la ronda EZ', 0, 'cierre'));
 
   it('la ficha del viaje mide los tres archivos que subieron', () => {
     expect(cuenta(validacion, '### Despliegue de la ronda FA ·'), 'la ficha del viaje').toBe(1);
@@ -307,7 +308,7 @@ describe('ronda FA · el viaje', () => {
     for (const [nombre, ruta, renglones, peso, despues] of bloques) {
       const i = viaje.indexOf(nombre);
       expect(i, `${nombre} nombrado en la ficha del viaje`).toBeGreaterThan(-1);
-      const tramo_ = viaje.slice(i, viaje.indexOf('—', i));
+      const tramo_ = viaje.slice(i, indiceDe(viaje, '—', i, 'cierre'));
       expect(tramo_, `${nombre} medido en renglones`).toContain(`**${numero(renglones)}**`);
       expect(tramo_, `${nombre} medido en bytes`).toContain(`**${numero(peso)}**`);
       expect(tramo_, `${nombre} con su SHA-256`).toMatch(/`[0-9a-f]{64}`/);
@@ -330,7 +331,7 @@ describe('ronda FA · el viaje', () => {
       expect(viaje, `la ficha del viaje olvidó ${aguja}`).toContain(aguja);
     }
     // El peso de EZ sigue escrito en su propia ficha, y los dos archivos no coinciden ya con el árbol.
-    expect(validacion.slice(validacion.indexOf('### Despliegue de la ronda EZ'), validacion.indexOf('### Despliegue de la ronda EY'))).toContain('**2362/148047**');
+    expect(validacion.slice(indiceDe(validacion, '### Despliegue de la ronda EZ'), indiceDe(validacion, '### Despliegue de la ronda EY', 0, 'cierre'))).toContain('**2362/148047**');
   });
 
   it('la ficha del viaje dice lo que no subió y por qué', () => {

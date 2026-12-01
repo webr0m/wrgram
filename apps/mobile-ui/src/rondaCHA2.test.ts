@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { cloudBackgroundFor, type CloudBackground, type CloudBackgroundSlots } from './cloud-backgrounds';
+import { indice as indiceDe } from './agujas';
 
 /**
  * Ronda CH-A2 — WRGram escucha `UpdateDefaultBackground` y recuerda el fondo por modo y por cuenta.
@@ -134,7 +135,7 @@ describe('ronda CH-A2 · la tienda de los dos huecos', () => {
     const escrita = body(pure, 'static String putSlot(String stored, String owner, boolean dark, String row) {', 'AccountBackgrounds.java');
     // El `row` se parsea dentro del try: un texto roto no puede tirar el puente ni borrar el otro hueco.
     orden(escrita, ['try {', 'else store.put(key, new JSONObject(row));', '} catch (Exception ignored) {'], 'putSlot');
-    const trasElCatch = escrita.slice(escrita.indexOf('} catch (Exception ignored) {') + '} catch (Exception ignored) {'.length, escrita.indexOf('return store.toString();'));
+    const trasElCatch = escrita.slice(indiceDe(escrita, '} catch (Exception ignored) {') + '} catch (Exception ignored) {'.length, indiceDe(escrita, 'return store.toString();', 0, 'cierre'));
     // Lo único que hace el catch es devolver la tienda que llegó: ni borra el otro hueco ni escribe dueño.
     expect(trasElCatch.replace(/\s/g, '')).toBe('returnstored;}');
   });

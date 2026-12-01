@@ -228,6 +228,7 @@ describe('ronda EG · lo que no se finge', () => {
     // `TdSession.sendInline`, así que en Android tampoco marca vuelo ni deja duda: la orden web hace lo mismo.
     linea(puente, 1164, 'perform(new TdApi.SendInlineQueryResultMessage(batch.chatId,batch.topic,null,null,batch.queryId,resultId,false),answer');
     expect(linea(puente, 1164, 'inlineSend')).not.toContain('session.uncertain');
+    // FZ: el `indexOf` se queda crudo porque `despacho` es un arreglo de renglones, no un texto, y el ayudante solo sabe de cadenas.
     const tabla = despacho.slice(1214, despacho.indexOf('};', 1214));
     expect(tabla.filter(fila => /^\s*'send\./.test(fila)).length).toBe(5);
     expect(tabla.join('\n')).not.toContain('bot.inline.send');

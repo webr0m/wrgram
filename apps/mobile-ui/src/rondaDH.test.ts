@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import { indice as indiceDe } from './agujas';
 
 /**
  * Ronda DH: las tres listas del almacén y el `media.retry` que las reanuda, del oráculo java al navegador.
@@ -112,7 +113,7 @@ describe('el reintento: sin parámetros del visitante y con su recuento', () => 
   it('el brazo vive en las operaciones y no lee una sola clave del cuerpo', () => {
     const inicio = brazos.indexOf("case 'media.retry':");
     expect(inicio).toBeGreaterThan(-1);
-    const cuerpo = brazos.slice(inicio, brazos.indexOf("case 'chat.transfer.check':", inicio));
+    const cuerpo = brazos.slice(inicio, indiceDe(brazos, "case 'chat.transfer.check':", inicio, 'cierre'));
     expect(cuerpo).toContain('return context.retryMedia();');
     expect(cuerpo.includes('params.')).toBe(false);
     // Sin la capacidad de la sesión no hay respuesta: un visitante no puede fabricarse descargas.

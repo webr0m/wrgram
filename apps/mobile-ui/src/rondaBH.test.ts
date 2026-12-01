@@ -5,6 +5,7 @@ import {
   PRIVACY_MAX_VALUE, PRIVACY_OTHER_RULES, PRIVACY_REFUSALS, PRIVACY_RULE_LABELS,
   isModeledRule, shapedIds, type PrivacyRule,
 } from './privacySettings';
+import { indice as indiceDe } from './agujas';
 
 const text = (path: string) => readFileSync(new URL(path, import.meta.url), 'utf8');
 
@@ -195,7 +196,7 @@ describe('ronda BH · medido en el cable de las tres capas', () => {
     // de `:475` en cada una de las dos peticiones. Windows la escribe dos veces —tras la lectura y antes de la
     // escritura—, y la segunda va justo delante de la petición, que es la posición que prueba el orden.
     expect([...csSet.matchAll(/client\.User\?\.id != owner/g)].length).toBe(2);
-    const last = csSet.slice(csSet.indexOf('DesktopPrivacy.Merge(current.rules'), csSet.indexOf('Account_SetPrivacy(setting, rules)'));
+    const last = csSet.slice(indiceDe(csSet, 'DesktopPrivacy.Merge(current.rules'), indiceDe(csSet, 'Account_SetPrivacy(setting, rules)', 0, 'cierre'));
     expect(last).toContain('client.User?.id != owner');
     expect(javaSet.match(/session\.selfId!=owner/g)).toHaveLength(1);
     // La validación de las excepciones es el primer paso del `merge`, en las dos capas.

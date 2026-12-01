@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
+import { indice as indiceDe } from './agujas';
 
 /**
  * Ronda HH: lo que una persona lee sale del gateway con el punto suspensivo del puente.
@@ -329,8 +330,8 @@ describe('ronda HH · lo que quedó escrito', () => {
   const capas = texto('../../../docs/web-tdlib.md');
   const plan = texto('../../../docs/superpowers/plans/2026-11-25-web-parity.md');
   const cuenta = (fuente: string, aguja: string) => fuente.split(aguja).length - 1;
-  const ronda = validacion.slice(validacion.indexOf('### Ronda HH web'), validacion.indexOf('### Despliegue de la ronda HH'));
-  const viaje = validacion.slice(validacion.indexOf('### Despliegue de la ronda HH'), validacion.indexOf('### Despliegue de la ronda GG'));
+  const ronda = validacion.slice(indiceDe(validacion, '### Ronda HH web'), indiceDe(validacion, '### Despliegue de la ronda HH', 0, 'cierre'));
+  const viaje = validacion.slice(indiceDe(validacion, '### Despliegue de la ronda HH'), indiceDe(validacion, '### Despliegue de la ronda GG', 0, 'cierre'));
 
   it('la ronda está escrita donde se lee', () => {
     expect(cuenta(validacion, '### Ronda HH web ·'), 'la ficha de la ronda').toBe(1);
@@ -364,7 +365,7 @@ describe('ronda HH · lo que quedó escrito', () => {
     for (const [nombre, _ruta, renglones, peso, ficha] of MEDIDAS) {
       const i = viaje.indexOf(nombre);
       expect(i, `${nombre} nombrado en la ficha del viaje`).toBeGreaterThan(-1);
-      expect(viaje.slice(i, viaje.indexOf('—', i)), `${nombre} medido`).toContain(`**${ficha ?? `${renglones}/${peso}`}**`);
+      expect(viaje.slice(i, indiceDe(viaje, '—', i, 'cierre')), `${nombre} medido`).toContain(`**${ficha ?? `${renglones}/${peso}`}**`);
     }
   });
 });

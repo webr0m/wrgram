@@ -94,7 +94,7 @@ describe('ronda FY · el ayudante', () => {
 
   it('la ayuda nueva pesa lo que dijo la ronda y no lee ningún archivo', () => {
     const ayuda = texto(`${UI}agujas.ts`);
-    expect([ayuda.split('\n').length - 1, Buffer.byteLength(ayuda, 'utf8')]).toEqual([35, 1654]);
+    expect([ayuda.split('\n').length - 1, Buffer.byteLength(ayuda, 'utf8')]).toEqual([72, 3324]); // FZ: la ayuda creció con `ultimo`, las dos cuentas del censo (`formas` y `sinGuarda`) y sus marcas partidas; el peso lo re-ancleó la ronda que las estrenó.
     expect(ayuda).toContain('export function recorte(');
     expect(ayuda).toContain('export function indice(');
     expect(ayuda).toContain('if (valor < 0) throw new Error');
@@ -210,9 +210,9 @@ describe('ronda FY · el censo del resto', () => {
     expect(censo.app, `${censo.app} líneas en ${censo.appArchivos} archivos de app`).toBe(0);
   });
 
-  it('la deuda del resto de la suite: 191 líneas en 79 archivos de prueba', () => {
-    expect(censo.lineas, `${censo.lineas} líneas en ${censo.archivos} archivos`).toBe(191);
-    expect(censo.archivos).toBe(79);
+  it('la deuda del resto de la suite: 28 líneas en 23 archivos de prueba', () => {
+    expect(censo.lineas, `${censo.lineas} líneas en ${censo.archivos} archivos`).toBe(28); // FZ: eran 191; la ronda envolvió 163 de las 170 que no llevaban guarda.
+    expect(censo.archivos).toBe(23); // FZ: y eran 79 archivos, 56 de los cuales se quedaron sin ninguna línea del patrón.
   });
 });
 
@@ -238,11 +238,13 @@ describe('ronda FY · los documentos', () => {
   const torre = texto('docs/web-tdlib.md');
   const validacion = texto('docs/validation.md');
 
-  it('la torre abre con el párrafo de la FY y la FX cede el turno', () => {
-    const inicio = torre.indexOf('El recorte deja de fiarse de que el ancla esté');
+  it('la torre guarda el párrafo de la FY intacto, debajo del de la FZ', () => {
+    const abre = torre.indexOf('El recorte ya no puede ensancharse en silencio'); // FZ: la ronda siguiente abrió la torre y el párrafo de la FY cedió con su prefijo.
+    const inicio = torre.indexOf('Antes de FZ, el recorte deja de fiarse de que el ancla esté');
     const cede = torre.indexOf('Antes de FY, el bloque más reciente deja de depender del fin de línea');
-    expect(inicio, 'el párrafo de la FY está en la torre').toBeGreaterThan(0);
-    expect(cede, 'debajo viene el de la FX, que cedió el turno').toBeGreaterThan(inicio);
+    expect(abre, 'el párrafo de la FZ está por encima').toBeGreaterThan(0);
+    expect(inicio, 'el párrafo de la FY está en la torre').toBeGreaterThan(abre);
+    expect(cede, 'debajo viene el de la FX, que cedió su turno hace dos rondas').toBeGreaterThan(inicio);
     const parrafo = torre.slice(inicio, cede);
     expect(parrafo.length).toBeGreaterThan(400);
     for (const claim of ['**35** recortes', '**12** de las **16**', '`rondaBL.test.ts:258`', '**9.025**', '**2.662**', '**191** líneas', '**23** agujas']) {
@@ -250,13 +252,15 @@ describe('ronda FY · los documentos', () => {
     }
   });
 
-  it('la ficha de la FY abre el bloque de fichas, por encima de la FX', () => {
+  it('la ficha de la FY queda bajo la de la FZ y por encima de la FX', () => {
     const fv = validacion.indexOf('### Ronda FV web ·');
     const fw = validacion.indexOf('### Ronda FW web ·');
     const fx = validacion.indexOf('### Ronda FX web ·');
     const fy = validacion.indexOf('### Ronda FY web ·');
+    const fz = validacion.indexOf('### Ronda FZ web ·'); // FZ: la ficha nueva subió por encima de la de la FY, que sigue escrita debajo.
     expect(fy, 'falta la ficha de la FY').toBeGreaterThan(0);
-    expect(fy, 'la ficha nueva va arriba: las fichas bajan de la más reciente a la más vieja').toBeLessThan(fx);
+    expect(fz, 'falta la ficha de la FZ').toBeLessThan(fy);
+    expect(fy, 'las fichas bajan de la más reciente a la más vieja').toBeLessThan(fx);
     expect(fx).toBeLessThan(fw);
     expect(fw).toBeLessThan(fv);
     // La cabecera de la ficha siguiente se arma por pedazos: el censo de la FX resuelve las lecturas de cada prueba
@@ -268,13 +272,14 @@ describe('ronda FY · los documentos', () => {
     }
   });
 
-  it('el bullet de la FY abre `## Ejecutado`', () => {
+  it('el bullet de la FY queda bajo el de la FZ en `## Ejecutado`', () => {
     const filas = validacion.split('\n');
     const heading = filas.findIndex(l => l === '## Ejecutado');
     expect(heading).toBeGreaterThan(0);
     let i = heading + 1;
     while (filas[i].trim() === '') i++;
-    expect(filas[i], 'el primer bullet de `## Ejecutado` ya no es el de la FY').toContain('(ronda FY)');
-    expect(filas[i]).toContain('**35**');
+    expect(filas[i], 'el primer bullet de `## Ejecutado` ya no es el de la FY').toContain('(ronda FZ)'); // FZ: la ronda siguiente subió su bullet por encima del de la FY, que sigue escrito un puesto más abajo.
+    expect(filas[i + 1], 'el bullet de la FY está en su sitio').toContain('(ronda FY)');
+    expect(filas[i + 1]).toContain('**35**');
   });
 });

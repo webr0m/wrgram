@@ -1,10 +1,11 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import { indice as indiceDe } from './agujas';
 
 const ui = (name: string) => readFileSync(new URL(`./${name}`, import.meta.url), 'utf8');
 const settings = ui('SettingsPage.tsx');
 const app = ui('App.tsx');
-const auth = app.slice(app.indexOf('function Auth('));
+const auth = app.slice(indiceDe(app, 'function Auth('));
 const line = (title: string) => settings.split('\n').filter(row => row.includes(`title="${title}"`));
 
 // Cuatro, no cinco: la ronda EH devolvió «Notificaciones push» porque el permiso y la suscripción los sabe el
@@ -37,7 +38,7 @@ describe('alcance del cliente web en el acceso', () => {
     expect(auth.match(/const web=state\.platform==='web';/g)?.length).toBe(1);
   });
   it('declara también la plataforma en el alcance del panel de información', () => {
-    const panel = app.slice(0, app.indexOf('function Auth('));
+    const panel = app.slice(0, indiceDe(app, 'function Auth(', 0, 'cierre'));
     expect(panel).toContain("const web=state.platform==='web';");
     expect(panel).toContain("{web?'El servidor de WRGram procesa tu historial para mostrarlo aquí.':'Conexión directa a Telegram.'}");
   });

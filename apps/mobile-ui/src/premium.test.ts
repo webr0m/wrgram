@@ -1,5 +1,6 @@
 import { readFileSync, readdirSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import { indice as indiceDe } from './agujas';
 
 const ui = (name: string) => readFileSync(new URL(`./${name}`, import.meta.url), 'utf8');
 const java = (name: string) => readFileSync(new URL(`../../mobile/android/app/src/main/java/cc/webrom/wrgram/${name}.java`, import.meta.url), 'utf8');
@@ -71,7 +72,7 @@ describe('canje del código de regalo', () => {
   });
 
   it('no canjea si la cuenta cambió mientras el diálogo estaba abierto', () => {
-    const apply = bridge.slice(bridge.indexOf('private void premiumGiftApply('), bridge.indexOf('private static boolean hasCaption('));
+    const apply = bridge.slice(indiceDe(bridge, 'private void premiumGiftApply('), indiceDe(bridge, 'private static boolean hasCaption(', 0, 'cierre'));
     expect(apply).toContain('if(!currentAccount()||session.selfId!=a.owner){a.fail("La cuenta cambió. No se canjeó el código.");return;}');
     expect(apply).toContain('perform(new TdApi.ApplyPremiumGiftCode(code),a,ignored->{schedule();a.ok(true);})');
   });
@@ -105,7 +106,7 @@ describe('frontera de compra de Premium', () => {
 
   it('no filtra el identificador de producto de la tienda ni el enlace de pago', () => {
     const policy = java('StarsPolicy');
-    const option = policy.slice(policy.indexOf('static JSONObject premiumPaymentOption('), policy.indexOf('static JSONObject giftCodeInfo('));
+    const option = policy.slice(indiceDe(policy, 'static JSONObject premiumPaymentOption('), indiceDe(policy, 'static JSONObject giftCodeInfo(', 0, 'cierre'));
     expect(option).not.toContain('storeProductId');
     expect(option).not.toContain('paymentLink');
     expect(option).not.toContain('lastTransactionId');

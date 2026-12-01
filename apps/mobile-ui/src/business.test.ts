@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import { indice as indiceDe, ultimo as ultimoDe } from './agujas';
 
 const ui = (name: string) => readFileSync(new URL(`./${name}`, import.meta.url), 'utf8');
 const java = (name: string) => readFileSync(new URL(`../../mobile/android/app/src/main/java/cc/webrom/wrgram/${name}.java`, import.meta.url), 'utf8');
@@ -137,7 +138,7 @@ describe('Telegram Business en la interfaz', () => {
   it('no se inventan métodos que no cruzan el puente', () => {
     const invented = panels.match(/run[<(]'(business|quick)[^']*'/g) || [];
     for (const call of invented) {
-      const method = call.slice(call.indexOf("'") + 1, call.lastIndexOf("'"));
+      const method = call.slice(indiceDe(call, "'") + 1, ultimoDe(call, "'"));
       expect(METHODS).toContain(method);
     }
   });

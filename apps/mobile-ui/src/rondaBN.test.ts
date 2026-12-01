@@ -4,6 +4,7 @@ import {
   AUTO_DELETE_DAY, AUTO_DELETE_MAX_DAYS, AUTO_DELETE_REFUSALS, AUTO_DELETE_ACCEPT, AUTO_DELETE_NEW_CHATS,
   autoDeleteBody, autoDeleteTitle, autoDeleteProblem, canChangeAutoDelete,
 } from './autoDelete';
+import { indice as indiceDe } from './agujas';
 
 /**
  * La ronda BN conecta el borrado automático de Windows. Lo que esta prueba vigila es lo que esa conexión promete:
@@ -106,8 +107,8 @@ const READ = body('private async Task<object?> AutoDeleteReadAsync', cable);
 const WRITE = body('private async Task<object?> AutoDeleteWriteAsync', cable);
 const STATE = body('private async Task<(int Seconds, bool CanChange)> AutoDeleteStateAsync', cable);
 /** Los dos modos de `autoDeleteSet` tienen sus propias guardas, y cada una se mide por separado. */
-const WRITE_DEFAULT = WRITE.slice(0, WRITE.indexOf('var entry = RequireEntry'));
-const WRITE_CHAT = WRITE.slice(WRITE.indexOf('var entry = RequireEntry'));
+const WRITE_DEFAULT = WRITE.slice(0, indiceDe(WRITE, 'var entry = RequireEntry', 0, 'cierre'));
+const WRITE_CHAT = WRITE.slice(indiceDe(WRITE, 'var entry = RequireEntry'));
 
 /** Las claves del espejo TS con su litera de Android: la línea que la dice y la constante C# que la copia. */
 const PHRASES: [keyof typeof AUTO_DELETE_REFUSALS, string, number, string][] = [
@@ -304,7 +305,7 @@ describe('ronda BN · las tres capas dicen lo mismo del borrado automático', ()
     expect(scope.indexOf(claim)).toBeGreaterThan(scope.indexOf('export const DESKTOP_AVAILABLE'));
     expect(scope.indexOf(claim)).toBeLessThan(scope.indexOf('export const DESKTOP_PENDING'));
     // El aviso se compone solo desde las listas (ronda BJ) y la puerta del andamio se deriva de la pendiente (BK).
-    const pending = scope.slice(scope.indexOf('export const DESKTOP_PENDING'));
+    const pending = scope.slice(indiceDe(scope, 'export const DESKTOP_PENDING'));
     expect(pending.includes('autoDelete')).toBe(false);
     for (const key of ['privacy.autoDelete', 'privacy.autoDelete.set', 'chat.autoDelete', 'chat.autoDelete.set']) {
       expect(scope).toContain(`'${key}'`);

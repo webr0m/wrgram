@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
+import { indice as indiceDe } from './agujas';
 
 /**
  * Ronda EW: el mensaje con formato de Telegram (`messageRichMessage`) llega por fin a la web.
@@ -227,7 +228,7 @@ describe('ronda EW · las fichas', () => {
   const plan = texto('../../../docs/superpowers/plans/2026-11-25-web-parity.md');
   const cuenta = (fuente: string, aguja: string) => fuente.split(aguja).length - 1;
   const numero = (n: number) => n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
-  const viaje = validacion.slice(validacion.indexOf('### Despliegue de la ronda EW'), validacion.indexOf('### Despliegue de la ronda EV'));
+  const viaje = validacion.slice(indiceDe(validacion, '### Despliegue de la ronda EW'), indiceDe(validacion, '### Despliegue de la ronda EV', 0, 'cierre'));
 
   it('la ronda está escrita donde se lee', () => {
     expect(cuenta(validacion, '### Ronda EW web ·'), 'la ficha de la ronda').toBe(1);
@@ -254,7 +255,7 @@ describe('ronda EW · las fichas', () => {
     for (const [nombre, ruta, renglones, bytes] of bloques) {
       const i = viaje.indexOf(nombre);
       expect(i, `${nombre} nombrado en la ficha del viaje`).toBeGreaterThan(-1);
-      const tramo = viaje.slice(i, viaje.indexOf('—', i));
+      const tramo = viaje.slice(i, indiceDe(viaje, '—', i, 'cierre'));
       expect(tramo, `${nombre} medido en renglones`).toContain(`**${numero(renglones)}**`);
       expect(tramo, `${nombre} medido en bytes`).toContain(`**${numero(bytes)}**`);
       expect(tramo, `${nombre} con su SHA-256`).toMatch(/`[0-9a-f]{64}`/);

@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
+import { indice as indiceDe } from './agujas';
 
 const text = (path: string) => readFileSync(new URL(path, import.meta.url), 'utf8');
 
@@ -317,7 +318,7 @@ describe('ronda AU · la foto de perfil, cruzada con las tres capas', () => {
     // se pintó el menú: con la foto en una variable de ese render, subir una no la enseña. La aguja de abajo es
     // la que falló andando en el recorrido del DOM. El botón de la barra sí puede seguir leyendo el render,
     // porque se rehace en cada uno.
-    const profile = app.slice(app.indexOf('function openProfile('), app.indexOf('function openSessions('));
+    const profile = app.slice(indiceDe(app, 'function openProfile('), indiceDe(app, 'function openSessions(', 0, 'cierre'));
     expect(profile).not.toBe('');
     expect(profile).not.toContain('state.profilePhoto');
     expect(app).toContain('const photo=useSyncExternalStore(subscribe,()=>snapshot().profilePhoto);');

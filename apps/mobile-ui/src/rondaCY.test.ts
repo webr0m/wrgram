@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
+import { indice as indiceDe } from './agujas';
 
 /**
  * Ronda CY: el panel de historias compartido habla el idioma de Android en las tres capas.
@@ -57,7 +58,7 @@ describe('ronda CY · las siete negativas de historia son las del puente', () =>
     const fila = bridge.split(/\r?\n/).find(linea => linea.includes('result.put("restriction"'))!;
     const frases = [...fila.matchAll(/"([^"]+)"/g)].map(cita => cita[1]).filter(frase => frase.endsWith('.'));
     expect(frases).toHaveLength(4);
-    const bloque = politica.slice(politica.indexOf('export const STORY_RESTRICTIONS'));
+    const bloque = politica.slice(indiceDe(politica, 'export const STORY_RESTRICTIONS'));
     let anterior = -1;
     for (const frase of frases) {
       const posicion = bloque.indexOf(`: '${frase}'`);
@@ -89,8 +90,8 @@ describe('ronda CY · el cuerpo abierto y las dos mitades', () => {
   });
 
   it('el puente las escribe con esos mismos nombres y en esa fila', () => {
-    const inicio = politica.indexOf('export function storyOpenDto');
-    const bloque = politica.slice(politica.indexOf('return {', inicio), politica.indexOf('\n}', inicio));
+    const inicio = indiceDe(politica, 'export function storyOpenDto');
+    const bloque = politica.slice(indiceDe(politica, 'return {', inicio), indiceDe(politica, '\n}', inicio, 'cierre'));
     const posiciones = orden.map(clave => bloque.search(new RegExp(`\\b${clave}\\b`)));
     for (const [indice, clave] of orden.entries()) {
       expect(posiciones[indice], `storyOpenDto no escribe ${clave}`).toBeGreaterThanOrEqual(0);
@@ -106,7 +107,7 @@ describe('ronda CY · el cuerpo abierto y las dos mitades', () => {
     expect(pantalla).toContain("run<StoryInteractions>('story.interactions',{id:story.chatId,storyId:story.id})");
     expect(pantalla).toContain("run<ActiveStory[]>('chat.stories',{id:chat.id,posted})");
     for (const brazo of ['story.delete', 'story.react', 'story.edit.caption', 'story.profile.toggle']) {
-      const bloque = brazos.slice(brazos.indexOf(`case '${brazo}':`), brazos.indexOf("case '", brazos.indexOf(`case '${brazo}':`) + 1));
+      const bloque = brazos.slice(indiceDe(brazos, `case '${brazo}':`), indiceDe(brazos, "case '", indiceDe(brazos, `case '${brazo}':`) + 1, 'cierre'));
       expect(bloque, `${brazo} escribe contra el chat pedido`).toContain('story.poster_chat_id ?? pair.chat');
     }
   });
@@ -121,7 +122,7 @@ describe('ronda CY · el cuerpo abierto y las dos mitades', () => {
 
 describe('ronda CY · la lista, la vista y el nombre del autor', () => {
   it('las dos listas de chat son las dos órdenes de TDLib, no una', () => {
-    const bloque = brazos.slice(brazos.indexOf("case 'chat.stories':"), brazos.indexOf("case 'chat.boost.status':"));
+    const bloque = brazos.slice(indiceDe(brazos, "case 'chat.stories':"), indiceDe(brazos, "case 'chat.boost.status':", 0, 'cierre'));
     expect(bloque).toContain("_: 'getChatPostedToChatPageStories', chat_id: Number(target), from_story_id: 0, limit: 30");
     expect(bloque).toContain("_: 'getChatActiveStories', chat_id: target");
     expect(bloque).toContain('invalid(STORY_SECRET)');
@@ -130,7 +131,7 @@ describe('ronda CY · la lista, la vista y el nombre del autor', () => {
 
   it('cerrar sin la marca de vista no escribe nada', () => {
     expect(bridge).toContain('if(!openStoryViews.remove(key)){answer.ok(false);return;}');
-    const bloque = brazos.slice(brazos.indexOf("case 'story.close':"), brazos.indexOf("case 'story.react':"));
+    const bloque = brazos.slice(indiceDe(brazos, "case 'story.close':"), indiceDe(brazos, "case 'story.react':", 0, 'cierre'));
     expect(bloque).toContain('if (!context.storyViews?.delete(storyKey(pair.chat, pair.story))) return false;');
     expect(mapa).toContain('private readonly webStoryViews = new Set<string>();');
     expect(mapa).toContain('storyViews: this.webStoryViews,');
@@ -144,7 +145,7 @@ describe('ronda CY · la lista, la vista y el nombre del autor', () => {
   });
 
   it('las cuatro palabras del autor son las de `TdSession.senderName`', () => {
-    const cuerpo = sesion.slice(sesion.indexOf('String senderName(TdApi.MessageSender sender)'));
+    const cuerpo = sesion.slice(indiceDe(sesion, 'String senderName(TdApi.MessageSender sender)'));
     const palabras = [
       /if \(id == selfId\) return "([^"]+)";/,
       /return name == null \? "([^"]+)" : name;/,
@@ -173,7 +174,7 @@ describe('ronda CY · el registro de métodos', () => {
 
   it('la cuenta que promete el borde es la lista real del puente', () => {
     const inicio = despacho.indexOf('export const WEB_METHODS = [');
-    const bloque = despacho.slice(inicio, despacho.indexOf('] as const;', inicio));
+    const bloque = despacho.slice(inicio, indiceDe(despacho, '] as const;', inicio, 'cierre'));
     const metodos = [...bloque.matchAll(/'([^']+)'/g)].length;
     expect(borde).toContain(`const TG_METODOS = ${metodos};`);
     expect(metodos).toBeGreaterThanOrEqual(278);

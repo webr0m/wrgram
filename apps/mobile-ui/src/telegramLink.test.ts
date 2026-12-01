@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
+import { indice as indiceDe } from './agujas';
 
 /**
  * `telegram.link` existe en Android como un router con cuadros de diálogo nativos (`NativeBridge.java:891-1010`) y
@@ -40,11 +41,11 @@ const csharpLiteral = (name: string) => literal(inviteLinks, `public const strin
 const tsLiteral = (value: string) => `'${value}'`;
 
 // El brazo entero, recortado entre su firma y el cierre de la función: todo lo que sigue mide ese texto.
-const telegramLink = gateway.slice(gateway.indexOf('async function telegramLink('), gateway.indexOf('/** `AccountSafetyPolicy.owner`'));
+const telegramLink = gateway.slice(indiceDe(gateway, 'async function telegramLink('), indiceDe(gateway, '/** `AccountSafetyPolicy.owner`', 0, 'cierre'));
 
 describe('el enlace de Telegram de la web sigue a Android', () => {
   it('despacha los once brazos que Android reconoce', () => {
-    const router = native.slice(native.indexOf('private void handleTelegramLink'), native.indexOf('sink.fail("Este enlace de Telegram no se puede abrir'));
+    const router = native.slice(indiceDe(native, 'private void handleTelegramLink'), indiceDe(native, 'sink.fail("Este enlace de Telegram no se puede abrir', 0, 'cierre'));
     const tipos = [...router.matchAll(/instanceof TdApi\.(InternalLinkType[A-Za-z]+)/g)].map(m => m[1][0].toLowerCase() + m[1].slice(1));
     expect(tipos).toHaveLength(11);
     for (const tipo of tipos) expect(links, tipo).toContain(`${tipo}:`);
@@ -125,7 +126,7 @@ describe('el enlace de Telegram de la web sigue a Android', () => {
   });
 
   it('la pantalla tiene a dónde mandar cada acción que el puente puede devolver', () => {
-    const pantalla = app.slice(app.indexOf('function handleTelegramLinkResult'), app.indexOf('function navigate(next:Page)'));
+    const pantalla = app.slice(indiceDe(app, 'function handleTelegramLinkResult'), indiceDe(app, 'function navigate(next:Page)', 0, 'cierre'));
     const explicitas = [...pantalla.matchAll(/case '([a-z_]+)':/g)].map(m => m[1]);
     const acciones = [...new Set([...telegramLink.matchAll(/action: '([a-z_]+)'/g)].map(m => m[1]))].sort();
     expect(acciones).toEqual(['boost', 'bot', 'bot_preview', 'chat', 'invite', 'join_declined', 'join_guard', 'message', 'request_sent', 'saved', 'search', 'settings', 'sticker', 'story']);
@@ -173,7 +174,7 @@ describe('el enlace de Telegram de la web sigue a Android', () => {
     const devuelto = (telegramLink.match(/return \{[^}]*\}/g) ?? []).join('\n');
     expect(devuelto).not.toMatch(/[a-z]+_[a-z]+:/);
     expect(devuelto).toContain("parameter: parameter !== ''");
-    const dto = contract.slice(contract.indexOf('export interface TelegramLinkResult'), contract.indexOf('\n', contract.indexOf('export interface TelegramLinkResult')));
+    const dto = contract.slice(indiceDe(contract, 'export interface TelegramLinkResult'), indiceDe(contract, '\n', indiceDe(contract, 'export interface TelegramLinkResult'), 'cierre'));
     expect(dto).not.toContain('inviteLink');
     expect(dto.match(/:\s*(string|number|boolean)/g)!.length).toBeGreaterThanOrEqual(11);
     // El contrato del enlace es una línea plana de campos escalares: sin objetos anidados no hay dónde colar un id.
@@ -188,7 +189,7 @@ describe('el enlace de Telegram de la web sigue a Android', () => {
     expect(rpc).toContain("case 'telegram.link': return session.webOperation(method, params);");
     // La lista ya no termina en `telegram.link` —la ronda CZ añadió detrás los cuatro verbos del acceso—, así que
     // lo que se comprueba es que los tres nombres siguen dentro de `WEB_METHODS` y no en otra constante del archivo.
-    const web = rpc.slice(rpc.indexOf('export const WEB_METHODS'), rpc.indexOf('] as const'));
+    const web = rpc.slice(indiceDe(rpc, 'export const WEB_METHODS'), indiceDe(rpc, '] as const', 0, 'cierre'));
     expect(web).toContain("'chat.report', 'message.report', 'telegram.link',");
     expect(gateway).toContain("case 'telegram.link': return await telegramLink(context, params);");
     expect(native).toContain('if(!currentAccount()||session.selfId!=owner){sink.fail("La cuenta cambió. Vuelve a intentarlo.")');

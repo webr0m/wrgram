@@ -5,6 +5,7 @@ import {
   rosterQueryProblem, rosterRemaining,
 } from './groupRoster';
 import type { RosterMember } from './contract';
+import { indice as indiceDe } from './agujas';
 
 const ui = (name: string) => readFileSync(new URL(`./${name}`, import.meta.url), 'utf8');
 const java = (name: string) => readFileSync(new URL(`../../mobile/android/app/src/main/java/cc/webrom/wrgram/${name}.java`, import.meta.url), 'utf8');
@@ -147,15 +148,15 @@ describe('ronda Q · el contrato y la interfaz', () => {
     expect(picker).toContain('showSeats=true');
     expect(picker).toContain("{showSeats&&<p className=\"settings-note\">{permissionLine('',info.remaining)}</p>}");
     expect(fn('GroupMemberRoster')).toContain('showSeats={false}');
-    const rosterSection = preview.slice(preview.indexOf("if (method === 'groups.members.basic')"));
-    const rosterBlock = rosterSection.slice(0, rosterSection.indexOf("if (method === 'chat.username')"));
+    const rosterSection = preview.slice(indiceDe(preview, "if (method === 'groups.members.basic')"));
+    const rosterBlock = rosterSection.slice(0, indiceDe(rosterSection, "if (method === 'chat.username')", 0, 'cierre'));
     expect(rosterBlock).toContain('const rows: RosterMember[] = rosterRows(state);');
-    const permission = preview.slice(preview.indexOf('function addPermission('));
-    expect(permission.slice(0, permission.indexOf('const storyAlbums'))).toContain('const remaining = rosterRemaining(rosterRows(state).filter(row => row.inside).length);');
+    const permission = preview.slice(indiceDe(preview, 'function addPermission('));
+    expect(permission.slice(0, indiceDe(permission, 'const storyAlbums', 0, 'cierre'))).toContain('const remaining = rosterRemaining(rosterRows(state).filter(row => row.inside).length);');
   });
 
   it('la vista de diseño corta por el mismo orden que el puente', () => {
-    const section = preview.slice(preview.indexOf("if (method === 'groups.members.basic')"));
+    const section = preview.slice(indiceDe(preview, "if (method === 'groups.members.basic')"));
     const block = section.slice(0, section.indexOf("if (method === 'chat.username')"));
     expect(block).toContain('if (!chat || chat.type !== \'group\' || chat.supergroup === true) throw new Error(ROSTER_NOTES.unsupported)');
     expect(block).toContain('rosterQueryProblem(query)');

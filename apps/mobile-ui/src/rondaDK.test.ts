@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import { indice as indiceDe } from './agujas';
 
 /**
  * Ronda DK: la nota de voz, del `MediaRecorder` de Android al micrófono del navegador.
@@ -158,7 +159,7 @@ describe('el gateway no se fía de lo que declara la pestaña', () => {
     expect(subidas).toContain(`export const VOICE_SILENT_WAVEFORM = '${Buffer.from([0]).toString('base64')}';`);
   });
   it('la onda se rechaza antes de tocar TDLib: alfabeto, canónico y cien barras', () => {
-    const cuerpo = subidas.slice(subidas.indexOf('export function voiceWaveform'));
+    const cuerpo = subidas.slice(indiceDe(subidas, 'export function voiceWaveform'));
     expect(cuerpo).toContain('bars.length > VOICE_WAVEFORM_BARS');
     expect(cuerpo).toContain("throw new TelegramGatewayError(400, VOICE_BAD_WAVEFORM)");
     expect(cuerpo).toContain("bars.toString('base64') !== canonical");
@@ -184,11 +185,11 @@ describe('el contenido, en el orden de `sendAttachment`', () => {
   });
   it('la guarda de permisos va antes de construir el contenido y lee el chat de la sesión', () => {
     linea('5069', 'if(permissions!=null&&!permissions.canSendVoiceNotes)');
-    const envio = brazos.slice(brazos.indexOf("case 'send.attachment':"));
+    const envio = brazos.slice(indiceDe(brazos, "case 'send.attachment':"));
     const guarda = envio.indexOf('await noteGuard'), llamar = envio.indexOf('await invoke(');
     expect(guarda).toBeGreaterThan(-1);
     expect(llamar, 'la guarda corre antes de escribir').toBeGreaterThan(guarda);
-    const cuerpo = brazos.slice(brazos.indexOf('async function noteGuard'));
+    const cuerpo = brazos.slice(indiceDe(brazos, 'async function noteGuard'));
     expect(cuerpo).toContain("'can_send_voice_notes' : upload.kind === 'videoNote' ? 'can_send_video_notes' : 'can_send_other_messages'");
     expect(cuerpo).toContain('context.chatOf?.(target)');
     expect(cuerpo).toContain('if (permissions && permissions[field] !== true) invalid(denied);');

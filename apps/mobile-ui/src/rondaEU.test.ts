@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
+import { indice as indiceDe } from './agujas';
 
 /**
  * Ronda EU: la bandeja de programados existe en la web, y se escribe sobre la fila que ya está programada.
@@ -51,7 +52,7 @@ const RECURRENT = frase(214, /a\.fail\("([^"]+)"\)/, 'a.fail(');
 const PERDIDA = frase(237, /a\.fail\("([^"]+)"\)/, 'a.fail(');
 /** Las mismas frases, en la tabla del andamio, leídas de su clave en vez de transcritas. */
 function fraseUI(tabla: string, clave: string): string {
-  const bloque = andamio.slice(andamio.indexOf(`const ${tabla} = {`));
+  const bloque = andamio.slice(indiceDe(andamio, `const ${tabla} = {`));
   const fila = bloque.split('\n').find(row => row.trim().startsWith(`${clave}:`));
   if (!fila) throw new Error(`el andamio no tiene ${tabla}.${clave}`);
   return /'([^']+)'/.exec(fila)![1];
@@ -127,7 +128,7 @@ describe('los cuatro brazos del gateway', () => {
   });
 
   it('la guarda de la bandeja copia las negativas del puente, letra por letra', () => {
-    const bloque = brazo.slice(brazo.indexOf('async function scheduledRow'), brazo.indexOf('function offsetOf'));
+    const bloque = brazo.slice(indiceDe(brazo, 'async function scheduledRow'), indiceDe(brazo, 'function offsetOf', 0, 'cierre'));
     expect(count('invalid(', bloque), 'las cuatro salidas de withScheduledMessage').toBe(4);
     expect(bloque).toContain(`invalid('${CAMBIO}')`);
     expect(bloque).toContain(`invalid('${PERDIDA}')`);
@@ -141,13 +142,13 @@ describe('los cuatro brazos del gateway', () => {
     linea(brazoFilas, 1985, 'const row = await scheduledRow(context, target, messageId(params.messageId));');
     linea(brazoFilas, 1987, "await invoke({ _: 'deleteMessages', chat_id: target, message_ids: [Number(row.id)], revoke: true });");
     // La clave `ids` era del lote de borrado del historial; la bandeja manda `messageId` desde `App.tsx:874`.
-    const bloque = brazo.slice(brazo.indexOf("case 'scheduled.delete': {"), brazo.indexOf("case 'scheduled.reschedule': {"));
+    const bloque = brazo.slice(indiceDe(brazo, "case 'scheduled.delete': {"), indiceDe(brazo, "case 'scheduled.reschedule': {", 0, 'cierre'));
     expect(bloque).not.toContain('ids(params.ids)');
     expect(bloque).toContain('await context.refreshHistory(); await context.refreshChat(target); return true;');
   });
 
   it('reprogramar y enviar ya escriben un solo estado, sin borrar ni reenviar', () => {
-    const bloque = brazo.slice(brazo.indexOf("case 'scheduled.reschedule': {"), brazo.indexOf("case 'notes.read': {"));
+    const bloque = brazo.slice(indiceDe(brazo, "case 'scheduled.reschedule': {"), indiceDe(brazo, "case 'notes.read': {", 0, 'cierre'));
     expect(bloque).toContain(`invalid('${VENTANA}')`);
     expect(bloque).toContain("state = { _: 'messageSchedulingStateSendAtDate', send_date: at };");
     expect(bloque).toContain("state = { _: 'messageSchedulingStateSendWhenOnline' };");
@@ -325,7 +326,7 @@ describe('ronda EU · las fichas', () => {
       ['packages/telegram/src/web-state.ts', '../../../packages/telegram/src/web-state.ts', 284, 20_481],
       ['apps/api/src/telegram/web-phone.ts', '../../api/src/telegram/web-phone.ts', 173, 9_635],
     ];
-    const viaje = validacion.slice(validacion.indexOf('### Despliegue de la ronda EU'));
+    const viaje = validacion.slice(indiceDe(validacion, '### Despliegue de la ronda EU'));
     for (const [nombre, ruta, renglones, bytes] of bloques) {
       // La ficha guarda lo que subió el 28 de noviembre, y desde entonces el árbol creció con la ronda EV. Lo que se
       // coteja es el renglón de la ficha y su suma, y que el archivo vivo no perdió nada de lo que viajó.

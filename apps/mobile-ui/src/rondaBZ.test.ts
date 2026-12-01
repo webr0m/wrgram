@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { DESKTOP_AVAILABLE, DESKTOP_PENDING } from './desktopScope';
 import { desktopGapRefusal } from './desktopGap';
+import { indice as indiceDe } from './agujas';
 
 /**
  * Ronda BZ — las historias de Windows, medidas en las dos orillas del cable.
@@ -146,7 +147,7 @@ describe('ronda BZ · el cable de historias de Windows', () => {
   });
 
   it('el orden es el de Android: la media se prepara antes de contar la vista', () => {
-    const body = flow.slice(flow.indexOf('private async Task<object?> OpenStoryAsync('));
+    const body = flow.slice(indiceDe(flow, 'private async Task<object?> OpenStoryAsync('));
     const read = body.indexOf('Stories_GetStoriesByID');
     const media = body.indexOf('DesktopStories.MediaOf(item, _media, exportable)');
     const views = body.indexOf('Stories_IncrementStoryViews');
@@ -209,8 +210,8 @@ describe('ronda BZ · las frases, los nombres y el recorte, carácter a carácte
 describe('ronda BZ · el contrato de salida, clave por clave', () => {
   const keysOf = (line: string) => [...line.matchAll(/[{;](\w+):/g)].map(match => match[1]);
   const csKeys = (className: string) => {
-    const start = state.indexOf(`public sealed class ${className}`);
-    const body = state.slice(start, state.indexOf('\n}', start));
+    const start = indiceDe(state, `public sealed class ${className}`);
+    const body = state.slice(start, indiceDe(state, '\n}', start, 'cierre'));
     return [...body.matchAll(/public [\w?<>]+ (\w+) \{ get; set; }/g)].map(match => match[1][0].toLowerCase() + match[1].slice(1));
   };
 
@@ -226,7 +227,7 @@ describe('ronda BZ · el contrato de salida, clave por clave', () => {
   });
 
   it('las cuatro marcas de escritura salen en falso y la pantalla las gatingea una a una', () => {
-    const open = rules.slice(rules.indexOf('public static OpenStoryDto Open('), rules.indexOf('public static string IdOf('));
+    const open = rules.slice(indiceDe(rules, 'public static OpenStoryDto Open('), indiceDe(rules, 'public static string IdOf(', 0, 'cierre'));
     for (const key of ['CanEdit', 'CanDelete', 'CanToggleProfile', 'CanArchive']) {
       expect(open, `${key} se atreve a prometer`).toContain(`${key} = false,`);
       expect(app).toContain(`story.${key[0].toLowerCase()}${key.slice(1)}&&`);
@@ -241,7 +242,7 @@ describe('ronda BZ · el contrato de salida, clave por clave', () => {
   });
 
   it('la directa no se inventa: la lista no escribe nunca la marca', () => {
-    const active = rules.slice(rules.indexOf('public static List<ActiveStoryDto> Active('), rules.indexOf('public static OpenStoryDto Open('));
+    const active = rules.slice(indiceDe(rules, 'public static List<ActiveStoryDto> Active('), indiceDe(rules, 'public static OpenStoryDto Open(', 0, 'cierre'));
     expect(active).not.toContain('Live');
     expect(state).toContain('public bool Live { get; set; }');
     // Medido sobre la librería: ninguno de los nombres que WTelegramClient genera para el flags dice «emitiendo».

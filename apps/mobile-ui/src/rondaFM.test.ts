@@ -244,11 +244,11 @@ describe('el andamio y su prueba: por qué esto no se vio nunca en desarrollo', 
   });
 
   it('`premium.test.ts` mide el enrutado y la frase del panel, nunca la forma', () => {
-    expect(registro.length - 1, 'premium.test.ts cambió de renglón').toBe(200);
-    linea(registro, 12, "const METHODS = ['premium.state', 'premium.features', 'premium.limit', 'premium.stickers',");
-    linea(registro, 13, "const READ_ONLY = ['premium.state', 'premium.features', 'premium.limit', 'premium.stickers',");
-    expect(tramo(registro, 12, 13)).toContain("'premium.gift.options'");
-    expect(tramo(registro, 12, 13)).toContain("'premium.gift.check'");
+    expect(registro.length - 1, 'premium.test.ts cambió de renglón').toBe(201); // FZ: el premium.test.ts gana el renglón del import del ayudante.
+    linea(registro, 13, "const METHODS = ['premium.state', 'premium.features', 'premium.limit', 'premium.stickers',"); // FZ: el import del ayudante sube el registro un renglón.
+    linea(registro, 14, "const READ_ONLY = ['premium.state', 'premium.features', 'premium.limit', 'premium.stickers',");
+    expect(tramo(registro, 13, 14)).toContain("'premium.gift.options'");
+    expect(tramo(registro, 13, 14)).toContain("'premium.gift.check'");
   });
 });
 

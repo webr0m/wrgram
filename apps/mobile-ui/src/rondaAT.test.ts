@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
+import { indice as indiceDe } from './agujas';
 
 const text = (path: string) => readFileSync(new URL(path, import.meta.url), 'utf8');
 
@@ -283,7 +284,7 @@ describe('ronda AT · las reglas, cruzadas con las tres capas', () => {
     // Las dos fotos se destaparon en la ronda AU y las sesiones en la AV: en este diálogo ya no queda ninguna
     // entrada con `!desktop`, porque ya no queda ninguna orden sin brazo. Se mira solo el trozo de `openProfile`,
     // que sigue teniendo su rama móvil en otras pantallas —la cámara y la nota de voz de `adjuntos`—.
-    const profile = app.slice(app.indexOf('function openProfile('), app.indexOf('function openSessions('));
+    const profile = app.slice(indiceDe(app, 'function openProfile('), indiceDe(app, 'function openSessions(', 0, 'cierre'));
     expect(profile).not.toBe('');
     // La BO dejó aquí la única guarda del diálogo porque las dos claves que pedía el estado emoji
     // (`emojiStatus.options` y `emojiPacks.list`) no tenían brazo en Windows. La BY las cableó con las otras nueve de

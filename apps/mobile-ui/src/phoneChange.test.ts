@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 import { canResend, codeSentence, countdownFrom, waitLabel } from './phoneChange';
 import { DESKTOP_PENDING } from './desktopScope';
 import type { PhoneCodeInfo } from './contract';
+import { indice as indiceDe } from './agujas';
 
 const text = (path: string) => readFileSync(new URL(path, import.meta.url), 'utf8');
 
@@ -61,7 +62,7 @@ describe('A02 · el cable y el alcance, leídos del árbol', () => {
     expect(panel).toContain('autoComplete="off"');
     // Se limpia antes de viajar: ni en el estado ni en el historial del campo queda el código. Se mide dentro de
     // `verify`, porque el panel limpia el campo en otros sitios y una búsqueda por todo el archivo taparía el orden.
-    const verify = panel.slice(panel.indexOf('async function verify()'), panel.indexOf('async function resend()'));
+    const verify = panel.slice(indiceDe(panel, 'async function verify()'), indiceDe(panel, 'async function resend()', 0, 'cierre'));
     const cleared = verify.indexOf("setCode('')");
     expect(cleared, 'el panel no limpia el código').toBeGreaterThan(-1);
     expect(cleared, 'el código viaja antes de borrarse del campo').toBeLessThan(verify.indexOf("'account.phone.check'"));

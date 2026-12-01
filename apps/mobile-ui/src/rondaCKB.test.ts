@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { desktopGapRefusal } from './desktopGap';
+import { indice as indiceDe } from './agujas';
 
 /**
  * Ronda CK-B — cambiar el archivo de un mensaje que ya salió, también en Windows.
@@ -267,7 +268,7 @@ describe('ronda CK-B · el brazo del despacho', () => {
     }
     const cobro = CS_METODO.indexOf('UploadFileAsync');
     expect(cobro).toBeGreaterThan(anterior);
-    expect(CS_METODO.slice(0, CS_METODO.indexOf('if (problem != null)')).indexOf('UploadFileAsync')).toBe(-1);
+    expect(CS_METODO.slice(0, indiceDe(CS_METODO, 'if (problem != null)', 0, 'cierre')).indexOf('UploadFileAsync')).toBe(-1);
     expect(CS_SUBIDA).toBeGreaterThan(CS_NEGADA);
     // Y las mismas negativas, medidas por número de línea: antes de leer la fila y mucho antes de cobrar.
     expect(CS_VAL).toBeLessThan(CS_LEER);

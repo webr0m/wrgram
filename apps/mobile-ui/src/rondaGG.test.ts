@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
+import { indice as indiceDe } from './agujas';
 
 /**
  * Ronda GG: las reglas con las que Android prepara una búsqueda de mensajes bajan al gateway.
@@ -246,8 +247,8 @@ describe('ronda GG · lo que quedó escrito', () => {
   const capas = texto('../../../docs/web-tdlib.md');
   const plan = texto('../../../docs/superpowers/plans/2026-11-25-web-parity.md');
   const cuenta = (fuente: string, aguja: string) => fuente.split(aguja).length - 1;
-  const viaje = validacion.slice(validacion.indexOf('### Despliegue de la ronda GG'), validacion.indexOf('### Despliegue de la ronda FF'));
-  const ronda = validacion.slice(validacion.indexOf('### Ronda GG web'), validacion.indexOf('### Despliegue de la ronda GG'));
+  const viaje = validacion.slice(indiceDe(validacion, '### Despliegue de la ronda GG'), indiceDe(validacion, '### Despliegue de la ronda FF', 0, 'cierre'));
+  const ronda = validacion.slice(indiceDe(validacion, '### Ronda GG web'), indiceDe(validacion, '### Despliegue de la ronda GG', 0, 'cierre'));
 
   it('la ronda está escrita donde se lee', () => {
     expect(cuenta(validacion, '### Ronda GG web ·'), 'la ficha de la ronda').toBe(1);
@@ -287,7 +288,7 @@ describe('ronda GG · lo que quedó escrito', () => {
     for (const [nombre, ruta, renglones, peso, antes, despues] of bloques) {
       const i = viaje.indexOf(nombre);
       expect(i, `${nombre} nombrado en la ficha del viaje`).toBeGreaterThan(-1);
-      const tramoNombre = viaje.slice(i, viaje.indexOf('—', i));
+      const tramoNombre = viaje.slice(i, indiceDe(viaje, '—', i, 'cierre'));
       expect(tramoNombre, `${nombre} medido en renglones`).toContain(`**${numero(renglones)}**`);
       expect(tramoNombre, `${nombre} medido en bytes`).toContain(`**${numero(peso)}**`);
       expect(tramoNombre, `${nombre} con su SHA-256`).toMatch(/`[0-9a-f]{64}`/);

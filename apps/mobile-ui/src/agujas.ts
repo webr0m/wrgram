@@ -7,7 +7,7 @@
  * lo que pasó en `rondaBY.test.ts:299` (descubierto por la ronda FX) y lo que la ronda FY encontró en
  * `rondaBL.test.ts:258`, donde el cierre pedido era `];` y `bridge.ts` cierra su lista con ` ]);`.
  *
- * `recorte` y `indice` convierten el ancla que falta en un error que dice cuál falta.
+ * `recorte`, `indice` y `ultimo` convierten el ancla que falta en un error que dice cuál falta.
  */
 
 type Frontera = string | number;
@@ -32,4 +32,41 @@ export function recorte(texto: string, desde: Frontera, hasta?: Frontera): strin
 /** El índice de un ancla, con el nombre del ancla en el error si no está. */
 export function indice(texto: string, ancla: string, desde = 0, papel = 'arranque'): number {
   return borde(texto, ancla, desde, papel);
+}
+
+/** El índice de la última aparición del ancla. `lastIndexOf` con `-1` ensancha el recorte igual que `indexOf`. */
+export function ultimo(texto: string, ancla: string, papel = 'cierre'): number {
+  const i = texto.lastIndexOf(ancla);
+  if (i < 0) throw new Error(`el recorte no encuentra su ${papel}: ${JSON.stringify(ancla.slice(0, 70))}`);
+  return i;
+}
+
+/** Las tres marcas del patrón, partidas: escritas enteras, cualquier prueba que las leyera se contaría a sí misma. */
+export const CORTAR = '.s' + 'lice(';
+export const BUSCAR = 'index' + 'Of(';
+export const ULTIMO = '.last' + 'IndexOf(';
+export const COMENTARIO = /^\s*(?:\/\/|\*|\/\*)/;
+export const GUARDA = /(?:<\s*0|>=\s*0|!==?\s*-1|===\s*-1|throw|assert)/;
+
+/** Los renglones con el recorte de índice; con `ancha` cuenta también el `lastIndexOf`. */
+export function formas(texto: string, ancha = false): string[] {
+  const out: string[] = [];
+  for (const l of texto.split('\n')) {
+    if (COMENTARIO.test(l) || !l.includes(CORTAR)) continue;
+    if (!l.includes(BUSCAR) && !(ancha && l.includes(ULTIMO))) continue;
+    out.push(l.trim());
+  }
+  return out;
+}
+
+/** Las formas que no llevan guarda en la ventana de arriba ni en el propio renglón: las que pueden ensanchar. */
+export function sinGuarda(texto: string, ancha = false, ventana = 4): { n: number; linea: string }[] {
+  const filas = texto.split('\n');
+  const out: { n: number; linea: string }[] = [];
+  filas.forEach((l, i) => {
+    if (!formas(l, ancha).length) return;
+    if (GUARDA.test(filas.slice(Math.max(0, i - ventana), i + 2).join('\n'))) return;
+    out.push({ n: i + 1, linea: l.trim() });
+  });
+  return out;
 }

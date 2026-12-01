@@ -4,6 +4,7 @@ import {
   CHAT_SENDER, MAX_WINDOW, REJECTIONS, authors, bandNotice, bandOf, hasBand, isSecret, problem,
 } from './messageSearch';
 import type { Message } from './contract';
+import { indice as indiceDe } from './agujas';
 
 const ui = (name: string) => readFileSync(new URL(`./${name}`, import.meta.url), 'utf8');
 const java = (name: string) => readFileSync(new URL(`../../mobile/android/app/src/main/java/cc/webrom/wrgram/${name}.java`, import.meta.url), 'utf8');
@@ -181,8 +182,8 @@ describe('ronda O · el puente y la interfaz dicen lo mismo', () => {
     expect(bridge).toContain('case "messages.search.more":searchMore(p,a);break;');
     expect(policy).toContain('"messages.search"');
     expect(policy).toContain('"messages.search.more"');
-    const userDriven = bridgeTs.slice(bridgeTs.indexOf('const USER_DRIVEN = new Set(['));
-    expect(userDriven.slice(0, userDriven.indexOf(']);'))).not.toContain('messages.search');
+    const userDriven = bridgeTs.slice(indiceDe(bridgeTs, 'const USER_DRIVEN = new Set(['));
+    expect(userDriven.slice(0, indiceDe(userDriven, ']);', 0, 'cierre'))).not.toContain('messages.search');
   });
 
   it('el DTO entrega quién escribió cada mensaje', () => {
@@ -216,7 +217,7 @@ describe('ronda O · el puente y la interfaz dicen lo mismo', () => {
   it('aplicar un filtro guardado reabre el panel de búsqueda', () => {
     const start = app.indexOf('async function applySavedFilter(');
     expect(start).toBeGreaterThan(-1);
-    const apply = app.slice(start, app.indexOf('\n }', start));
+    const apply = app.slice(start, indiceDe(app, '\n }', start, 'cierre'));
     expect(apply).toContain("const opened=await run<boolean>('chat.open',{id:item.chatId})");
     expect(apply).toContain("navigate('chats');setMobileChat(true);");
     expect(apply).toContain('setSearch(true);');

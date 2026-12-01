@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import { indice as indiceDe } from './agujas';
 
 /**
  * Ronda EP · la fila del chat sabe cuántas historias tiene y cuánta gente espera.
@@ -54,7 +55,7 @@ describe('Android saca las dos cifras de dos avisos distintos', () => {
   });
   it('el recuento se escribe siempre, con cero incluido', () => {
     const fila = linea(chapa, 91, 'put("activeStories",session.activeStoryCount(chat.id))');
-    expect(fila.slice(0, fila.indexOf('put("activeStories"'))).not.toContain('if(');
+    expect(fila.slice(0, indiceDe(fila, 'put("activeStories"', 0, 'cierre'))).not.toContain('if(');
     expect(linea(chapa, 94, 'if(requests>0)data.put("requests",requests);')).not.toContain('activeStories');
   });
   it('las solicitudes viven dentro del chat y solo salen si hay alguna', () => {

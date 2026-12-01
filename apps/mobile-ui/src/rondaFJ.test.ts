@@ -159,7 +159,7 @@ describe('el andamio: lo que fingía `preview.ts`', () => {
 
   it('`rondaBK` sigue midiendo el andamio, no el gateway', () => {
     const prueba = texto('./rondaBK.test.ts').split('\n');
-    linea(prueba, 240, "await expect(phone.call('forum.topics', { id: '12' })).resolves.toBeInstanceOf(Array)");
+    linea(prueba, 241, "await expect(phone.call('forum.topics', { id: '12' })).resolves.toBeInstanceOf(Array)"); // FZ: la BK gana el renglón del import del ayudante, que su lote envolvió un indexOf.
   });
 });
 

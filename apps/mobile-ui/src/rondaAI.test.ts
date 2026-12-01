@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
+import { indice as indiceDe } from './agujas';
 
 const text = (path: string) => readFileSync(new URL(path, import.meta.url), 'utf8');
 
@@ -147,7 +148,7 @@ describe('ronda AI · lo que hace otro dispositivo también se ve', () => {
 
 describe('ronda AI · la pantalla y el espejo dicen lo mismo', () => {
   it('el menú de Windows por fin ofrece las dos, con la etiqueta de Android', () => {
-    const desktop = app.slice(app.indexOf('function chatMenu'), app.indexOf('const action=(method:string,value:boolean)'));
+    const desktop = app.slice(indiceDe(app, 'function chatMenu'), indiceDe(app, 'const action=(method:string,value:boolean)', 0, 'cierre'));
     expect(desktop).toContain("act('chat.archive',!chat.archived)");
     expect(desktop).toContain("act('chat.unread',!chat.marked)");
     expect(count("{chat.archived?'Desarchivar':'Archivar conversación'}", app)).toBe(2);

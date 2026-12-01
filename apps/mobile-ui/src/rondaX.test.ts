@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { BAN_ACTIONS, ROSTER_STATUS, banishConfirm, banishProblem, banishable, rosterManage } from './groupRoster';
 import type { RosterMember } from './contract';
+import { indice as indiceDe } from './agujas';
 
 const ui = (name: string) => readFileSync(new URL(`./${name}`, import.meta.url), 'utf8');
 const java = (name: string) => readFileSync(new URL(`../../mobile/android/app/src/main/java/cc/webrom/wrgram/${name}.java`, import.meta.url), 'utf8');
@@ -203,14 +204,14 @@ describe('ronda R · la pantalla deja actuar sobre la lista', () => {
 
 describe('ronda R · la vista de diseño se comporta como el puente', () => {
   it('la lista contesta permiso y alcance', () => {
-    const section = preview.slice(preview.indexOf("if (method === 'groups.members.basic')"));
-    const block = section.slice(0, section.indexOf("if (method === 'chat.username')"));
+    const section = preview.slice(indiceDe(preview, "if (method === 'groups.members.basic')"));
+    const block = section.slice(0, indiceDe(section, "if (method === 'chat.username')", 0, 'cierre'));
     expect(block).toContain('manage: rosterManage(rows), scope: BAN_ACTIONS.scope,');
   });
 
   it('expulsar de un básico cambia el estado de la fila y se corta con las mismas reglas', () => {
-    const block = preview.slice(preview.indexOf("if (method === 'groups.member.ban')"));
-    const banish = block.slice(0, block.indexOf("if (method === 'groups.member.restrict'"));
+    const block = preview.slice(indiceDe(preview, "if (method === 'groups.member.ban')"));
+    const banish = block.slice(0, indiceDe(block, "if (method === 'groups.member.restrict'", 0, 'cierre'));
     // La ronda AX metió dentro de este `if` la negación de Windows, así que la forma de seguir fuera de un
     // básico ya no es un `return true` solo en una línea: sigue siendo el mismo descarte, con bloque.
     expect(banish).toContain("if (!chat || chat.type !== 'group' || chat.supergroup === true) {");

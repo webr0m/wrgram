@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { canDelete, canRetry, deleteProblem, noticeOf, retryProblem, waiting } from './unsentMessages';
 import type { Message, UnsentInfo } from './contract';
+import { indice as indiceDe } from './agujas';
 
 /**
  * Ronda DD: el mensaje propio que Telegram todavía no tiene por buenos, del brazo web a la fila de la pantalla.
@@ -174,7 +175,7 @@ describe('ronda DD · la marca viaja de TDLib a la pantalla', () => {
 
   it('la proyección pasa la bolsa tal cual a la fila que lee la interfaz', () => {
     expect(estado).toContain('unsent?: WebUnsentInfo;');
-    const cuerpo = estado.slice(estado.indexOf('export function messageRow'), estado.indexOf('}', estado.indexOf('export function messageRow')));
+    const cuerpo = estado.slice(indiceDe(estado, 'export function messageRow'), indiceDe(estado, '}', indiceDe(estado, 'export function messageRow'), 'cierre'));
     expect(cuerpo).toContain('...message.web');
   });
 
@@ -224,7 +225,7 @@ describe('ronda DD · el nombre registrado y contado en las tres capas', () => {
 
   it('el brazo no asoma ninguna clave cruda de TDLib al navegador', () => {
     const inicio = brazos.indexOf("    case 'message.retry':");
-    const cuerpo = brazos.slice(inicio, brazos.indexOf('\n    }', inicio));
+    const cuerpo = brazos.slice(inicio, indiceDe(brazos, '\n    }', inicio, 'cierre'));
     expect(cuerpo).toContain("_: 'resendMessages'");
     expect(cuerpo).toContain("_: 'deleteMessages'");
     expect(cuerpo).toContain('await context.refreshHistory();');

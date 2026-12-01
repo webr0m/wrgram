@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { DESKTOP_AVAILABLE, DESKTOP_PENDING } from './desktopScope';
+import { indice as indiceDe } from './agujas';
 
 // `bridge.ts` lee `window.WRGramNative` al importarse y el andamio de estas pruebas corre en node: el módulo se
 // carga después de dejar el global, que es lo que hacen las demás pruebas de ronda.
@@ -259,7 +260,7 @@ describe('ronda DF · el visitante no nombra caminos ni tallas', () => {
   it('el brazo solo lee el id, con el tope del entero de TDLib', () => {
     const inicio = brazos.indexOf("    case 'media.text':");
     expect(inicio).toBeGreaterThan(-1);
-    const cuerpo = brazos.slice(inicio, brazos.indexOf('\n    }', inicio));
+    const cuerpo = brazos.slice(inicio, indiceDe(brazos, '\n    }', inicio, 'cierre'));
     expect(cuerpo).toContain('integer(params.id, 1, 2147483647)');
     expect(cuerpo).toContain('context.documents');
     expect(cuerpo).not.toMatch(/params\.(path|offset|limit|mime|name)/);

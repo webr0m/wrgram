@@ -12,6 +12,7 @@ import {
 } from './web-stars';
 import { executeWebOperation, type WebOperationContext } from './web-operations';
 import type { TdValue } from './web-text';
+import { indice as indiceDe, ultimo as ultimoDe } from '../../../mobile-ui/src/agujas';
 
 /**
  * La ronda DW porta la cartera de Stars: `StarsPolicy.java` entero (las medidas de la página, las cuarenta y
@@ -336,7 +337,7 @@ describe('las opciones de recarga y el estado de ingresos', () => {
 
   it('el aviso de la recarga es la frase de la política, letra por letra', () => {
     const fila = linea(politica, 14, 'static final String STORE_PURCHASE_UNAVAILABLE=');
-    expect(fila.slice(fila.indexOf('"') + 1, fila.lastIndexOf('"'))).toBe(STORE_PURCHASE_UNAVAILABLE);
+    expect(fila.slice(indiceDe(fila, '"') + 1, ultimoDe(fila, '"'))).toBe(STORE_PURCHASE_UNAVAILABLE);
     expect(STORE_PURCHASE_UNAVAILABLE).toContain('WRGram se distribuye por Google Play');
     expect(STORE_PURCHASE_UNAVAILABLE).toContain('Compra Stars o Premium en Telegram oficial y gástalos aquí.');
   });

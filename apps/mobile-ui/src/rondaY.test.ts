@@ -4,6 +4,7 @@ import type { ChatMembership } from './contract';
 import {
   BAD_RECIPIENT, NO_SUCCESSOR, SELF_RECIPIENT, UNSUPPORTED, candidates, community, eligible, exitNotice, rosterMethod,
 } from './chatOwnership';
+import { indice as indiceDe } from './agujas';
 
 const text = (path: string) => readFileSync(new URL(path, import.meta.url), 'utf8');
 
@@ -128,8 +129,8 @@ describe('ronda Y · la salida del propietario y el traspaso', () => {
   });
 
   it('confirmar en nativo sigue siendo plazo de persona', () => {
-    const list = transport.slice(transport.indexOf('const USER_DRIVEN = new Set(['));
-    const driven = [...list.slice(0, list.indexOf(']);')).matchAll(/'([^']+)'/g)].map(match => match[1]);
+    const list = transport.slice(indiceDe(transport, 'const USER_DRIVEN = new Set(['));
+    const driven = [...list.slice(0, indiceDe(list, ']);', 0, 'cierre')).matchAll(/'([^']+)'/g)].map(match => match[1]);
     expect(driven).toContain('chat.leave');
     expect(driven).toContain('chat.transfer');
   });

@@ -6,6 +6,7 @@ import { executeWebOperation, type WebOperationContext } from './web-operations'
 import {
   boostChannel, boostFeatures, boostLevel, boostLevelFeatures, boostLink, boostPercentage, boostSlot, boostSlotIds, boostSlots, boostStatus,
 } from './web-boosts';
+import { indice as indiceDe, ultimo as ultimoDe } from '../../../mobile-ui/src/agujas';
 
 /**
  * La ronda V baja al gateway la proyección de `BoostsPolicy.java`. El puente nunca devuelve el objeto de TDLib: lo
@@ -57,12 +58,12 @@ const AHORA = 1_780_000_000;
 
 describe('los espacios, calculados como los calcula la política', () => {
   it('TDLib no manda ninguna clave de disponibilidad: las cinco del esquema son todo lo que hay', () => {
-    const bloque = tdlib.slice(tdlib.indexOf('public static class ChatBoostSlot extends Object'), tdlib.indexOf('public static class ChatBoostSlot extends Object') + 2600);
+    const bloque = tdlib.slice(indiceDe(tdlib, 'public static class ChatBoostSlot extends Object'), indiceDe(tdlib, 'public static class ChatBoostSlot extends Object', 0, 'cierre') + 2600);
     expect([...bloque.matchAll(/^        public (?:int|long) (\w+);/gm)].map(match => match[1]).sort())
       .toEqual(['cooldownUntilDate', 'currentlyBoostedChatId', 'expirationDate', 'slotId', 'startDate']);
     expect(bloque).not.toContain('available');
     // Y la respuesta de `GetAvailableChatBoostSlots` se llama `slots`, no `boost_slots`.
-    expect(tdlib.slice(tdlib.indexOf('public static class ChatBoostSlots extends Object')).match(/^        public ChatBoostSlot\[\] (\w+);/m)?.[1]).toBe('slots');
+    expect(tdlib.slice(indiceDe(tdlib, 'public static class ChatBoostSlots extends Object')).match(/^        public ChatBoostSlot\[\] (\w+);/m)?.[1]).toBe('slots');
   });
 
   it('libre, en uso y en descanso: las tres caras de `BoostsPolicy.slot:42-51`', () => {
@@ -245,7 +246,7 @@ describe('el `try` del brazo, con su negativa y su 502', () => {
 describe('la forma que sale es la que declaró `contract.ts`', () => {
   const claves = (nombre: string) => {
     const linea = contrato.split('\n').find(row => row.startsWith(`export interface ${nombre} {`)) as string;
-    return linea.slice(linea.indexOf('{') + 1, linea.lastIndexOf('}')).split(';').filter(Boolean)
+    return linea.slice(indiceDe(linea, '{') + 1, ultimoDe(linea, '}')).split(';').filter(Boolean)
       .map(part => part.split(':')[0].trim().replace(/\?$/, ''));
   };
 
@@ -274,7 +275,7 @@ describe('lo que la web no copia, dicho donde se produce', () => {
     expect(apply).toContain('a.fail("La cuenta cambió. No se aplicó ningún impulso.")');
     // La web no abre diálogo: el botón de `BoostsPanel.tsx:106` ya es la confirmación, así que no hay hueco
     // entre la pregunta y la escritura donde la cuenta pueda cambiar.
-    expect(puente.slice(puente.indexOf("case 'chat.boost.apply'"), puente.indexOf("case 'chat.boost.features'"))).not.toContain('La cuenta cambió');
+    expect(puente.slice(indiceDe(puente, "case 'chat.boost.apply'"), indiceDe(puente, "case 'chat.boost.features'", 0, 'cierre'))).not.toContain('La cuenta cambió');
     expect(espejo).not.toContain('La cuenta cambió');
   });
 

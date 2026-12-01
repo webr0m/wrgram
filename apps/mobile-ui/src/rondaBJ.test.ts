@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { readdirSync, readFileSync } from 'node:fs';
 import { DESKTOP_AVAILABLE, DESKTOP_AVAILABLE_TEXT, DESKTOP_PENDING, DESKTOP_PENDING_TEXT } from './desktopScope';
+import { indice as indiceDe } from './agujas';
 
 const text = (path: string) => readFileSync(new URL(path, import.meta.url), 'utf8');
 
@@ -65,7 +66,7 @@ describe('ronda BJ · medido en el cable del despacho', () => {
     expect((scope.match(/Estas funciones no se simulan/g) ?? []).length).toBe(1);
     expect((settings.match(/Estas funciones no se simulan/g) ?? []).length).toBe(0);
     // Y no se cuela en la rama móvil, que tiene su propio alcance en las categorías.
-    expect(settings.slice(settings.indexOf('const categories=['))).not.toContain('DESKTOP_PENDING_TEXT');
+    expect(settings.slice(indiceDe(settings, 'const categories=['))).not.toContain('DESKTOP_PENDING_TEXT');
   });
 
   it('el despacho se lee de verdad: brazos vivos, brazos que se niegan y el rechazo que cierra la lista', () => {

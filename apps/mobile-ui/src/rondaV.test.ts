@@ -5,6 +5,7 @@ import {
   outcomeLine, permissionLine, positiveId, readState,
 } from './memberAdditions';
 import type { AddBatch } from './contract';
+import { indice as indiceDe } from './agujas';
 
 const ui = (name: string) => readFileSync(new URL(`./${name}`, import.meta.url), 'utf8');
 const java = (name: string) => readFileSync(new URL(`../../mobile/android/app/src/main/java/cc/webrom/wrgram/${name}.java`, import.meta.url), 'utf8');
@@ -236,8 +237,8 @@ describe('ronda P · el panel está conectado', () => {
   });
 
   it('la vista de diseño corta por el mismo orden que el puente', () => {
-    const section = preview.slice(preview.indexOf("if (method === 'groups.member.add')"));
-    const block = section.slice(0, section.indexOf("if (method === 'groups.createSuper')"));
+    const section = preview.slice(indiceDe(preview, "if (method === 'groups.member.add')"));
+    const block = section.slice(0, indiceDe(section, "if (method === 'groups.createSuper')", 0, 'cierre'));
     expect(block).toContain('batchProblem(ids.length)');
     expect(block).toContain('positiveId(id)');
     expect(block).toContain('forwardProblem(limit)');
@@ -246,8 +247,8 @@ describe('ronda P · el panel está conectado', () => {
   });
 
   it('el historial solo se ofrece donde TDLib lo lee: en el grupo básico', () => {
-    const section = preview.slice(preview.indexOf('function addPermission('));
-    const block = section.slice(0, section.indexOf('const storyAlbums'));
+    const section = preview.slice(indiceDe(preview, 'function addPermission('));
+    const block = section.slice(0, indiceDe(section, 'const storyAlbums', 0, 'cierre'));
     expect(block).toContain("if (chat.type !== 'group' || chat.supergroup === true) return { allowed: true, reason: '', forward: false, remaining: -1 }");
     expect(block).toContain('const remaining = rosterRemaining(rosterRows(state).filter(row => row.inside).length);');
     expect(block).toContain("return { allowed: true, reason: '', forward: true, remaining };");

@@ -1,5 +1,6 @@
 import { readFileSync, readdirSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import { indice as indiceDe } from './agujas';
 
 const read = (url: string) => readFileSync(new URL(url, import.meta.url), 'utf8').replace(/\r\n/g, '\n');
 const ANDROID = '../../mobile/android/app/src/main/java/cc/webrom/wrgram/';
@@ -54,7 +55,7 @@ describe('ronda CG · la rama muerta de TdSession.unsupported() no vuelve a ment
 
   for (const [cite, needle] of Object.entries(anclas)) {
     it(`${cite} sigue diciendo, carácter a carácter, lo que se escribió`, () => {
-      const [file, at] = [cite.slice(0, cite.indexOf(':')), Number(cite.slice(cite.indexOf(':') + 1))];
+      const [file, at] = [cite.slice(0, indiceDe(cite, ':', 0, 'cierre')), Number(cite.slice(indiceDe(cite, ':') + 1))];
       expect(line(sources[file], at)).toContain(needle);
     });
   }
@@ -63,7 +64,7 @@ describe('ronda CG · la rama muerta de TdSession.unsupported() no vuelve a ment
     expect(count(`"${PHRASE}"`, bridge) + count(`"${PHRASE}"`, session)
       + count(`"${PHRASE}"`, activity) + count(`"${PHRASE}"`, snapshot)).toBe(1);
     for (const cite of ['MainActivity.java:313', 'NativeBridge.java:727', 'NativeBridge.java:3211', 'TdSession.java:762']) {
-      const [file, at] = [cite.slice(0, cite.indexOf(':')), Number(cite.slice(cite.indexOf(':') + 1))];
+      const [file, at] = [cite.slice(0, indiceDe(cite, ':', 0, 'cierre')), Number(cite.slice(indiceDe(cite, ':') + 1))];
       expect(line(sources[file], at)).toContain(CONSTANT);
     }
   });

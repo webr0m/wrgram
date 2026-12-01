@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
+import { indice as indiceDe } from './agujas';
 
 const text = (path: string) => readFileSync(new URL(path, import.meta.url), 'utf8');
 
@@ -140,7 +141,7 @@ describe('ronda BK · medido en el texto de las dos capas', () => {
   });
 
   it('el andamio no modela ninguna pendiente delante de la puerta', () => {
-    const before = preview.slice(0, preview.indexOf('desktopGapRefusal(method)'));
+    const before = preview.slice(0, indiceDe(preview, 'desktopGapRefusal(method)', 0, 'cierre'));
     const offenders = [...before.matchAll(/if \(method === '([a-z][a-zA-Z0-9._]*)'/g)]
       .map(m => m[1])
       .filter(key => pending.includes(key) && !namedInScaffold.includes(key));

@@ -313,8 +313,8 @@ describe('ronda FW · la torre y la ficha dicen lo que mide esta prueba', () => 
   const frente = torre.findIndex(f => f.startsWith('Antes de FX, el bloque más reciente no baja una línea de app: le da la vuelta al')); // FX: el párrafo de la FW no se borra ni se reescribe: gana el prefijo con que cede el turno, como cedió el de la FV ante él.
 
   it('el párrafo de la FW queda bajo el de la FX y los dos de abajo ceden', () => {
-    expect(torre.length - 1, 'la torre suma un renglón con el párrafo de la FY').toBe(1_103); // FY: la ronda siguiente añadió su párrafo y no le quitó una palabra a la FW.
-    expect(frente, 'el párrafo de la FW baja un puesto en el bloque').toBe(281); // FY: el párrafo de la FY entró delante del de la FX, que ya había adelantado al de la FW.
+    expect(torre.length - 1, 'la torre suma un renglón con el párrafo de la FY').toBe(1_104); // FZ: dos rondas añadieron su párrafo al frente y ninguna le quitó una palabra a la FW. // FY: la ronda siguiente añadió su párrafo y no le quitó una palabra a la FW.
+    expect(frente, 'el párrafo de la FW baja un puesto en el bloque').toBe(282); // FZ: dos párrafos más abren la torre, el de la FW baja del 281 al 282 y no le cambia una palabra.
     expect(torre[frente + 1], 'la FV cede el turno con su prefijo').toContain('Antes de FW, el bloque más reciente baja al gateway los dos brazos del bot conectado');
     expect(torre[frente + 2], 'la FU se pone al día del turno que la FV no le cedió').toContain('Antes de FV, el bloque más reciente no baja una línea de app: reescribe las');
     const parrafo = torre[frente];
@@ -329,16 +329,16 @@ describe('ronda FW · la torre y la ficha dicen lo que mide esta prueba', () => 
 
   it('la ficha de validación está en su sitio y no contradice el censo', () => {
     const validacion = filas('docs/validation.md');
-    expect(validacion.length - 1, 'la validación suma el bullet y la ficha de la FY').toBe(2_935); // FY: la ronda siguiente subió su bullet al frente de «Ejecutado» y su ficha por encima de la de la FX.
+    expect(validacion.length - 1, 'la validación suma el bullet y la ficha de la FY').toBe(2_954); // FZ: la ronda siguiente subió su bullet al frente y su ficha por encima de la de la FY: 19 renglones más. // FY: la ronda siguiente subió su bullet al frente de «Ejecutado» y su ficha por encima de la de la FX.
     const cabecera = validacion.findIndex(f => f.startsWith('### Ronda FW web ·'));
     const fv = validacion.findIndex(f => f.startsWith('### Ronda FV web ·'));
     expect(cabecera, 'la ficha de la FW está escrita').toBeGreaterThan(0);
     expect(fv, 'y va por encima de la de la FV').toBeGreaterThan(cabecera);
     const ejecutado = texto('docs/validation.md').split('## Ejecutado')[1]!.split('\n## ')[0]!;
     const bullets = ejecutado.trim().split('\n');
-    expect(bullets[0], 'la FY subió su bullet por encima del de la FX').toContain('(ronda FY)'); // FY: el bullet de la FX baja al segundo puesto y el de la FW al tercero, ninguno se borra.
-    expect(bullets[1], 'el bullet de la FX sigue escrito').toContain('(ronda FX)');
-    expect(bullets[2], 'el bullet de la FW está en su sitio').toContain('(ronda FW)');
+    expect(bullets[0], 'la FZ subió su bullet al frente de «Ejecutado»').toContain('(ronda FZ)'); // FZ: dos rondas subieron sus bullets por encima: la FY queda segunda, la FX tercera y el de la FW cuarto, ninguno se borra.
+    expect(bullets[2], 'el bullet de la FX sigue escrito').toContain('(ronda FX)');
+    expect(bullets[3], 'el bullet de la FW está en su sitio').toContain('(ronda FW)');
     const ficha = validacion.slice(cabecera, fv).join('\n');
     expect(ficha, 'la ficha dice los pares que mide la prueba').toContain(`**${base.length}** pares nombre-renglón sobre **13** renglones`);
     expect(ficha, 'la ficha dice los renglones de SettingsPage').toContain('**15** pares nombre-archivo');

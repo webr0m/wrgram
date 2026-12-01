@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync, readdirSync } from 'node:fs';
 import { resolve } from 'node:path';
+import { indice as indiceDe } from './agujas';
 
 /**
  * Ronda II: la criba deja de cotear una lista que se mantenía a mano.
@@ -67,7 +68,7 @@ function barrido(dir: string, into: string[] = []): string[] {
   return into.sort();
 }
 const llaman = barrido('apps/api/src');
-const lista = [...criba.slice(criba.indexOf('const auditados = ['), criba.indexOf('];', criba.indexOf('const auditados = ['))).matchAll(/"([^"]+)"/g)].map(match => match[1]);
+const lista = [...criba.slice(indiceDe(criba, 'const auditados = ['), indiceDe(criba, '];', indiceDe(criba, 'const auditados = ['), 'cierre')).matchAll(/"([^"]+)"/g)].map(match => match[1]);
 const webs = lista.filter(ruta => /\/web-/.test(ruta)).map(ruta => ruta.split('/').pop()!);
 
 /** El cuerpo de un tipo de la schema, medido por llaves y no por un recorte fijo de renglones. */
@@ -240,8 +241,8 @@ describe('ronda II · lo que quedó escrito', () => {
   const validacion = texto('docs/validation.md');
   const capas = texto('docs/web-tdlib.md');
   const plan = texto('docs/superpowers/plans/2026-11-25-web-parity.md');
-  const ronda = validacion.slice(validacion.indexOf('### Ronda II web'), validacion.indexOf('### Despliegue de la ronda II'));
-  const viaje = validacion.slice(validacion.indexOf('### Despliegue de la ronda II'), validacion.indexOf('### Despliegue de la ronda HH'));
+  const ronda = validacion.slice(indiceDe(validacion, '### Ronda II web'), indiceDe(validacion, '### Despliegue de la ronda II', 0, 'cierre'));
+  const viaje = validacion.slice(indiceDe(validacion, '### Despliegue de la ronda II'), indiceDe(validacion, '### Despliegue de la ronda HH', 0, 'cierre'));
 
   it('la ronda está escrita donde se lee', () => {
     expect(veces(validacion, '### Ronda II web ·'), 'la ficha de la ronda').toBe(1);

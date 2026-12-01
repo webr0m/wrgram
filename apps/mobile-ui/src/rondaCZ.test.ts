@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import { indice as indiceDe } from './agujas';
 
 /**
  * Ronda CZ: los cuatro pasos de acceso que Android ya atendía tienen su brazo en el puente http.
@@ -113,10 +114,10 @@ describe('ronda CZ · las cuatro órdenes existen y salen por el rpc', () => {
   });
 
   it('los cuatro nombres están declarados en la lista del transporte y en ningún otro', () => {
-    const lista = despacho.slice(despacho.indexOf('export const WEB_METHODS'), despacho.indexOf('] as const'));
+    const lista = despacho.slice(indiceDe(despacho, 'export const WEB_METHODS'), indiceDe(despacho, '] as const', 0, 'cierre'));
     for (const [nombre] of ORDENES) {
       expect(lista, `${nombre} no está en WEB_METHODS`).toContain(`'${nombre}'`);
-      expect(despacho.slice(despacho.indexOf('export const HOST_ONLY_METHODS')).split('\n')[0], `${nombre} no es de host`)
+      expect(despacho.slice(indiceDe(despacho, 'export const HOST_ONLY_METHODS')).split('\n')[0], `${nombre} no es de host`)
         .not.toContain(`'${nombre}'`);
       expect(navegador, `${nombre} no es de navegador`).not.toContain(`'${nombre}'`);
     }
@@ -208,7 +209,7 @@ describe('ronda CZ · el paso trae lo que la pantalla necesita', () => {
 describe('ronda CZ · la cuenta de la ronda', () => {
   it('el borde anuncia tantos métodos como brazos hay', () => {
     const declara = Number(/const TG_METODOS = (\d+);/.exec(borde)?.[1]);
-    const lista = despacho.slice(despacho.indexOf('export const WEB_METHODS'), despacho.indexOf('] as const'));
+    const lista = despacho.slice(indiceDe(despacho, 'export const WEB_METHODS'), indiceDe(despacho, '] as const', 0, 'cierre'));
     expect(declara).toBe([...lista.matchAll(/'([^']+)'/g)].length);
     expect(declara).toBeGreaterThanOrEqual(282);
   });

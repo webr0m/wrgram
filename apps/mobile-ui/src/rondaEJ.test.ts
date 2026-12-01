@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import { indice as indiceDe } from './agujas';
 
 /**
  * Ronda EJ: Telegram también abre cuentas por correo, y los dos pasos que eso tiene dejan de ser un muro.
@@ -78,7 +79,7 @@ describe('ronda EJ · los dos pasos de correo existen y se llaman como en el pue
   it('el paso de correo ya no se esconde detrás de «unsupported»', () => {
     const region = (marca: string) => {
       const inicio = mapa.indexOf(marca);
-      return mapa.slice(inicio, mapa.indexOf("case '", inicio + marca.length));
+      return mapa.slice(inicio, indiceDe(mapa, "case '", inicio + marca.length, 'cierre'));
     };
     for (const marca of ["case 'authorizationStateWaitEmailAddress'", "case 'authorizationStateWaitEmailCode'"]) {
       expect(region(marca), `${marca} sigue cayendo en unsupported`).not.toContain("step: 'unsupported'");
@@ -91,7 +92,7 @@ describe('ronda EJ · los dos pasos de correo existen y se llaman como en el pue
       .map(estado => sesion.findIndex(fila => fila.includes(`authorization instanceof TdApi.AuthorizationState${estado}`)) + 1);
     for (let i = 1; i < java.length; i++) expect(java[i], `TdSession.java:${java[i]}`).toBeGreaterThan(java[i - 1]);
     const inicio = despacho.indexOf('async function authenticate(');
-    const brazos = despacho.slice(inicio, despacho.indexOf('\n}', inicio));
+    const brazos = despacho.slice(inicio, indiceDe(despacho, '\n}', inicio, 'cierre'));
     const web = ['phone', 'code', 'email', 'emailCode', 'password'].map(paso => brazos.indexOf(`step === '${paso}'`));
     for (const [i, posicion] of web.entries()) expect(posicion, `falta el brazo «${['phone', 'code', 'email', 'emailCode', 'password'][i]}»`).toBeGreaterThan(-1);
     for (let i = 1; i < web.length; i++) expect(web[i], `el brazo ${i} se adelanta`).toBeGreaterThan(web[i - 1]);
@@ -228,7 +229,7 @@ describe('ronda EJ · las dos rutas y el verbo sirven lo mismo', () => {
 
   it('las dos rutas nuevas pasan por las tres guardas de siempre', () => {
     for (const ruta of ['/v1/telegram/login/email', '/v1/telegram/login/email-code']) {
-      const bloque = rutas.slice(rutas.indexOf(`app.post('${ruta}'`), rutas.indexOf(`app.post('${ruta}'`) + 760);
+      const bloque = rutas.slice(indiceDe(rutas, `app.post('${ruta}'`), indiceDe(rutas, `app.post('${ruta}'`, 0, 'cierre') + 760);
       expect(bloque, ruta).toContain("reply.header('Cache-Control', 'no-store')");
       expect(bloque, ruta).toContain('if (!requireBrowserWrite(request, reply, config)) return;');
       expect(bloque, ruta).toContain('const session = await sessionFrom(request, manager, reply);');
@@ -247,7 +248,7 @@ describe('ronda EJ · las dos rutas y el verbo sirven lo mismo', () => {
 
   it('el nombre del verbo no cambió: el borde sigue contando los mismos brazos', () => {
     const declara = Number(/const TG_METODOS = (\d+);/.exec(borde)?.[1]);
-    const lista = despacho.slice(despacho.indexOf('export const WEB_METHODS'), despacho.indexOf('] as const'));
+    const lista = despacho.slice(indiceDe(despacho, 'export const WEB_METHODS'), indiceDe(despacho, '] as const', 0, 'cierre'));
     expect(veces(lista, "'authenticate'")).toBe(1);
     expect(declara).toBe([...lista.matchAll(/'([^']+)'/g)].length);
   });

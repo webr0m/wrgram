@@ -3,6 +3,7 @@ import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import type { TextEntityType } from './contract';
+import { indice as indiceDe, ultimo as ultimoDe } from './agujas';
 
 /**
  * Ronda EL · el texto formateado de Telegram llega entero al navegador.
@@ -61,7 +62,7 @@ const veces = (fuente: string, aguja: string) => fuente.split(aguja).length - 1;
 /** La tabla de lectura del puente, leída de su cadena de ternarios: clase de TDLib → nombre de interfaz. */
 function tablaDelPuente(): Map<string, string> {
   const cadena = linea(nativo, 519, 'String type=kind instanceof TdApi.TextEntityTypeBold');
-  const trozos = cadena.slice(cadena.indexOf('String type='), cadena.lastIndexOf(':null;')).split(/\?"([a-zA-Z]+)"/);
+  const trozos = cadena.slice(indiceDe(cadena, 'String type='), ultimoDe(cadena, ':null;')).split(/\?"([a-zA-Z]+)"/);
   const pares = new Map<string, string>();
   for (let i = 0; i + 1 < trozos.length; i += 2) {
     for (const [, clase] of [...trozos[i].matchAll(/instanceof TdApi\.(\w+)/g)]) {
@@ -73,7 +74,7 @@ function tablaDelPuente(): Map<string, string> {
 
 /** La tabla del codec web, leída de su objeto `LECTURA`. */
 function tablaWeb(): Map<string, string> {
-  const bloque = codec.slice(codec.indexOf('const LECTURA: Record<string, string> = {'), codec.indexOf('};', codec.indexOf('const LECTURA')));
+  const bloque = codec.slice(indiceDe(codec, 'const LECTURA: Record<string, string> = {'), indiceDe(codec, '};', indiceDe(codec, 'const LECTURA'), 'cierre'));
   const pares = new Map<string, string>();
   for (const match of bloque.matchAll(/(textEntityType[A-Za-z]+):\s*'([a-zA-Z]+)'/g)) pares.set(match[1], match[2]);
   return pares;
@@ -131,7 +132,7 @@ describe('ronda EL · el esquema de TDLib es el que fija los nombres', () => {
     const bloque = (nombre: string) => {
       const inicio = esquema.indexOf(`export type ${nombre} = {`);
       expect(inicio, nombre).toBeGreaterThan(-1);
-      return esquema.slice(inicio, esquema.indexOf('\n  }', inicio));
+      return esquema.slice(inicio, indiceDe(esquema, '\n  }', inicio, 'cierre'));
     };
     expect(bloque('textEntityTypeMediaTimestamp')).toContain('media_timestamp: number');
     expect(bloque('textEntityTypeDateTime')).toContain('unix_time: number');
@@ -179,7 +180,7 @@ describe('ronda EL · el codec web copia la tabla del puente', () => {
   it('el filtro del borrador es el mapa de escritura', () => {
     expect(codec).toContain('export function fromTdDraft(formatted: unknown): TdValue[] {');
     expect(codec).toContain('return fromTdEntities(formatted).filter(entity => Object.hasOwn(TYPES, entity.type));');
-    const escribe = new Set([...codec.slice(codec.indexOf('const TYPES: Record<string, string> = {'), codec.indexOf('};', codec.indexOf('const TYPES'))).matchAll(/(\w+):\s*'[A-Za-z]+'/g)].map(m => m[1]));
+    const escribe = new Set([...codec.slice(indiceDe(codec, 'const TYPES: Record<string, string> = {'), indiceDe(codec, '};', indiceDe(codec, 'const TYPES'), 'cierre')).matchAll(/(\w+):\s*'[A-Za-z]+'/g)].map(m => m[1]));
     expect([...escribe].sort()).toEqual(['blockquote', 'bold', 'code', 'customEmoji', 'expandableBlockquote', 'italic', 'link', 'mentionName', 'pre', 'preCode', 'spoiler', 'strikethrough', 'underline']);
     // Las diez que escribe el puente caben todas en las trece de la web.
     const desde = puente.findIndex(row => row.includes('private static TdApi.TextEntity[] textEntities('));

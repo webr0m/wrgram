@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
+import { indice as indiceDe } from './agujas';
 
 /**
  * Ronda CO: compartir hacia WRGram. El manifiesto registra `ACTION_SEND`/`ACTION_SEND_MULTIPLE`,
@@ -70,7 +71,7 @@ describe('ronda CO · la recepción vive en el manifiesto y en la actividad', ()
 
   it('el aviso a la interfaz espera el desbloqueo y no se pierde si la pantalla aún no está', () => {
     expect(shell).toContain("window.dispatchEvent(new CustomEvent('wrgram:share-in',{detail:\"+payload+\"}))");
-    const dispatch = shell.slice(shell.indexOf('private void dispatchPendingShare()'));
+    const dispatch = shell.slice(indiceDe(shell, 'private void dispatchPendingShare()'));
     expect(dispatch.slice(0, 200)).toContain('AppLock.isUnlocked()');
     expect(count('dispatchPendingShare();', shell)).toBeGreaterThanOrEqual(4);
   });
@@ -84,8 +85,8 @@ describe('ronda CO · el brazo share.import mueve, no envía', () => {
   });
 
   it('solo acepta rutas dentro de share-inbox y re-comprueba el tope de la cuenta', () => {
-    const body = bridgeJava.slice(bridgeJava.indexOf('private void shareImport('));
-    const method = body.slice(0, body.indexOf('\n'));
+    const body = bridgeJava.slice(indiceDe(bridgeJava, 'private void shareImport('));
+    const method = body.slice(0, indiceDe(body, '\n', 0, 'cierre'));
     expect(method).toContain('source.getCanonicalPath().startsWith(root)');
     expect(method).toContain('UploadPolicy.maxBytes(premium)');
     expect(method).toContain('values.length()>ShareInbox.MAX_ITEMS');
@@ -93,8 +94,8 @@ describe('ronda CO · el brazo share.import mueve, no envía', () => {
   });
 
   it('si una pieza falla, las ya movidas se deshacen: ni vale ni archivo', () => {
-    const body = bridgeJava.slice(bridgeJava.indexOf('private void shareImport('));
-    const method = body.slice(0, body.indexOf('\n'));
+    const body = bridgeJava.slice(indiceDe(bridgeJava, 'private void shareImport('));
+    const method = body.slice(0, indiceDe(body, '\n', 0, 'cierre'));
     expect(method).toContain('attachments.values().remove(item)');
     expect(method).toContain('Files.deleteIfExists(item.path.toPath())');
   });

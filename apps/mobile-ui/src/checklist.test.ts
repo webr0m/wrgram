@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import { indice as indiceDe, ultimo as ultimoDe } from './agujas';
 
 const ui = (name: string) => readFileSync(new URL(`./${name}`, import.meta.url), 'utf8');
 const java = (name: string) => readFileSync(new URL(`../../mobile/android/app/src/main/java/cc/webrom/wrgram/${name}.java`, import.meta.url), 'utf8');
@@ -161,7 +162,7 @@ describe('Listas de tareas en la interfaz', () => {
     const invented = [app, panels, content].map(source => source.match(/(?:run<[^>]*>|run)\('(?:checklist|scheduled)[^']*'/g) || []).flat();
     expect(invented.length).toBeGreaterThan(0);
     for (const call of invented) {
-      const method = call.slice(call.indexOf("'") + 1, call.lastIndexOf("'"));
+      const method = call.slice(indiceDe(call, "'") + 1, ultimoDe(call, "'"));
       expect(KNOWN).toContain(method);
     }
   });

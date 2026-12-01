@@ -1,5 +1,6 @@
 import { readFileSync, readdirSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import { indice as indiceDe } from './agujas';
 
 const ui = (name: string) => readFileSync(new URL(`./${name}`, import.meta.url), 'utf8');
 const java = (name: string) => readFileSync(new URL(`../../mobile/android/app/src/main/java/cc/webrom/wrgram/${name}.java`, import.meta.url), 'utf8');
@@ -24,7 +25,7 @@ const allowedMethods = () => {
 };
 
 const userDriven = () => {
-  const block = bridgeUi().slice(bridgeUi().indexOf('const USER_DRIVEN'), bridgeUi().indexOf('export const requestTimeoutMs'));
+  const block = bridgeUi().slice(indiceDe(bridgeUi(), 'const USER_DRIVEN'), indiceDe(bridgeUi(), 'export const requestTimeoutMs', 0, 'cierre'));
   return new Set([...block.matchAll(/'([^']+)'/g)].map(match => match[1]));
 };
 const bridgeUi = () => ui('bridge.ts');
@@ -66,7 +67,7 @@ describe('impulsos en el puente nativo', () => {
   });
 
   it('exige confirmación nativa y protege el cambio de cuenta al impulsar', () => {
-    const apply = bridge.slice(bridge.indexOf('private void chatBoostApply'));
+    const apply = bridge.slice(indiceDe(bridge, 'private void chatBoostApply'));
     expect(apply.slice(0, 1200)).toContain('Dialogs.builder(activity)');
     expect(apply).toContain('Telegram mantiene el impulso durante un mes');
     expect(apply).toContain('setNegativeButton("Cancelar",(d,w)->a.ok(false))');
@@ -92,7 +93,7 @@ describe('impulsos en el puente nativo', () => {
 describe('enlaces de impulso', () => {
   it('resuelve t.me/+… con TDLib y abre el panel del chat destino', () => {
     expect(bridge).toContain('if(type instanceof TdApi.InternalLinkTypeChatBoost){openBoostLink(((TdApi.InternalLinkTypeChatBoost)type).url,sink);return;}');
-    const resolver = bridge.slice(bridge.indexOf('private void openBoostLink'));
+    const resolver = bridge.slice(indiceDe(bridge, 'private void openBoostLink'));
     expect(resolver.slice(0, 2600)).toContain('BoostsPolicy.boostUrl(raw)');
     expect(resolver).toContain('new TdApi.GetChatBoostLinkInfo(url)');
     expect(resolver).toContain('session.loadChat(value.chatId');
@@ -102,7 +103,7 @@ describe('enlaces de impulso', () => {
   });
 
   it('jamás descarga un enlace de impulso: solo se lo pasa a TDLib', () => {
-    const resolver = bridge.slice(bridge.indexOf('private void openBoostLink'), bridge.indexOf('private void openBoostLink') + 2600);
+    const resolver = bridge.slice(indiceDe(bridge, 'private void openBoostLink'), indiceDe(bridge, 'private void openBoostLink', 0, 'cierre') + 2600);
     for (const network of ['HttpURLConnection', 'openConnection', 'java.net.URI', 'fetch(', 'WebView']) {
       expect(resolver.includes(network), network).toBe(false);
     }

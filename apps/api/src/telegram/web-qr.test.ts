@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { inflateSync } from 'node:zlib';
 import { dataCodewords, functionGrid, interleave, penalty, qrLoginImage, qrMatrix, qrPng, rawDataModules, rsSyndromes, zigzagCells } from './web-qr';
+import { indice as indiceDe } from '../../../mobile-ui/src/agujas';
 
 /**
  * Ronda EF: el dibujante del QR de acceso. `QrCodeImage.java:18-21` es el modelo: solo cadenas `tg://login?`,
@@ -80,7 +81,7 @@ describe('el dibujante del QR', () => {
     const image = qrLoginImage(ENLACE);
     expect(typeof image).toBe('string');
     expect(image?.startsWith('data:image/png;base64,')).toBe(true);
-    const png = Buffer.from(image!.slice(image!.indexOf(',') + 1), 'base64');
+    const png = Buffer.from(image!.slice(indiceDe(image!, ',') + 1), 'base64');
     expect(png.subarray(1, 4).toString('ascii')).toBe('PNG');
     expect(png.length).toBeLessThan(9000); // Cuatro módulos de margen y ocho por módulo, sin frase de relleno.
   });
@@ -92,7 +93,7 @@ describe('el dibujante del QR', () => {
   });
   it('se queda el enlace dentro del proceso', () => {
     const image = qrLoginImage(ENLACE)!;
-    const png = Buffer.from(image.slice(image.indexOf(',') + 1), 'base64');
+    const png = Buffer.from(image.slice(indiceDe(image, ',') + 1), 'base64');
     expect(png.includes(Buffer.from('tg://login'))).toBe(false);
     expect(png.includes(Buffer.from(ENLACE))).toBe(false);
     expect(png.includes(Buffer.from(ENLACE.slice(0, 17)))).toBe(false);

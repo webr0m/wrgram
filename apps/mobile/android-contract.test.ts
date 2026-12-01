@@ -1,5 +1,6 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import { indice as indiceDe } from '../mobile-ui/src/agujas';
 
 const read = (path: string) => readFileSync(new URL(`./android/${path}`, import.meta.url), 'utf8');
 
@@ -134,7 +135,7 @@ describe('contrato de la beta Android', () => {
 
   it('cierra el descriptor de un Range si la respuesta nunca llega a construirse', () => {
     const store = read('app/src/main/java/cc/webrom/wrgram/NativeMediaStore.java');
-    const body = store.slice(store.indexOf('WebResourceResponse response(String path,String rangeHeader)'));
+    const body = store.slice(indiceDe(store, 'WebResourceResponse response(String path,String rangeHeader)'));
     expect(body).toContain('FileInputStream input=null;');
     expect(body).toContain('input=null;return full;');
     expect(body).toContain('input=null;return partial;');
@@ -155,8 +156,8 @@ describe('contrato de la beta Android', () => {
     expect(host).not.toContain('tracked(super.show())');
     expect(tracker).toContain('dialog.dismiss()');
     expect(access).toContain('implements Dialogs.Host');
-    expect(access.slice(access.indexOf('protected void onDestroy'))).toContain('dialogs.closeAll()');
-    expect(gate.slice(gate.indexOf('protected void onDestroy'))).toContain('dialogs.closeAll()');
+    expect(access.slice(indiceDe(access, 'protected void onDestroy'))).toContain('dialogs.closeAll()');
+    expect(gate.slice(indiceDe(gate, 'protected void onDestroy'))).toContain('dialogs.closeAll()');
     // Ningún diálogo de la carpeta — escrita la clase como sea — se construye fuera del factory.
     const dir = new URL('./android/app/src/main/java/cc/webrom/wrgram/', import.meta.url);
     const sueltos = readdirSync(dir)

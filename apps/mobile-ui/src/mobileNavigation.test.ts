@@ -3,6 +3,7 @@ import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import { MobileNavigation, type NavigationPage } from './MobileNavigation';
+import { indice as indiceDe } from './agujas';
 
 const source=(path:string)=>readFileSync(new URL(path,import.meta.url),'utf8');
 const render=(page:NavigationPage,extra:Record<string,unknown>={})=>renderToStaticMarkup(createElement(MobileNavigation,{
@@ -56,7 +57,7 @@ describe('integración visual de Mini Apps / Group Butler',()=>{
     expect(bridge).toContain('BuiltInApps.require(id)');
   });
   it('colors the bottom container without overwriting the primary button tint',()=>{
-    const method=host.slice(host.indexOf('private void setMiniAppBottomBar('),host.indexOf('private void showMiniAppPopup('));
+    const method=host.slice(indiceDe(host, 'private void setMiniAppBottomBar('),indiceDe(host, 'private void showMiniAppPopup(', 0, 'cierre'));
     expect(method).toContain('bottomBar.setBackgroundColor(value)');
     expect(method).not.toContain('mainButton.setBackgroundTintList');
     expect(host).toContain('bottomBar.addView(mainButton)');

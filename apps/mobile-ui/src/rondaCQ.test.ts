@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
+import { indice as indiceDe } from './agujas';
 
 /**
  * Ronda CQ · N03: responder y marcar leído desde la notificación Android. Las acciones nacen en
@@ -65,9 +66,9 @@ describe('ronda CQ · acciones de notificación', () => {
   });
 
   it('envía y marca leído con el chat explícito de la notificación, nunca con activeChat', () => {
-    const reply = engine.slice(engine.indexOf('void replyFromNotification('));
-    const read = reply.slice(reply.indexOf('void markReadFromNotification('));
-    const send = reply.slice(0, reply.indexOf('void markReadFromNotification('));
+    const reply = engine.slice(indiceDe(engine, 'void replyFromNotification('));
+    const read = reply.slice(indiceDe(reply, 'void markReadFromNotification('));
+    const send = reply.slice(0, indiceDe(reply, 'void markReadFromNotification(', 0, 'cierre'));
     expect(send).toContain('send.chatId=chat;');
     expect(send).toContain('if(topic!=0)send.topicId=new TdApi.MessageTopicForum(topic);');
     expect(send).toContain('NotificationActions.replyProblem(text)!=null||(known!=null&&known.type instanceof TdApi.ChatTypeSecret)');

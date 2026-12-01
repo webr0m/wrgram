@@ -4,6 +4,7 @@ import type { State } from './contract';
 import { DESKTOP_AVAILABLE, DESKTOP_PENDING } from './desktopScope';
 import { DESKTOP_NAMED_IN_SCAFFOLD, desktopGapRefusal, desktopGenericRefusal } from './desktopGap';
 import { LIVE_DURATIONS, LIVE_REFUSALS } from './liveLocation';
+import { indice as indiceDe } from './agujas';
 
 /**
  * Ronda CB — la ubicación en directo, medida en las cuatro capas.
@@ -187,8 +188,8 @@ describe('ronda CB · el cable de la ubicación en directo', () => {
   });
 
   it('empezar se confirma en un diálogo de Android, así que no muere a los 35 segundos', () => {
-    const desde = bridge.indexOf('const USER_DRIVEN = new Set([');
-    const driven = bridge.slice(desde, bridge.indexOf(']);', desde));
+    const desde = indiceDe(bridge, 'const USER_DRIVEN = new Set([');
+    const driven = bridge.slice(desde, indiceDe(bridge, ']);', desde, 'cierre'));
     expect(driven).toContain("'location.live.start'");
     expect(driven).not.toContain("'location.live.stop'");
   });

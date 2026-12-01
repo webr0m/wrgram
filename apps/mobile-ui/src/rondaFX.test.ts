@@ -3,6 +3,7 @@ import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { readFileSync, statSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
+import { indice as indiceDe } from './agujas';
 
 /**
  * Ronda FX: la deriva de fin de línea deja de poder callar una aguja.
@@ -145,7 +146,7 @@ function agujasDe(src: string, rutas: string[]) {
 
 const listado = pruebasDeHEAD();
 // La FY añade dos caminos a `HEAD` (`agujas.ts` y su prueba), así que las dos cuentas del censo se leen según esté dentro.
-const FY_EN_HEAD = listado.includes(`${UI}rondaFY.test.ts`);
+const FY_EN_HEAD = listado.includes(`${UI}rondaFY.test.ts`), FZ_EN_HEAD = listado.some((t) => t.endsWith('/rondaFZ.test.ts')); // FZ: su prueba añade un camino a `HEAD` y su propio `crudo`, así que las tres cuentas de abajo también la esperan.
 const censo = listado.map((t) => {
   const src = crudo(t);
   const { agujas, muertas, resucitadas } = agujasDe(src, leidas(src, dirname(t)));
@@ -180,14 +181,14 @@ describe('ronda FX · la lectura normalizada', () => {
     }
   });
 
-  it('el censo de ayudantes: 182 crudos (183 con la FY dentro de HEAD), 94 normalizados, 153 archivos con alguno crudo', () => {
+  it('el censo de ayudantes: 182 crudos (183 con la FY dentro de HEAD, 184 con la FZ), 94 normalizados, 153 archivos con alguno crudo', () => {
     // Medido sobre el árbol de trabajo de los caminos que están en `HEAD`: la ayuda normalizada subió de **87**
     // a **94** con los siete ayudantes de la ronda y los crudos bajaron de **186** a **180**. Esta prueba aporta
     // los suyos (`crudo` y `hashCrudo` leen a propósito sin normalizar), así que el censo la cuenta cruda.
-    expect(crudosTotales, `rondaFY en HEAD: ${FY_EN_HEAD}`).toBe(FY_EN_HEAD ? 183 : 182); // FY: su prueba estrena un ayudante crudo más (`crudo` lee sin normalizar a propósito).
+    expect(crudosTotales, `rondaFY en HEAD: ${FY_EN_HEAD}, rondaFZ en HEAD: ${FZ_EN_HEAD}`).toBe((FY_EN_HEAD ? 183 : 182) + (FZ_EN_HEAD ? 1 : 0)); // FY: su prueba estrena un ayudante crudo más (`crudo` lee sin normalizar a propósito). FZ: y uno más con la suya.
     expect(normalizadosTotales).toBe(94); // FY: la prueba nueva normaliza con su propio `lf`, pero sin `readFileSync` en el cuerpo, así que el censo no la cuenta.
-    expect(conCrudo, `rondaFY en HEAD: ${FY_EN_HEAD}`).toBe(FY_EN_HEAD ? 154 : 153); // FX: de 158 archivos con crudo antes de la ronda a 153. FY: y 154 con su prueba dentro de `HEAD`.
-    expect(listado.length, `rondaFY en HEAD: ${FY_EN_HEAD}`).toBe(FY_EN_HEAD ? 338 : 337); // FX: los 336 de `apps/` en `HEAD` más esta prueba; FY: más la del lote nuevo.
+    expect(conCrudo, `rondaFY en HEAD: ${FY_EN_HEAD}, rondaFZ en HEAD: ${FZ_EN_HEAD}`).toBe((FY_EN_HEAD ? 154 : 153) + (FZ_EN_HEAD ? 1 : 0)); // FX: de 158 archivos con crudo antes de la ronda a 153. FY: y 154 con su prueba dentro de `HEAD`. FZ: 155.
+    expect(listado.length, `rondaFY en HEAD: ${FY_EN_HEAD}, rondaFZ en HEAD: ${FZ_EN_HEAD}`).toBe((FY_EN_HEAD ? 338 : 337) + (FZ_EN_HEAD ? 1 : 0)); // FX: los 336 de `apps/` en `HEAD` más esta prueba; FY: más la del lote nuevo; FZ: y la suya.
   });
 });
 
@@ -219,6 +220,7 @@ describe('ronda FX · las agujas que el CRLF callaba', () => {
     expect(desktop).toContain("label={state.wallet?.premium?'Cambiar estado emoji':'Packs de emojis'}");
     expect(desktop).toContain('onClick={openEmoji}');
     expect(desktop).toContain('detail="Packs de Telegram, guardados y estado emoji escritos en tu cuenta"');
+    // FZ: este `indexOf` se queda crudo a propósito —su `-1` es el daño que la prueba muestra, no un ancla caída.
     expect(menu.slice(0, menu.indexOf(crlf(boton)))).not.toBe(desktop);
   });
 
@@ -253,7 +255,7 @@ describe('ronda FX · el censo de la deriva', () => {
 
   it('los caminos de HEAD están en el árbol: ninguno borrado, ninguno movido en contenido', () => {
     // La cuenta es 1.158 mientras esta prueba no está comiteada y 1.159 cuando el lote de la ronda la mete en `HEAD`.
-    expect(camino.rutas, `${camino.estaEnHead ? 'dentro de HEAD: 1.159' : 'fuera de HEAD: 1.158'}${FY_EN_HEAD ? ' + 2 de la FY' : ''}`).toBe((camino.estaEnHead ? 1_159 : 1_158) + (FY_EN_HEAD ? 2 : 0));
+    expect(camino.rutas, `${camino.estaEnHead ? 'dentro de HEAD: 1.159' : 'fuera de HEAD: 1.158'}${FY_EN_HEAD ? ' + 2 de la FY' : ''}${FZ_EN_HEAD ? ' + 1 de la FZ' : ''}`).toBe((camino.estaEnHead ? 1_159 : 1_158) + (FY_EN_HEAD ? 2 : 0) + (FZ_EN_HEAD ? 1 : 0));
     expect(camino.ausentes, `${camino.ausentes} caminos de HEAD no están en el disco`).toBe(0);
     expect(camino.contenido, `${camino.contenido} caminos difieren de su blob en contenido`).toBe(0);
   });
@@ -268,13 +270,13 @@ describe('ronda FX · el censo de agujas del repo', () => {
     expect(muertas, `agujas muertas:\n${muertas.join('\n')}`).toEqual([]);
   });
 
-  it('el censo cuenta 23 agujas multi-línea repartidas entre 20 pruebas', () => {
-    expect(todas).toBe(23); // FY: eran 26; las tres que faltan vivían dentro de recortes que la ronda pasó a `recorte`, y el extractor no cuenta esa forma.
-    expect(conAgujas).toBe(20); // FY: y eran de tres archivos que se quedaron sin ninguna (`rondaAB`, `rondaBL`, `rondaDE`).
-    expect(resucitadas.length, `resucitadas:\n${resucitadas.join('\n')}`).toBe(3);
+  it('el censo cuenta 19 agujas multi-línea repartidas entre 17 pruebas', () => {
+    expect(todas).toBe(19); // FZ: eran 23; las cuatro que faltan vivían dentro de recortes que la ronda pasó a `indiceDe`/`ultimoDe`, y el extractor no cuenta esa forma.
+    expect(conAgujas).toBe(17); // FZ: y son de tres archivos que se quedaron sin ninguna (`rondaBY`, `rondaDD`, `rondaFG`).
+    expect(resucitadas.length, `resucitadas:\n${resucitadas.join('\n')}`).toBe(2); // FZ: se cayó la de `rondaBY`, que ya no tiene aguja multi-línea que resucitar.
     expect(resucitadas.map((r) => r.split(' ')[0]).sort()).toEqual([
-      'apps/mobile-ui/src/rondaAW.test.ts', 'apps/mobile-ui/src/rondaBD.test.ts', 'apps/mobile-ui/src/rondaBY.test.ts',
-    ]); // FX: las tres viven solo porque su prueba normaliza; son exactamente las que arregló la ronda.
+      'apps/mobile-ui/src/rondaAW.test.ts', 'apps/mobile-ui/src/rondaBD.test.ts',
+    ]); // FX: las dos viven solo porque su prueba normaliza; son exactamente las que arregló la ronda.
   });
 
   it('el extractor no aprueba cualquier cosa: una aguja inventada se cae', () => {
@@ -340,19 +342,19 @@ describe('ronda FX · los documentos', () => {
     expect(fx, 'falta la ficha de la FX').toBeGreaterThan(0);
     expect(fx, 'la ficha nueva va arriba: las fichas bajan de la más reciente a la más vieja').toBeLessThan(fw);
     expect(fw, 'y la FW tiene que quedar debajo de la FX').toBeLessThan(fv);
-    const ficha = validacion.slice(fx, validacion.indexOf('###', fx + 10));
+    const ficha = validacion.slice(fx, indiceDe(validacion, '###', fx + 10, 'cierre'));
     for (const claim of ['**53** archivos', '**0** en contenido', '`rondaAW:281`', '`rondaBD:331`', '`rondaBY:299`', 'sin desplegar', 'cero push']) {
       expect(ficha, `a la ficha le falta: ${claim}`).toContain(claim);
     }
   });
 
-  it('el bullet de la FX queda bajo el de la FY en `## Ejecutado`', () => {
+  it('el bullet de la FX queda bajo los de la FZ y la FY en `## Ejecutado`', () => {
     const heading = validacion.split('\n').findIndex((l) => l === '## Ejecutado');
     const filas = validacion.split('\n');
     let i = heading + 1;
     while (filas[i].trim() === '') i++;
-    expect(filas[i], 'el primer bullet de `## Ejecutado` ya no es el de la FX').toContain('(ronda FY)'); // FY: la ronda siguiente subió su bullet por encima del de la FX, que sigue escrito un puesto más abajo.
-    expect(filas[i + 1], 'el bullet de la FX está en su sitio').toContain('(ronda FX)');
-    expect(filas[i + 1]).toContain('**53**');
+    expect(filas[i], 'el primer bullet de `## Ejecutado` ya no es el de la FX').toContain('(ronda FZ)'); // FZ: dos rondas subieron su bullet por encima del de la FX, que sigue escrito dos puestos más abajo.
+    expect(filas[i + 2], 'el bullet de la FX está en su sitio').toContain('(ronda FX)');
+    expect(filas[i + 2]).toContain('**53**');
   });
 });

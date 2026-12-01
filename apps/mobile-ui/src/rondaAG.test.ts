@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { indice as indiceDe } from './agujas';
 
 const text = (path: string) => readFileSync(new URL(path, import.meta.url), 'utf8');
 
@@ -155,7 +156,7 @@ describe('ronda AG · el espejo dice lo mismo que el puente', () => {
   it('la banda la pintan las dos capas, desde una sola función', () => {
     // Antes la pantalla tapaba el selector en Windows porque ninguna de las dos capas sabía escribir. La BX conecta
     // la escritura, así que la banda sale de `reactionBar`, definida una vez antes de las dos ramas de la plataforma.
-    const menu = app.slice(app.indexOf('async function messageMenu'));
+    const menu = app.slice(indiceDe(app, 'async function messageMenu'));
     const bar = menu.indexOf('const reactionBar=(props:Properties,act:');
     const branch = menu.indexOf('if(desktop){');
     const android = menu.indexOf('const owner=state.selfId,topic=state.topic?.id;');

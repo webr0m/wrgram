@@ -1,5 +1,6 @@
 import { readFileSync, readdirSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import { indice as indiceDe } from './agujas';
 
 const ui = (name: string) => readFileSync(new URL(`./${name}`, import.meta.url), 'utf8');
 const java = (name: string) => readFileSync(new URL(`../../mobile/android/app/src/main/java/cc/webrom/wrgram/${name}.java`, import.meta.url), 'utf8');
@@ -187,7 +188,7 @@ describe('cartera de Stars en la interfaz', () => {
   });
 
   it('no gasta Stars si la cuenta cambia mientras el diálogo de pago está abierto', () => {
-    const dialog = bridge.slice(bridge.indexOf('private void reactPaid'), bridge.indexOf('private void reactPaid') + 1800);
+    const dialog = bridge.slice(indiceDe(bridge, 'private void reactPaid'), indiceDe(bridge, 'private void reactPaid', 0, 'cierre') + 1800);
     expect(dialog).toContain('long ownerId=session.selfId;');
     expect(dialog).toContain('if(!currentAccount()||session.selfId!=ownerId)');
     expect(dialog).toContain('new TdApi.AddPendingPaidMessageReaction(message.chatId,message.id,count,null)');

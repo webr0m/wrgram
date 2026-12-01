@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { membershipNotice } from './membership';
+import { indice as indiceDe } from './agujas';
 
 const text = (path: string) => readFileSync(new URL(path, import.meta.url), 'utf8');
 
@@ -121,7 +122,7 @@ describe('ronda AA · el puente de Windows elige la petición y escucha la respu
     expect(body.indexOf('return DesktopMembership.Outcome(DesktopMembership.Requested);'))
       .toBeLessThan(body.indexOf('DesktopMembership.MarkInside(_state.Chats, entry.Id);'));
     expect(body.match(/MarkInside/g)?.length).toBe(1);
-    const tail = body.slice(body.indexOf('DesktopMembership.MarkInside'));
+    const tail = body.slice(indiceDe(body, 'DesktopMembership.MarkInside'));
     expect(tail).toContain('await LoadDialogsLocked(_mode, quiet: true);');
     expect(tail).toContain('return DesktopMembership.Outcome(DesktopMembership.Joined);');
     expect(csBody('MarkInside', cs)).toContain('row.InList = true;');

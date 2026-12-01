@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { DESKTOP_AVAILABLE, DESKTOP_PENDING } from './desktopScope';
+import { indice as indiceDe } from './agujas';
 
 /**
  * Ronda DP: la familia de Mini Apps deja de ser un nombre sin brazo.
@@ -268,7 +269,7 @@ describe('las guardas del brazo, en el orden del puente', () => {
     const abierta = rama('apps.chat', 'apps.open');
     expect(abierta).toContain("if (method === 'apps.chat') { await context.openChat(id(String(chat.id))); return true; }");
     // El corte está antes de la pregunta: nada de `getMainWebApp` hasta después de responder el `apps.chat`.
-    expect(abierta.slice(0, abierta.indexOf("if (method === 'apps.chat')"))).not.toContain('getMainWebApp');
+    expect(abierta.slice(0, indiceDe(abierta, "if (method === 'apps.chat')", 0, 'cierre'))).not.toContain('getMainWebApp');
   });
   it('la aplicación principal se pide con chat cero y el botón, con el chat encontrado', () => {
     linea(puente, 1217, 'new TdApi.GetMainWebApp(0,bot,"",new TdApi.WebAppOpenParameters(null,"WRGram"');
@@ -286,7 +287,7 @@ describe('las guardas del brazo, en el orden del puente', () => {
     expect(menu).toContain('if (context.selfId() !== account || context.activeId() !== target) invalid(MENU_CHANGED);');
     // Y la respuesta, otra vez contra el mismo blanco: `:5553` y `:5559` comprueban `session.activeChat`.
     expect(menu.indexOf('invalid(MENU_CHANGED)')).toBeLessThan(menu.indexOf("_: 'openWebApp'"));
-    expect(menu.slice(menu.indexOf("_: 'openWebApp'"))).toContain('context.activeId() !== target');
+    expect(menu.slice(indiceDe(menu, "_: 'openWebApp'"))).toContain('context.activeId() !== target');
   });
   it('el botón del menú se lee del perfil completo, no del teclado del compositor', () => {
     linea(puente, 5540, 'TdApi.BotMenuButton menu = full.botInfo == null ? null : full.botInfo.menuButton;');
