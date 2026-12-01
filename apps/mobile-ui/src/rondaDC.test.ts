@@ -20,7 +20,7 @@ import { MEMBERSHIP_UNSUPPORTED } from './membership';
  * despacho y que el borde cuenta los mismos métodos que la lista.
  */
 
-const text = (path: string) => readFileSync(new URL(path, import.meta.url), 'utf8');
+const text = (path: string) => readFileSync(new URL(path, import.meta.url), 'utf8').replace(/\r\n/g, '\n');
 const rows = (path: string) => text(path).split(/\r?\n/);
 const javaDir = '../../mobile/android/app/src/main/java/cc/webrom/wrgram/';
 const puente = rows(`${javaDir}NativeBridge.java`);

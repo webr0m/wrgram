@@ -19,7 +19,7 @@ import type { Message, UnsentInfo } from './contract';
  * nombres están declarados una sola vez en las tres capas.
  */
 
-const text = (path: string) => readFileSync(new URL(path, import.meta.url), 'utf8');
+const text = (path: string) => readFileSync(new URL(path, import.meta.url), 'utf8').replace(/\r\n/g, '\n');
 const rows = (path: string) => text(path).split(/\r?\n/);
 const javaDir = '../../mobile/android/app/src/main/java/cc/webrom/wrgram/';
 const puente = rows(`${javaDir}NativeBridge.java`);

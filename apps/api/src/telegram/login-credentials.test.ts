@@ -10,8 +10,9 @@ import { normalizeEmail, normalizePhone, requireCode, requireEmailCode, requireP
  * tiene dos —`/v1/telegram/login/*` y el verbo `authenticate` del rpc—, así que la forma sale de un único sitio:
  * este archivo. Las pruebas leen el java, de modo que cambiar una palabra allí rompa aquí.
  */
-const tdSessionJava = readFileSync(new URL('../../../mobile/android/app/src/main/java/cc/webrom/wrgram/TdSession.java', import.meta.url), 'utf8');
-const bridgeJava = readFileSync(new URL('../../../mobile/android/app/src/main/java/cc/webrom/wrgram/NativeBridge.java', import.meta.url), 'utf8');
+const leido = (ruta: string) => readFileSync(new URL(ruta, import.meta.url), 'utf8').replace(/\r\n/g, '\n');
+const tdSessionJava = leido('../../../mobile/android/app/src/main/java/cc/webrom/wrgram/TdSession.java');
+const bridgeJava = leido('../../../mobile/android/app/src/main/java/cc/webrom/wrgram/NativeBridge.java');
 const frase = (marcador: string): string => {
   const linea = tdSessionJava.split('\n').find(row => row.includes(marcador) && row.includes('fail("'));
   if (!linea) throw new Error(`ninguna negativa de TdSession menciona ${marcador}`);

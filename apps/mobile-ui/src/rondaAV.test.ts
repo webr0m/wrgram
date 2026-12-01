@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
 
-const text = (path: string) => readFileSync(new URL(path, import.meta.url), 'utf8');
+const text = (path: string) => readFileSync(new URL(path, import.meta.url), 'utf8').replace(/\r\n/g, '\n');
 
 const rules = text('../../desktop/src/WRGram.Desktop/DesktopSessions.cs');
 const cable = text('../../desktop/src/WRGram.Desktop/DesktopAccountSessions.cs');

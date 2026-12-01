@@ -32,7 +32,7 @@ import { desktopGapRefusal } from './desktopGap';
  * BM con el host y BZ con las historias.
  */
 
-const text = (path: string) => readFileSync(new URL(path, import.meta.url), 'utf8');
+const text = (path: string) => readFileSync(new URL(path, import.meta.url), 'utf8').replace(/\r\n/g, '\n');
 const rows = (path: string) => text(path).split(/\r?\n/);
 
 const host = '../../desktop/src/WRGram.Desktop/';
