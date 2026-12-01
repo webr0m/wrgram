@@ -106,15 +106,19 @@ describe('Ronda E en la interfaz', () => {
     expect(app).toContain('function bubbleSwipeStart(event:TouchEvent)');
     expect(app).toContain('if(Math.abs(dx)<72||Math.abs(dx)<Math.abs(dy)*1.8)return;');
     expect(app).toContain("dx>0?state.appearance.gestures?.right||'menu':state.appearance.gestures?.left||'reply'");
-    expect(app).toContain('onTouchStart={bubbleSwipeStart} onTouchEnd={event=>bubbleSwipeEnd(message,event)}');
+    expect(app).toContain('onTouchStart={bubbleSwipeStart}');
+    expect(app).toContain('onTouchCancel={()=>{swipe.current=undefined;}} onTouchEnd={event=>bubbleSwipeEnd(message,event)}');
+    expect(app).toContain('swipe.current=allowsBubbleSwipe(event.target)?swipeOrigin(event.touches):undefined;');
     expect(app).toContain("if(action==='menu'){void messageMenu(message);return;}");
     expect(app).toContain("void run('message.copy',{id:message.id})");
     expect(styles).toContain('.gesture-selects');
   });
 
   it('deslizar la lista de conversaciones cambia de pestaña sin abrir un chat', () => {
-    expect(app).toContain('const listSwipe=useRef<{x:number;y:number}|undefined>(undefined);const tabSwipeGuard=useRef(0);');
-    expect(app).toContain('<aside className="conversation-list" onTouchStart={listSwipeStart} onTouchEnd={listSwipeEnd}>');
+    expect(app).toContain('const listSwipe=useRef<SwipeOrigin|undefined>(undefined);const tabSwipeGuard=useRef(0);');
+    expect(app).toContain('<aside className="conversation-list" onTouchStart={listSwipeStart}');
+    expect(app).toContain('onTouchCancel={()=>{listSwipe.current=undefined;}} onTouchEnd={listSwipeEnd}');
+    expect(app).toContain('swipeFinish(start,event.touches,event.changedTouches)');
     expect(app).toContain('const next=dx<0?visibleTabs[index+1]:visibleTabs[index-1];');
     expect(app).toContain('if(next)chooseFilter(next.id);');
     expect(app).toContain('function openFromList(chat:Chat){if(Date.now()-tabSwipeGuard.current<700)return;open(chat);}');

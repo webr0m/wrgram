@@ -179,7 +179,7 @@ export default function ExpressionPicker({ready,premium,canSendMedia,giphyNative
         {catalog.value.items.map((item,index)=>{
           const locked=item.premium&&!premium;
           const label=tab==='gif'?`GIF ${index+1}`:item.label;
-          return <button type="button" key={item.key} title={locked?`${label} · Requiere Premium`:label} aria-label={locked?`${label} · Requiere Premium`:label} disabled={locked} onClick={()=>select(item)}>
+          return <button type="button" key={item.key} title={locked?`${label} · Requiere Premium`:label} aria-label={locked?`${label} · Requiere Premium`:label} disabled={locked} onClick={()=>select(item)} onContextMenu={event=>{event.preventDefault();if(!locked)select(item);}}>
             <TileArt item={item} fallback={item.emoji||(tab==='gif'?'🎞️':'🙂')}/>
             {item.premium&&<span className="expression-premium" aria-hidden="true"><Sparkles size={12}/></span>}
           </button>;
