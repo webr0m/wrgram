@@ -63,8 +63,8 @@ export function AndroidSettingsIndex({ items, choose, name, avatar, profile, ass
   const known = new Set(settingGroups.flatMap(group => group.ids));
   const groups = [...settingGroups, { title: 'Más opciones', ids: items.filter(item => !known.has(item.id)).map(item => item.id) }];
   return <div className="android-settings-index">
-    <button type="button" className="android-account-card" onClick={profile}>
-      <span className="android-account-photo">{avatar}</span><span><strong>{name || t('Tu cuenta')}</strong><small>{t('Perfil y opciones de tu cuenta')}</small></span><ChevronRight size={20}/>
+    <button type="button" className="android-account-card" aria-label={t('Ver mi perfil de Telegram')} onClick={profile}>
+      <span className="android-account-photo">{avatar}</span><span><strong>{name || t('Tu cuenta')}</strong><small>{t('Nombre, foto y datos personales')}</small></span><ChevronRight size={20}/>
     </button>
     <label className="android-settings-search"><Search size={20}/><input aria-label={t('Buscar ajustes')} placeholder={t('Buscar ajustes')} value={query} onChange={event => setQuery(event.target.value)}/>{query && <button type="button" aria-label={t('Limpiar búsqueda')} onClick={() => setQuery('')}><X size={18}/></button>}</label>
     <nav aria-label={t('Secciones de ajustes')}>

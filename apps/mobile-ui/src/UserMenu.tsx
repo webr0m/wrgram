@@ -40,21 +40,23 @@ function ShareSelect({value,busy,change}:{value:string;busy:boolean;change(value
   </select>;
 }
 
-function ProfileSummary({run,state,openProfile,openUrl,openUser}:{run:Run;state:State;openProfile():void;openUrl?(url:string):void;openUser?(userId:string):void}){
+function ProfileSummary({run,state,openProfile,openUrl,openUser,profileOnly=false}:{run:Run;state:State;openProfile():void;openUrl?(url:string):void;openUser?(userId:string):void;profileOnly?:boolean}){
   const [profile,setProfile]=useState<AccountProfile>();
   const [privacy,setPrivacy]=useState<PrivacySetting[]>([]);
   const [loaded,setLoaded]=useState(false);
   const [busy,setBusy]=useState(false);
   useEffect(()=>{
     let cancelled=false;
-    void Promise.allSettled([run<AccountProfile>('account.profile'),run<PrivacySetting[]>('privacy.get')]).then(([account,rules])=>{
+    setLoaded(false);setProfile(undefined);setPrivacy([]);
+    if(profileOnly&&!state.ready){setLoaded(true);return;}
+    void Promise.allSettled([run<AccountProfile>('account.profile'),profileOnly?Promise.resolve([] as PrivacySetting[]):run<PrivacySetting[]>('privacy.get')]).then(([account,rules])=>{
       if(cancelled)return;
       if(account.status==='fulfilled'&&account.value)setProfile(account.value);
       if(rules.status==='fulfilled'&&rules.value)setPrivacy(rules.value);
       setLoaded(true);
     });
     return()=>{cancelled=true;};
-  },[]);
+  },[state.selfId,state.ready,profileOnly]);
   function share(key:string,value:string){
     const item=privacy.find(entry=>entry.key===key);if(!item)return;
     const allow=value==='everyone'?[]:item.allowUsers||[],restrict=value==='nobody'?[]:item.restrictUsers||[];
@@ -62,6 +64,7 @@ function ProfileSummary({run,state,openProfile,openUrl,openUser}:{run:Run;state:
     void run<boolean>('privacy.set',{key,value,allowUsers:allow,restrictUsers:restrict}).then(done=>{if(done)setPrivacy(list=>list.map(entry=>entry.key===key?{...entry,value,allowUsers:allow,restrictUsers:restrict}:entry));}).finally(()=>setBusy(false));
   }
   function control(key:string){
+    if(profileOnly)return null;
     const item=privacy.find(entry=>entry.key===key);
     if(!item)return <span className="account-privacy-fixed">…</span>;
     return <ShareSelect value={item.value} busy={busy} change={next=>share(key,next)}/>;
@@ -120,6 +123,19 @@ function Row({icon,label,detail,onClick,danger=false}:{icon:React.ReactNode;labe
 export function UserMenu({state,run,desktop=false,openDataFolder,openProfile,openEmoji,openContacts,openStory,openArchive,openSessions,openSettings,openPlugins,openAssistant,openSaved,addAccount,openLink,openUrl,openUser,logout}:{
   state:State;run:Run;desktop?:boolean;openDataFolder?():void;openProfile():void;openEmoji():void;openContacts():void;openStory(kind:'photo'|'video'):void;openArchive():void;openSessions():void;openSettings():void;openPlugins():void;openAssistant():void;openSaved():void;addAccount():void;openLink():void;openUrl?(url:string):void;openUser?(userId:string):void;logout():void;
 }){
+  if(!desktop&&state.platform==='android') return <div className="account-menu android-user-profile" aria-label="Perfil de usuario">
+    <button type="button" className="user-menu-profile" disabled={!state.ready} aria-label="Editar mi perfil de Telegram" onClick={openProfile}>
+      <AccountAvatarStatus><span className="settings-header-avatar">{state.profilePhoto?<MediaView media={state.profilePhoto} auto eager passive/>:(state.name||'W').slice(0,1).toUpperCase()}</span></AccountAvatarStatus>
+      <span><strong>{state.name||'Mi perfil'}</strong><small>Tu perfil de Telegram</small></span><Pencil size={17}/>
+    </button>
+    <ProfileSummary run={run} state={state} openProfile={openProfile} openUrl={openUrl} openUser={openUser} profileOnly/>
+    {state.ready&&<section className="account-menu-section" aria-label="Acciones del perfil">
+      {state.wallet?.premium&&<Row icon={<Sparkles/>} label="Cambiar estado emoji" onClick={openEmoji}/>}
+      <Row icon={<Image/>} label="Crear historia de foto" detail="Publica en tu perfil después de revisar la audiencia" onClick={()=>openStory('photo')}/>
+      <Row icon={<Film/>} label="Crear historia de vídeo" detail="Publica en tu perfil después de revisar la audiencia" onClick={()=>openStory('video')}/>
+      <Row icon={<Archive/>} label="Álbumes de historias" detail="Historias guardadas de tu perfil" onClick={openArchive}/>
+    </section>}
+  </div>;
   if(desktop) return <div className="account-menu">
     <button className="user-menu-profile" onClick={openSettings}>
       <AccountAvatarStatus><span className="settings-header-avatar">{state.profilePhoto?<MediaView media={state.profilePhoto} auto eager passive/>:(state.name||'W').slice(0,1).toUpperCase()}</span></AccountAvatarStatus>
