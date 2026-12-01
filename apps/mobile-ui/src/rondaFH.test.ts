@@ -233,8 +233,8 @@ describe('el módulo nuevo: `web-albums.ts`', () => {
 describe('el despacho delega sin mover un renglón', () => {
   it('la importación entra en el renglón 11, que ya era una hilera de imports', () => {
     linea(operaciones, 11, "import { storyAlbum } from './web-albums';");
-    expect(operaciones.length - 1, 'web-operations.ts no creció con FH').toBe(5350); // FH cerró en 5.181 renglones y 346.884 bytes; FJ escribe la lista de temas del foro por debajo. La FK escribe la guarda del foro por debajo. La FL, las dos proyecciones de Premium. La FM, las cuatro del regalo
-    expect(bytes(`${apiDir}web-operations.ts`)).toBe(358_345); // la FK añade la guarda del foro, la FL sus dos proyecciones y la FM las cuatro del regalo. La FN delega los dos brazos de alcances en `web-scopes.ts`: 239 bytes más y ni un renglón movido.
+    expect(operaciones.length - 1, 'web-operations.ts no creció con FH').toBe(5432); // FH cerró en 5.181 renglones y 346.884 bytes; FJ escribe la lista de temas del foro por debajo. La FK escribe la guarda del foro por debajo. La FL, las dos proyecciones de Premium. La FM, las cuatro del regalo. La FO baja los dos brazos del estado emoji y de la comunidad por debajo de `giftCodeCreator`: 82 renglones y 5.260 bytes.
+    expect(bytes(`${apiDir}web-operations.ts`)).toBe(363_605); // la FK añade la guarda del foro, la FL sus dos proyecciones y la FM las cuatro del regalo. La FN delega los dos brazos de alcances en `web-scopes.ts`: 239 bytes más y ni un renglón movido. La FO baja los dos brazos del estado emoji y de la comunidad por debajo de `giftCodeCreator`: 82 renglones y 5.260 bytes.
   });
 
   it('los nueve brazos son cinco renglones cada uno, de `:3144` a `:3188`', () => {

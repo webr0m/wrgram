@@ -174,7 +174,7 @@ describe('ronda II · la lista del cotejo', () => {
 describe('ronda II · los números que la criba ahora ve', () => {
   it('el árbol completa lo que la lista prometía', () => {
     expect(llaman.length, 'archivos del gateway con llamadas TDLib').toBe(27); // La FN registra `web-scopes.ts`, que escribe diez y deja cuatro en el puente.
-    expect(llaman.reduce((total, ruta) => total + llamadasDe(texto(ruta)), 0), 'llamadas `_:` del árbol').toBe(813); // la FK sube el `getSupergroup` de la guarda del foro. La FN sube el cotejo con los tres alcances y los sonidos.
+    expect(llaman.reduce((total, ruta) => total + llamadasDe(texto(ruta)), 0), 'llamadas `_:` del árbol').toBe(816); // la FK sube el `getSupergroup` de la guarda del foro. La FN sube el cotejo con los tres alcances y los sonidos. La FO sube el cotejo con las dos lecturas nuevas del estado emoji, su segunda `getCustomEmojiStickers` y los dos tipos que traen.
     for (const ruta of llaman) expect(lista, `${ruta} no está en la lista`).toContain(ruta);
   });
 
@@ -189,14 +189,14 @@ describe('ronda II · los números que la criba ahora ve', () => {
     expect(verbos.has('chatPermissions')).toBe(false);
   });
 
-  it('las 279 órdenes de primer nivel son verbos de TDLib', () => {
+  it('las 281 órdenes de primer nivel son verbos de TDLib', () => {
     const escritas = new Set<string>();
     for (const ruta of lista) for (const match of texto(ruta).matchAll(/\b[\w$.]*\.?invoke\s*(?:<[^(]*)?\(\s*\{\s*_: '([A-Za-z0-9]+)'/g)) escritas.add(match[1]);
     const renglones = schema.split('\n');
     const cabecera = renglones.findIndex(renglon => renglon.startsWith('  export type $Function ='));
     const verbos = new Set<string>();
     for (let i = cabecera + 1; i < renglones.length && /^\s*\|/.test(renglones[i]); i++) verbos.add(renglones[i].trim().slice(1).trim());
-    expect(escritas.size).toBe(279); // La FN aporta `getSavedNotificationSounds`, que el gateway no escribía.
+    expect(escritas.size).toBe(281); // La FN aporta `getSavedNotificationSounds`, que el gateway no escribía. La FO sube el cotejo con las dos lecturas nuevas del estado emoji, su segunda `getCustomEmojiStickers` y los dos tipos que traen.
     expect([...escritas].filter(nombre => !verbos.has(nombre))).toEqual([]);
     expect(criba).toContain('Orden TDLib inexistente');
   });
@@ -208,10 +208,10 @@ describe('ronda II · los números que la criba ahora ve', () => {
 });
 
 describe('ronda II · el cotejo de campos, medido por su cuenta', () => {
-  it('los 452 tipos existen y ninguno se lee por encima de su cuerpo', () => {
+  it('los 454 tipos existen y ninguno se lee por encima de su cuerpo', () => {
     const nombres = new Set<string>();
     for (const ruta of lista) for (const match of texto(ruta).matchAll(/_:\s*'([A-Za-z0-9]+)'/g)) nombres.add(match[1]);
-    expect(nombres.size).toBe(452); // Los cuatro nuevos son los dos alcances que faltaban, `scopeNotificationSettings` y la lista de sonidos.
+    expect(nombres.size).toBe(454); // Los cuatro nuevos son los dos alcances que faltaban, `scopeNotificationSettings` y la lista de sonidos. La FO sube el cotejo con las dos lecturas nuevas del estado emoji, su segunda `getCustomEmojiStickers` y los dos tipos que traen.
     const sinCuerpo = [...nombres].filter(nombre => camposDe(nombre) === null).sort();
     expect(sinCuerpo, 'tipos cuyo cuerpo no se recorta: el cotejo de campos no se haría').toEqual([]);
     expect(criba).toContain('Tipo TDLib sin cuerpo en la schema');
@@ -275,7 +275,7 @@ describe('ronda II · lo que quedó escrito', () => {
 
 describe('ronda II · la pantalla y el gateway no se tocan', () => {
   it('II escribe sobre el portón: ningún archivo desplegado cambió de renglón', () => {
-    expect(texto('apps/api/src/telegram/web-operations.ts').split('\n').length - 1).toBe(5_350); // II congeló 5.181; FJ añade la lista de temas del foro al final del archivo. La FK añade `forumChat` al final. La FL, las dos proyecciones de Premium. La FM, las cuatro del regalo
+    expect(texto('apps/api/src/telegram/web-operations.ts').split('\n').length - 1).toBe(5_432); // II congeló 5.181; FJ añade la lista de temas del foro al final del archivo. La FK añade `forumChat` al final. La FL, las dos proyecciones de Premium. La FM, las cuatro del regalo. La FO baja los dos brazos del estado emoji y de la comunidad por debajo de `giftCodeCreator`: 82 renglones y 5.260 bytes.
     // II no borró nada del portón, pero III escribió veintitrés renglones de aviso de grupo encima, así que la
     // medida que conserva su sentido es el piso: el archivo no perdió ni un renglón de los que II dejó.
     expect(texto('apps/api/src/telegram/tdlib.ts').split('\n').length - 1).toBeGreaterThanOrEqual(2_362);

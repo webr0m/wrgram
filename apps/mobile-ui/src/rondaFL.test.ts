@@ -132,8 +132,8 @@ describe('el gateway: las dos proyecciones viven al final del archivo', () => {
   });
 
   it('pesa lo medido y las agujas de la FK y de la FJ siguen en su renglón', () => {
-    expect(operaciones.length - 1).toBe(5350); // FL: las dos proyecciones de Premium cierran el archivo. La FM escribe cuatro más por debajo.
-    expect(bytes(`${apiDir}web-operations.ts`)).toBe(358_345); // FL: lo mismo en bytes; la FM añade 3.931. La FN delega los dos brazos de alcances en `web-scopes.ts`: 239 bytes más y ni un renglón movido.
+    expect(operaciones.length - 1).toBe(5432); // FL: las dos proyecciones de Premium cierran el archivo. La FM escribe cuatro más por debajo. La FO baja los dos brazos del estado emoji y de la comunidad por debajo de `giftCodeCreator`: 82 renglones y 5.260 bytes.
+    expect(bytes(`${apiDir}web-operations.ts`)).toBe(363_605); // FL: lo mismo en bytes; la FM añade 3.931. La FN delega los dos brazos de alcances en `web-scopes.ts`: 239 bytes más y ni un renglón movido. La FO baja los dos brazos del estado emoji y de la comunidad por debajo de `giftCodeCreator`: 82 renglones y 5.260 bytes.
     linea(operaciones, 5199, 'async function forumTopicsDto(context: WebOperationContext, result: TdValue): Promise<TdValue[]> {');
     linea(operaciones, 5240, 'async function forumChat(context: WebOperationContext, params: TdValue): Promise<string> {');
     linea(operaciones, 2891, "case 'forum.open': {");
@@ -193,8 +193,8 @@ describe('el andamio y su prueba: por qué esto no se vio nunca en desarrollo', 
 
 describe('la prueba del gateway: forma, esqueleto y tope', () => {
   it('`web-operations.test.ts` cubre los dos brazos en cinco pruebas', () => {
-    expect(pruebaOperaciones.length - 1).toBe(5_158); // FL: los cinco casos de Premium, por debajo del bloque de la FK. La FM escribe siete por debajo de los cinco. La FN escribe nueve pruebas de la pareja por debajo del bloque de la FM.
-    expect(bytes(`${apiDir}web-operations.test.ts`)).toBe(370_313); // FL: lo mismo en bytes; la FM añade 9.939. La FN escribe nueve pruebas de la pareja por debajo del bloque de la FM.
+    expect(pruebaOperaciones.length - 1).toBe(5_300); // FL: los cinco casos de Premium, por debajo del bloque de la FK. La FM escribe siete por debajo de los cinco. La FN escribe nueve pruebas de la pareja por debajo del bloque de la FM. La FO escribe nueve pruebas de la pareja por debajo del bloque de la FN: 142 renglones y 14.132 bytes.
+    expect(bytes(`${apiDir}web-operations.test.ts`)).toBe(384_445); // FL: lo mismo en bytes; la FM añade 9.939. La FN escribe nueve pruebas de la pareja por debajo del bloque de la FM. La FO escribe nueve pruebas de la pareja por debajo del bloque de la FN: 142 renglones y 14.132 bytes.
     linea(pruebaOperaciones, 4844, "describe('los dos brazos de Premium salen con la forma que pinta la pantalla', () => {");
     expect(tramo(pruebaOperaciones, 4844, 4915)).toContain("notice: STORE_PURCHASE_UNAVAILABLE,");
     expect(tramo(pruebaOperaciones, 4844, 4915)).toContain("{ currency: 'EUR', amount: 599, monthCount: 12, discountPercentage: 0, current: true, upgrade: false },");
@@ -213,9 +213,9 @@ describe('la prueba del gateway: forma, esqueleto y tope', () => {
 describe('el portón y las fichas', () => {
   it('la cuenta de Telegram no se movió: FL no añade ninguna llamada', () => {
     for (const archivo of ['rondaIV.test.ts', 'rondaV.test.ts', 'rondaVI.test.ts']) {
-      expect(texto(`${apiDir}${archivo}`), `${archivo} dejó de contar la guarda`).toContain('813 llamadas en 42 archivos (452 tipos, 279 verbos de 1076)'); // La FN sube el cotejo con los tres alcances y los sonidos.
+      expect(texto(`${apiDir}${archivo}`), `${archivo} dejó de contar la guarda`).toContain('816 llamadas en 42 archivos (454 tipos, 281 verbos de 1076)'); // La FN sube el cotejo con los tres alcances y los sonidos. La FO sube el cotejo con las dos lecturas nuevas del estado emoji, su segunda `getCustomEmojiStickers` y los dos tipos que traen.
     }
-    expect(texto('./rondaII.test.ts'), 'la suma del árbol').toContain("'llamadas `_:` del árbol').toBe(813)"); // La FN sube el cotejo con los tres alcances y los sonidos.
+    expect(texto('./rondaII.test.ts'), 'la suma del árbol').toContain("'llamadas `_:` del árbol').toBe(816)"); // La FN sube el cotejo con los tres alcances y los sonidos. La FO sube el cotejo con las dos lecturas nuevas del estado emoji, su segunda `getCustomEmojiStickers` y los dos tipos que traen.
     expect(texto('./rondaHH.test.ts'), 'la marca de recorte cuenta también el texto de Premium').toContain("['operaciones', 7]");
   });
 

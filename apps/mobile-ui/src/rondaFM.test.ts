@@ -178,8 +178,8 @@ describe('el gateway: los tres brazos delegan y las proyecciones cierran el arch
   });
 
   it('pesa lo medido y las agujas de la FK y de la FL siguen en su renglón', () => {
-    expect(operaciones.length - 1).toBe(5350); // FM: las cuatro proyecciones de la búsqueda y del regalo cierran el archivo.
-    expect(bytes(`${apiDir}web-operations.ts`)).toBe(358_345); // FM: lo mismo en bytes. La FN delega los dos brazos de alcances en `web-scopes.ts`: 239 bytes más y ni un renglón movido.
+    expect(operaciones.length - 1).toBe(5432); // FM: las cuatro proyecciones de la búsqueda y del regalo cierran el archivo. La FO baja los dos brazos del estado emoji y de la comunidad por debajo de `giftCodeCreator`: 82 renglones y 5.260 bytes.
+    expect(bytes(`${apiDir}web-operations.ts`)).toBe(363_605); // FM: lo mismo en bytes. La FN delega los dos brazos de alcances en `web-scopes.ts`: 239 bytes más y ni un renglón movido. La FO baja los dos brazos del estado emoji y de la comunidad por debajo de `giftCodeCreator`: 82 renglones y 5.260 bytes.
     expect(estrellas.length - 1).toBe(478); // FM: la criba del código y sus dos filas cierran `web-stars.ts`
     expect(bytes(`${apiDir}web-stars.ts`)).toBe(27_278); // FM: lo mismo en bytes
     linea(operaciones, 5240, 'async function forumChat(context: WebOperationContext, params: TdValue): Promise<string> {');
@@ -254,8 +254,8 @@ describe('el andamio y su prueba: por qué esto no se vio nunca en desarrollo', 
 
 describe('la prueba del gateway: forma, criba y creador', () => {
   it('`web-operations.test.ts` cubre los cuatro brazos en siete pruebas', () => {
-    expect(pruebaOperaciones.length - 1).toBe(5_158); // FM: los siete casos de la búsqueda y del regalo, por debajo del bloque de la FL. La FN escribe nueve pruebas de la pareja por debajo del bloque de la FM.
-    expect(bytes(`${apiDir}web-operations.test.ts`)).toBe(370_313); // FM: lo mismo en bytes. La FN escribe nueve pruebas de la pareja por debajo del bloque de la FM.
+    expect(pruebaOperaciones.length - 1).toBe(5_300); // FM: los siete casos de la búsqueda y del regalo, por debajo del bloque de la FL. La FN escribe nueve pruebas de la pareja por debajo del bloque de la FM. La FO escribe nueve pruebas de la pareja por debajo del bloque de la FN: 142 renglones y 14.132 bytes.
+    expect(bytes(`${apiDir}web-operations.test.ts`)).toBe(384_445); // FM: lo mismo en bytes. La FN escribe nueve pruebas de la pareja por debajo del bloque de la FM. La FO escribe nueve pruebas de la pareja por debajo del bloque de la FN: 142 renglones y 14.132 bytes.
     linea(pruebaOperaciones, 4918, "describe('la búsqueda de emojis y el plan de regalo salen con la forma de la pantalla', () => {");
     expect(tramo(pruebaOperaciones, 4918, 5_037)).toContain("expect(sent(leer, 'getPremiumGiftPaymentOptions'), 'la orden del puente no lleva parámetros').toEqual({ _: 'getPremiumGiftPaymentOptions' });");
     expect(tramo(pruebaOperaciones, 4918, 5_037)).toContain("expect(sent(limpiar, 'checkPremiumGiftCode'), 'la criba quita el enlace y deja las doce y más letras').toEqual({ _: 'checkPremiumGiftCode', code: 'AAAA-BBBB_CCCC' });");
@@ -278,9 +278,9 @@ describe('la prueba del gateway: forma, criba y creador', () => {
 describe('el portón y las fichas', () => {
   it('la cuenta de Telegram no se movió: FM no añade ninguna llamada', () => {
     for (const archivo of ['rondaIV.test.ts', 'rondaV.test.ts', 'rondaVI.test.ts']) {
-      expect(texto(`${apiDir}${archivo}`), `${archivo} dejó de contar la guarda`).toContain('813 llamadas en 42 archivos (452 tipos, 279 verbos de 1076)'); // La FN sube el cotejo con los tres alcances y los sonidos.
+      expect(texto(`${apiDir}${archivo}`), `${archivo} dejó de contar la guarda`).toContain('816 llamadas en 42 archivos (454 tipos, 281 verbos de 1076)'); // La FN sube el cotejo con los tres alcances y los sonidos. La FO sube el cotejo con las dos lecturas nuevas del estado emoji, su segunda `getCustomEmojiStickers` y los dos tipos que traen.
     }
-    expect(texto('./rondaII.test.ts'), 'la suma del árbol').toContain("'llamadas `_:` del árbol').toBe(813)"); // La FN sube el cotejo con los tres alcances y los sonidos.
+    expect(texto('./rondaII.test.ts'), 'la suma del árbol').toContain("'llamadas `_:` del árbol').toBe(816)"); // La FN sube el cotejo con los tres alcances y los sonidos. La FO sube el cotejo con las dos lecturas nuevas del estado emoji, su segunda `getCustomEmojiStickers` y los dos tipos que traen.
     expect(texto('./rondaII.test.ts'), 'web-stars no estrena ninguna llamada').toContain("['apps/api/src/telegram/web-stars.ts', 4]");
     expect(texto('./rondaHH.test.ts'), 'la marca de recorte sigue contando siete').toContain("['operaciones', 7]");
   });

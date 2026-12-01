@@ -178,7 +178,7 @@ describe('ronda EZ · las fichas', () => {
       ['web-thread.ts', '../../api/src/telegram/web-thread.ts', modulo, 74, 5395],
       ['tdlib.ts', '../../api/src/telegram/tdlib.ts', mapa, 2385, 151848],
       // FF escribió sus dos guardas encima de `:3150` y `:3153`: los renglones no se movieron, el peso sí.
-      ['web-operations.ts', '../../api/src/telegram/web-operations.ts', operaciones, 5350, 358345], // FH escribió sus nueve brazos de álbumes encima de los renglones de siempre; FJ añade la proyección de los temas del foro al final del archivo. La FK escribe la guarda del foro por debajo. La FL proyecta los dos brazos de Premium debajo de esa guarda. La FM, las cuatro del regalo y la búsqueda. La FN delega los dos brazos de alcances en `web-scopes.ts`: 239 bytes más y ni un renglón movido.
+      ['web-operations.ts', '../../api/src/telegram/web-operations.ts', operaciones, 5432, 363605], // FH escribió sus nueve brazos de álbumes encima de los renglones de siempre; FJ añade la proyección de los temas del foro al final del archivo. La FK escribe la guarda del foro por debajo. La FL proyecta los dos brazos de Premium debajo de esa guarda. La FM, las cuatro del regalo y la búsqueda. La FN delega los dos brazos de alcances en `web-scopes.ts`: 239 bytes más y ni un renglón movido. La FO baja los dos brazos del estado emoji y de la comunidad por debajo de `giftCodeCreator`: 82 renglones y 5.260 bytes.
       ['web-state.ts', '../../../packages/telegram/src/web-state.ts', estado, 326, 27014],
     ];
     for (const [nombre, ruta, filas, renglones, peso] of medidas) {
@@ -258,7 +258,7 @@ describe('ronda EZ · lo que quedó escrito', () => {
     const bloques: [string, string, number, number, number?][] = [
       ['apps/api/src/telegram/web-thread.ts', '../../api/src/telegram/web-thread.ts', 74, 5_395],
       ['apps/api/src/telegram/tdlib.ts', '../../api/src/telegram/tdlib.ts', 2362, 148_047, 151_848],
-      ['apps/api/src/telegram/web-operations.ts', '../../api/src/telegram/web-operations.ts', 5141, 339_526, 358_345], // FJ: la lista de temas del foro se proyecta en el gateway. La FK añade la guarda del foro. La FL, las dos proyecciones de Premium. La FM, las cuatro del regalo. La FN delega los dos brazos de alcances en `web-scopes.ts`: 239 bytes más y ni un renglón movido.
+      ['apps/api/src/telegram/web-operations.ts', '../../api/src/telegram/web-operations.ts', 5141, 339_526, 363_605], // FJ: la lista de temas del foro se proyecta en el gateway. La FK añade la guarda del foro. La FL, las dos proyecciones de Premium. La FM, las cuatro del regalo. La FN delega los dos brazos de alcances en `web-scopes.ts`: 239 bytes más y ni un renglón movido. La FO baja los dos brazos del estado emoji y de la comunidad por debajo de `giftCodeCreator`: 82 renglones y 5.260 bytes.
       ['packages/telegram/src/web-state.ts', '../../../packages/telegram/src/web-state.ts', 326, 24_852, 27_014],
     ];
     for (const [nombre, ruta, renglones, peso, despues] of bloques) {

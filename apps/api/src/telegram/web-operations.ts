@@ -24,7 +24,7 @@ import {
 import {
   CALL_LOG_CHAT_LIMIT, CALL_LOG_LIMIT, CALL_LOG_STALE_CURSOR, callLabel, callMatches, callMore, callOffset,
   callPage, callParticipants, callRow, isCall,
-} from './web-calllog'; import { threadLoad } from './web-thread'; import { scopeSave, scopesRead } from './web-scopes'; // la ronda EZ baja el hilo de comentarios al gateway y la FN los dos brazos de alcances al módulo que espeja `ScopeSettings.java:14-242`
+} from './web-calllog'; import { threadLoad } from './web-thread'; import { scopeSave, scopesRead } from './web-scopes'; import { groupStatsDto, statsExplain, STATS_BROKEN, STATS_CHANGED, STATS_NOT_A_COMMUNITY } from './web-statistics'; // la FN baja los dos brazos de alcances al módulo que espeja `ScopeSettings.java:14-242`; la FO baja las estadísticas de comunidad desde el que espeja `GroupChatStats.java:26-101` // la ronda EZ baja el hilo de comentarios al gateway y la FN los dos brazos de alcances al módulo que espeja `ScopeSettings.java:14-242`
 import {
   INVITE_BAD_URL, INVITE_DEFAULT_NAME, INVITE_FOREIGN, INVITE_FOREIGN_REVOKE, INVITE_GONE, INVITE_NAME, INVITE_NO_LINK,
   INVITE_PAGE, INVITE_PERMISSION, INVITE_PRIMARY, INVITE_REVOKED, INVITE_SCOPE, INVITE_STALE, INVITE_SUBSCRIPTION,
@@ -2103,8 +2103,8 @@ async function dispatchWebOperation(context: WebOperationContext, method: string
       return (result.stickers ?? []).map((s: any) => ({ id: String(s.custom_emoji_id ?? s.id), sticker: s }));
     }
     case 'emojiStatus.options': {
-      const result = await invoke({ _: 'getDefaultEmojiStatuses' });
-      return (result.emoji_statuses ?? result.statuses ?? []).map((s: any) => ({ emoji: s.emoji ?? '', ...s }));
+      // `NativeBridge.java:318-346`: tres lecturas encadenadas que siguen adelante aunque falle una, y la media al final.
+      return await emojiStatusOptionsDto(context);
     }
     case 'emojiStatus.set': {
       const emoji = text(params.emoji ?? '', 32, true);
@@ -3038,9 +3038,9 @@ async function dispatchWebOperation(context: WebOperationContext, method: string
       return rows;
     }
     case 'groups.stats': {
+      // `NativeBridge.java:887`: el chat se mira antes de preguntar, la cuenta se compara a la vuelta y el `is_dark` del puente está fijado a `false`.
       const target = panelChat(context, params);
-      const result = await invoke({ _: 'getChatStatistics', chat_id: target, is_dark: boolean(params.dark, false) });
-      return result;
+      return await communityStatsDto(context, target);
     }
     case 'business.links.list': {
       const result = await invoke({ _: 'getBusinessChatLinks' });
@@ -5347,4 +5347,86 @@ async function giftCodeCreator(context: WebOperationContext, sender: TdValue): P
   }
   if (sender?._ === 'messageSenderChat') return String((await context.chatOf?.(String(sender.chat_id ?? '')))?.title ?? 'Conversación');
   return 'Telegram';
+}
+
+/**
+ * `NativeBridge.java:328-330`: la criba de los dos primeros pasos —distinto de cero, menos de doscientas plazas
+ * y ninguna repetida—. El paso de los recientes no pasa por aquí: `:325` escribe `ids.put(...)` sin comprobar
+ * nada, así que un reciente puede traer el cero y puede ocupar la plaza doscientas uno. Se copia tal cual, con
+ * la diferencia de que la web compara el identificador en texto (`userOf:825` hace lo mismo) y ahí un cero largo
+ * solo puede ser `0`.
+ */
+function emojiStatusAdd(ids: Map<string, number>, list: unknown, expira: number): void {
+  for (const raw of (Array.isArray(list) ? list : [])) {
+    const key = String(raw ?? '');
+    if (!/^[1-9][0-9]{0,18}$/.test(key) || ids.size >= 200 || ids.has(key)) continue;
+    ids.set(key, expira);
+  }
+}
+
+/** `NativeBridge.java:338-346`: `{id,expiration}` siempre, y `media` y `emoji` solo si la sticker llegó. */
+function emojiStatusDtos(context: WebOperationContext, ids: Map<string, number>, medias: Map<string, TdValue>): TdValue[] {
+  const rows: TdValue[] = [];
+  for (const [id, expira] of ids) {
+    const row: TdValue = { id, expiration: Number.isFinite(expira) ? expira : 0 };
+    const sticker = medias.get(id);
+    if (sticker) {
+      const media = stickerMedia(sticker);
+      if (media) row.media = media;
+      if (typeof sticker.emoji === 'string') row.emoji = sticker.emoji;
+    }
+    rows.push(row);
+  }
+  // La media de `dto.sticker` (`:342`) vive en `/media/:id`, que solo sirve lo que la sesión recuerda: el
+  // registro es lo que Android no necesita hacer porque baja el archivo él mismo.
+  context.publishImages?.(rows.map((row: TdValue) => row.media as WebMedia | undefined));
+  return rows;
+}
+
+/**
+ * `NativeBridge.java:318-337`: tres lecturas encadenadas y una cuarta de medios. Las tres primeras fallan hacia
+ * adelante —cada `error->loadEmojiStatuses(...)` de `:323-325`—, así que una cuenta sin temas o sin recientes
+ * contesta igual; la cuarta tampoco rompe la respuesta (`:336`), solo deja las filas sin `media`. El orden es el
+ * del `LinkedHashMap` del puente: primero los por defecto, luego los de tema, y los recientes actualizan la
+ * caducidad de una fila que ya estaba sin moverla de sitio.
+ */
+async function emojiStatusOptionsDto(context: WebOperationContext): Promise<TdValue[]> {
+  const ids = new Map<string, number>();
+  try { emojiStatusAdd(ids, (await context.invoke({ _: 'getDefaultEmojiStatuses' })).custom_emoji_ids, 0); } catch { /* `:323` */ }
+  try { emojiStatusAdd(ids, (await context.invoke({ _: 'getThemedEmojiStatuses' })).custom_emoji_ids, 0); } catch { /* `:324` */ }
+  try {
+    const recientes = await context.invoke({ _: 'getRecentEmojiStatuses' });
+    for (const status of (Array.isArray(recientes?.emoji_statuses) ? recientes.emoji_statuses : []) as TdValue[]) {
+      if (status?.type?._ === 'emojiStatusTypeCustomEmoji') ids.set(String(status.type.custom_emoji_id ?? '0'), Math.trunc(Number(status.expiration_date ?? 0)) || 0); // `:325`
+    }
+  } catch { /* `:325` */ }
+  if (!ids.size) return []; // `:332`
+  const medias = new Map<string, TdValue>();
+  try {
+    const stickers = await context.invoke({ _: 'getCustomEmojiStickers', custom_emoji_ids: [...ids.keys()].slice(0, 200) }); // `:333-334`
+    for (const sticker of (Array.isArray(stickers?.stickers) ? stickers.stickers : []) as TdValue[]) {
+      const full = sticker?.full_type;
+      const id = full?._ === 'stickerFullTypeCustomEmoji' ? String(full.custom_emoji_id ?? '0') : '0'; // `customEmojiId:4992-4995`
+      if (id !== '0') medias.set(id, sticker); // `:335`
+    }
+  } catch { /* `:336`: sin medios se contesta igual */ }
+  return emojiStatusDtos(context, ids, medias);
+}
+
+/**
+ * `NativeBridge.java:887` sobre `GroupChatStats.java:46-81`: primero el chat, que `target:363` no admite
+ * cualquiera y el puente exige supergrupo antes de preguntarle nada a Telegram; después la respuesta, con la
+ * cuenta comparada a la vuelta (`statsOwner!=session.selfId`); al final la forma, y una `undefined` del `dto`
+ * —el `return null` de `:77`— es el `a.fail(GroupChatStats.BROKEN)` de `:887`, no una pantalla vacía. El nombre
+ * de los que más escriben sale de `userOf`, la caché de la sesión con su `getUser` de reserva.
+ */
+async function communityStatsDto(context: WebOperationContext, target: string): Promise<TdValue> {
+  const owner = context.selfId();
+  const chat = await context.chatOf?.(target);
+  if (chat?.type?._ !== 'chatTypeSupergroup') invalid(STATS_NOT_A_COMMUNITY);
+  const crudo = await context.invoke({ _: 'getChatStatistics', chat_id: target, is_dark: false }).catch((error: unknown) => invalid(statsExplain(error)));
+  if (context.selfId() !== owner) invalid(STATS_CHANGED);
+  const plano = await groupStatsDto(crudo, async (userId: string) => personName(await userOf(context, userId)));
+  if (!plano) invalid(STATS_BROKEN);
+  return plano;
 }

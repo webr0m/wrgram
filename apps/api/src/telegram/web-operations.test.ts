@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { executeWebOperation, type WebOperationContext } from './web-operations';
-import type { WebUpload, WebUploadStore } from './web-uploads'; import { SAFETY_ACCOUNT } from './web-account-safety'; import { SCOPE_BAD, SCOPE_BAD_KEY, SCOPE_BAD_MUTE, SCOPE_BAD_SOUND, SCOPE_MAX_MUTE, SCOPE_MUTE_CONFLICT, SCOPE_NOT_FLAG, SCOPE_NOTHING, SCOPE_SOUNDS_FAILED, SCOPE_UNKNOWN_SOUND } from './web-scopes'; // las nueve frases con las que la FN rechaza lo que Telegram no va a aceptar
+import type { WebUpload, WebUploadStore } from './web-uploads'; import { SAFETY_ACCOUNT } from './web-account-safety'; import { SCOPE_BAD, SCOPE_BAD_KEY, SCOPE_BAD_MUTE, SCOPE_BAD_SOUND, SCOPE_MAX_MUTE, SCOPE_MUTE_CONFLICT, SCOPE_NOT_FLAG, SCOPE_NOTHING, SCOPE_SOUNDS_FAILED, SCOPE_UNKNOWN_SOUND } from './web-scopes'; import { STATS_BROKEN, STATS_CHANGED, STATS_NOT_A_COMMUNITY, STATS_NO_RIGHT } from './web-statistics'; // las nueve frases con las que la FN rechaza lo que Telegram no va a aceptar, y las cuatro con las que la FO niega lo que la comunidad no contesta
 import type { WebSearchFilterStore } from './web-settings'; import { MEDIA_ALBUM_TYPE, MEDIA_CHANGED, MEDIA_NOT_MEDIA, MEDIA_REFUSED } from './web-media-edit'; // las cuatro frases con las que la FF corta el cambio de medio
 import { MEMBERSHIP_ACCOUNT, MEMBERSHIP_BLOCKED, MEMBERSHIP_INSIDE, MEMBERSHIP_OUTSIDE, MEMBERSHIP_UNKNOWN, MEMBERSHIP_UNSUPPORTED } from './web-members'; import { STORE_PURCHASE_UNAVAILABLE, STAR_BAD_GIFT_CODE } from './web-stars'; // la FL lee la frase de tienda del puente // la FM la del código de regalo
 import { UNSENT_ACCOUNT, UNSENT_ALREADY_SENT, UNSENT_DELETE_INCOMING, UNSENT_DELETE_SENT, UNSENT_INCOMING, UNSENT_NO_RETRY, UNSENT_NOT_ALLOWED, UNSENT_NOT_LOADED, UNSENT_PENDING, UNSENT_QUOTE, UNSENT_SENDER } from './web-unsent'; import { FEED_ACCOUNT } from './web-feed'; import { DOC_NOT_TEXT, DOC_TEXT_BYTES, type WebDocumentReader } from './web-documents'; import { DOWN_ADD_FAILED } from './web-downloads';
@@ -5153,6 +5153,148 @@ describe('ronda FN · los ajustes que Telegram guarda por tipo de chat', () => {
     expect(await executeWebOperation(context, 'notify.scope.save', { accountId: '11', scope: 'private', patch: { preview: false } }), ':1493 — no es un error, es la barra que sigue ahí').toBe(false);
     await expect(executeWebOperation(context, 'notify.scope.save', { accountId: '9', scope: 'supergroup', patch: { preview: false } })).rejects.toThrow(SCOPE_BAD);
     expect(veces(aplicar, 'getScopeNotificationSettings'), '`ScopeSettings.java:23-29`: un alcance inventado no llega a preguntarse').toBe(1);
+  });
+});
+
+describe('ronda FO · los estados emoji que la cuenta puede ponerse y las estadísticas de la comunidad', () => {
+  /** La fila de `NativeBridge.java:325`: el tipo custom es lo único que cuenta, con su caducidad. */
+  const marcado = (id: string, expira = 0) => ({ _: 'emojiStatus', expiration_date: expira, type: { _: 'emojiStatusTypeCustomEmoji', custom_emoji_id: id } });
+  /** El `Sticker` de `:335`, con el `full_type` que `customEmojiId:4992-4995` mira antes de dar la media. */
+  const pegatina = (id: string, emoji = '🙂', over: Record<string, any> = {}) => ({
+    ...WEBP(Number(id) % 900 + 10, emoji), full_type: { _: 'stickerFullTypeCustomEmoji', custom_emoji_id: id }, ...over,
+  });
+  /** El `StatisticalValue` de `TdApi.java:81988`: `value` y `previous_value`, con NaN cuando Telegram no lo sabe. */
+  const cifra = (value: number, previous_value = NaN) => ({ _: 'statisticalValue', value, previous_value });
+
+  it('los tres pasos se piden en orden y cada uno sigue adelante aunque el anterior falle', async () => {
+    const leer = vi.fn(async (query: Record<string, any>) => {
+      if (query._ === 'getDefaultEmojiStatuses') throw new Error('Telegram no dio los por defecto.');
+      if (query._ === 'getThemedEmojiStatuses') return { _: 'emojiStatuses', custom_emoji_ids: ['7', '7', '0', '8'] };
+      if (query._ === 'getRecentEmojiStatuses') return { _: 'emojiStatuses', emoji_statuses: [marcado('9', 1_800_000_000)] };
+      if (query._ === 'getCustomEmojiStickers') return { _: 'stickers', stickers: [pegatina('7'), pegatina('9', '🎧')] };
+      return { _: 'ok' };
+    });
+    const answer = await executeWebOperation(fixture({ invoke: leer }).context, 'emojiStatus.options', {}) as Record<string, any>[];
+    expect(leer.mock.calls.map(([q]) => q._), '`NativeBridge.java:318-337`: tres lecturas y la media, en ese orden y ninguna repetida').toEqual(['getDefaultEmojiStatuses', 'getThemedEmojiStatuses', 'getRecentEmojiStatuses', 'getCustomEmojiStickers']);
+    expect(answer.map(row => row.id), 'el cero y el repetido no entran (`addEmojiStatusIds:329`) y los recientes van al final').toEqual(['7', '8', '9']);
+    expect(answer[0].expiration, '`:329`: los de tema caducan a cero, no se inventa un plazo').toBe(0);
+    expect(answer[2].expiration, '`:325`: la caducidad del reciente es la que viaja').toBe(1_800_000_000);
+    expect(Object.keys(answer[0]), '`:341-342`: la fila es id, caducidad, media y emoji, y en este orden').toEqual(['id', 'expiration', 'media', 'emoji']);
+    expect(answer[1], 'un identificador sin sticker no se inventa: sale sin `media` y sin `emoji`').toEqual({ id: '8', expiration: 0 });
+  });
+
+  it('el orden lo fija la primera vez que se vio el identificador, y los recientes solo cambian la caducidad', async () => {
+    const leer = vi.fn(async (query: Record<string, any>) => {
+      if (query._ === 'getDefaultEmojiStatuses') return { _: 'emojiStatuses', custom_emoji_ids: ['5', '6'] };
+      if (query._ === 'getThemedEmojiStatuses') return { _: 'emojiStatuses', custom_emoji_ids: ['5', '4'] };
+      if (query._ === 'getRecentEmojiStatuses') return { _: 'emojiStatuses', emoji_statuses: [marcado('5', 4_444), marcado('6', 5_555)] };
+      if (query._ === 'getCustomEmojiStickers') return { _: 'stickers', stickers: [] };
+      return { _: 'ok' };
+    });
+    const answer = await executeWebOperation(fixture({ invoke: leer }).context, 'emojiStatus.options', {}) as Record<string, any>[];
+    expect(answer.map(row => row.id), '`LinkedHashMap` de `:319`: el cinco entra por defecto y no se mueve por estar en tema o en recientes').toEqual(['5', '6', '4']);
+    expect(answer.map(row => row.expiration), '`ids.put` de `:325` écrasina la caducidad sin tocar la plaza').toEqual([4_444, 5_555, 0]);
+    expect(sent(leer, 'getCustomEmojiStickers').custom_emoji_ids, 'los tres se piden juntos, en el orden de la lista').toEqual(['5', '6', '4']);
+  });
+
+  it('la media puede faltar sin romper la respuesta, y las doscientas plazas son un tope del puente', async () => {
+    const desbordado = vi.fn(async (query: Record<string, any>) => {
+      if (query._ === 'getDefaultEmojiStatuses' || query._ === 'getThemedEmojiStatuses') return { _: 'emojiStatuses', custom_emoji_ids: [] };
+      if (query._ === 'getRecentEmojiStatuses') return { _: 'emojiStatuses', emoji_statuses: Array.from({ length: 250 }, (_x, i) => marcado(String(i + 1))) };
+      return { _: 'stickers', stickers: [] };
+    });
+    await executeWebOperation(fixture({ invoke: desbordado }).context, 'emojiStatus.options', {});
+    expect(sent(desbordado, 'getCustomEmojiStickers').custom_emoji_ids, '`emojiStatusMedia:333`: `new long[Math.min(ids.size(),200)]`').toHaveLength(200);
+    const rota = vi.fn(async (query: Record<string, any>) => {
+      if (query._ === 'getDefaultEmojiStatuses') return { _: 'emojiStatuses', custom_emoji_ids: ['7'] };
+      if (query._ === 'getThemedEmojiStatuses' || query._ === 'getRecentEmojiStatuses') return { _: 'emojiStatuses' };
+      if (query._ === 'getCustomEmojiStickers') throw new Error('Telegram no bajó la media.');
+      return { _: 'ok' };
+    });
+    const answer = await executeWebOperation(fixture({ invoke: rota }).context, 'emojiStatus.options', {}) as Record<string, any>[];
+    expect(answer, '`NativeBridge.java:336`: la rama de error contesta las filas sin medios, no falla').toEqual([{ id: '7', expiration: 0 }]);
+  });
+
+  it('sin un solo identificador no hay cuarta lectura, y la media publicada es lo que la pantalla puede ver', async () => {
+    const vacia = vi.fn(async (_query: Record<string, any>) => { throw new Error('Telegram no tiene estados para esta cuenta.'); });
+    const answer = await executeWebOperation(fixture({ invoke: vacia }).context, 'emojiStatus.options', {}) as Record<string, any>[];
+    expect(answer, '`emojiStatusMedia:332`: lista vacía y respuesta vacía, sin preguntar medios').toEqual([]);
+    expect(veces(vacia, 'getCustomEmojiStickers'), 'no hay fila cuyo medio pedir').toBe(0);
+    const publicadas: Record<string, any>[] = [];
+    const lleno = vi.fn(async (query: Record<string, any>) => {
+      if (query._ === 'getDefaultEmojiStatuses') return { _: 'emojiStatuses', custom_emoji_ids: ['7', '8'] };
+      if (query._ === 'getThemedEmojiStatuses' || query._ === 'getRecentEmojiStatuses') return { _: 'emojiStatuses' };
+      if (query._ === 'getCustomEmojiStickers') return { _: 'stickers', stickers: [pegatina('7'), { ...pegatina('8'), full_type: { _: 'stickerFullTypeRegular' } }] };
+      return { _: 'ok' };
+    });
+    const conMedias = await executeWebOperation(fixture({ invoke: lleno, publishImages: items => { publicadas.push(...(items.filter(Boolean) as unknown as Record<string, any>[])); } }).context, 'emojiStatus.options', {}) as Record<string, any>[];
+    expect(conMedias.map(row => row.id), '`customEmojiId:4992-4995`: el `full_type` regular no es un estado emoji').toEqual(['7', '8']);
+    expect(conMedias[1], 'la fila sin media tampoco tiene emoji').toEqual({ id: '8', expiration: 0 });
+    expect(publicadas, '`/media/:id` solo sirve lo que la sesión recuerda: la media buena se registra una sola vez').toHaveLength(1);
+  });
+
+  it('fuera de un supergrupo no se pregunta nada, y el `is_dark` del puente no lo elige la pantalla', async () => {
+    const leer = vi.fn(async (_query: Record<string, any>) => ({ _: 'chatStatisticsChannel' }));
+    const { context } = fixture({ invoke: leer });
+    await expect(executeWebOperation(context, 'groups.stats', { id: '100' })).rejects.toThrow(STATS_NOT_A_COMMUNITY);
+    await expect(executeWebOperation(context, 'groups.stats', { id: '999' })).rejects.toThrow(STATS_NOT_A_COMMUNITY);
+    expect(veces(leer, 'getChatStatistics'), '`NativeBridge.java:887`: el chat se mira antes de preguntarle a Telegram').toBe(0);
+    const comunidad = { chatOf: async () => ({ _: 'chat', id: '100', type: { _: 'chatTypeSupergroup', supergroup_id: '55' } }) };
+    await executeWebOperation(fixture({ ...comunidad, invoke: leer }).context, 'groups.stats', { id: '100', dark: true });
+    expect(sent(leer, 'getChatStatistics'), '`NativeBridge.java:887` pasa `false` siempre: el visitante no pinta los gráficos de Telegram').toEqual({ _: 'getChatStatistics', chat_id: '100', is_dark: false });
+  });
+
+  it('un canal sale con sus ocho fichas, el periodo en ISO y la tabla vacía', async () => {
+    const leer = vi.fn(async (query: Record<string, any>) => (query._ === 'getChatStatistics' ? {
+      _: 'chatStatisticsChannel', period: { _: 'dateRange', start_date: 20261101, end_date: 20261130 },
+      member_count: cifra(1204, 1180), mean_message_view_count: cifra(NaN, 400), mean_message_share_count: cifra(12.5),
+      mean_message_reaction_count: undefined, mean_story_view_count: cifra(80, NaN), mean_story_share_count: cifra(3),
+      mean_story_reaction_count: cifra(1), enabled_notifications_percentage: 64.5,
+    } : { _: 'ok' }));
+    const answer = await executeWebOperation(fixture({ chatOf: async () => ({ _: 'chat', id: '100', type: { _: 'chatTypeSupergroup', supergroup_id: '55' } }), invoke: leer }).context, 'groups.stats', { id: '100' }) as Record<string, any>;
+    expect(answer.kind).toBe('channel');
+    expect([answer.from, answer.to], '`GroupChatStats.java:98-100`: `yyyymmdd` a fecha ISO, sin zona horaria de por medio').toEqual(['2026-11-01', '2026-11-30']);
+    expect(answer.values.map((card: Record<string, any>) => card.id), 'la ficha sin número acabado se omite (`:84`) y el porcentaje entra al final (`:61-62`)').toEqual(['members', 'sharesPerPost', 'viewsPerStory', 'sharesPerStory', 'reactionsPerStory', 'notifications']);
+    expect(answer.values[0], '`previous` solo viaja si también es acabado (`:86`)').toEqual({ id: 'members', value: 1204, previous: 1180 });
+    expect(answer.values[1], 'sin `previous` no hay flecha, y su ausencia no es un cero').toEqual({ id: 'sharesPerPost', value: 12.5 });
+    expect(answer.top, '`GroupChatStats.java:49`: la tabla de remitentes es de grupo, no de canal').toEqual([]);
+    expect(Object.keys(answer), '`contract.ts:252`: kind, periodo, fichas y tabla, y ninguna clave de TDLib').toEqual(['kind', 'from', 'to', 'values', 'top']);
+  });
+
+  it('un supergrupo añade la tabla de los que más escriben, con el nombre que sabe la sesión', async () => {
+    const leer = vi.fn(async (query: Record<string, any>) => (query._ === 'getChatStatistics' ? {
+      _: 'chatStatisticsSupergroup', period: { _: 'dateRange', start_date: 0, end_date: 0 },
+      member_count: cifra(300, 250), message_count: cifra(4100, 3900), viewer_count: cifra(180), sender_count: cifra(44),
+      top_senders: [{ _: 'chatStatisticsMessageSenderInfo', user_id: '77', sent_message_count: 40, average_character_count: 120 }, null, { _: 'chatStatisticsMessageSenderInfo', user_id: '78' }],
+    } : query._ === 'getUser' ? { _: 'user', id: query.user_id, first_name: query.user_id === '77' ? 'Beto' : '', last_name: '', type: { _: 'userTypeRegular' } } : { _: 'ok' }));
+    const answer = await executeWebOperation(fixture({ chatOf: async () => ({ _: 'chat', id: '100', type: { _: 'chatTypeSupergroup', supergroup_id: '55' } }), invoke: leer }).context, 'groups.stats', { id: '100' }) as Record<string, any>;
+    expect('from' in answer, '`GroupChatStats.java:93`: con ceros no hay periodo que enseñar').toBe(false);
+    expect(answer.values.map((card: Record<string, any>) => card.id), '`:67-70`, las cuatro en el orden del puente').toEqual(['members', 'messages', 'viewers', 'senders']);
+    expect(answer.top, '`if(sender==null)continue` de `:72` y la reserva de nombre de `:74`').toEqual([
+      { name: 'Beto', messages: 40, avgChars: 120 },
+      { name: 'Usuario de Telegram', messages: 0, avgChars: 0 },
+    ]);
+    expect(veces(leer, 'getUser'), 'el nombre sale de la caché de la sesión, como el `session.user(id)` de `:887`').toBe(2);
+  });
+
+  it('el rechazo de Telegram se traduce, y lo demás no se reenvía', async () => {
+    const comunidad = { chatOf: async () => ({ _: 'chat', id: '100', type: { _: 'chatTypeSupergroup', supergroup_id: '55' } }) };
+    const negado = vi.fn(async (_query: Record<string, any>) => { throw new Error('getChatStatistics failed: 403 CHANNEL_ADMIN_REQUIRED'); });
+    await expect(executeWebOperation(fixture({ ...comunidad, invoke: negado }).context, 'groups.stats', { id: '100' })).rejects.toThrow(STATS_NO_RIGHT);
+    const otro = vi.fn(async (_query: Record<string, any>) => { throw new Error('getChatStatistics failed: 500 algo privado del usuario'); });
+    await expect(executeWebOperation(fixture({ ...comunidad, invoke: otro }).context, 'groups.stats', { id: '100' })).rejects.toThrow(STATS_BROKEN);
+    const mudo = vi.fn(async (_query: Record<string, any>) => { throw new Error(''); });
+    await expect(executeWebOperation(fixture({ ...comunidad, invoke: mudo }).context, 'groups.stats', { id: '100' })).rejects.toThrow(STATS_BROKEN);
+  });
+
+  it('una cuenta que cambió a mitad de lectura y una forma que no es de comunidad', async () => {
+    const comunidad = { chatOf: async () => ({ _: 'chat', id: '100', type: { _: 'chatTypeSupergroup', supergroup_id: '55' } }) };
+    let cuenta = '9';
+    const mutante = vi.fn(async (_query: Record<string, any>) => { cuenta = '11'; return { _: 'chatStatisticsChannel', period: { _: 'dateRange', start_date: 20261101, end_date: 20261102 } }; });
+    await expect(executeWebOperation(fixture({ ...comunidad, selfId: () => cuenta, invoke: mutante }).context, 'groups.stats', { id: '100' })).rejects.toThrow(STATS_CHANGED);
+    const rara = vi.fn(async (query: Record<string, any>) => (query._ === 'getChatStatistics' ? { _: 'chatStatisticsBasicGroup' } : { _: 'ok' }));
+    await expect(executeWebOperation(fixture({ ...comunidad, invoke: rara }).context, 'groups.stats', { id: '100' })).rejects.toThrow(STATS_BROKEN);
+    expect(veces(rara, 'getUser'), '`GroupChatStats.java:77`: sin forma no hay nombre que preguntar').toBe(0);
   });
 });
 
