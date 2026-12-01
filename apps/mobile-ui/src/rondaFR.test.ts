@@ -369,7 +369,7 @@ describe('el portón, los pesos y las fichas', () => {
     expect(nuevo, 'el párrafo nuevo de la torre').toBeGreaterThanOrEqual(0);
     expect(cedido, 'el párrafo de la FQ cede el turno').toBeGreaterThan(nuevo);
     expect(torre.split('\n').length - 1, 'la torre suma un renglón con el párrafo de la FR').toBe(1_100); // FV: la torre suma el renglón del párrafo de la FV; el de la FU cede el turno con su prefijo y no pierde una palabra.
-    expect(bytes('../../../docs/web-tdlib.md'), 'la torre pesa lo que dice la ficha').toBe(207_327); // FV: los cinco mil siete bytes del párrafo nuevo, que lleva dentro sus tres cifras de portón y sus nueve pesos de archivo.
+    expect(bytes('../../../docs/web-tdlib.md'), 'la torre pesa lo que dice la ficha').toBe(207_442); // FW: la ficha cazó dos citas inventadas del párrafo de la FV y reescribió su autoridad contra el árbol: ciento quince bytes más, mismo renglón.
   });
 
   it('las dos carreras que la FP nombró quedan cerradas y se dice dónde', () => {
