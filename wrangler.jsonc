@@ -16,7 +16,7 @@
   },
   "vars": {
     "WRGRAM_GROQ_MODEL": "openai/gpt-oss-20b",
-    "WRGRAM_AI_ENABLED": "false"
+    "WRGRAM_AI_ENABLED": "true"
   },
   "ratelimits": [{
     "name": "WRGRAM_AI_LIMITER",

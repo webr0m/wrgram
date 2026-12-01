@@ -166,7 +166,7 @@ function comprobar(): void {
       if (generacion !== token) return;
       busy = false; ready = dato.state === 'ready';
       estado = ready ? 'Proveedor Groq disponible'
-        : dato.state === 'not-configured' ? 'Generación deshabilitada en la alpha pública' : 'Proveedor no disponible';
+        : dato.state === 'not-configured' ? 'WR IA todavía no está configurada' : 'Proveedor no disponible';
       pinta();
     } catch {
       cancela();

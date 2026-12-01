@@ -76,13 +76,13 @@ describe('la regla, copiada del archivo de Android', () => {
   });
 
   it('los cinco rótulos los escribe el controlador, no la pantalla', () => {
-    linea(control, 47, '"Proveedor Groq disponible" : remoteState.equals("not-configured") ? "Generación deshabilitada en la alpha pública"');
+    linea(control, 47, '"Proveedor Groq disponible" : remoteState.equals("not-configured") ? "WR IA todavía no está configurada"');
     linea(control, 48, 'state = "Sin conexión al servicio de IA"');
     linea(control, 59, 'error = "Revisa el consentimiento y la instrucción propia."');
     linea(control, 79, 'error = "La generación no se confirmó. Tu instrucción no se ha borrado; no se reintentó ni se cambió de proveedor automáticamente."');
     linea(control, 95, 'error = "El servicio de IA tardó demasiado. Se canceló la espera y no se reintentó automáticamente."');
     linea(puente, 167, 'answer.fail("Solicitud no válida o función no disponible.")');
-    for (const frase of ['Sin comprobar', 'Proveedor Groq disponible', 'Generación deshabilitada en la alpha pública', 'Proveedor no disponible',
+    for (const frase of ['Sin comprobar', 'Proveedor Groq disponible', 'WR IA todavía no está configurada', 'Proveedor no disponible',
       'Sin conexión al servicio de IA', 'No se pudo comprobar el servicio. Puedes volver a intentarlo.',
       'Revisa el consentimiento y la instrucción propia.', 'El servicio de IA tardó demasiado', 'La generación no se confirmó',
       'Solicitud no válida o función no disponible.']) {

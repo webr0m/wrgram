@@ -14,3 +14,5 @@
 .call-log-body strong,.call-log-body small { display:block; overflow-wrap:anywhere; }
 .call-log-body small { color:var(--muted); font-size:calc(10px * var(--ui-scale,1)); line-height:1.45; }
 .call-log-date { flex:none; color:var(--muted); font-size:calc(10px * var(--ui-scale,1)); text-align:right; overflow-wrap:anywhere; }
+.android-calls-content { display:grid; gap:16px; }
+.android-calls-content .call-log-row .icon-button { min-width:48px; min-height:48px; }

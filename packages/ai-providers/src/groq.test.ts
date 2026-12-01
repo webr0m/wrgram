@@ -5,6 +5,30 @@ import { ProviderError } from './protocol';
 const request = { messages: [{ role: 'user' as const, content: 'Prepara una nota para mi proyecto.' }], consent: true as const, provider: 'groq' as const };
 
 describe('Groq online con clave solo en el servidor', () => {
+  it('mantiene el contexto de fetch que exige el runtime del Worker', async () => {
+    const transport=vi.fn(function(this:unknown){
+      if(this!==globalThis)throw new TypeError('Illegal invocation');
+      return Promise.resolve(new Response(JSON.stringify({data:[{id:'openai/gpt-oss-20b'}],choices:[{message:{content:'Lista'}}]})));
+    });
+    vi.stubGlobal('fetch',transport);
+    try{
+      const provider=new GroqProvider({apiKey:'test'});
+      expect((await provider.status()).state).toBe('ready');
+      expect((await provider.chat(request)).message).toBe('Lista');
+      expect(transport).toHaveBeenCalledTimes(2);
+    }finally{vi.unstubAllGlobals();}
+  });
+  it('comprueba el modelo en el catálogo sin usar barras codificadas en una ruta de recurso',async()=>{
+    const transport=vi.fn<typeof fetch>().mockResolvedValue(new Response(JSON.stringify({data:[{id:'openai/gpt-oss-20b'}]})));
+    expect((await new GroqProvider({apiKey:'test',model:'openai/gpt-oss-20b',transport}).status()).state).toBe('ready');
+    expect(transport.mock.calls[0][0]).toBe('https://api.groq.com/openai/v1/models');
+  });
+  it('no declara disponible un modelo ausente ni una respuesta de catálogo inválida',async()=>{
+    for(const [body,state] of [[{data:[{id:'otro-modelo'}]},'model-missing'],[null,'offline'],[{},'offline']] as const){
+      const transport=vi.fn<typeof fetch>().mockResolvedValue(new Response(JSON.stringify(body)));
+      expect((await new GroqProvider({apiKey:'test',transport}).status()).state).toBe(state);
+    }
+  });
   it('no llama al proveedor si no hay clave', async () => {
     const transport = vi.fn<typeof fetch>();
     const provider = new GroqProvider({ apiKey: '', transport });

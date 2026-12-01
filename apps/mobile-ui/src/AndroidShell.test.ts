@@ -13,19 +13,19 @@ const items = [
 
 describe('Android product navigation', () => {
   it('exposes real destinations and exactly one current page', () => {
-    for (const page of ['chats', 'calls', 'plugins', 'settings'] as const) {
+    for (const page of ['chats', 'calls', 'plugins', 'assistant', 'settings'] as const) {
       const html = renderToStaticMarkup(createElement(AndroidNavigation, { page, unread: 123, side: false, navigate: () => {}, t }));
-      expect(html.match(/<button /g)).toHaveLength(4);
+      expect(html.match(/<button /g)).toHaveLength(5);
       expect(html.match(/aria-current="page"/g)).toHaveLength(1);
       expect(html).toContain('aria-label="123 chats sin leer"');
       expect(html).toContain('>99+</b>');
       expect(html).toContain('aria-label="Chats (123)"');
-      for (const label of ['Llamadas', 'Apps', 'Ajustes']) expect(html).toContain(`aria-label="${label}"`);
+      for (const label of ['Llamadas', 'Apps', 'WR IA', 'Ajustes']) expect(html).toContain(`aria-label="${label}"`);
     }
   });
-  it('does not falsely highlight a destination for the assistant', () => {
+  it('highlights WR IA in the side navigation', () => {
     const html = renderToStaticMarkup(createElement(AndroidNavigation, { page: 'assistant', unread: 0, side: true, navigate: () => {}, t }));
-    expect(html).not.toContain('aria-current');
+    expect(html).toContain('aria-label="WR IA" aria-current="page"');
     expect(html).not.toContain('<b ');
     expect(html).toContain('android-navigation-side');
   });

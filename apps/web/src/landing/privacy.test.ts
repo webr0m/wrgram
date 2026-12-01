@@ -14,12 +14,14 @@ describe('política pública de Android aprobada', () => {
     expect(policy).toContain('mailto:ridrogo@gmail.com');
     expect(policy).not.toMatch(/PENDIENTE|\[TODO\]|BORRADOR/);
   });
-  it('distingue el control local, Telegram y la generación deshabilitada', () => {
+  it('distingue el control local, Telegram y la IA opcional con consentimiento', () => {
     expect(policy).toContain('no se guarda ni se envía');
     expect(policy).toContain('cuatro campos');
     expect(policy).toContain('autodeclaración, no verificación');
     expect(policy).toContain('no tienen cifrado de extremo a extremo');
-    expect(policy).toContain('La generación pública está deshabilitada');
+    expect(policy).toContain('La generación de WR IA está habilitada');
+    expect(policy).toContain('consentimiento explícito');
+    expect(policy).toContain('https://console.groq.com/docs/your-data');
   });
   it('ofrece instrucciones de eliminación sin confundirlas con borrar Telegram', () => {
     expect(policy).toContain('id="eliminar-datos"');

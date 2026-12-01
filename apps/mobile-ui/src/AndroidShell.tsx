@@ -9,6 +9,7 @@ const destinations = [
   { id: 'chats', label: 'Chats', icon: MessageCircle },
   { id: 'calls', label: 'Llamadas', icon: Phone },
   { id: 'plugins', label: 'Apps', icon: Puzzle },
+  { id: 'assistant', label: 'WR IA', icon: Sparkles },
   { id: 'settings', label: 'Ajustes', icon: Settings },
 ] as const;
 

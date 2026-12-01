@@ -19,19 +19,19 @@ export class GroqProvider implements AssistantProvider {
     this.sttModel = options.sttModel ?? process.env.WRGRAM_GROQ_STT_MODEL ?? 'openai/whisper-large-v3-turbo';
     if (!/^[a-zA-Z0-9_.\/-]+$/.test(this.model) || this.model.length > 100) throw new Error('WRGRAM_GROQ_MODEL no es válido.');
     if (!/^[a-zA-Z0-9_.\/-]+$/.test(this.sttModel) || this.sttModel.length > 100) throw new Error('WRGRAM_GROQ_STT_MODEL no es válido.');
-    this.transport = options.transport ?? fetch;
+    this.transport = options.transport ?? fetch.bind(globalThis);
   }
 
   async status(): Promise<AssistantStatus> {
     const base = { provider: this.id, model: this.model, pricing: 'free-tier' } as const;
     if (!this.apiKey) return { ...base, state: 'not-configured' };
     try {
-      const response = await this.transport(`${GROQ_ORIGIN}/models/${encodeURIComponent(this.model)}`, {
+      const response = await this.transport(`${GROQ_ORIGIN}/models`, {
         headers: { Authorization: `Bearer ${this.apiKey}` }, signal: AbortSignal.timeout(5000),
       });
       if (response.status === 401 || response.status === 403) return { ...base, state: 'not-configured' };
       if (response.status === 404) return { ...base, state: 'model-missing' };
-      return { ...base, state: response.ok ? 'ready' : 'offline' };
+      const models = response.ok ? await response.json() as {data?:{id?:unknown}[]} | null : null; return { ...base, state: !Array.isArray(models?.data) ? 'offline' : models.data.some(model=>model?.id===this.model) ? 'ready' : 'model-missing' };
     } catch { return { ...base, state: 'offline' }; }
   }
 

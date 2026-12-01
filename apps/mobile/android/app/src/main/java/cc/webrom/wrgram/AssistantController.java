@@ -44,7 +44,7 @@ final class AssistantController {
                 if (!(result.opt("state") instanceof String) || !(result.opt("model") instanceof String) ||
                     !(remoteState.equals("ready") || remoteState.equals("not-configured") || remoteState.equals("model-missing") || remoteState.equals("offline")) || !provider.equals("groq") || remoteModel.length() > 200) throw new IllegalStateException("Invalid status");
                 main.post(() -> { if (generation != token) return; busy = false; ready = remoteState.equals("ready"); model = remoteModel;
-                    state = ready ? "Proveedor Groq disponible" : remoteState.equals("not-configured") ? "Generación deshabilitada en la alpha pública" : "Proveedor no disponible"; changed(); });
+                    state = ready ? "Proveedor Groq disponible" : remoteState.equals("not-configured") ? "WR IA todavía no está configurada" : "Proveedor no disponible"; changed(); });
             } catch (Exception ignored) { main.post(() -> { if (generation != token) return; busy = false; ready = false; state = "Sin conexión al servicio de IA"; error = "No se pudo comprobar el servicio. Puedes volver a intentarlo."; changed(); }); }
         });
     }

@@ -52,7 +52,7 @@ describe('WR IA en el navegador', () => {
   });
 
   it.each([
-    ['not-configured', 'Generación deshabilitada en la alpha pública', false],
+    ['not-configured', 'WR IA todavía no está configurada', false],
     ['model-missing', 'Proveedor no disponible', false],
     ['offline', 'Proveedor no disponible', false],
     ['ready', 'Proveedor Groq disponible', true],

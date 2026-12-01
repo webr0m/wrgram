@@ -4151,21 +4151,21 @@ final class NativeBridge implements TdSession.Listener {
         });
     }
     private void openVoiceCall(JSONObject params,Answer answer){
-        TdApi.Chat chat=target(params);
-        if(chat.id!=session.activeChat||!(chat.type instanceof TdApi.ChatTypePrivate)){
-            answer.fail("Abre un chat privado para llamar.");return;
-        }
-        long userId=((TdApi.ChatTypePrivate)chat.type).userId;
-        TdApi.User user=session.user(userId);
-        if(userId==session.selfId||user==null||!(user.type instanceof TdApi.UserTypeRegular)){
-            answer.fail("Este contacto no admite llamadas.");return;
-        }
+        // Resolve the peer without opening a conversation or downloading its history.
+        requireAccount();
         TelegramCalls calls=((WrgramApplication)activity.getApplication()).calls();
-        if(calls.active()&&calls.peer()!=userId){
-            answer.fail("Ya tienes una llamada en curso.");return;
-        }
-        activity.startActivity(new Intent(activity,CallActivity.class).putExtra(CallActivity.USER,calls.active()?0L:userId));
-        answer.ok(true);
+        // CallActivity keeps the existing microphone, access and audio lifecycle.
+        Consumer<TdApi.User> open=user->{
+            String refusal=VoiceCallPolicy.refusal(user.id,session.selfId,user.type instanceof TdApi.UserTypeRegular,calls.active(),calls.peer());
+            if(refusal!=null){answer.fail(refusal);return;}
+            activity.startActivity(new Intent(activity,CallActivity.class).putExtra(CallActivity.USER,calls.active()?0L:user.id));
+            answer.ok(true);
+        };
+        if(params.has("userId"))perform(new TdApi.GetUser(BridgePolicy.id(params,"userId")),answer,open);
+        else perform(new TdApi.GetChat(BridgePolicy.id(params,"id")),answer,chat->{
+            if(!(chat.type instanceof TdApi.ChatTypePrivate)){answer.fail("Elige un contacto para una llamada de voz.");return;}
+            perform(new TdApi.GetUser(((TdApi.ChatTypePrivate)chat.type).userId),answer,open);
+        });
     }
     private void downloadsQueue(JSONObject p,Answer a)throws Exception{
         requireAccount();
