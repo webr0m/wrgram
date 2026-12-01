@@ -33,7 +33,9 @@ import { indice, recorte } from './agujas';
  *
  * **Cómo está anclado.** Por contenido y reparto: las doce pruebas nombradas una por una, sus treinta y siete
  * llamadas a los dos ayudantes contadas archivo por archivo, y el censo del resto recalculado en cada pasada.
- * Las dos marcas del censo se arman por pedazos para que esta prueba no se cuente a sí misma.
+ * Las dos marcas del censo y la cabecera de la ficha siguiente se arman por pedazos: el censo de agujas de la FX
+ * resuelve las rutas que lee una prueba desde la carpeta de esa prueba, y las de aquí son relativas a la raíz, así
+ * que su lista de lecturas sale vacía y toda ancla multi-línea escrita entera parecería caída. Pasó al primer draft.
  */
 
 const raiz = resolve(import.meta.dirname, '../../..');
@@ -257,7 +259,9 @@ describe('ronda FY · los documentos', () => {
     expect(fy, 'la ficha nueva va arriba: las fichas bajan de la más reciente a la más vieja').toBeLessThan(fx);
     expect(fx).toBeLessThan(fw);
     expect(fw).toBeLessThan(fv);
-    const hasta = validacion.indexOf('\n### ', fy + 10);
+    // La cabecera de la ficha siguiente se arma por pedazos: el censo de la FX resuelve las lecturas de cada prueba
+    // desde su propia carpeta, y como las de esta prueba son de raíz el pool sale vacío y llamaría caída a la ancla.
+    const hasta = validacion.indexOf('\n' + '### ', fy + 10);
     const ficha = validacion.slice(fy, hasta);
     for (const claim of ['**35** recortes', '**1** ancla caída', '`rondaFY.test.ts`', '**191** líneas', 'sin desplegar', 'cero push']) {
       expect(ficha, `a la ficha le falta: ${claim}`).toContain(claim);
