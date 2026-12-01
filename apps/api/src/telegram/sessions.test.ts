@@ -44,6 +44,25 @@ afterEach(async () => {
 });
 
 describe('sesiones web aisladas', () => {
+  it('rechaza el reinicio de acceso si Telegram ya autenticó la sesión, incluso dentro del bloqueo de creación', async () => {
+    const dir = await mkdtemp(join(tmpdir(), 'wrgram-pending-login-')); directories.push(dir);
+    const session = fakeSession({ step: 'qr' });
+    const manager = new TelegramSessionManager({ ...config, dataDir: dir }, { factory: () => session, cleanupOrphans: true });
+    await manager.init(); const { token } = await manager.create('127.0.0.1');
+    vi.spyOn(session, 'authSnapshot').mockReturnValue({ step: 'ready' } as never);
+    await expect(manager.destroy(token, true)).rejects.toMatchObject({ statusCode: 409 });
+    expect(manager.get(token)).toBe(session); expect(session.dispose).not.toHaveBeenCalled();
+    await manager.close();
+  });
+  it('permite descartar un QR pendiente para iniciar por teléfono', async () => {
+    const dir = await mkdtemp(join(tmpdir(), 'wrgram-pending-login-')); directories.push(dir);
+    const session = fakeSession({ step: 'qr' });
+    const manager = new TelegramSessionManager({ ...config, dataDir: dir }, { factory: () => session, cleanupOrphans: true });
+    await manager.init(); const { token } = await manager.create('127.0.0.1');
+    expect(await manager.destroy(token, true)).toBe(true);
+    expect(session.dispose).toHaveBeenCalledWith({ purge: true }); expect(manager.get(token)).toBeNull();
+    await manager.close();
+  });
   it('hashea los tokens y no los guarda en la cookie como identificador de sesión', () => {
     const a = hashSessionToken('token-de-prueba');
     expect(a).toBe(hashSessionToken('token-de-prueba'));

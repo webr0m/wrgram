@@ -207,27 +207,21 @@ describe('el almacén del recibo (AgeAccessStore.java)', () => {
   });
 });
 
-describe('el muro (NativeBridge.java:166)', () => {
-  it('una sesión sin almacén no pasa', async () => {
+describe('el acceso web no requiere el recibo regional nativo', () => {
+  it('exige una sesión, pero ignora recibos ausentes, caducados o denegados', async () => {
     expect(ageGranted(null)).toBe(false);
-    expect(ageGranted({})).toBe(false);
-    expect(ageGranted({ age: () => { throw new Error('sin directorio'); } })).toBe(false);
+    expect(ageGranted({})).toBe(true);
+    expect(ageGranted({ age: () => { throw new Error('No debe leer el recibo'); } })).toBe(true);
     const store = await freshStore();
-    expect(ageGranted({ age: () => store })).toBe(false);
-    await store.declare({ country: 'ES', day: '1', month: '1', year: '1990' }, Date.now() - 1000);
-    expect(ageGranted({ age: () => store })).toBe(true);       // el muro mira el reloj de la máquina, sin parámetro
-    await store.declare({ country: 'ES', day: '1', month: '1', year: '2020' }, Date.now() - 1000);
-    expect(ageGranted({ age: () => store })).toBe(false);
+    expect(ageGranted({ age: () => store })).toBe(true);
+    await store.declare({ country: 'ES', day: '1', month: '1', year: '2020' }, NOW);
+    expect(store.allowed(NOW)).toBe(false);
+    expect(ageGranted({ age: () => store })).toBe(true);
   });
-  // Las rutas de sesión no llevan verbo: entregan el recibo en el cuerpo (`routes.ts`, `httpPort.ts`).
-  it('el recibo viaja en las rutas de sesión y un doble sin almacén no lo inventa', async () => {
+  it('publica el mismo acceso en el bootstrap y en el estado de sesiones restauradas', () => {
     expect(ageStateOf(null)).toBeUndefined();
-    expect(ageStateOf({})).toBeUndefined();
-    expect(ageStateOf({ age: () => { throw new Error('sin directorio'); } })).toBeUndefined();
-    expect(ageStateOf({ age: () => ({ allowed: () => true }) } as never)).toBeUndefined(); // un almacén que solo sabe `allowed()` no inventa un estado
-    const store = await freshStore();
-    expect(ageStateOf({ age: () => store })).toEqual({ checked: true, allowed: false, blocked: false, expiresAt: 0 });
-    await store.declare({ country: 'ES', day: '1', month: '1', year: '1990' }, NOW);
-    expect(ageStateOf({ age: () => store })).toEqual({ checked: true, allowed: true, blocked: false, expiresAt: NOW + AGE_APPROVAL_MS });
+    const expected = { checked: true, allowed: true, blocked: false, expiresAt: 0 };
+    expect(ageStateOf({})).toEqual(expected);
+    expect(ageStateOf({ age: () => { throw new Error('No debe leer el recibo'); } })).toEqual(expected);
   });
 });

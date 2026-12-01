@@ -95,7 +95,7 @@ export function createHttpPort(options: HttpPortOptions = {}): NativePort & { cl
           return;
         }
         if (request.method === 'logout') {
-          const response = await postJson(LOGOUT_URL); if (response.ok !== true) { deliver({ id: request.id, error: gatewayMessage(response) }); return; }
+          const response = await postJson(LOGOUT_URL, request.params.onlyPending === true ? { onlyPending: true } : {}); if (response.ok !== true) { deliver({ id: request.id, error: gatewayMessage(response) }); return; }
           probe = null; clearAssistant(); clearPushNote(); pluginAccount(''); callaDuplex(); // `NativeBridge.java:533`: cerrar sesión tira también la conversación con WR IA, que vive en la memoria del navegador, y la nota con la que el equipo explicó la última negativa de registro.
           closeStream();
           deliver({ id: request.id, result: true });
@@ -144,8 +144,8 @@ export function createHttpPort(options: HttpPortOptions = {}): NativePort & { cl
     const response = await send(url, { ...init, credentials: 'same-origin' });
     return responseBody(await response.json());
   }
-  async function postJson(url: string): Promise<Record<string, unknown>> {
-    return await fetchJson(url, { method: 'POST', headers: WEB_HEADERS, body: '{}' });
+  async function postJson(url: string, body: Record<string, unknown> = {}): Promise<Record<string, unknown>> {
+    return await fetchJson(url, { method: 'POST', headers: WEB_HEADERS, body: JSON.stringify(body) });
   }
   // Una respuesta HTTP terminal deja EventSource en CLOSED. Un corte normal queda en CONNECTING
   // y ya lo reintenta el navegador, sin abrir una segunda conexión.

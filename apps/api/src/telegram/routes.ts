@@ -179,7 +179,7 @@ export async function registerTelegramWebRoutes(app: FastifyInstance, gateway: T
     reply.header('Cache-Control', 'no-store');
     if (!requireBrowserWrite(request, reply, config)) return;
     try {
-      await manager.destroy(readCookie(request.headers.cookie));
+      await manager.destroy(readCookie(request.headers.cookie), (request.body as { onlyPending?: unknown } | null)?.onlyPending === true);
       reply.header('Set-Cookie', clearSessionCookie(config));
       return { ok: true };
     } catch (error) {

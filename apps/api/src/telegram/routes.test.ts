@@ -477,32 +477,29 @@ describe('subida de archivos desde la web', () => {
     expect(await readdir(join(directory, 'fake-session')).catch(() => [])).toEqual([]);
   });
 
-  it('el muro de edad cierra el contenido y deja abiertos los seis de la puerta', async () => {
+  it('el acceso web omite la declaración regional sin saltarse la cookie o el origen', async () => {
     const { app, session } = await enabledApp();
     const cookie = await createCookie(app);
-    const json = { 'content-type': 'application/json' };
-    // Las rutas de sesión no llevan verbo, así que entregan el recibo en el cuerpo (`httpPort.ts` lo mira).
+    session.denyAge();
     expect((await app.inject({ method: 'GET', url: '/v1/telegram/session', headers: headers(cookie) })).json())
       .toMatchObject({ access: { checked: true, allowed: true, blocked: false, expiresAt: 0 } });
-    session.denyAge();
-    // `NativeBridge.java:166` corta el puente entero: sin recibo no hay lista, ni historial, ni bytes de un archivo.
-    for (const url of ['/v1/telegram/chats', '/v1/telegram/chats/100/messages', '/v1/telegram/media/9', '/v1/telegram/updates']) {
-      const answer = await app.inject({ method: 'GET', url, headers: headers(cookie) });
-      expect([url, answer.statusCode]).toEqual([url, 403]);
-      expect(answer.json().message).toBe('Completa primero la comprobación regional de edad y residencia.');
-    }
-    // Entrar en Telegram también está detrás del muro: `access.declare` es de los seis y el número no.
-    const login = await app.inject({ method: 'POST', url: '/v1/telegram/login/phone', payload: JSON.stringify({ phone: '+34600111222' }), headers: headers(cookie, json) });
-    expect(login.statusCode).toBe(403);
-    const upload = await app.inject({ method: 'POST', url: '/v1/telegram/upload', payload: jpeg, headers: headers(cookie) });
-    expect(upload.statusCode).toBe(403);
-    // Con el muro abajo la sesión sigue contando el recibo y `/rpc` pasa los seis de `:120`.
-    expect((await app.inject({ method: 'GET', url: '/v1/telegram/session', headers: headers(cookie) })).json())
-      .toMatchObject({ access: { allowed: false } });
-    const countries = await app.inject({ method: 'POST', url: '/v1/telegram/rpc', payload: JSON.stringify({ id: '1', method: 'access.countries', params: {} }), headers: headers(cookie, json) });
-    expect(countries.json().result).toHaveLength(249);
-    const chats = await app.inject({ method: 'POST', url: '/v1/telegram/rpc', payload: JSON.stringify({ id: '2', method: 'chat.open', params: { id: '100' } }), headers: headers(cookie, json) });
-    expect(chats.statusCode).toBe(403);
+    const login = await app.inject({ method: 'POST', url: '/v1/telegram/login/phone', payload: { phone: '+34600111222' }, headers: headers(cookie, { 'content-type': 'application/json' }) });
+    expect(login.statusCode).toBe(200);
+    expect(session.loginPhone).toHaveBeenCalledWith('+34600111222');
+    const chats = await app.inject({ method: 'GET', url: '/v1/telegram/chats', headers: headers(cookie) });
+    expect(chats.statusCode).toBe(200);
+    expect((await app.inject({ method: 'GET', url: '/v1/telegram/chats' })).statusCode).toBe(401);
+    expect((await app.inject({ method: 'POST', url: '/v1/telegram/login/phone', payload: { phone: '+34600111222' }, headers: { ...headers(cookie, { 'content-type': 'application/json' }), origin: 'https://evil.example' } })).statusCode).toBe(403);
+    await app.close();
+  });
+  it('el cambio de método nunca cierra una sesión ya autenticada', async () => {
+    const { app, session } = await enabledApp();
+    const cookie = await createCookie(app);
+    vi.spyOn(session, 'authSnapshot').mockReturnValue({ step: 'ready' } as never);
+    const response = await app.inject({ method: 'POST', url: '/v1/telegram/session/logout', payload: { onlyPending: true }, headers: headers(cookie, { 'content-type': 'application/json' }) });
+    expect(response.statusCode).toBe(409);
+    expect(response.headers['set-cookie']).toBeUndefined();
+    expect(session.dispose).not.toHaveBeenCalled();
     await app.close();
   });
 });

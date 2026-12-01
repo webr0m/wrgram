@@ -246,20 +246,13 @@ export class WebAgeStore {
 /** `AgeAccessStore.java:26`: el nombre del archivo, con la versión dentro como en Android. */
 export function ageAccessFile(directory: string): string { return join(directory, 'age-access.v1.json'); }
 
-/**
- * `NativeBridge.java:166`: el muro. Una sesión sin almacén no tiene recibo, y sin recibo no hay paso —
- * fail-closed a propósito, que es lo que `AgeAccessStore.java:43` hace con el archivo ilegible.
- */
+/** Compatibility name for the web routes: Telegram login now needs a session, without a regional receipt. */
 export function ageGranted(session: { age?(): WebAgeStore } | null): boolean {
-  try { return session?.age?.().allowed() === true; } catch { return false; }
+  // Web login uses Telegram authentication directly; native Android retains its own age policy.
+  return session !== null;
 }
 
-/**
- * Las cuatro rutas de sesión no llevan verbo, así que el muro de `NativeBridge.java:166` no puede decidir
- * por nombre: lo que hacen es entregar el recibo en el cuerpo para que el puente web sepa si tiene que
- * pedirlo antes de dejar escribir un número. Un doble de prueba sin almacén devuelve `undefined` y la
- * pantalla se queda con el marco que ya traía, igual que hace `ageGranted` con el muro.
- */
+/** Same web access frame for session bootstrap, restored sessions and SSE; Android policy is independent. */
 export function ageStateOf(session: { age?(): { state(): AgeState } } | null): AgeState | undefined {
-  try { return session?.age?.().state(); } catch { return undefined; }
+  return session === null ? undefined : { checked: true, allowed: true, blocked: false, expiresAt: 0 };
 }

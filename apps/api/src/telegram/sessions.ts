@@ -10,6 +10,12 @@ export interface ManagedTelegramSession {
   ip: string;
 }
 
+function requirePendingLogin(session: TdlibSession): void {
+  if (!['phone', 'qr', 'code', 'email', 'emailCode', 'password', 'registration'].includes(session.authSnapshot().step)) {
+    throw new TelegramGatewayError(409, 'La sesión ya no es un acceso pendiente. Recarga para recuperar tu cuenta.');
+  }
+}
+
 export function hashSessionToken(token: string): string {
   return createHash('sha256').update(token).digest('base64url');
 }
@@ -170,12 +176,13 @@ export class TelegramSessionManager {
     return entry.session;
   }
 
-  async destroy(token: string | null | undefined): Promise<boolean> {
+  async destroy(token: string | null | undefined, onlyPending = false): Promise<boolean> {
     if (!token) return false;
     const hash = hashSessionToken(token);
     return this.withCreateLock(async () => {
       const entry = this.sessions.get(hash);
       if (entry) {
+        if (onlyPending) requirePendingLogin(entry.session);
         this.sessions.delete(hash);
         await entry.session.dispose({ purge: true });
         return true;
@@ -191,6 +198,10 @@ export class TelegramSessionManager {
       } catch (error) {
         await session.dispose({ purge: false }).catch(() => undefined);
         throw error;
+      }
+      if (onlyPending) {
+        try { requirePendingLogin(session); }
+        catch (error) { await session.dispose({ purge: false }).catch(() => undefined); throw error; }
       }
       await session.dispose({ purge: true });
       return true;

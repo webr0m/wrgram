@@ -17,6 +17,15 @@ class FakeSource {
 }
 
 describe('puerto http', () => {
+  it('marca el cambio de método para conservar cualquier sesión que ya esté autenticada', async () => {
+    const fetchImpl = vi.fn().mockResolvedValue(answer({ message: 'La sesión ya no es un acceso pendiente.' }));
+    const port = createHttpPort({ fetchImpl, SourceImpl: FakeSource });
+    const heard = vi.fn(); port.onmessage = heard;
+    await port.postMessage(JSON.stringify({ id: 'switch', method: 'logout', params: { onlyPending: true } }));
+    expect(fetchImpl).toHaveBeenCalledWith('/api/v1/telegram/session/logout', expect.objectContaining({ body: '{"onlyPending":true}', credentials: 'same-origin' }));
+    expect(JSON.parse(heard.mock.calls[0][0].data)).toMatchObject({ id: 'switch', error: 'La sesión ya no es un acceso pendiente.' });
+    port.close();
+  });
   it('envuelve la petición con el id del puente y devuelve el resultado al oyente', async () => {
     const heard: string[] = [];
     const fetchImpl = vi.fn().mockResolvedValue(answer({ id: '1', result: { ok: true } }));

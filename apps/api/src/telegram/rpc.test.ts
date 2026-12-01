@@ -1,7 +1,6 @@
 import { readFileSync } from 'node:fs';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { RpcError, HOST_ONLY_METHODS, WEB_METHODS, handleRpc, rpcErrorBody } from './rpc';
-import { AGE_ALLOWED_METHODS } from './web-access';
 
 const session = {
   getChats: async () => ({ items: [], nextCursor: null }),
@@ -79,32 +78,13 @@ describe('rpc del cliente web', () => {
     expect(brazos.sort()).toEqual([...WEB_METHODS].sort());
   });
 
-  // La ronda DR: `NativeBridge.java:166` cierra el puente entero hasta que el recibo de edad vale, y `:120`
-  // es la lista de lo único que se puede pedir sin él. El muro va después de exigir la sesión (`:162`).
-  it('el muro de edad no deja pasar un verbo de chat sin recibo', async () => {
-    const base = {
-      stateSnapshot: () => ({ access: { checked: true, allowed: false, blocked: false, expiresAt: 0 } }),
-      declareAccess: async () => ({ checked: true, allowed: true, blocked: false, expiresAt: 1 }),
-      retry: () => undefined,
-      age: () => ({ allowed: () => false }),
-    }; const negada = base as never;
-    await expect(handleRpc(negada, 'send.text', { text: 'hola' })).rejects.toMatchObject({
-      statusCode: 403, message: 'Completa primero la comprobación regional de edad y residencia.',
-    });
-    await expect(handleRpc(negada, 'chat.open', { id: '100' })).rejects.toMatchObject({ statusCode: 403 });
-    expect(await handleRpc(negada, 'state', {})).toEqual({ access: { checked: true, allowed: false, blocked: false, expiresAt: 0 } });
-    expect(await handleRpc(negada, 'access.countries', {})).toHaveLength(249);
-    expect(await handleRpc(negada, 'access.declare', { country: 'ES', day: '1', month: '1', year: '1990' }))
-      .toEqual({ checked: true, allowed: true, blocked: false, expiresAt: 1 });
-    expect(await handleRpc(negada, 'access.terms', {})).toEqual({ action: 'link', url: 'https://telegram.org/tos' });
-    expect(await handleRpc(negada, 'access.privacy', {})).toEqual({ action: 'link', url: 'https://wrgram.webrom.cc/android/privacy/' });
-    await expect(handleRpc(null, 'send.text', { text: 'hola' })).rejects.toMatchObject({ name: 'sin_sesion' });
-    // Con recibo vigente vuelve todo: el muro mira el almacén en cada petición y no la respuesta anterior.
-    const abierta = { ...base, age: () => ({ allowed: () => true }) } as never;
-    expect(await handleRpc(abierta, 'retry', {})).toBe(true);
-    // `app.background`, el sexto de `NativeBridge.java:120`, no llega al muro: la web no tiene gesto de
-    // segundo plano y la interfaz lo nombra sin más (`AgeGate.tsx:36`), que es de los 41 sin brazo.
-    expect(AGE_ALLOWED_METHODS.has('app.background')).toBe(true);
+  it('la web permite autenticarse y abrir chats sin recibo de edad, pero exige sesión', async () => {
+    const openChat = vi.fn(async () => undefined);
+    const session = { age: () => ({ allowed: () => false }), openChat, stateSnapshot: () => ({ chats: [] }) } as never;
+    await handleRpc(session, 'chat.open', { id: '100' });
+    expect(openChat).toHaveBeenCalledWith('100', undefined, undefined);
+    await expect(handleRpc(null, 'chat.open', { id: '100' })).rejects.toMatchObject({ name: 'sin_sesion' });
+    expect(await handleRpc(session, 'access.terms', {})).toEqual({ action: 'link', url: 'https://telegram.org/tos' });
   });
 
   // `downloads.status` salió de la lista en la ronda DI: sus cuatro cifras no son del almacenamiento del

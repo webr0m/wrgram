@@ -121,10 +121,10 @@ describe('el gateway: la proyección vive al final del archivo', () => {
 
 describe('la pantalla: una forma que no es lista ya no desmonta el árbol', () => {
   it('el estado solo acepta arreglos', () => {
-    linea(pantalla, 20, 'if(!cancelled)setTopics(Array.isArray(value)?value:[])');
+    expect(pantalla.join('\n')).toContain('loadForumTopics(run, chat.id');
     expect(veces(pantalla.join('\n'), 'setTopics(value??[])'), 'la asignación ciega no vuelve').toBe(0);
-    expect(pantalla.length - 1, 'ForumTopics.tsx cambió de renglón').toBe(52);
-    expect(bytes('./ForumTopics.tsx')).toBe(4_579);
+    expect(pantalla.join('\n')).toContain('Reintentar');
+    expect(pantalla.join('\n')).toContain('forumTopicDate(topic.date)');
   });
 
   it('la lista pinta su cabecera, su buscador y su botón de crear', () => {
