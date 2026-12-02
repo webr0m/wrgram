@@ -364,7 +364,7 @@ describe('ronda FZ · cero líneas de app', () => {
   it('ningún archivo de producto entra en el lote', () => {
     // Las fichas viajan con el lote y se re-anclean después del comit, así que la lista no puede exigir que estén o no en `HEAD`.
     const LOTE = new Set([...LAS_RUTAS, `${UI}rondaFY.test.ts`, `${UI}rondaFZ.test.ts`, AYUDANTE, 'docs/validation.md', 'docs/web-tdlib.md',
-      ...['rondaEG', 'rondaFL', 'rondaFM', 'rondaFR', 'rondaFS', 'rondaFW'].map((n) => `${UI}${n}.test.ts`)]);
+      ...['rondaEG', 'rondaFL', 'rondaFM', 'rondaFR', 'rondaFS', 'rondaFW', 'rondaGA'].map((n) => `${UI}${n}.test.ts`)]); // GA: la prueba nueva entra en el lote de la FZ porque la FZ es la que declara la lista de permitidos.
     const fueraDeLote = CAMBIADOS.distintos.filter((r) => !LOTE.has(r));
     expect(fueraDeLote.sort(), `el lote toca algo que no es prueba, ayudante ni ficha: ${fueraDeLote.join(', ')}`).toEqual([]);
     expect(CAMBIADOS.distintos.filter((r) => !r.startsWith('apps/') && !r.startsWith('docs/'))).toEqual([]);

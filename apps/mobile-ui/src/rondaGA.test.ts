@@ -322,6 +322,6 @@ describe('ronda GA · los documentos', () => {
     expect(torre.split('\n').length - 1, 'un renglón más de torre').toBe(1_105);
     expect(validacion.split('\n').length - 1, 'el bullet y la ficha de la GA').toBe(2_969);
     expect(Buffer.byteLength(torre, 'utf8'), 'la torre pesa lo que dice la GA').toBe(229_122);
-    expect(Buffer.byteLength(validacion, 'utf8'), 'la validación pesa lo que dice la GA').toBe(2_175_091);
+    expect(Buffer.byteLength(validacion, 'utf8'), 'la validación pesa lo que dice la GA').toBe(2_175_766);
   });
 });
