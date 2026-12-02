@@ -43,12 +43,22 @@ export function ultimo(texto: string, ancla: string, papel = 'cierre'): number {
   return i;
 }
 
+/**
+ * El índice de un elemento en un arreglo de renglones. Un `-1` usado como cota de `slice` acorta el arreglo
+ * desde el final, que es el mismo silencio del `indexOf` sobre cadenas: la prueba pasa mirando otra cosa.
+ */
+export function indiceEn<T>(lista: readonly T[], valor: T, desde = 0, papel = 'cierre'): number {
+  const i = lista.indexOf(valor, desde);
+  if (i < 0) throw new Error(`el recorte no encuentra su ${papel}: ${JSON.stringify(String(valor).slice(0, 70))}`);
+  return i;
+}
+
 /** Las tres marcas del patrón, partidas: escritas enteras, cualquier prueba que las leyera se contaría a sí misma. */
 export const CORTAR = '.s' + 'lice(';
 export const BUSCAR = 'index' + 'Of(';
 export const ULTIMO = '.last' + 'IndexOf(';
 export const COMENTARIO = /^\s*(?:\/\/|\*|\/\*)/;
-export const GUARDA = /(?:<\s*0|>=\s*0|!==?\s*-1|===\s*-1|throw|assert)/;
+export const GUARDA = /(?:<\s*0|>=\s*0|!==?\s*-1|===\s*-1|throw|assert|toBeGreaterThan|toBe\(-1\))/;
 
 /** Los renglones con el recorte de índice; con `ancha` cuenta también el `lastIndexOf`. */
 export function formas(texto: string, ancha = false): string[] {

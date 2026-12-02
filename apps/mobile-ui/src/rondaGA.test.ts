@@ -39,8 +39,8 @@ import { candidatasDe, formas, recorte } from './agujas';
  * al miniPC, cero cuenta real.
  *
  * **Cómo está anclado.** Por contenido y por cuenta recomputada: el censo se hace sobre los archivos de prueba
- * que están en `HEAD` —sin esta prueba, para que el comit del lote no la mueva— y los dos resolutores corren
- * sobre el mismo listado en cada pasada. Aquí no se escribe ninguna de las dos marcas del patrón viejo: la única
+ * que están en `HEAD` —sin esta prueba ni la de la GB, para que el comit del lote no las mueva— y los dos
+ * resolutores corren sobre el mismo listado en cada pasada. Aquí no se escribe ninguna de las dos marcas del patrón viejo: la única
  * vez que hace falta una se parte en `'index' + 'Of('`, y `formas` confirma al final que esta prueba no entra en
  * el censo de la FZ.
  */
@@ -70,7 +70,7 @@ const AGUJA = /(?:\.indexOf\(|\bat\(|toContain\(|\.includes\()\s*(['"`])((?:(?!\
 const LAS_SIETE = ['rondaFS', 'rondaFV', 'rondaFW', 'rondaFX', 'rondaFY', 'rondaFZ', 'rondaII'];
 
 const listado = git(['ls-tree', '-r', '--name-only', 'HEAD']).split('\n')
-  .filter((p) => p.startsWith('apps/') && /\.(test\.ts|test\.tsx)$/.test(p) && p !== ESTA_PRUEBA && EXISTE(p));
+  .filter((p) => p.startsWith('apps/') && /\.(test\.ts|test\.tsx)$/.test(p) && p !== ESTA_PRUEBA && p !== 'apps/mobile-ui/src/rondaGB.test.ts' && EXISTE(p)); // GB: el censo corre sobre la población que midió la GA, y la prueba de la ronda —que entra en `HEAD` con el mismo comit y cita cuatro rutas de raíz— queda fuera igual que la de ella.
 
 /** Las rutas que una prueba menciona, resueltas con el resolutor viejo (`carpeta`) o con el de la GA (`unión`). */
 function poolDe(src: string, base: string, modo: 'carpeta' | 'unión'): string[] {
@@ -192,7 +192,7 @@ describe('ronda GA · el resolutor', () => {
 
   it('el ayudante sigue sin leer el disco y pesa lo que dice la ronda', () => {
     const ayuda = texto(AYUDANTE);
-    expect([ayuda.split('\n').length - 1, Buffer.byteLength(ayuda, 'utf8')]).toEqual([90, 4312]); // GA: la ayuda estrena `candidatasDe` y su `import` de `node:path`.
+    expect([ayuda.split('\n').length - 1, Buffer.byteLength(ayuda, 'utf8')]).toEqual([100, 4834]); // GA: la ayuda estrena `candidatasDe` y su `import` de `node:path`; GB: le añade `indiceEn` y dos aserciones a la guarda.
     expect(cuenta('readFileSync', ayuda)).toBe(0);
     expect(cuenta('statSync', ayuda)).toBe(0);
     expect(cuenta('\r', ayuda)).toBe(0);
@@ -214,7 +214,7 @@ describe('ronda GA · la llamada de la FX', () => {
 
   it('los renglones de la FX no se movieron: su `-1` crudo sigue en el 224', () => {
     expect(filasFX.length - 1, 'treinta y seis decenas de renglones').toBe(360);
-    expect(Buffer.byteLength(fx, 'utf8'), 'los bytes sí subieron con el resolutor').toBe(23442);
+    expect(Buffer.byteLength(fx, 'utf8'), 'los bytes sí subieron con el resolutor').toBe(23938); // GB: la FX re-ancló su bullet y las cuatro cuentas del censo con la ronda encima.
     expect(filasFX[223], 'la línea que la FZ dejó cruda').toContain('menu.' + BUSCAR_CRUDA + 'crlf(boton))');
     expect(filasFX[222]).toContain('FZ:');
   });
@@ -223,27 +223,27 @@ describe('ronda GA · la llamada de la FX', () => {
 const BUSCAR_CRUDA = 'index' + 'Of(';
 
 describe('ronda GA · las rutas que el resolutor viejo no veía', () => {
-  it('siete pruebas citan ciento seis rutas que solo existen desde la raíz', () => {
-    expect([invisible.pruebas, invisible.total], `${invisible.pruebas} pruebas y ${invisible.total} menciones`).toEqual([7, 106]);
+  it('siete pruebas citan ciento siete rutas que solo existen desde la raíz', () => {
+    expect([invisible.pruebas, invisible.total], `${invisible.pruebas} pruebas y ${invisible.total} menciones`).toEqual([7, 107]); // GB: la FZ pasó a nombrar `apps/api/src/telegram/web-text.test.ts` en su lista de crudas.
     expect(invisible.nombres, 'las siete pruebas').toEqual(LAS_SIETE);
-    expect(invisible.rutas, `${invisible.rutas} caminos distintos`).toBe(53);
+    expect(invisible.rutas, `${invisible.rutas} caminos distintos`).toBe(54); // GB: la web-text entra en el listado como cita de raíz de la FZ.
   });
 
   it('con el resolutor de la GA, todo lo que entra en el pool cuelga de la raíz', () => {
     const fuera = censo.flatMap((c) => c.union.filter((r) => !EXISTE(r) || r.includes('..') || isAbsolute(r)));
     expect(fuera, `rutas que no cuelgan de la raíz: ${fuera.join(', ')}`).toEqual([]);
-    expect(listado.length, 'los archivos de prueba que hay en `HEAD`, sin esta prueba').toBe(339);
+    expect(listado.length, 'los archivos de prueba que hay en `HEAD`, sin las dos de este lote').toBe(339); // GB: la exclusión de arriba mantiene la cuenta en treinta y nueve decenas.
   });
 });
 
 describe('ronda GA · el censo de agujas no se movió', () => {
   it('diecinueve agujas en diecisiete pruebas con los dos resolutores', () => {
     expect(DOS_MEDIAS.carpeta, JSON.stringify(DOS_MEDIAS.carpeta)).toEqual({ pool: 2389, agujas: 19, conAgujas: 17, muertas: 0, resucitadas: 2 });
-    expect(DOS_MEDIAS.union, JSON.stringify(DOS_MEDIAS.union)).toEqual({ pool: 2495, agujas: 19, conAgujas: 17, muertas: 0, resucitadas: 2 });
+    expect(DOS_MEDIAS.union, JSON.stringify(DOS_MEDIAS.union)).toEqual({ pool: 2496, agujas: 19, conAgujas: 17, muertas: 0, resucitadas: 2 }); // GB: una cita de raíz más en la FZ sube el pool union; el de la carpeta no se entera.
   });
 
   it('el pool crece ciento cinco entradas y ni una prueba cambia de cuenta', () => {
-    expect(DOS_MEDIAS.union.pool - DOS_MEDIAS.carpeta.pool).toBe(106);
+    expect(DOS_MEDIAS.union.pool - DOS_MEDIAS.carpeta.pool).toBe(107); // GB: la resta sube con la cita nueva, no con el resolutor.
     const desvio = censo.filter((c) => c.viejo.agujas.length !== c.nuevo.agujas.length || c.viejo.muertas.length !== c.nuevo.muertas.length);
     expect(desvio.map((d) => d.t), `pruebas cuya cuenta se movió: ${desvio.map((d) => d.t).join(', ')}`).toEqual([]);
   });
@@ -283,7 +283,7 @@ describe('ronda GA · cero líneas de app', () => {
 describe('ronda GA · los documentos', () => {
   const torre = texto('docs/web-tdlib.md');
   const validacion = texto('docs/validation.md');
-  const abre = () => recorte(torre, 'El resolutor del censo de agujas deja de depender del directorio', 'Antes de GA, el recorte ya no puede ensancharse');
+  const abre = () => recorte(torre, 'el resolutor del censo de agujas deja de depender del directorio', 'Antes de GA, el recorte ya no puede ensancharse'); // GB: el párrafo cede su puesto y arranca con el prefijo de la ronda.
 
   it('la torre abre con el párrafo de la GA y la FZ cede el turno', () => {
     const parrafo = abre();
@@ -311,17 +311,17 @@ describe('ronda GA · los documentos', () => {
     expect(heading).toBeGreaterThan(0);
     let i = heading + 1;
     while (filas[i].trim() === '') i++;
-    expect(filas[i], 'el primer bullet ya no es el de la FZ').toContain('(ronda GA)');
-    expect(filas[i]).toContain('**106** rutas');
-    for (const [k, nombre] of [[1, 'FZ'], [2, 'FY'], [3, 'FX'], [4, 'FW']] as [number, string][]) {
+    expect(filas[i], 'el primer bullet ya no es el de la GB').toContain('(ronda GB)'); // GB: la ronda subió su bullet por encima del de la GA, que queda segundo.
+    expect(filas[i + 1]).toContain('**106** rutas');
+    for (const [k, nombre] of [[2, 'FZ'], [3, 'FY'], [4, 'FX'], [5, 'FW']] as [number, string][]) {
       expect(filas[i + k], `el bullet de la ${nombre} sigue escrito`).toContain(`(ronda ${nombre})`);
     }
   });
 
   it('los renglones de los dos documentos son los que dice la ficha', () => {
-    expect(torre.split('\n').length - 1, 'un renglón más de torre').toBe(1_105);
-    expect(validacion.split('\n').length - 1, 'el bullet y la ficha de la GA').toBe(2_969);
-    expect(Buffer.byteLength(torre, 'utf8'), 'la torre pesa lo que dice la GA').toBe(229_122);
-    expect(Buffer.byteLength(validacion, 'utf8'), 'la validación pesa lo que dice la GA').toBe(2_175_766);
+    expect(torre.split('\n').length - 1, 'un renglón más de torre').toBe(1_106); // GB: la ronda añadió su párrafo al frente y cedió el de la GA con su prefijo.
+    expect(validacion.split('\n').length - 1, 'el bullet y la ficha de la GA').toBe(2_984); // GB: y subió su bullet y su ficha por encima de los de la GA: quince renglones.
+    expect(Buffer.byteLength(torre, 'utf8'), 'la torre pesa lo que dice la GA').toBe(231_412); // GB: el párrafo de la GB sube la torre de 229.122 a 231.412 bytes.
+    expect(Buffer.byteLength(validacion, 'utf8'), 'la validación pesa lo que dice la GA').toBe(2_183_866); // GB: el bullet y la ficha de la GB suben la validación de 2.175.766 a 2.183.866.
   });
 });

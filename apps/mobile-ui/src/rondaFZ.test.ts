@@ -26,7 +26,7 @@ import { BUSCAR, COMENTARIO, CORTAR, ULTIMO, formas, indice as indiceDe, recorte
  * posición más, por el renglón de `import` que gana cada archivo: `premium.test.ts` **200**→**201** dos veces y
  * `rondaBK.test.ts` **240**→**241**. Y el transformador envolvió dos cosas que no debía: un **-1** que era el resultado
  * pedido en `rondaFX` y un corte sobre un arreglo de renglones en `rondaEG:232` —eso último no lo dejó hablar el
- * typecheck, que lo paró con un TS2345 y devolvió la línea a crudo con su motivo escrito encima.
+ * typecheck, que lo paró con un TS2345 y devolvió la línea a crudo con su motivo escrito encima; la GB le dio al ayudante la forma de los arreglos —`indiceEn`— y esa línea quedó guardada.
  *
  * **Cómo está anclado.** Por contenido y reparto: las **67** filas de `REPARTO` se recomptan en cada pasada, el censo de
  * `HEAD` sale de un solo `git grep` y las **8** crudas se leen del archivo. Ninguna aserción de este archivo escribe la
@@ -152,7 +152,9 @@ const CAMBIADOS = (() => {
   const enHead = rutas.includes(`${UI}rondaFZ.test.ts`);
   // GA: mientras la prueba de la GA no esté comiteada, `rondaFX.test.ts` —una ruta del lote— difiere de su blob por el resolutor nuevo.
   const gaEnHead = rutas.includes(`${UI}rondaGA.test.ts`);
-  return { rutas: rutas.length, distintos, enHead, gaEnHead };
+  // GB: dentro del comit de la GB, dos de las ocho crudas dejan de estar y la guarda aprende cuatro aserciones más.
+  const gbEnHead = rutas.includes(`${UI}rondaGB.test.ts`);
+  return { rutas: rutas.length, distintos, enHead, gaEnHead, gbEnHead };
 })();
 
 describe('ronda FZ · el ayudante gana la última aparición', () => {
@@ -176,7 +178,7 @@ describe('ronda FZ · el ayudante gana la última aparición', () => {
 
   it('la ayuda nueva pesa lo que dijo la ronda y no lee ningún archivo', () => {
     const ayuda = texto(AYUDANTE);
-    expect([ayuda.split('\n').length - 1, Buffer.byteLength(ayuda, 'utf8')]).toEqual([90, 4312]); // GA: la ayuda estrena además `candidatasDe`, el resolutor que la FX pasó a usar.
+    expect([ayuda.split('\n').length - 1, Buffer.byteLength(ayuda, 'utf8')]).toEqual([100, 4834]); // GA: la ayuda estrena además `candidatasDe`, el resolutor que la FX pasó a usar; GB: sube a 100/4.834 con `indiceEn` y las dos aserciones de la guarda.
     for (const nombre of ['recorte', 'indice', 'ultimo']) {
       expect(ayuda, `falta la exportación de ${nombre}`).toContain('export function ' + nombre + '(');
     }
@@ -231,8 +233,8 @@ describe('ronda FZ · los sesenta y siete envueltos', () => {
       }
     };
     barrido('apps');
-    expect(importadores, 'archivos que ya importan el ayudante').toBe(82); // GA: la FX deja de tener su propio resolutor y pasa por `candidatasDe`.
-    expect(conAlias, 'los que lo importan con alias de la FZ').toBe(68);
+    expect(importadores, 'archivos que ya importan el ayudante').toBe(85); // GA: la FX deja de tener su propio resolutor y pasa por `candidatasDe`; GB: entran la web-text, la EG y la prueba de la ronda.
+    expect(conAlias, 'los que lo importan con alias de la FZ').toBe(70); // GB: la EG importa `indiceEn` pelado, que no es alias, y suben la web-text y la GB.
   });
 
   it('el alias no es adorno: nueve pruebas declaran su propio `indice` o su propio `ultimo`', () => {
@@ -262,11 +264,11 @@ describe('ronda FZ · los sesenta y siete envueltos', () => {
   it('cada archivo gana un renglón, menos la FX que gana dos', () => {
     // FZ: con el lote ya dentro de `HEAD` no hay numstat que mirar, y la ganancia del `import` la sostiene el censo de importadores.
     const num = git(['diff', '--numstat', 'HEAD', '--', ...LAS_RUTAS]).split('\n').filter(Boolean).map((l) => l.split('\t'));
-    expect(num.length, `${num.length} archivos distintos de HEAD de los ${LAS_RUTAS.length} del lote`).toBe(CAMBIADOS.enHead ? (CAMBIADOS.gaEnHead ? 0 : 1) : 67);
+    expect(num.length, `${num.length} archivos distintos de HEAD de los ${LAS_RUTAS.length} del lote`).toBe(CAMBIADOS.enHead ? (CAMBIADOS.gbEnHead ? 0 : 1) : 67); // GB: la EG vuelve a recortar con el ayudante y sale del numstat cuando la ronda está dentro de `HEAD`.
     const desvio = num.map((f) => f[2]).filter((ruta) => {
       const fila = num.find((f) => f[2] === ruta)!;
       const ganancia = Number(fila[0]) - Number(fila[1]);
-      return ganancia !== (ruta === `${UI}rondaFX.test.ts` ? (CAMBIADOS.gaEnHead ? 2 : 0) : 1);
+      return ganancia !== (ruta === `${UI}rondaFX.test.ts` ? (CAMBIADOS.gbEnHead ? 2 : 0) : ruta === `${UI}rondaEG.test.ts` && !CAMBIADOS.gbEnHead ? 0 : 1); // GB: la FX y la EG cambian de texto y no de renglones mientras la ronda no esté dentro de `HEAD`.
     });
     expect(desvio, `ganancias que no son el import:\n${desvio.join('\n')}`).toEqual([]);
   });
@@ -274,25 +276,24 @@ describe('ronda FZ · los sesenta y siete envueltos', () => {
 
 describe('ronda FZ · lo que quedó crudo', () => {
   it('la cuenta de HEAD reproduce la deuda que escribió la FY', () => {
-    expect([DE_HEAD.lineas, DE_HEAD.archivos], `${DE_HEAD.lineas} líneas en ${DE_HEAD.archivos} archivos`).toEqual(CAMBIADOS.enHead ? [28, 23] : [191, 79]);
-    expect([DE_HEAD.ancha, DE_HEAD.archivosAnchos]).toEqual(CAMBIADOS.enHead ? [32, 26] : [195, 79]);
+    expect([DE_HEAD.lineas, DE_HEAD.archivos], `${DE_HEAD.lineas} líneas en ${DE_HEAD.archivos} archivos`).toEqual(CAMBIADOS.enHead ? (CAMBIADOS.gbEnHead ? [26, 21] : [28, 23]) : [191, 79]); // GB: la web-text y la EG pasan al ayudante y dos líneas del patrón dejan de existir.
+    expect([DE_HEAD.ancha, DE_HEAD.archivosAnchos]).toEqual(CAMBIADOS.enHead ? (CAMBIADOS.gbEnHead ? [30, 24] : [32, 26]) : [195, 79]);
   });
 
-  it('el censo del patrón baja a 28 líneas en 23 archivos, y a 32 en 26 con el `lastIndexOf`', () => {
-    expect([ARBOL.estrecho.lineas, ARBOL.estrecho.archivos], `${ARBOL.estrecho.lineas} en ${ARBOL.estrecho.archivos}`).toEqual([28, 23]);
-    expect([ARBOL.ancho.lineas, ARBOL.ancho.archivos], `${ARBOL.ancho.lineas} en ${ARBOL.ancho.archivos}`).toEqual([32, 26]);
-    expect(ARBOL.ancho.crudas.length).toBe(8);
-    expect(ARBOL.estrecho.crudas.length).toBe(7);
+  it('el censo del patrón baja a 26 líneas en 21 archivos, y a 30 en 24 con el `lastIndexOf`', () => { // GB: la migra de los dos cortes y la guarda que aprende cuatro aserciones.
+    expect([ARBOL.estrecho.lineas, ARBOL.estrecho.archivos], `${ARBOL.estrecho.lineas} en ${ARBOL.estrecho.archivos}`).toEqual([26, 21]);
+    expect([ARBOL.ancho.lineas, ARBOL.ancho.archivos], `${ARBOL.ancho.lineas} en ${ARBOL.ancho.archivos}`).toEqual([30, 24]);
+    expect(ARBOL.ancho.crudas.length).toBe(3); // GB: eran ocho; cuatro eran aserciones que se caen solas y dos quedaron migradas.
+    expect(ARBOL.estrecho.crudas.length).toBe(2);
   });
 
-  it('las ocho crudas están todas nombradas', () => {
+  it('las tres crudas que siguen nombradas no pueden ensanchar', () => {
     expect(ARBOL.ancho.crudas.map((l) => l.replace(/\|\s.*/, '')).sort()).toEqual([
-      `${UI}rondaAG.test.ts:116`, `${UI}rondaAK.test.ts:222`, `${UI}rondaCK.test.ts:120`, `${UI}rondaCK.test.ts:121`,
-      `${UI}rondaCKB.test.ts:271`, `${UI}rondaDD.test.ts:173`, `${UI}rondaEG.test.ts:232`, `${UI}rondaFX.test.ts:224`,
-    ]);
+      `${UI}rondaAG.test.ts:116`, `${UI}rondaDD.test.ts:173`, `${UI}rondaFX.test.ts:224`]); // GB: salen `rondaEG:232`, que la GB guardó con `indiceEn`, y `rondaAK:222`, `rondaCK:120`/`:121` y `rondaCKB:271`, que eran aserciones.
+    expect(ARBOL.estrecho.crudas.map((l) => l.replace(/\|\s.*/, '')).sort()).toEqual([`${UI}rondaDD.test.ts:173`, `${UI}rondaFX.test.ts:224`]);
   });
 
-  it('ninguna de las ocho puede ensanchar su recorte', () => {
+  it('los ocho sitios originales siguen siendo lo que dijo la ronda', () => { // GB: los cuatro que salieron del censo siguen escritos, con su aserción o su literal.
     // Tres afirman el resultado de su búsqueda en vez de usarlo de cota: un -1 se cae solo.
     expect(FILA(`${UI}rondaAK.test.ts`, 222)).toContain(CORTAR + 'sent).' + BUSCAR + "'DropOutbox(token);')");
     expect(FILA(`${UI}rondaCK.test.ts`, 120)).toContain('toBeGreaterThan(-1)');
@@ -309,8 +310,8 @@ describe('ronda FZ · lo que quedó crudo', () => {
     // Y la FX es el -1 pedido a propósito: su marcador lo dice justo encima.
     expect(FILA(`${UI}rondaFX.test.ts`, 224)).toContain('menu.' + BUSCAR + 'crlf(boton))');
     expect(FILA(`${UI}rondaFX.test.ts`, 223)).toContain('FZ:');
-    // La EG corta un arreglo de renglones, no un texto: el ayudante solo sabe de cadenas y el typecheck lo paró.
-    expect(FILA(`${UI}rondaEG.test.ts`, 232)).toContain('despacho' + CORTAR + '1214, despacho.' + BUSCAR);
+    // GB: la EG cortaba un arreglo de renglones y el ayudante solo sabía de cadenas; ahora tiene `indiceEn` y la línea quedó guardada.
+    expect(FILA(`${UI}rondaEG.test.ts`, 232)).toContain('despacho' + CORTAR + '1214, indiceEn(despacho');
     expect(FILA(`${UI}rondaEG.test.ts`, 231)).toContain('arreglo de renglones');
     expect(FILA(`${UI}rondaEG.test.ts`, 43)).toContain('const despacho = rows(');
   });
@@ -363,8 +364,8 @@ describe('ronda FZ · cero líneas de app', () => {
 
   it('ningún archivo de producto entra en el lote', () => {
     // Las fichas viajan con el lote y se re-anclean después del comit, así que la lista no puede exigir que estén o no en `HEAD`.
-    const LOTE = new Set([...LAS_RUTAS, `${UI}rondaFY.test.ts`, `${UI}rondaFZ.test.ts`, AYUDANTE, 'docs/validation.md', 'docs/web-tdlib.md',
-      ...['rondaEG', 'rondaFL', 'rondaFM', 'rondaFR', 'rondaFS', 'rondaFW', 'rondaGA'].map((n) => `${UI}${n}.test.ts`)]); // GA: la prueba nueva entra en el lote de la FZ porque la FZ es la que declara la lista de permitidos.
+    const LOTE = new Set([...LAS_RUTAS, `${UI}rondaFY.test.ts`, `${UI}rondaFZ.test.ts`, AYUDANTE, 'docs/validation.md', 'docs/web-tdlib.md', 'apps/api/src/telegram/web-text.test.ts',
+      ...['rondaEG', 'rondaFL', 'rondaFM', 'rondaFR', 'rondaFS', 'rondaFW', 'rondaGA', 'rondaGB', 'rondaFX'].map((n) => `${UI}${n}.test.ts`)]); // GA: la prueba nueva entra en el lote de la FZ porque la FZ es la que declara la lista de permitidos; GB: entran además la web-text, la ronda nueva y la FX, que re-anclean con ella.
     const fueraDeLote = CAMBIADOS.distintos.filter((r) => !LOTE.has(r));
     expect(fueraDeLote.sort(), `el lote toca algo que no es prueba, ayudante ni ficha: ${fueraDeLote.join(', ')}`).toEqual([]);
     expect(CAMBIADOS.distintos.filter((r) => !r.startsWith('apps/') && !r.startsWith('docs/'))).toEqual([]);
@@ -424,9 +425,9 @@ describe('ronda FZ · los documentos', () => {
     expect(heading).toBeGreaterThan(0);
     let i = heading + 1;
     while (filas[i].trim() === '') i++;
-    expect(filas[i], 'el primer bullet de `## Ejecutado` ya no es el de la FZ').toContain('(ronda GA)'); // GA: la ronda subió su bullet por encima del de la FZ, que sigue escrito un puesto más abajo.
-    expect(filas[i + 1], 'debajo queda el de la FZ').toContain('(ronda FZ)');
-    expect(filas[i + 1]).toContain('**252**');
-    expect(filas[i + 2], 'y debajo el de la FY').toContain('(ronda FY)');
+    expect(filas[i], 'el primer bullet de `## Ejecutado` ya no es el de la GB').toContain('(ronda GB)'); // GB: la ronda subió su bullet por encima del de la GA, que queda segundo y deja la FZ tercera.
+    expect(filas[i + 2], 'dos puestos abajo queda el de la FZ').toContain('(ronda FZ)');
+    expect(filas[i + 2]).toContain('**252**');
+    expect(filas[i + 3], 'y debajo el de la FY').toContain('(ronda FY)');
   });
 });

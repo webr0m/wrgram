@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { fromTdDraft, fromTdEntities, toTdText } from './web-text';
+import { fromTdDraft, fromTdEntities, toTdText } from './web-text'; import { indice as indiceDe, ultimo as ultimoDe } from '../../../mobile-ui/src/agujas'; // GB: el `slice` de la tabla leía cotas que podían ser -1; la importación va en la misma línea para no mover los renglones que pincha la ronda.
 
 /**
  * Ronda EL · el texto formateado que llega de Telegram entra entero, no recortado a dieciocho clases.
@@ -31,7 +31,7 @@ const operaciones = readFileSync(new URL('./web-operations.ts', import.meta.url)
 function tablaDelPuente(): Map<string, string> {
   const linea = puente.split('\n').find(row => row.includes('String type=kind instanceof TdApi.TextEntityTypeBold'));
   if (!linea) throw new Error('el puente ya no traduce las entidades con la cadena de ternarios');
-  const cadena = linea.slice(linea.indexOf('String type='), linea.lastIndexOf(':null;'));
+  const cadena = linea.slice(indiceDe(linea, 'String type='), ultimoDe(linea, ':null;')); // GB: la tabla del puente se leía con las dos cotas crudas.
   // `split` con grupo de captura intercala el nombre con el trozo de `instanceof` que lo precede: así la
   // alternativa `TextUrl||Url`, que comparte un solo `"link"`, no pierde ninguna de sus dos clases.
   const trozos = cadena.split(/\?"([a-zA-Z]+)"/);

@@ -94,7 +94,7 @@ describe('ronda FY · el ayudante', () => {
 
   it('la ayuda nueva pesa lo que dijo la ronda y no lee ningún archivo', () => {
     const ayuda = texto(`${UI}agujas.ts`);
-    expect([ayuda.split('\n').length - 1, Buffer.byteLength(ayuda, 'utf8')]).toEqual([90, 4312]); // GA: la ayuda gana `candidatasDe` y su guarda de raíz; el peso lo re-ancleó la ronda que lo estrenó.
+    expect([ayuda.split('\n').length - 1, Buffer.byteLength(ayuda, 'utf8')]).toEqual([100, 4834]); // GA: la ayuda gana `candidatasDe` y su guarda de raíz; el peso lo re-ancleó la ronda que lo estrenó. GB: le añade `indiceEn`.
     expect(ayuda).toContain('export function recorte(');
     expect(ayuda).toContain('export function indice(');
     expect(ayuda).toContain('if (valor < 0) throw new Error');
@@ -210,9 +210,9 @@ describe('ronda FY · el censo del resto', () => {
     expect(censo.app, `${censo.app} líneas en ${censo.appArchivos} archivos de app`).toBe(0);
   });
 
-  it('la deuda del resto de la suite: 28 líneas en 23 archivos de prueba', () => {
-    expect(censo.lineas, `${censo.lineas} líneas en ${censo.archivos} archivos`).toBe(28); // FZ: eran 191; la ronda envolvió 163 de las 170 que no llevaban guarda.
-    expect(censo.archivos).toBe(23); // FZ: y eran 79 archivos, 56 de los cuales se quedaron sin ninguna línea del patrón.
+  it('la deuda del resto de la suite: 26 líneas en 21 archivos de prueba', () => {
+    expect(censo.lineas, `${censo.lineas} líneas en ${censo.archivos} archivos`).toBe(26); // FZ: eran 191; la ronda envolvió 163 de las 170 que no llevaban guarda. // GB: la ronda migró la web-text y la EG y bajó las dos cuentas.
+    expect(censo.archivos).toBe(21); // FZ: y eran 79 archivos, 56 de los cuales se quedaron sin ninguna línea del patrón. // GB: los dos archivos migrados eran las dos rutas que salieron del censo.
   });
 });
 
@@ -278,8 +278,8 @@ describe('ronda FY · los documentos', () => {
     expect(heading).toBeGreaterThan(0);
     let i = heading + 1;
     while (filas[i].trim() === '') i++;
-    expect(filas[i], 'el primer bullet de `## Ejecutado` ya no es el de la FY').toContain('(ronda GA)'); // GA: la ronda subió su bullet por encima, y el de la FZ queda en medio del de la GA y del de la FY.
-    expect(filas[i + 2], 'el bullet de la FY está en su sitio').toContain('(ronda FY)');
-    expect(filas[i + 2]).toContain('**35**');
+    expect(filas[i], 'el primer bullet de `## Ejecutado` ya no es el de la FY').toContain('(ronda GB)'); // GA: la ronda subió su bullet por encima, y el de la FZ queda en medio del de la GA y del de la FY. // GB: y la GB subió el suyo por encima de todos.
+    expect(filas[i + 3], 'el bullet de la FY está en su sitio').toContain('(ronda FY)');
+    expect(filas[i + 3]).toContain('**35**');
   });
 });
