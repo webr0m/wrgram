@@ -325,7 +325,7 @@ describe('ronda GB · los dos documentos', () => {
   });
 
   it('los renglones y los bytes de los dos documentos son los que dicen las fichas', () => {
-    expect([filas.length - 1, Buffer.byteLength(validacion, 'utf8')]).toEqual([2_984, 2_183_866]); // GB: el párrafo de la torre y los dos bullets de la ficha.
+    expect([filas.length - 1, Buffer.byteLength(validacion, 'utf8')]).toEqual([2_984, 2_184_557]); // GB: el párrafo de la torre y los dos bullets de la ficha.
     expect([torre.split('\n').length - 1, Buffer.byteLength(torre, 'utf8')]).toEqual([1_106, 231_412]); // GB: un renglón y 2.290 bytes sobre la torre de la GA.
   });
 });

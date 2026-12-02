@@ -322,6 +322,6 @@ describe('ronda GA · los documentos', () => {
     expect(torre.split('\n').length - 1, 'un renglón más de torre').toBe(1_106); // GB: la ronda añadió su párrafo al frente y cedió el de la GA con su prefijo.
     expect(validacion.split('\n').length - 1, 'el bullet y la ficha de la GA').toBe(2_984); // GB: y subió su bullet y su ficha por encima de los de la GA: quince renglones.
     expect(Buffer.byteLength(torre, 'utf8'), 'la torre pesa lo que dice la GA').toBe(231_412); // GB: el párrafo de la GB sube la torre de 229.122 a 231.412 bytes.
-    expect(Buffer.byteLength(validacion, 'utf8'), 'la validación pesa lo que dice la GA').toBe(2_183_866); // GB: el bullet y la ficha de la GB suben la validación de 2.175.766 a 2.183.866.
+    expect(Buffer.byteLength(validacion, 'utf8'), 'la validación pesa lo que dice la GA').toBe(2_184_557); // GB: el bullet, la ficha y su pasada fallida suben la validación de 2.175.766 a 2.184.557.
   });
 });
