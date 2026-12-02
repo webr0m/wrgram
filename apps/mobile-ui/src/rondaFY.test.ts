@@ -94,7 +94,7 @@ describe('ronda FY · el ayudante', () => {
 
   it('la ayuda nueva pesa lo que dijo la ronda y no lee ningún archivo', () => {
     const ayuda = texto(`${UI}agujas.ts`);
-    expect([ayuda.split('\n').length - 1, Buffer.byteLength(ayuda, 'utf8')]).toEqual([72, 3324]); // FZ: la ayuda creció con `ultimo`, las dos cuentas del censo (`formas` y `sinGuarda`) y sus marcas partidas; el peso lo re-ancleó la ronda que las estrenó.
+    expect([ayuda.split('\n').length - 1, Buffer.byteLength(ayuda, 'utf8')]).toEqual([90, 4312]); // GA: la ayuda gana `candidatasDe` y su guarda de raíz; el peso lo re-ancleó la ronda que lo estrenó.
     expect(ayuda).toContain('export function recorte(');
     expect(ayuda).toContain('export function indice(');
     expect(ayuda).toContain('if (valor < 0) throw new Error');
@@ -239,7 +239,7 @@ describe('ronda FY · los documentos', () => {
   const validacion = texto('docs/validation.md');
 
   it('la torre guarda el párrafo de la FY intacto, debajo del de la FZ', () => {
-    const abre = torre.indexOf('El recorte ya no puede ensancharse en silencio'); // FZ: la ronda siguiente abrió la torre y el párrafo de la FY cedió con su prefijo.
+    const abre = torre.indexOf('Antes de GA, el recorte ya no puede ensancharse en silencio'); // GA: la ronda siguiente abrió la torre y el párrafo de la FZ cedió con su prefijo.
     const inicio = torre.indexOf('Antes de FZ, el recorte deja de fiarse de que el ancla esté');
     const cede = torre.indexOf('Antes de FY, el bloque más reciente deja de depender del fin de línea');
     expect(abre, 'el párrafo de la FZ está por encima').toBeGreaterThan(0);
@@ -278,8 +278,8 @@ describe('ronda FY · los documentos', () => {
     expect(heading).toBeGreaterThan(0);
     let i = heading + 1;
     while (filas[i].trim() === '') i++;
-    expect(filas[i], 'el primer bullet de `## Ejecutado` ya no es el de la FY').toContain('(ronda FZ)'); // FZ: la ronda siguiente subió su bullet por encima del de la FY, que sigue escrito un puesto más abajo.
-    expect(filas[i + 1], 'el bullet de la FY está en su sitio').toContain('(ronda FY)');
-    expect(filas[i + 1]).toContain('**35**');
+    expect(filas[i], 'el primer bullet de `## Ejecutado` ya no es el de la FY').toContain('(ronda GA)'); // GA: la ronda subió su bullet por encima, y el de la FZ queda en medio del de la GA y del de la FY.
+    expect(filas[i + 2], 'el bullet de la FY está en su sitio').toContain('(ronda FY)');
+    expect(filas[i + 2]).toContain('**35**');
   });
 });

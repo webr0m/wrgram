@@ -150,7 +150,9 @@ const CAMBIADOS = (() => {
   const distintos = rutas.filter((_, i) => discos[i] !== listing[i][1]);
   // Las cuentas del lote se leen según esté la prueba dentro de `HEAD`: el comit propio no puede pincharlas.
   const enHead = rutas.includes(`${UI}rondaFZ.test.ts`);
-  return { rutas: rutas.length, distintos, enHead };
+  // GA: mientras la prueba de la GA no esté comiteada, `rondaFX.test.ts` —una ruta del lote— difiere de su blob por el resolutor nuevo.
+  const gaEnHead = rutas.includes(`${UI}rondaGA.test.ts`);
+  return { rutas: rutas.length, distintos, enHead, gaEnHead };
 })();
 
 describe('ronda FZ · el ayudante gana la última aparición', () => {
@@ -174,7 +176,7 @@ describe('ronda FZ · el ayudante gana la última aparición', () => {
 
   it('la ayuda nueva pesa lo que dijo la ronda y no lee ningún archivo', () => {
     const ayuda = texto(AYUDANTE);
-    expect([ayuda.split('\n').length - 1, Buffer.byteLength(ayuda, 'utf8')]).toEqual([72, 3324]); // FZ: la ayuda estrena además `formas` y `sinGuarda`, las dos cuentas que la FY y la FZ hacían cada una por su lado.
+    expect([ayuda.split('\n').length - 1, Buffer.byteLength(ayuda, 'utf8')]).toEqual([90, 4312]); // GA: la ayuda estrena además `candidatasDe`, el resolutor que la FX pasó a usar.
     for (const nombre of ['recorte', 'indice', 'ultimo']) {
       expect(ayuda, `falta la exportación de ${nombre}`).toContain('export function ' + nombre + '(');
     }
@@ -229,7 +231,7 @@ describe('ronda FZ · los sesenta y siete envueltos', () => {
       }
     };
     barrido('apps');
-    expect(importadores, 'archivos que ya importan el ayudante').toBe(81);
+    expect(importadores, 'archivos que ya importan el ayudante').toBe(82); // GA: la FX deja de tener su propio resolutor y pasa por `candidatasDe`.
     expect(conAlias, 'los que lo importan con alias de la FZ').toBe(68);
   });
 
@@ -260,11 +262,11 @@ describe('ronda FZ · los sesenta y siete envueltos', () => {
   it('cada archivo gana un renglón, menos la FX que gana dos', () => {
     // FZ: con el lote ya dentro de `HEAD` no hay numstat que mirar, y la ganancia del `import` la sostiene el censo de importadores.
     const num = git(['diff', '--numstat', 'HEAD', '--', ...LAS_RUTAS]).split('\n').filter(Boolean).map((l) => l.split('\t'));
-    expect(num.length, `${num.length} archivos distintos de HEAD de los ${LAS_RUTAS.length} del lote`).toBe(CAMBIADOS.enHead ? 0 : 67);
+    expect(num.length, `${num.length} archivos distintos de HEAD de los ${LAS_RUTAS.length} del lote`).toBe(CAMBIADOS.enHead ? (CAMBIADOS.gaEnHead ? 0 : 1) : 67);
     const desvio = num.map((f) => f[2]).filter((ruta) => {
       const fila = num.find((f) => f[2] === ruta)!;
       const ganancia = Number(fila[0]) - Number(fila[1]);
-      return ganancia !== (ruta === `${UI}rondaFX.test.ts` ? 2 : 1);
+      return ganancia !== (ruta === `${UI}rondaFX.test.ts` ? (CAMBIADOS.gaEnHead ? 2 : 0) : 1);
     });
     expect(desvio, `ganancias que no son el import:\n${desvio.join('\n')}`).toEqual([]);
   });
@@ -382,8 +384,8 @@ describe('ronda FZ · los documentos', () => {
   const torre = texto('docs/web-tdlib.md');
   const validacion = texto('docs/validation.md');
 
-  it('la torre abre con el párrafo de la FZ y la FY cede el turno', () => {
-    const inicio = indiceDe(torre, 'El recorte ya no puede ensancharse en silencio');
+  it('la torre guarda el párrafo de la FZ bajo el de la GA y la FY cede el turno', () => {
+    const inicio = indiceDe(torre, 'Antes de GA, el recorte ya no puede ensancharse en silencio'); // GA: la torre la abrió la GA y su párrafo cedió con el prefijo.
     const cede = indiceDe(torre, 'Antes de FZ, el recorte deja de fiarse de que el ancla esté', 0, 'cierre');
     expect(inicio, 'el párrafo de la FZ está en la torre').toBeGreaterThan(0);
     expect(cede, 'debajo viene el de la FY, que cedió el turno').toBeGreaterThan(inicio);
@@ -401,11 +403,14 @@ describe('ronda FZ · los documentos', () => {
     expect(torre).toContain('la torre queda en **1.103** renglones');
   });
 
-  it('la ficha de la FZ abre el bloque de fichas, por encima de la FY', () => {
+  it('la ficha de la FZ queda bajo la de la GA y por encima de la FY', () => {
     const fy = indiceDe(validacion, '### Ronda FY web ·');
     const fz = indiceDe(validacion, '### Ronda FZ web ·');
+    const ga = indiceDe(validacion, '### Ronda GA web ·'); // GA: la ficha nueva subió por encima de la de la FZ, que sigue escrita debajo.
+    expect(ga, 'falta la ficha de la GA').toBeGreaterThan(0);
+    expect(ga, 'la ficha nueva va arriba: las fichas bajan de la más reciente a la más vieja').toBeLessThan(fz);
     expect(fz, 'falta la ficha de la FZ').toBeGreaterThan(0);
-    expect(fz, 'la ficha nueva va arriba: las fichas bajan de la más reciente a la más vieja').toBeLessThan(fy);
+    expect(fz, 'la ficha de la FZ sigue por encima de la de la FY').toBeLessThan(fy);
     const ficha = validacion.slice(fz, fy);
     for (const claim of ['**170** de esas **191**', '**163** de las **170** líneas ciegas', '`ultimo(texto, ancla, papel)`',
       'Duplicate identifier', '**28**/**23**', '**32**/**26**', '**1.161** caminos', 'cero push']) {
@@ -413,14 +418,15 @@ describe('ronda FZ · los documentos', () => {
     }
   });
 
-  it('el bullet de la FZ abre `## Ejecutado`', () => {
+  it('el bullet de la FZ queda bajo el de la GA en `## Ejecutado`', () => {
     const filas = validacion.split('\n');
     const heading = filas.findIndex((l) => l === '## Ejecutado');
     expect(heading).toBeGreaterThan(0);
     let i = heading + 1;
     while (filas[i].trim() === '') i++;
-    expect(filas[i], 'el primer bullet de `## Ejecutado` ya no es el de la FZ').toContain('(ronda FZ)');
-    expect(filas[i]).toContain('**252**');
-    expect(filas[i + 1], 'debajo queda el de la FY').toContain('(ronda FY)');
+    expect(filas[i], 'el primer bullet de `## Ejecutado` ya no es el de la FZ').toContain('(ronda GA)'); // GA: la ronda subió su bullet por encima del de la FZ, que sigue escrito un puesto más abajo.
+    expect(filas[i + 1], 'debajo queda el de la FZ').toContain('(ronda FZ)');
+    expect(filas[i + 1]).toContain('**252**');
+    expect(filas[i + 2], 'y debajo el de la FY').toContain('(ronda FY)');
   });
 });

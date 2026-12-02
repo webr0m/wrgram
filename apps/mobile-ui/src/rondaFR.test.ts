@@ -368,8 +368,8 @@ describe('el portón, los pesos y las fichas', () => {
     const cedido = torre.indexOf('Antes de FR, el bloque más reciente baja a la interfaz y al gateway la pregunta del canje (ronda FQ)');
     expect(nuevo, 'el párrafo nuevo de la torre').toBeGreaterThanOrEqual(0);
     expect(cedido, 'el párrafo de la FQ cede el turno').toBeGreaterThan(nuevo);
-    expect(torre.split('\n').length - 1, 'la torre suma un renglón con el párrafo de la FY').toBe(1_104); // FZ: la ronda siguiente añadió su párrafo al frente y cedió el de la FY con su prefijo, sin borrar una palabra.
-    expect(bytes('../../../docs/web-tdlib.md'), 'la torre pesa lo que dice la ficha').toBe(226_992); // FZ: el párrafo de la FZ, sus cuatro re-ancleados y el prefijo con que la FY cede el turno suben la torre de 220.828 a 226.992 bytes.
+    expect(torre.split('\n').length - 1, 'la torre suma un renglón con el párrafo de la GA').toBe(1_105); // GA: la ronda añadió su párrafo al frente y cedió el de la FZ con su prefijo, sin borrar una palabra. // FZ: la ronda siguiente añadió su párrafo al frente y cedió el de la FY con su prefijo, sin borrar una palabra.
+    expect(bytes('../../../docs/web-tdlib.md'), 'la torre pesa lo que dice la ficha').toBe(229_122); // GA: el párrafo de la GA y el prefijo con que la FZ cede el turno suben la torre de 226.992 a 229.122 bytes.
   });
 
   it('las dos carreras que la FP nombró quedan cerradas y se dice dónde', () => {

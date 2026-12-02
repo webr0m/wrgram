@@ -10,6 +10,8 @@
  * `recorte`, `indice` y `ultimo` convierten el ancla que falta en un error que dice cuál falta.
  */
 
+import { resolve } from 'node:path';
+
 type Frontera = string | number;
 
 function borde(texto: string, valor: Frontera, desde: number, papel: string): number {
@@ -69,4 +71,20 @@ export function sinGuarda(texto: string, ancha = false, ventana = 4): { n: numbe
     out.push({ n: i + 1, linea: l.trim() });
   });
   return out;
+}
+
+/**
+ * Las dos formas en que una prueba puede citar un archivo: relativo a su carpeta o relativo a la raíz.
+ * Devuelve candidatas sin mirar el disco, todas colgando del repo; quien llama descarta las que no existan.
+ * `base` tiene que venir absoluto: si llega relativo, `resolve` lo ancla al directorio de trabajo y el censo
+ * cambia de tamaño según desde dónde se corra vitest. Una cita que se sale de la raíz (`../index.html`) no
+ * gana candidata: fuera del repo hay archivos que existen y no son lo que la prueba quería leer.
+ */
+export function candidatasDe(ruta: string, base: string, raiz: string): string[] {
+  const prefijo = raiz.replace(/\\/g, '/').replace(/\/+$/, '') + '/';
+  const dentro = (r: string) => {
+    const p = r.replace(/\\/g, '/');
+    return p.startsWith(prefijo) ? p.slice(prefijo.length) : null;
+  };
+  return [dentro(resolve(base, ruta)), dentro(resolve(raiz, ruta))].filter((r): r is string => r !== null);
 }
