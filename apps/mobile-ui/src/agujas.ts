@@ -59,13 +59,88 @@ export const BUSCAR = 'index' + 'Of(';
 export const ULTIMO = '.last' + 'IndexOf(';
 export const COMENTARIO = /^\s*(?:\/\/|\*|\/\*)/;
 export const GUARDA = /(?:<\s*0|>=\s*0|!==?\s*-1|===\s*-1|throw|assert|toBeGreaterThan|toBe\(-1\))/;
+/** Los tres predicados de arreglo: su búsqueda es un test sobre cada elemento, no la cota de un recorte. */
+export const PREDICADO = /\.(?:filter|some|every)\(/;
 
-/** Los renglones con el recorte de índice; con `ancha` cuenta también el `lastIndexOf`. */
+const LITERAL = /^-?\d+$/;
+const MARCA = /(?:^|\s)([A-Z][A-Z0-9]{1,4}(?:-[A-Z0-9]+)?):\s/g;
+const DIGITOS = /\d[\d._]*/g;
+
+/** El cierre de la cadena que arranca en `k`, o `k` si ahí no abre ninguna. */
+function cadena(linea: string, k: number): number {
+  const q = linea[k];
+  if (q !== '"' && q !== "'" && q !== '`') return k;
+  let m = k + 1;
+  while (m < linea.length && linea[m] !== q) m += linea[m] === '\\' ? 2 : 1;
+  return m;
+}
+
+/** El índice del `//` que abre el comentario de renglón, saltándose las cadenas: `'/// <summary>'` no abre uno. */
+function apertura(linea: string): number {
+  for (let k = 0; k < linea.length - 1;) {
+    const q = cadena(linea, k);
+    if (q > k) { k = q + 1; continue; }
+    if (linea[k] === '/' && linea[k + 1] === '/') return k;
+    k++;
+  }
+  return -1;
+}
+
+/** Las cotas de cada recorte del renglón, partidas por comas de nivel cero y sin tragar las comas de las cadenas. */
+export function cotas(linea: string): string[][] {
+  const out: string[][] = [];
+  for (let s = linea.indexOf(CORTAR); s >= 0; s = linea.indexOf(CORTAR, s + 1)) {
+    let j = s + CORTAR.length, prof = 0, trozo = '', args: string[] = [];
+    for (; j < linea.length;) {
+      const q = cadena(linea, j);
+      if (q > j) { trozo += linea.slice(j, q + 1); j = q + 1; continue; }
+      const c = linea[j];
+      if ('([{'.includes(c)) prof++;
+      else if (')]}'.includes(c)) { if (prof === 0) { out.push(args.concat(trozo)); args = []; break; } prof--; }
+      else if (c === ',' && prof === 0) { args = args.concat(trozo); trozo = ''; j++; continue; }
+      trozo += c;
+      j++;
+    }
+  }
+  return out.map((args) => args.map((a) => a.trim()).filter((a) => a !== ''));
+}
+
+/** Todas las búsquedas del renglón caen dentro del predicado que las precede: ninguna es una cota. */
+function soloPredicado(linea: string, ancha: boolean): boolean {
+  const p = linea.search(PREDICADO);
+  if (p < 0) return false;
+  const posiciones: number[] = [];
+  for (let i = linea.indexOf(BUSCAR); i >= 0; i = linea.indexOf(BUSCAR, i + 1)) posiciones.push(i);
+  if (ancha) for (let i = linea.indexOf(ULTIMO); i >= 0; i = linea.indexOf(ULTIMO, i + 1)) posiciones.push(i);
+  return posiciones.length > 0 && posiciones.every((i) => i > p);
+}
+
+/**
+ * Si alguna cota de algún recorte del renglón depende de una búsqueda, que es lo único que puede ensanchar.
+ * Dos cosas no lo son: las cotas escritas como números (`slice(42, 68)`, `slice(9, -1)`) y las búsquedas que son
+ * el test de un predicado (`filter((c, j, todas) => todas.indexOf(c) === j)`). Las dos contaban como forma desde
+ * la FY porque el censor miraba la línea entera y no los argumentos; `rondaDD.test.ts:173` es el caso.
+ */
+function cotaDeBusqueda(linea: string, ancha: boolean): boolean {
+  for (const args of cotas(linea)) {
+    if (!args.length || args.every((a) => LITERAL.test(a))) continue;
+    if (args.some((a) => a.includes(BUSCAR) || (ancha && a.includes(ULTIMO)))) return true;
+    if (soloPredicado(linea, ancha)) continue;
+    return true;
+  }
+  return false;
+}
+
+/**
+ * Los renglones con el recorte de índice; con `ancha` cuenta también el `lastIndexOf`. Una línea solo cuenta si
+ * alguna de sus cotas sale de una búsqueda: la cuenta es de riesgo, no de sintaxis compartida.
+ */
 export function formas(texto: string, ancha = false): string[] {
   const out: string[] = [];
   for (const l of texto.split('\n')) {
     if (COMENTARIO.test(l) || !l.includes(CORTAR)) continue;
     if (!l.includes(BUSCAR) && !(ancha && l.includes(ULTIMO))) continue;
+    if (!cotaDeBusqueda(l, ancha)) continue;
     out.push(l.trim());
   }
   return out;
@@ -81,6 +156,52 @@ export function sinGuarda(texto: string, ancha = false, ventana = 4): { n: numbe
     out.push({ n: i + 1, linea: l.trim() });
   });
   return out;
+}
+
+/** Las crudas cuyo renglón de encima es un marcador que las declara escritas a propósito. */
+export function declarada(texto: string, ancha = false): { n: number; marca: string }[] {
+  const filas = texto.split('\n');
+  return sinGuarda(texto, ancha)
+    .map(({ n }) => {
+      const arriba = filas[n - 2] ?? '';
+      const m = /^\s*\/\/\s*([A-Z][A-Z0-9]{1,4}(?:-[A-Z0-9]+)?)\s*:/.exec(arriba);
+      return m && /a propósito/.test(arriba) ? { n, marca: m[1] } : null;
+    })
+    .filter((x): x is { n: number; marca: string } => x !== null);
+}
+
+/**
+ * El censor del comentario que acompaña a una aguja. La casa ancla cantidades en la prosa del marcador
+ * (`// GB: suben la validación de 2.175.766 a 2.184.557`) y ninguna prueba lee esa prosa: la ronda GB encontró a
+ * mano que el número final de un marcador había envejecido mientras el `toBe` de al lado seguía verde. Aquí solo
+ * se mira el **último** marcador del renglón —los anteriores cuentan historia de rondas, y una misma línea puede
+ * llevar varios, con o sin sus barras— y solo cantidades de seis cifras o más, que son los bytes de un archivo o
+ * de un documento: lo que una aguja afirma. Por debajo de eso un número de comentario es un delta o un conteo de
+ * renglones y la gramática no lo separa del valor afirmado, así que el censor lo deja en paz en vez de inventar.
+ * `ecos` lista lo que cada renglón afirma en su prosa; `ecoRoto`, lo que afirma y ya no dice su código.
+ */
+export function ecos(texto: string): { n: number; citado: number; codigo: number[]; roto: boolean }[] {
+  const num = (s: string) => s.replace(/[._]/g, '').replace(/^0+(?=\d)/, '');
+  const out: { n: number; citado: number; codigo: number[]; roto: boolean }[] = [];
+  texto.split('\n').forEach((l, i) => {
+    if (COMENTARIO.test(l)) return;
+    const k = apertura(l);
+    if (k < 0) return;
+    const comentario = l.slice(k);
+    const marca = [...comentario.matchAll(MARCA)].pop();
+    if (!marca) return;
+    const pesos = [...comentario.slice((marca.index ?? 0) + marca[0].length).matchAll(DIGITOS)].map((m) => num(m[0])).filter((d) => d.length >= 6);
+    if (!pesos.length) return;
+    const cod = [...new Set([...l.slice(0, k).matchAll(/\d[\d_]*/g)].map((m) => num(m[0])))].map(Number);
+    const citado = Number(pesos[pesos.length - 1]);
+    out.push({ n: i + 1, citado, codigo: cod, roto: !cod.includes(citado) });
+  });
+  return out;
+}
+
+/** Los renglones cuyo último marcador afirma un peso que el propio renglón ya no tiene. */
+export function ecoRoto(texto: string): { n: number; citado: number; codigo: number[] }[] {
+  return ecos(texto).filter((e) => e.roto).map(({ n, citado, codigo }) => ({ n, citado, codigo }));
 }
 
 /**

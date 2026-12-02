@@ -94,7 +94,7 @@ describe('ronda FY · el ayudante', () => {
 
   it('la ayuda nueva pesa lo que dijo la ronda y no lee ningún archivo', () => {
     const ayuda = texto(`${UI}agujas.ts`);
-    expect([ayuda.split('\n').length - 1, Buffer.byteLength(ayuda, 'utf8')]).toEqual([100, 4834]); // GA: la ayuda gana `candidatasDe` y su guarda de raíz; el peso lo re-ancleó la ronda que lo estrenó. GB: le añade `indiceEn`.
+    expect([ayuda.split('\n').length - 1, Buffer.byteLength(ayuda, 'utf8')]).toEqual([221, 10933]); // GC: la ayuda aprende a leer los argumentos del recorte y el comentario de la aguja; la GB le había añadido `indiceEn`.
     expect(ayuda).toContain('export function recorte(');
     expect(ayuda).toContain('export function indice(');
     expect(ayuda).toContain('if (valor < 0) throw new Error');
@@ -278,8 +278,8 @@ describe('ronda FY · los documentos', () => {
     expect(heading).toBeGreaterThan(0);
     let i = heading + 1;
     while (filas[i].trim() === '') i++;
-    expect(filas[i], 'el primer bullet de `## Ejecutado` ya no es el de la FY').toContain('(ronda GB)'); // GA: la ronda subió su bullet por encima, y el de la FZ queda en medio del de la GA y del de la FY. // GB: y la GB subió el suyo por encima de todos.
-    expect(filas[i + 3], 'el bullet de la FY está en su sitio').toContain('(ronda FY)');
-    expect(filas[i + 3]).toContain('**35**');
+    expect(filas[i], 'el primer bullet de `## Ejecutado` ya no es el de la FY').toContain('(ronda GC)'); // GA: la ronda subió su bullet por encima, y el de la FZ queda en medio del de la GA y del de la FY. // GB: y la GB subió el suyo por encima de todos. // GC: y la GC otro tanto, cuatro puestos más arriba del de la FY.
+    expect(filas[i + 4], 'el bullet de la FY está en su sitio').toContain('(ronda FY)');
+    expect(filas[i + 4]).toContain('**35**');
   });
 });

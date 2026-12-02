@@ -146,7 +146,7 @@ function agujasDe(src: string, rutas: string[]) {
 
 const listado = pruebasDeHEAD();
 // La FY añade dos caminos a `HEAD` (`agujas.ts` y su prueba), así que las dos cuentas del censo se leen según esté dentro.
-const FY_EN_HEAD = listado.includes(`${UI}rondaFY.test.ts`), FZ_EN_HEAD = listado.some((t) => t.endsWith('/rondaFZ.test.ts')), GA_EN_HEAD = listado.some((t) => t.endsWith('/rondaGA.test.ts')), GB_EN_HEAD = listado.some((t) => t.endsWith('/rondaGB.test.ts')); // FZ: su prueba añade un camino a `HEAD` y su propio `crudo`, así que las tres cuentas de abajo también la esperan. GA: la prueba nueva trae su `crudo` al censo y añade un camino a `HEAD`; mientras no esté comiteada, no cuenta. // GB: lo mismo con la suya: las cuatro cuentas de abajo le suman uno cuando ya está dentro.
+const FY_EN_HEAD = listado.includes(`${UI}rondaFY.test.ts`), FZ_EN_HEAD = listado.some((t) => t.endsWith('/rondaFZ.test.ts')), GA_EN_HEAD = listado.some((t) => t.endsWith('/rondaGA.test.ts')), GB_EN_HEAD = listado.some((t) => t.endsWith('/rondaGB.test.ts')), GC_EN_HEAD = listado.some((t) => t.endsWith('/rondaGC.test.ts')); // FZ: su prueba añade un camino a `HEAD` y su propio `crudo`, así que las tres cuentas de abajo también la esperan. GA: la prueba nueva trae su `crudo` al censo y añade un camino a `HEAD`; mientras no esté comiteada, no cuenta. // GB: lo mismo con la suya: las cuatro cuentas de abajo le suman uno cuando ya está dentro. // GC: y lo mismo con la de la GC, que además no aporta agujas multi-línea.
 const censo = listado.map((t) => {
   const src = crudo(t);
   const { agujas, muertas, resucitadas } = agujasDe(src, leidas(src, dirname(resolve(raiz, t)))); // GA: `dirname(t)` pelado depende del directorio desde el que se corre vitest; desde `apps/mobile-ui` el pool salía vacío y las diecinueve agujas parecían muertas.
@@ -185,10 +185,10 @@ describe('ronda FX · la lectura normalizada', () => {
     // Medido sobre el árbol de trabajo de los caminos que están en `HEAD`: la ayuda normalizada subió de **87**
     // a **94** con los siete ayudantes de la ronda y los crudos bajaron de **186** a **180**. Esta prueba aporta
     // los suyos (`crudo` y `hashCrudo` leen a propósito sin normalizar), así que el censo la cuenta cruda.
-    expect(crudosTotales, `rondaFY en HEAD: ${FY_EN_HEAD}, rondaFZ en HEAD: ${FZ_EN_HEAD}`).toBe((FY_EN_HEAD ? 183 : 182) + (FZ_EN_HEAD ? 1 : 0) + (GA_EN_HEAD ? 1 : 0) + (GB_EN_HEAD ? 1 : 0)); // FY: su prueba estrena un ayudante crudo más (`crudo` lee sin normalizar a propósito). FZ: y uno más con la suya. // GB: y otro con la de la ronda dentro.
+    expect(crudosTotales, `rondaFY en HEAD: ${FY_EN_HEAD}, rondaFZ en HEAD: ${FZ_EN_HEAD}`).toBe((FY_EN_HEAD ? 183 : 182) + (FZ_EN_HEAD ? 1 : 0) + (GA_EN_HEAD ? 1 : 0) + (GB_EN_HEAD ? 1 : 0) + (GC_EN_HEAD ? 1 : 0)); // FY: su prueba estrena un ayudante crudo más (`crudo` lee sin normalizar a propósito). FZ: y uno más con la suya. // GB: y otro con la de la ronda dentro. // GC: y otro más con la suya.
     expect(normalizadosTotales).toBe(94); // FY: la prueba nueva normaliza con su propio `lf`, pero sin `readFileSync` en el cuerpo, así que el censo no la cuenta.
-    expect(conCrudo, `rondaFY en HEAD: ${FY_EN_HEAD}, rondaFZ en HEAD: ${FZ_EN_HEAD}`).toBe((FY_EN_HEAD ? 154 : 153) + (FZ_EN_HEAD ? 1 : 0) + (GA_EN_HEAD ? 1 : 0) + (GB_EN_HEAD ? 1 : 0)); // FX: de 158 archivos con crudo antes de la ronda a 153. FY: y 154 con su prueba dentro de `HEAD`. // GB: y uno más con la suya.
-    expect(listado.length, `rondaFY en HEAD: ${FY_EN_HEAD}, rondaFZ en HEAD: ${FZ_EN_HEAD}`).toBe((FY_EN_HEAD ? 338 : 337) + (FZ_EN_HEAD ? 1 : 0) + (GA_EN_HEAD ? 1 : 0) + (GB_EN_HEAD ? 1 : 0)); // FX: los 336 de `apps/` en `HEAD` más esta prueba; FY: más la del lote nuevo; FZ: y la suya. // GB: y la de la GB.
+    expect(conCrudo, `rondaFY en HEAD: ${FY_EN_HEAD}, rondaFZ en HEAD: ${FZ_EN_HEAD}`).toBe((FY_EN_HEAD ? 154 : 153) + (FZ_EN_HEAD ? 1 : 0) + (GA_EN_HEAD ? 1 : 0) + (GB_EN_HEAD ? 1 : 0) + (GC_EN_HEAD ? 1 : 0)); // FX: de 158 archivos con crudo antes de la ronda a 153. FY: y 154 con su prueba dentro de `HEAD`. // GB: y uno más con la suya. // GC: y otro con la de la GC.
+    expect(listado.length, `rondaFY en HEAD: ${FY_EN_HEAD}, rondaFZ en HEAD: ${FZ_EN_HEAD}`).toBe((FY_EN_HEAD ? 338 : 337) + (FZ_EN_HEAD ? 1 : 0) + (GA_EN_HEAD ? 1 : 0) + (GB_EN_HEAD ? 1 : 0) + (GC_EN_HEAD ? 1 : 0)); // FX: los 336 de `apps/` en `HEAD` más esta prueba; FY: más la del lote nuevo; FZ: y la suya. // GB: y la de la GB. // GC: y la de la GC.
   });
 });
 
@@ -255,7 +255,7 @@ describe('ronda FX · el censo de la deriva', () => {
 
   it('los caminos de HEAD están en el árbol: ninguno borrado, ninguno movido en contenido', () => {
     // La cuenta es 1.158 mientras esta prueba no está comiteada y 1.159 cuando el lote de la ronda la mete en `HEAD`.
-    expect(camino.rutas, `${camino.estaEnHead ? 'dentro de HEAD: 1.159' : 'fuera de HEAD: 1.158'}${FY_EN_HEAD ? ' + 2 de la FY' : ''}${FZ_EN_HEAD ? ' + 1 de la FZ' : ''}${GA_EN_HEAD ? ' + 1 de la GA' : ''}${GB_EN_HEAD ? ' + 1 de la GB' : ''}`).toBe((camino.estaEnHead ? 1_159 : 1_158) + (FY_EN_HEAD ? 2 : 0) + (FZ_EN_HEAD ? 1 : 0) + (GA_EN_HEAD ? 1 : 0) + (GB_EN_HEAD ? 1 : 0)); // GB: su prueba entra con el lote y suma un camino a `HEAD`.
+    expect(camino.rutas, `${camino.estaEnHead ? 'dentro de HEAD: 1.159' : 'fuera de HEAD: 1.158'}${FY_EN_HEAD ? ' + 2 de la FY' : ''}${FZ_EN_HEAD ? ' + 1 de la FZ' : ''}${GA_EN_HEAD ? ' + 1 de la GA' : ''}${GB_EN_HEAD ? ' + 1 de la GB' : ''}${GC_EN_HEAD ? ' + 1 de la GC' : ''}`).toBe((camino.estaEnHead ? 1_159 : 1_158) + (FY_EN_HEAD ? 2 : 0) + (FZ_EN_HEAD ? 1 : 0) + (GA_EN_HEAD ? 1 : 0) + (GB_EN_HEAD ? 1 : 0) + (GC_EN_HEAD ? 1 : 0)); // GB: su prueba entra con el lote y suma un camino a `HEAD`. // GC: y el de la GC otro tanto.
     expect(camino.ausentes, `${camino.ausentes} caminos de HEAD no están en el disco`).toBe(0);
     expect(camino.contenido, `${camino.contenido} caminos difieren de su blob en contenido`).toBe(0);
   });
@@ -353,8 +353,8 @@ describe('ronda FX · los documentos', () => {
     const filas = validacion.split('\n');
     let i = heading + 1;
     while (filas[i].trim() === '') i++;
-    expect(filas[i], 'el primer bullet de `## Ejecutado` ya no es el de la FX').toContain('(ronda GB)'); // GA: tres rondas subieron su bullet por encima del de la FX, que sigue escrito tres puestos más abajo. // GB: y ya son cuatro, con la FX cuatro puestos más abajo.
-    expect(filas[i + 4], 'el bullet de la FX está en su sitio').toContain('(ronda FX)');
-    expect(filas[i + 4]).toContain('**53**');
+    expect(filas[i], 'el primer bullet de `## Ejecutado` ya no es el de la FX').toContain('(ronda GC)'); // GA: tres rondas subieron su bullet por encima del de la FX, que sigue escrito tres puestos más abajo. // GB: y ya son cuatro, con la FX cuatro puestos más abajo. // GC: y cinco, con la FX cinco puestos más abajo.
+    expect(filas[i + 5], 'el bullet de la FX está en su sitio').toContain('(ronda FX)');
+    expect(filas[i + 5]).toContain('**53**');
   });
 });
