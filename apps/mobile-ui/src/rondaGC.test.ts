@@ -68,8 +68,8 @@ const blob = (ruta: string) => lf(git(['show', `HEAD:${ruta}`]));
 const SIN_ESTA = listado.filter((p) => p !== ESTA_PRUEBA && p !== `${UI}rondaGB.test.ts` && p !== `${UI}rondaGD.test.ts`); // GD: la prueba nueva se excluye como la de la GB, para que el censo no se lea distinto antes y después de su comit.
 // Los tres censos de abajo leen los mismos caminos: un `git show` por archivo, no tres.
 const BLOBS = new Map(SIN_ESTA.map((ruta) => [ruta, blob(ruta)]));
-// GE: el peso afirmado se lee del `HEAD` que está en pie: mientras el (ii) no entre, la GA aún afirma el de la (i).
-const GE_PESO_AFIRMADO = blob(GA).includes('2_212_425') ? 2212425 : 2211870;
+// GE: el peso afirmado se lee del `HEAD` que está en pie: mientras el comit no entra, la GA aún afirma el de antes.
+const GE_PESO_AFIRMADO = blob(GA).includes('2_212_634') ? 2212634 : 2212425;
 
 /** El censo del patrón sobre los blobs de `HEAD`, con las dos reglas nuevas del censor. */
 const CENSO = (() => {
@@ -313,7 +313,7 @@ describe('ronda GC · cero líneas de app', () => {
   });
 
   it('los renglones y los bytes de los dos documentos son los que dicen las fichas', () => {
-    expect([filas.length - 1, Buffer.byteLength(validacion, 'utf8')]).toEqual([3_030, 2_212_425]); // GC: el párrafo de la torre, el bullet y la ficha de la ronda. // GD: y los de la GD, dieciséis renglones y 9.033 bytes más. // GE: y los del despliegue, quince renglones y 10.717 bytes más.
+    expect([filas.length - 1, Buffer.byteLength(validacion, 'utf8')]).toEqual([3_030, 2_212_634]); // GC: el párrafo de la torre, el bullet y la ficha de la ronda. // GD: y los de la GD, dieciséis renglones y 9.033 bytes más. // GE: y los del despliegue, quince renglones y 10.926 bytes más.
     expect([torre.split('\n').length - 1, Buffer.byteLength(torre, 'utf8')]).toEqual([1_108, 236_449]); // GC: un renglón y 2.097 bytes sobre la torre de la GB. // GD: y la GD suma el suyo: otro renglón y 2.940 bytes.
   });
 
