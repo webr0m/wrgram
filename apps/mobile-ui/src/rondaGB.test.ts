@@ -329,7 +329,7 @@ describe('ronda GB · los dos documentos', () => {
   });
 
   it('los renglones y los bytes de los dos documentos son los que dicen las fichas', () => {
-    expect([filas.length - 1, Buffer.byteLength(validacion, 'utf8')]).toEqual([3_015, 2_201_627]); // GC: el bullet y la ficha de la ronda nueva sobre la torre y la validación de la GB. // GD: y los de la GD, dieciséis renglones y 8.952 bytes más.
+    expect([filas.length - 1, Buffer.byteLength(validacion, 'utf8')]).toEqual([3_015, 2_201_708]); // GC: el bullet y la ficha de la ronda nueva sobre la torre y la validación de la GB. // GD: y los de la GD, dieciséis renglones y 9.033 bytes más.
     expect([torre.split('\n').length - 1, Buffer.byteLength(torre, 'utf8')]).toEqual([1_108, 236_449]); // GC: un renglón y 2.097 bytes sobre la torre de la GB. // GD: y la GD suma el suyo, otro renglón y 2.940 bytes.
   });
 });

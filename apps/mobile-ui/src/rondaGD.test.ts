@@ -333,7 +333,7 @@ describe('ronda GD · el índice y la cifra', () => {
 
   it('los caminos distintos de su blob son del lote de la ronda y están nombrados uno por uno', () => {
     expect(DERIVA.distintos.every((p) => SUCIOS.has(p)), 'el censo nombra algo que `git diff` no ve').toBe(true);
-    expect(DERIVA.distintos.filter((p) => !LOTE.includes(p)), `fuera del lote: ${DERIVA.distintos.join(', ')}`).toEqual([]);
+    expect(DERIVA.distintos.filter((p) => !LOTE.includes(p) && p !== ESTA_PRUEBA), `fuera del lote: ${DERIVA.distintos.join(', ')}`).toEqual([]); // GD: con la prueba dentro de `HEAD` y el re-anclaje encima, la suya es la única deriva que no estaba en los diecisiete.
     expect(LOTE.length, 'el lote de la GD son diecisiete caminos').toBe(17);
     expect(EN_HEAD ? 0 : DERIVA.distintos.length, `distintos de su blob: ${DERIVA.distintos.join(', ')}`).toEqual(EN_HEAD ? 0 : 17);
   });
@@ -386,7 +386,7 @@ describe('ronda GD · cero líneas de app y los dos documentos', () => {
   });
 
   it('los renglones y los bytes de los dos documentos son los que dicen las fichas', () => {
-    expect([filas.length - 1, Buffer.byteLength(validacion, 'utf8')]).toEqual([3_015, 2_201_627]); // GD: el bullet y la ficha de la ronda sobre la validación de la GC.
+    expect([filas.length - 1, Buffer.byteLength(validacion, 'utf8')]).toEqual([3_015, 2_201_708]); // GD: el bullet y la ficha de la ronda sobre la validación de la GC.
     expect([torre.split('\n').length - 1, Buffer.byteLength(torre, 'utf8')]).toEqual([1_108, 236_449]); // GD: un renglón y 2.940 bytes sobre la torre de la GC, hasta 236.449.
   });
 });

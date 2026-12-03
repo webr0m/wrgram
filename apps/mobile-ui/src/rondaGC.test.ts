@@ -183,14 +183,14 @@ describe('ronda GC · las dos reglas', () => {
 });
 
 describe('ronda GC · el censo con las dos reglas', () => {
-  it('veinticinco líneas en veinte archivos, veintinueve en veintitrés con el `lastIndexOf`', () => {
+  it('veinticinco líneas en veinte archivos, veintiocho en veintitrés con el `lastIndexOf`', () => { // GD: la guarda del arranque baja la renglón de la AG.
     expect([CENSO.est.n, CENSO.est.f], `estrecho: ${CENSO.est.n} líneas en ${CENSO.est.f} archivos`).toEqual([25, 20]);
-    expect([CENSO.anc.n, CENSO.anc.f], `ancho: ${CENSO.anc.n} líneas en ${CENSO.anc.f} archivos`).toEqual([29, 23]);
+    expect([CENSO.anc.n, CENSO.anc.f], `ancho: ${CENSO.anc.n} líneas en ${CENSO.anc.f} archivos`).toEqual(GD_EN_HEAD ? [28, 23] : [29, 23]); // GD: el censo ancho pierde la línea 116 de la AG y ningún archivo se queda sin forma.
   });
 
-  it('las crudas que quedan son dos, y las dos nombradas', () => {
+  it('la cruda que queda es una, y nombrada', () => { // GD: sale `rondaAG:116` con su `ultimoDesde`.
     expect(CENSO.est.c, `estrecho: ${CENSO.est.c.join(', ')}`).toEqual(CRUDAS_EST);
-    expect(CENSO.anc.c, `ancho: ${CENSO.anc.c.join(', ')}`).toEqual(CRUDAS_ANC);
+    expect(CENSO.anc.c, `ancho: ${CENSO.anc.c.join(', ')}`).toEqual(GD_EN_HEAD ? CRUDAS_ANC.filter((c) => !c.startsWith(`${AG}:`)) : CRUDAS_ANC); // GD: con la ronda dentro de `HEAD` solo queda la de la FX, que pide el -1 a propósito.
     expect(CENSO.anc.c.filter((c) => c.startsWith(DD)), 'ninguna cruda de la DD').toEqual([]);
   });
 
@@ -246,7 +246,7 @@ describe('ronda GC · el comentario que acompaña a una aguja', () => {
   });
 
   it('los tres renglones de la casa que afirman un peso lo afirman con su código', () => {
-    expect(AFIRMADOS.sitios, `afirmados: ${AFIRMADOS.sitios.join(' | ')}`).toEqual(EN_HEAD ? (GD_EN_HEAD ? [`${FR}:372→236449`, `${GA}:324→236449`, `${GA}:325→2201617`] : [`${FR}:372→233509`, `${GA}:324→233509`, `${GA}:325→2192675`]) : [`${FR}:372→231412`, `${GA}:324→231412`, `${GA}:325→2184557`]); // GC: los tres re-ancleados con la ronda; fuera de `HEAD` aún dice los pesos de antes del comit. // GD: y vuelve a subir con el lote de la GD, que re-ancleó los tres.
+    expect(AFIRMADOS.sitios, `afirmados: ${AFIRMADOS.sitios.join(' | ')}`).toEqual(EN_HEAD ? (GD_EN_HEAD ? [`${FR}:372→236449`, `${GA}:324→236449`, `${GA}:325→2201627`] : [`${FR}:372→233509`, `${GA}:324→233509`, `${GA}:325→2192675`]) : [`${FR}:372→231412`, `${GA}:324→231412`, `${GA}:325→2184557`]); // GC: los tres re-ancleados con la ronda; fuera de `HEAD` aún dice los pesos de antes del comit. // GD: y vuelve a subir con el lote de la GD, que re-ancleó los tres.
     expect(AFIRMADOS.rotos, `ecos rotos: ${AFIRMADOS.rotos.join(' | ')}`).toEqual([]);
   });
 });
@@ -309,7 +309,7 @@ describe('ronda GC · cero líneas de app', () => {
   });
 
   it('los renglones y los bytes de los dos documentos son los que dicen las fichas', () => {
-    expect([filas.length - 1, Buffer.byteLength(validacion, 'utf8')]).toEqual([3_015, 2_201_627]); // GC: el párrafo de la torre, el bullet y la ficha de la ronda. // GD: y los de la GD, dieciséis renglones y 8.952 bytes más.
+    expect([filas.length - 1, Buffer.byteLength(validacion, 'utf8')]).toEqual([3_015, 2_201_708]); // GC: el párrafo de la torre, el bullet y la ficha de la ronda. // GD: y los de la GD, dieciséis renglones y 9.033 bytes más.
     expect([torre.split('\n').length - 1, Buffer.byteLength(torre, 'utf8')]).toEqual([1_108, 236_449]); // GC: un renglón y 2.097 bytes sobre la torre de la GB. // GD: y la GD suma el suyo: otro renglón y 2.940 bytes.
   });
 
