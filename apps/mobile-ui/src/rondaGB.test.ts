@@ -321,15 +321,15 @@ describe('ronda GB · los dos documentos', () => {
     expect(heading, 'no se encuentra el heading de Ejecutado').toBeGreaterThan(0);
     let i = heading + 1;
     while (filas[i].trim() === '') i++;
-    expect(filas[i], 'el primer bullet ya no es el de la GB: la GC lo subió a su sitio').toContain('(ronda GD)'); // GD: y la GD subió el suyo por encima, así que el de la GC queda segundo y el de la GB tercero. // GC: el de la GB queda segundo, con su cuenta de censo.
-    expect(filas[i + 2], 'el bullet de la GB sigue escrito').toContain('**26**/**21**');
-    for (const [k, nombre] of [[1, 'GC'], [2, 'GB'], [3, 'GA'], [4, 'FZ'], [5, 'FY'], [6, 'FX']] as [number, string][]) {
+    expect(filas[i], 'el primer bullet ya no es el de la GD: la GE lo subió a su sitio').toContain('(ronda GE)'); // GD: y la GD subió el suyo por encima, así que el de la GC queda segundo y el de la GB tercero. // GC: el de la GB queda segundo, con su cuenta de censo. // GE: y el del despliegue queda primero, con la GB tercera.
+    expect(filas[i + 3], 'el bullet de la GB sigue escrito').toContain('**26**/**21**');
+    for (const [k, nombre] of [[1, 'GD'], [2, 'GC'], [3, 'GB'], [4, 'GA'], [5, 'FZ'], [6, 'FY'], [7, 'FX']] as [number, string][]) {
       expect(filas[i + k], `el bullet de la ${nombre} sigue escrito`).toContain(`(ronda ${nombre})`);
     }
   });
 
   it('los renglones y los bytes de los dos documentos son los que dicen las fichas', () => {
-    expect([filas.length - 1, Buffer.byteLength(validacion, 'utf8')]).toEqual([3_015, 2_201_708]); // GC: el bullet y la ficha de la ronda nueva sobre la torre y la validación de la GB. // GD: y los de la GD, dieciséis renglones y 9.033 bytes más.
+    expect([filas.length - 1, Buffer.byteLength(validacion, 'utf8')]).toEqual([3_030, 2_211_870]); // GC: el bullet y la ficha de la ronda nueva sobre la torre y la validación de la GB. // GD: y los de la GD, dieciséis renglones y 9.033 bytes más. // GE: y los del despliegue, quince renglones y 10.162 bytes sobre los de la GD.
     expect([torre.split('\n').length - 1, Buffer.byteLength(torre, 'utf8')]).toEqual([1_108, 236_449]); // GC: un renglón y 2.097 bytes sobre la torre de la GB. // GD: y la GD suma el suyo, otro renglón y 2.940 bytes.
   });
 });

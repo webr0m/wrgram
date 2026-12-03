@@ -353,8 +353,8 @@ describe('ronda FX · los documentos', () => {
     const filas = validacion.split('\n');
     let i = heading + 1;
     while (filas[i].trim() === '') i++;
-    expect(filas[i], 'el primer bullet de `## Ejecutado` ya no es el de la FX').toContain('(ronda GD)'); // GA: tres rondas subieron su bullet por encima del de la FX, que sigue escrito tres puestos más abajo. // GB: y ya son cuatro, con la FX cuatro puestos más abajo. // GC: y cinco, con la FX cinco puestos más abajo. // GD: y seis, con la FX seis puestos más abajo.
-    expect(filas[i + 6], 'el bullet de la FX está en su sitio').toContain('(ronda FX)');
-    expect(filas[i + 6]).toContain('**53**');
+    expect(filas[i], 'el primer bullet de `## Ejecutado` ya no es el de la FX').toContain('(ronda GE)'); // GA: tres rondas subieron su bullet por encima del de la FX, que sigue escrito tres puestos más abajo. // GB: y ya son cuatro, con la FX cuatro puestos más abajo. // GC: y cinco, con la FX cinco puestos más abajo. // GD: y seis, con la FX seis puestos más abajo. // GE: y siete, con la FX siete puestos más abajo.
+    expect(filas[i + 7], 'el bullet de la FX está en su sitio').toContain('(ronda FX)');
+    expect(filas[i + 7]).toContain('**53**');
   });
 });

@@ -329,16 +329,16 @@ describe('ronda FW · la torre y la ficha dicen lo que mide esta prueba', () => 
 
   it('la ficha de validación está en su sitio y no contradice el censo', () => {
     const validacion = filas('docs/validation.md');
-    expect(validacion.length - 1, 'la validación suma el bullet y la ficha de la GA').toBe(3_015); // GD: y la GD subió el suyo y su ficha: dieciséis renglones más. // GA: la ronda subió su bullet al frente y su ficha por encima de la de la FZ: 15 renglones más. // FZ: la ronda siguiente subió su bullet al frente y su ficha por encima de la de la FY: 19 renglones más. // FY: la ronda siguiente subió su bullet al frente de «Ejecutado» y su ficha por encima de la de la FX. // GB: la ronda subió su bullet al frente y su ficha por encima de la de la GA: 15 renglones más. // GC: el suyo sube por encima del de la GB y su ficha, por encima de la de ella.
+    expect(validacion.length - 1, 'la validación suma el bullet y la ficha de la GA').toBe(3_030); // GD: y la GD subió el suyo y su ficha: dieciséis renglones más. // GA: la ronda subió su bullet al frente y su ficha por encima de la de la FZ: 15 renglones más. // FZ: la ronda siguiente subió su bullet al frente y su ficha por encima de la de la FY: 19 renglones más. // FY: la ronda siguiente subió su bullet al frente de «Ejecutado» y su ficha por encima de la de la FX. // GB: la ronda subió su bullet al frente y su ficha por encima de la de la GA: 15 renglones más. // GC: el suyo sube por encima del de la GB y su ficha, por encima de la de ella. // GE: el despliegue subió su bullet al frente y su ficha por encima de la de la GD: quince renglones más.
     const cabecera = validacion.findIndex(f => f.startsWith('### Ronda FW web ·'));
     const fv = validacion.findIndex(f => f.startsWith('### Ronda FV web ·'));
     expect(cabecera, 'la ficha de la FW está escrita').toBeGreaterThan(0);
     expect(fv, 'y va por encima de la de la FV').toBeGreaterThan(cabecera);
     const ejecutado = texto('docs/validation.md').split('## Ejecutado')[1]!.split('\n## ')[0]!;
     const bullets = ejecutado.trim().split('\n');
-    expect(bullets[0], 'la GD subió su bullet al frente de «Ejecutado»').toContain('(ronda GD)'); // GA: tres rondas subieron sus bullets por encima: la FZ segunda, la FY tercera, la FX cuarta y el de la FW quinto, ninguno se borra. // GB: y todos bajan un puesto, con el de la GB primero. // GC: y bajan otro puesto, con el de la GC primero y el de la FW séptimo. // GD: y bajan otro más, con el de la GD primero y el de la FW octavo.
-    expect(bullets[6], 'el bullet de la FX sigue escrito').toContain('(ronda FX)');
-    expect(bullets[7], 'el bullet de la FW está en su sitio').toContain('(ronda FW)');
+    expect(bullets[0], 'la GE subió su bullet al frente de «Ejecutado»').toContain('(ronda GE)'); // GA: tres rondas subieron sus bullets por encima: la FZ segunda, la FY tercera, la FX cuarta y el de la FW quinto, ninguno se borra. // GB: y todos bajan un puesto, con el de la GB primero. // GC: y bajan otro puesto, con el de la GC primero y el de la FW séptimo. // GD: y bajan otro más, con el de la GD primero y el de la FW octavo. // GE: y bajan otro más todavía, con el del despliegue primero y el de la FW noveno.
+    expect(bullets[7], 'el bullet de la FX sigue escrito').toContain('(ronda FX)');
+    expect(bullets[8], 'el bullet de la FW está en su sitio').toContain('(ronda FW)');
     const ficha = validacion.slice(cabecera, fv).join('\n');
     expect(ficha, 'la ficha dice los pares que mide la prueba').toContain(`**${base.length}** pares nombre-renglón sobre **13** renglones`);
     expect(ficha, 'la ficha dice los renglones de SettingsPage').toContain('**15** pares nombre-archivo');

@@ -214,7 +214,7 @@ describe('ronda GA · la llamada de la FX', () => {
 
   it('los renglones de la FX no se movieron: su `-1` crudo sigue en el 224', () => {
     expect(filasFX.length - 1, 'treinta y seis decenas de renglones').toBe(360);
-    expect(Buffer.byteLength(fx, 'utf8'), 'los bytes sí subieron con el resolutor').toBe(24957); // GB: la FX re-ancló su bullet y las cuatro cuentas del censo con la ronda encima. // GC: y la GC le sumó el `GC_EN_HEAD` de las cinco cuentas y del censo de `HEAD`. // GD: y el `GD_EN_HEAD` en las cuatro.
+    expect(Buffer.byteLength(fx, 'utf8'), 'los bytes sí subieron con el resolutor').toBe(25009); // GB: la FX re-ancló su bullet y las cuatro cuentas del censo con la ronda encima. // GC: y la GC le sumó el `GC_EN_HEAD` de las cinco cuentas y del censo de `HEAD`. // GD: y el `GD_EN_HEAD` en las cuatro. // GE: y la FX re-ancleó su bullet de orden con el despliegue encima: cincuenta y dos bytes más.
     expect(filasFX[223], 'la línea que la FZ dejó cruda').toContain('menu.' + BUSCAR_CRUDA + 'crlf(boton))');
     expect(filasFX[222]).toContain('FZ:');
   });
@@ -311,17 +311,17 @@ describe('ronda GA · los documentos', () => {
     expect(heading).toBeGreaterThan(0);
     let i = heading + 1;
     while (filas[i].trim() === '') i++;
-    expect(filas[i], 'el primer bullet ya no es el de la GB').toContain('(ronda GD)'); // GC: la ronda subió su bullet por encima del de la GB, que queda segundo y deja el de la GA tercero. // GD: y el de la GD por encima de todos.
-    expect(filas[i + 3]).toContain('**106** rutas'); // GD: el bullet de la GA baja un puesto con el de la ronda encima.
-    for (const [k, nombre] of [[1, 'GC'], [2, 'GB'], [3, 'GA'], [4, 'FZ'], [5, 'FY'], [6, 'FX'], [7, 'FW']] as [number, string][]) {
+    expect(filas[i], 'el primer bullet ya no es el de la GD').toContain('(ronda GE)'); // GC: la ronda subió su bullet por encima del de la GB, que queda segundo y deja el de la GA tercero. // GD: y el de la GD por encima de todos. // GE: y el del despliegue por encima de todos otra vez, con la GA cuatro puestos abajo.
+    expect(filas[i + 4]).toContain('**106** rutas'); // GD: el bullet de la GA baja un puesto con el de la ronda encima.
+    for (const [k, nombre] of [[1, 'GD'], [2, 'GC'], [3, 'GB'], [4, 'GA'], [5, 'FZ'], [6, 'FY'], [7, 'FX'], [8, 'FW']] as [number, string][]) {
       expect(filas[i + k], `el bullet de la ${nombre} sigue escrito`).toContain(`(ronda ${nombre})`);
     }
   });
 
   it('los renglones de los dos documentos son los que dice la ficha', () => {
     expect(torre.split('\n').length - 1, 'un renglón más de torre').toBe(1_108); // GC: la GC añadió su párrafo al frente y cedió el de la GB con su prefijo. // GD: y la GD añade el suyo al frente.
-    expect(validacion.split('\n').length - 1, 'el bullet y la ficha de la GA').toBe(3_015); // GC: y subió su bullet y su ficha por encima: quince renglones otra vez. // GD: y la GD subió los suyos: dieciséis renglones más.
+    expect(validacion.split('\n').length - 1, 'el bullet y la ficha de la GA').toBe(3_030); // GC: y subió su bullet y su ficha por encima: quince renglones otra vez. // GD: y la GD subió los suyos: dieciséis renglones más. // GE: y el despliegue subió su bullet y su ficha por encima: quince renglones más.
     expect(Buffer.byteLength(torre, 'utf8'), 'la torre pesa lo que dice la GA').toBe(236_449); // GC: el párrafo de la GC y el prefijo de la GB suben la torre de 231.412 a 233.509 bytes. // GD: y el párrafo de la GD con el prefijo de la GC, de 233.509 a 236.449.
-    expect(Buffer.byteLength(validacion, 'utf8'), 'la validación pesa lo que dice la GA').toBe(2_201_708); // GC: el bullet y la ficha de la GC suben la validación de 2.184.557 a 2.192.675. // GD: y los de la GD, de 2.192.675 a 2.201.708.
+    expect(Buffer.byteLength(validacion, 'utf8'), 'la validación pesa lo que dice la GA').toBe(2_211_870); // GC: el bullet y la ficha de la GC suben la validación de 2.184.557 a 2.192.675. // GD: y los de la GD, de 2.192.675 a 2.201.708. // GE: y los del despliegue, de 2.201.708 a 2.211.870.
   });
 });
