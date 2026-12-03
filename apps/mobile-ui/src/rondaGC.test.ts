@@ -246,7 +246,7 @@ describe('ronda GC · el comentario que acompaña a una aguja', () => {
   });
 
   it('los tres renglones de la casa que afirman un peso lo afirman con su código', () => {
-    expect(AFIRMADOS.sitios, `afirmados: ${AFIRMADOS.sitios.join(' | ')}`).toEqual(EN_HEAD ? (GD_EN_HEAD ? [`${FR}:372→236449`, `${GA}:324→236449`, `${GA}:325→2201627`] : [`${FR}:372→233509`, `${GA}:324→233509`, `${GA}:325→2192675`]) : [`${FR}:372→231412`, `${GA}:324→231412`, `${GA}:325→2184557`]); // GC: los tres re-ancleados con la ronda; fuera de `HEAD` aún dice los pesos de antes del comit. // GD: y vuelve a subir con el lote de la GD, que re-ancleó los tres.
+    expect(AFIRMADOS.sitios, `afirmados: ${AFIRMADOS.sitios.join(' | ')}`).toEqual(EN_HEAD ? (GD_EN_HEAD ? [`${FR}:372→236449`, `${GA}:324→236449`, `${GA}:325→2201708`] : [`${FR}:372→233509`, `${GA}:324→233509`, `${GA}:325→2192675`]) : [`${FR}:372→231412`, `${GA}:324→231412`, `${GA}:325→2184557`]); // GC: los tres re-ancleados con la ronda; fuera de `HEAD` aún dice los pesos de antes del comit. // GD: y vuelve a subir con el lote de la GD, que re-ancleó los tres.
     expect(AFIRMADOS.rotos, `ecos rotos: ${AFIRMADOS.rotos.join(' | ')}`).toEqual([]);
   });
 });
