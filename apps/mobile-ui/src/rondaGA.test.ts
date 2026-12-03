@@ -322,6 +322,6 @@ describe('ronda GA · los documentos', () => {
     expect(torre.split('\n').length - 1, 'un renglón más de torre').toBe(1_108); // GC: la GC añadió su párrafo al frente y cedió el de la GB con su prefijo. // GD: y la GD añade el suyo al frente.
     expect(validacion.split('\n').length - 1, 'el bullet y la ficha de la GA').toBe(3_030); // GC: y subió su bullet y su ficha por encima: quince renglones otra vez. // GD: y la GD subió los suyos: dieciséis renglones más. // GE: y el despliegue subió su bullet y su ficha por encima: quince renglones más.
     expect(Buffer.byteLength(torre, 'utf8'), 'la torre pesa lo que dice la GA').toBe(236_449); // GC: el párrafo de la GC y el prefijo de la GB suben la torre de 231.412 a 233.509 bytes. // GD: y el párrafo de la GD con el prefijo de la GC, de 233.509 a 236.449.
-    expect(Buffer.byteLength(validacion, 'utf8'), 'la validación pesa lo que dice la GA').toBe(2_211_870); // GC: el bullet y la ficha de la GC suben la validación de 2.184.557 a 2.192.675. // GD: y los de la GD, de 2.192.675 a 2.201.708. // GE: y los del despliegue, de 2.201.708 a 2.211.870.
+    expect(Buffer.byteLength(validacion, 'utf8'), 'la validación pesa lo que dice la GA').toBe(2_212_425); // GC: el bullet y la ficha de la GC suben la validación de 2.184.557 a 2.192.675. // GD: y los de la GD, de 2.192.675 a 2.201.708. // GE: y los del despliegue, de 2.201.708 a 2.212.425.
   });
 });

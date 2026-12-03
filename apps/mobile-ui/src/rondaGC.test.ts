@@ -62,10 +62,14 @@ const listado = git(['ls-tree', '-r', '--name-only', 'HEAD']).split('\n').filter
 const EN_HEAD = listado.includes(ESTA_PRUEBA);
 // GD: la ronda envolvió cinco cotas variables, así que el hueco de abajo se lee según esté su lote dentro de `HEAD`.
 const GD_EN_HEAD = listado.includes(`${UI}rondaGD.test.ts`);
+// GE: la ficha del despliegue no estrena archivo, así que su lote se reconoce por lo que dice `HEAD:docs/validation.md`.
+const GE_EN_HEAD = git(['show', `HEAD:${VALIDACION}`]).includes('(ronda GE)');
 const blob = (ruta: string) => lf(git(['show', `HEAD:${ruta}`]));
 const SIN_ESTA = listado.filter((p) => p !== ESTA_PRUEBA && p !== `${UI}rondaGB.test.ts` && p !== `${UI}rondaGD.test.ts`); // GD: la prueba nueva se excluye como la de la GB, para que el censo no se lea distinto antes y después de su comit.
 // Los tres censos de abajo leen los mismos caminos: un `git show` por archivo, no tres.
 const BLOBS = new Map(SIN_ESTA.map((ruta) => [ruta, blob(ruta)]));
+// GE: el peso afirmado se lee del `HEAD` que está en pie: mientras el (ii) no entre, la GA aún afirma el de la (i).
+const GE_PESO_AFIRMADO = blob(GA).includes('2_212_425') ? 2212425 : 2211870;
 
 /** El censo del patrón sobre los blobs de `HEAD`, con las dos reglas nuevas del censor. */
 const CENSO = (() => {
@@ -246,7 +250,7 @@ describe('ronda GC · el comentario que acompaña a una aguja', () => {
   });
 
   it('los tres renglones de la casa que afirman un peso lo afirman con su código', () => {
-    expect(AFIRMADOS.sitios, `afirmados: ${AFIRMADOS.sitios.join(' | ')}`).toEqual(EN_HEAD ? (GD_EN_HEAD ? [`${FR}:372→236449`, `${GA}:324→236449`, `${GA}:325→2201708`] : [`${FR}:372→233509`, `${GA}:324→233509`, `${GA}:325→2192675`]) : [`${FR}:372→231412`, `${GA}:324→231412`, `${GA}:325→2184557`]); // GC: los tres re-ancleados con la ronda; fuera de `HEAD` aún dice los pesos de antes del comit. // GD: y vuelve a subir con el lote de la GD, que re-ancleó los tres.
+    expect(AFIRMADOS.sitios, `afirmados: ${AFIRMADOS.sitios.join(' | ')}`).toEqual(EN_HEAD ? (GD_EN_HEAD ? (GE_EN_HEAD ? [`${FR}:372→236449`, `${GA}:324→236449`, `${GA}:325→${GE_PESO_AFIRMADO}`] : [`${FR}:372→236449`, `${GA}:324→236449`, `${GA}:325→2201708`]) : [`${FR}:372→233509`, `${GA}:324→233509`, `${GA}:325→2192675`]) : [`${FR}:372→231412`, `${GA}:324→231412`, `${GA}:325→2184557`]); // GC: los tres re-ancleados con la ronda; fuera de `HEAD` aún dice los pesos de antes del comit. // GD: y vuelve a subir con el lote de la GD, que re-ancleó los tres. // GE: y el de la validación sube otra vez con el lote del despliegue, que no estrena archivo: se reconoce por su ficha y su peso se lee del `HEAD` en pie.
     expect(AFIRMADOS.rotos, `ecos rotos: ${AFIRMADOS.rotos.join(' | ')}`).toEqual([]);
   });
 });
@@ -309,7 +313,7 @@ describe('ronda GC · cero líneas de app', () => {
   });
 
   it('los renglones y los bytes de los dos documentos son los que dicen las fichas', () => {
-    expect([filas.length - 1, Buffer.byteLength(validacion, 'utf8')]).toEqual([3_030, 2_211_870]); // GC: el párrafo de la torre, el bullet y la ficha de la ronda. // GD: y los de la GD, dieciséis renglones y 9.033 bytes más. // GE: y los del despliegue, quince renglones y 10.162 bytes más.
+    expect([filas.length - 1, Buffer.byteLength(validacion, 'utf8')]).toEqual([3_030, 2_212_425]); // GC: el párrafo de la torre, el bullet y la ficha de la ronda. // GD: y los de la GD, dieciséis renglones y 9.033 bytes más. // GE: y los del despliegue, quince renglones y 10.717 bytes más.
     expect([torre.split('\n').length - 1, Buffer.byteLength(torre, 'utf8')]).toEqual([1_108, 236_449]); // GC: un renglón y 2.097 bytes sobre la torre de la GB. // GD: y la GD suma el suyo: otro renglón y 2.940 bytes.
   });
 
