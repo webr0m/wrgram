@@ -278,8 +278,8 @@ describe('ronda FY · los documentos', () => {
     expect(heading).toBeGreaterThan(0);
     let i = heading + 1;
     while (filas[i].trim() === '') i++;
-    expect(filas[i], 'el primer bullet de `## Ejecutado` ya no es el de la FY').toContain('(ronda GE)'); // GA: la ronda subió su bullet por encima, y el de la FZ queda en medio del de la GA y del de la FY. // GB: y la GB subió el suyo por encima de todos. // GC: y la GC otro tanto, cuatro puestos más arriba del de la FY. // GD: y la GD otro tanto más, cinco puestos arriba. // GE: y el despliegue otro tanto más, con la FY seis puestos abajo.
-    expect(filas[i + 6], 'el bullet de la FY está en su sitio').toContain('(ronda FY)');
-    expect(filas[i + 6]).toContain('**35**');
+    expect(filas[i], 'el primer bullet de `## Ejecutado` ya no es el de la FY').toContain('(ronda GF)'); // GA: la ronda subió su bullet por encima, y el de la FZ queda en medio del de la GA y del de la FY. // GB: y la GB subió el suyo por encima de todos. // GC: y la GC otro tanto, cuatro puestos más arriba del de la FY. // GD: y la GD otro tanto más, cinco puestos arriba. // GE: y el despliegue otro tanto más, con la FY seis puestos abajo. // GF: y la sesión autenticada otro tanto más, con la FY siete puestos abajo.
+    expect(filas[i + 7], 'el bullet de la FY está en su sitio').toContain('(ronda FY)');
+    expect(filas[i + 7]).toContain('**35**');
   });
 });

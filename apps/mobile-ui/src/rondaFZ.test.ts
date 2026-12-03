@@ -160,7 +160,9 @@ const CAMBIADOS = (() => {
   const gdEnHead = rutas.includes(`${UI}rondaGD.test.ts`);
   // GE: el despliegue no estrena prueba, así que la única ruta del lote que queda sucia hasta el comit es la `rondaFX` que re-ancleó su bullet.
   const geEnHead = git(['show', 'HEAD:docs/validation.md']).includes('(ronda GE)');
-  return { rutas: rutas.length, distintos, enHead, gaEnHead, gbEnHead, gcEnHead, gdEnHead, geEnHead };
+  // GF: la sesión autenticada no estrena prueba y solo ensucia la `rondaFX` que re-ancleó su bullet, así que la cuenta vuelve a cero con el comit dentro.
+  const gfEnHead = git(['show', 'HEAD:docs/validation.md']).includes('(ronda GF)');
+  return { rutas: rutas.length, distintos, enHead, gaEnHead, gbEnHead, gcEnHead, gdEnHead, geEnHead, gfEnHead };
 })();
 
 describe('ronda FZ · el ayudante gana la última aparición', () => {
@@ -270,7 +272,7 @@ describe('ronda FZ · los sesenta y siete envueltos', () => {
   it('cada archivo gana un renglón, menos la FX que gana dos', () => {
     // FZ: con el lote ya dentro de `HEAD` no hay numstat que mirar, y la ganancia del `import` la sostiene el censo de importadores.
     const num = git(['diff', '--numstat', 'HEAD', '--', ...LAS_RUTAS]).split('\n').filter(Boolean).map((l) => l.split('\t'));
-    expect(num.length, `${num.length} archivos distintos de HEAD de los ${LAS_RUTAS.length} del lote`).toBe(CAMBIADOS.enHead ? (CAMBIADOS.gbEnHead ? (CAMBIADOS.gcEnHead ? (CAMBIADOS.gdEnHead ? (CAMBIADOS.geEnHead ? 0 : 1) : 5) : 1) : 67) : 67); // GB: la EG vuelve a recortar con el ayudante y sale del numstat cuando la ronda está dentro de `HEAD`. // GC: y sale también la FX que la ronda re-ancleó. // GD: salen los cinco cuya cota variable quedó guardada. // GE: y queda una sola mientras el bullet del despliegue no esté comiteado: la FX que lo re-ancleó.
+    expect(num.length, `${num.length} archivos distintos de HEAD de los ${LAS_RUTAS.length} del lote`).toBe(CAMBIADOS.enHead ? (CAMBIADOS.gbEnHead ? (CAMBIADOS.gcEnHead ? (CAMBIADOS.gdEnHead ? (CAMBIADOS.geEnHead ? (CAMBIADOS.gfEnHead ? 0 : 1) : 1) : 5) : 1) : 67) : 67); // GB: la EG vuelve a recortar con el ayudante y sale del numstat cuando la ronda está dentro de `HEAD`. // GC: y sale también la FX que la ronda re-ancleó. // GD: salen los cinco cuya cota variable quedó guardada. // GE: y queda una sola mientras el bullet del despliegue no esté comiteado: la FX que lo re-ancleó. // GF: y otra vez una sola mientras el bullet de la sesión no esté comiteado: la FX que lo re-ancleó.
     const desvio = num.length === LAS_RUTAS.length ? num.map((f) => f[2]).filter((ruta) => { // GC: la ganancia del `import` solo se mide mientras el lote no está dentro de `HEAD`; después el numstat se vacía.
       const fila = num.find((f) => f[2] === ruta)!;
       const ganancia = Number(fila[0]) - Number(fila[1]);
@@ -432,9 +434,9 @@ describe('ronda FZ · los documentos', () => {
     expect(heading).toBeGreaterThan(0);
     let i = heading + 1;
     while (filas[i].trim() === '') i++;
-    expect(filas[i], 'el primer bullet de `## Ejecutado` ya no es el de la GD').toContain('(ronda GE)'); // GD: la ronda subió su bullet por encima del de la GC, que queda segundo y deja el de la FZ quinto. // GE: y el despliegue subió el suyo por encima, con la FZ sexta.
-    expect(filas[i + 5], 'cinco puestos abajo queda el de la FZ').toContain('(ronda FZ)');
-    expect(filas[i + 5]).toContain('**252**');
-    expect(filas[i + 6], 'y debajo el de la FY').toContain('(ronda FY)');
+    expect(filas[i], 'el primer bullet de `## Ejecutado` ya no es el de la GD').toContain('(ronda GF)'); // GD: la ronda subió su bullet por encima del de la GC, que queda segundo y deja el de la FZ quinto. // GE: y el despliegue subió el suyo por encima, con la FZ sexta. // GF: y la sesión autenticada subió el suyo, con la FZ séptima.
+    expect(filas[i + 6], 'cinco puestos abajo queda el de la FZ').toContain('(ronda FZ)');
+    expect(filas[i + 6]).toContain('**252**');
+    expect(filas[i + 7], 'y debajo el de la FY').toContain('(ronda FY)');
   });
 });

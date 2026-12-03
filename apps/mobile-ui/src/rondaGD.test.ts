@@ -379,14 +379,14 @@ describe('ronda GD · cero líneas de app y los dos documentos', () => {
     expect(heading, 'no se encuentra el heading de Ejecutado').toBeGreaterThan(0);
     let i = heading + 1;
     while (filas[i].trim() === '') i++;
-    expect(filas[i], 'el primer bullet de `## Ejecutado` ya no es el de la GD').toContain('(ronda GE)'); // GE: el despliegue subió su bullet por encima del de la GD, que queda segunda.
-    for (const [k, nombre] of [[1, 'GD'], [2, 'GC'], [3, 'GB'], [4, 'GA'], [5, 'FZ'], [6, 'FY'], [7, 'FX'], [8, 'FW']] as [number, string][]) {
+    expect(filas[i], 'el primer bullet de `## Ejecutado` ya no es el de la GD').toContain('(ronda GF)'); // GE: el despliegue subió su bullet por encima del de la GD, que queda segunda. // GF: y la sesión autenticada subió el suyo, con la GD tercera.
+    for (const [k, nombre] of [[1, 'GE'], [2, 'GD'], [3, 'GC'], [4, 'GB'], [5, 'GA'], [6, 'FZ'], [7, 'FY'], [8, 'FX'], [9, 'FW']] as [number, string][]) {
       expect(filas[i + k], `el bullet de la ${nombre} sigue escrito`).toContain(`(ronda ${nombre})`);
     }
   });
 
   it('los renglones y los bytes de los dos documentos son los que dicen las fichas', () => {
-    expect([filas.length - 1, Buffer.byteLength(validacion, 'utf8')]).toEqual([3_030, 2_213_514]); // GD: el bullet y la ficha de la ronda sobre la validación de la GC. // GE: y el bullet y la ficha del despliegue, quince renglones y 11.806 bytes más.
+    expect([filas.length - 1, Buffer.byteLength(validacion, 'utf8')]).toEqual([3_042, 2_221_591]); // GD: el bullet y la ficha de la ronda sobre la validación de la GC. // GE: y el bullet y la ficha del despliegue, quince renglones y 11.806 bytes más.
     expect([torre.split('\n').length - 1, Buffer.byteLength(torre, 'utf8')]).toEqual([1_108, 236_449]); // GD: un renglón y 2.940 bytes sobre la torre de la GC, hasta 236.449.
   });
 });
