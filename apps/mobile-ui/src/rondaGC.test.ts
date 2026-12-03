@@ -14,7 +14,7 @@ import { BUSCAR, CORTAR, PREDICADO, ULTIMO, cotas, declarada, ecoRoto, ecos, for
  * `rondaDD.test.ts:173` no estaba a salvo por su predicado sino por sus **cotas**: `slice(42, 68)` y `slice(9, -1)`
  * son números, así que ninguna búsqueda los envenena. Enseñar solo el predicado la tapaba por el motivo equivocado.
  *
- * **Qué midió.** Sobre los blobs de `HEAD` y sus **1.164** caminos: **932** renglones de prueba llevan un recorte,
+ * **Qué midió.** Sobre los blobs de `HEAD` de antes del comit (`58f2f75`) y sus **1.164** caminos: **932** renglones de prueba llevan un recorte,
  * de los cuales **223** tienen todas las cotas literales, **140** toman una cota de una variable definida arriba,
  * **21** meten la búsqueda dentro de la propia llamada y **549** son otras formas o no tienen cotas. El censor
  * contaba **26** líneas en **21** archivos (estrecho) y **30** en **24** (ancho) por pura vecindad de sintaxis. Con
@@ -60,8 +60,10 @@ const VALIDACION = 'docs/validation.md';
 
 const listado = git(['ls-tree', '-r', '--name-only', 'HEAD']).split('\n').filter((p) => /^apps\/.*\.test\.tsx?$/.test(p));
 const EN_HEAD = listado.includes(ESTA_PRUEBA);
+// GD: la ronda envolvió cinco cotas variables, así que el hueco de abajo se lee según esté su lote dentro de `HEAD`.
+const GD_EN_HEAD = listado.includes(`${UI}rondaGD.test.ts`);
 const blob = (ruta: string) => lf(git(['show', `HEAD:${ruta}`]));
-const SIN_ESTA = listado.filter((p) => p !== ESTA_PRUEBA && p !== `${UI}rondaGB.test.ts`);
+const SIN_ESTA = listado.filter((p) => p !== ESTA_PRUEBA && p !== `${UI}rondaGB.test.ts` && p !== `${UI}rondaGD.test.ts`); // GD: la prueba nueva se excluye como la de la GB, para que el censo no se lea distinto antes y después de su comit.
 // Los tres censos de abajo leen los mismos caminos: un `git show` por archivo, no tres.
 const BLOBS = new Map(SIN_ESTA.map((ruta) => [ruta, blob(ruta)]));
 
@@ -193,7 +195,7 @@ describe('ronda GC · el censo con las dos reglas', () => {
   });
 
   it('las dos que quedan siguen sin poder ensanchar un recorte', () => {
-    expect(texto(AG).split('\n')[115], 'AG:116 va por el arranque y vacía').toContain(`${ULTIMO}'/// <summary>', start)`);
+    expect(texto(AG).split('\n')[115], 'AG:116 va por el arranque y vacía').toContain(`ultimoDesde(service, '/// <summary>', start`); // GD: el `lastIndexOf` con arranque ya no está crudo, así que la línea salió del censo ancho.
     expect(texto(FX).split('\n')[223], 'FX:224 pide el -1 a propósito').toContain(`menu${CORTAR}0, menu.${BUSCAR}crlf(boton))`);
     expect('abcdef'.slice(-1, 2)).toBe('');
   });
@@ -207,12 +209,12 @@ describe('ronda GC · el censo con las dos reglas', () => {
   });
 
   it('el hueco que las dos reglas no cierran queda medido: la cota llega de una variable', () => {
-    expect(CIEGO.asignadas, `${CIEGO.asignadas} recortes con cota nacida de una búsqueda arriba`).toBe(140);
-    expect(CIEGO.nombres, `${CIEGO.nombres} nombres de cota distintos`).toBe(26);
-    expect(CIEGO.sueltas, `sin guarda en ocho renglones: ${CIEGO.sueltas.join(' | ')}`).toEqual([
+    expect(CIEGO.asignadas, `${CIEGO.asignadas} recortes con cota nacida de una búsqueda arriba`).toBe(GD_EN_HEAD ? 132 : 140); // GD: las ocho sueltas pasan por el ayudante y ocho renglones salen del hueco.
+    expect(CIEGO.nombres, `${CIEGO.nombres} nombres de cota distintos`).toBe(GD_EN_HEAD ? 24 : 26);
+    expect(CIEGO.sueltas, `sin guarda en ocho renglones: ${CIEGO.sueltas.join(' | ')}`).toEqual(GD_EN_HEAD ? [] : [
       `${AG}:116`, `${UI}rondaAN.test.ts:392`, `${UI}rondaCY.test.ts:177`, `${DD}:228`,
       `${UI}rondaEJ.test.ts:82`, `${FX}:322`, `${UI}rondaFY.test.ts:146`, `${UI}rondaFY.test.ts:150`,
-    ]);
+    ]); // GD: con el lote dentro, el hueco se cierra: las ocho están declaradas con su ancla en el error.
   });
 });
 
@@ -244,7 +246,7 @@ describe('ronda GC · el comentario que acompaña a una aguja', () => {
   });
 
   it('los tres renglones de la casa que afirman un peso lo afirman con su código', () => {
-    expect(AFIRMADOS.sitios, `afirmados: ${AFIRMADOS.sitios.join(' | ')}`).toEqual(EN_HEAD ? [`${FR}:372→233509`, `${GA}:324→233509`, `${GA}:325→2192675`] : [`${FR}:372→231412`, `${GA}:324→231412`, `${GA}:325→2184557`]); // GC: los tres re-ancleados con la ronda; fuera de `HEAD` aún dice los pesos de antes del comit.
+    expect(AFIRMADOS.sitios, `afirmados: ${AFIRMADOS.sitios.join(' | ')}`).toEqual(EN_HEAD ? (GD_EN_HEAD ? [`${FR}:372→236449`, `${GA}:324→236449`, `${GA}:325→2201617`] : [`${FR}:372→233509`, `${GA}:324→233509`, `${GA}:325→2192675`]) : [`${FR}:372→231412`, `${GA}:324→231412`, `${GA}:325→2184557`]); // GC: los tres re-ancleados con la ronda; fuera de `HEAD` aún dice los pesos de antes del comit. // GD: y vuelve a subir con el lote de la GD, que re-ancleó los tres.
     expect(AFIRMADOS.rotos, `ecos rotos: ${AFIRMADOS.rotos.join(' | ')}`).toEqual([]);
   });
 });
@@ -252,7 +254,7 @@ describe('ronda GC · el comentario que acompaña a una aguja', () => {
 describe('ronda GC · el ayudante', () => {
   it('pesa lo que dice la ficha y sigue sin leer un archivo', () => {
     const ayuda = texto(AYUDANTE);
-    expect(peso(AYUDANTE)).toEqual([221, 10933]);
+    expect(peso(AYUDANTE)).toEqual([269, 13922]); // GD: `ultimoDesde`, `cotasVariables` y `sinGuardaVariables` suben el ayudante de 221/10.933 a 269/13.922.
     expect(cuenta('readFileSync', ayuda)).toBe(0);
     expect(cuenta('statSync', ayuda)).toBe(0);
     expect(cuenta('\r', ayuda)).toBe(0);
@@ -276,10 +278,10 @@ describe('ronda GC · cero líneas de app', () => {
   });
 
   it('la torre abre con el párrafo de la GC y la GB cede el turno', () => {
-    const parrafo = recorte(torre, 'El censor del recorte deja de fiarse de la sintaxis compartida', 'Antes de GC, ');
+    const parrafo = recorte(torre, 'Antes de GD, el censor del recorte deja de fiarse de la sintaxis compartida', 'Antes de GC, '); // GD: el párrafo cede el frente con su prefijo, que ahora forma parte del arranque; el cierre sigue siendo el párrafo de abajo.
     expect(parrafo.length).toBeGreaterThan(400);
     expect(parrafo).toContain('(ronda GC)');
-    for (const claim of ['**25** líneas en **20** archivos', '**932** renglones', '**223**', '**140**', '`cotas(linea)`', '`ecos`', '**3** renglones', '**1.164**']) {
+    for (const claim of ['**25** líneas en **20** archivos', '**932** renglones', '**223**', '**140**', '`cotas(linea)`', '`ecos`', '**3** renglones', '**1.164** caminos de `HEAD` —`58f2f75`']) { // GD: la cifra va con su comit escrito, que era la deuda de honestidad; `rondaGD` recomputa el número.
       expect(parrafo, `a la torre le falta: ${claim}`).toContain(claim);
     }
     expect(torre).toContain('Antes de GC, el ayudante del recorte aprende a leer arreglos');
@@ -300,15 +302,15 @@ describe('ronda GC · cero líneas de app', () => {
     expect(heading, 'no se encuentra el heading de Ejecutado').toBeGreaterThan(0);
     let i = heading + 1;
     while (filas[i].trim() === '') i++;
-    expect(filas[i], 'el primer bullet ya no es el de la GB').toContain('(ronda GC)');
-    for (const [k, nombre] of [[1, 'GB'], [2, 'GA'], [3, 'FZ'], [4, 'FY'], [5, 'FX'], [6, 'FW']] as [number, string][]) {
+    expect(filas[i], 'el primer bullet ya no es el de la GB').toContain('(ronda GD)'); // GD: la ronda subió su bullet por encima del de la GC, que queda segundo.
+    for (const [k, nombre] of [[1, 'GC'], [2, 'GB'], [3, 'GA'], [4, 'FZ'], [5, 'FY'], [6, 'FX'], [7, 'FW']] as [number, string][]) {
       expect(filas[i + k], `el bullet de la ${nombre} sigue escrito`).toContain(`(ronda ${nombre})`);
     }
   });
 
   it('los renglones y los bytes de los dos documentos son los que dicen las fichas', () => {
-    expect([filas.length - 1, Buffer.byteLength(validacion, 'utf8')]).toEqual([2_999, 2_192_675]); // GC: el párrafo de la torre, el bullet y la ficha de la ronda.
-    expect([torre.split('\n').length - 1, Buffer.byteLength(torre, 'utf8')]).toEqual([1_107, 233_509]); // GC: un renglón y 2.097 bytes sobre la torre de la GB.
+    expect([filas.length - 1, Buffer.byteLength(validacion, 'utf8')]).toEqual([3_015, 2_201_627]); // GC: el párrafo de la torre, el bullet y la ficha de la ronda. // GD: y los de la GD, dieciséis renglones y 8.952 bytes más.
+    expect([torre.split('\n').length - 1, Buffer.byteLength(torre, 'utf8')]).toEqual([1_108, 236_449]); // GC: un renglón y 2.097 bytes sobre la torre de la GB. // GD: y la GD suma el suyo: otro renglón y 2.940 bytes.
   });
 
   it('esta prueba no escribe la forma vieja entera ni se afirma un peso', () => {

@@ -57,7 +57,8 @@ const AG = `${UI}rondaAG.test.ts`;
 const DD = `${UI}rondaDD.test.ts`;
 const FX = `${UI}rondaFX.test.ts`;
 const PUENTE = 'apps/mobile/android/app/src/main/java/cc/webrom/wrgram/NativeSnapshot.java';
-const CRUDAS = [`${AG}:116`, `${FX}:224`]; // GC: sale la DD, que deja de ser forma porque sus cuatro cotas son números.
+const CRUDAS = [`${AG}:116`, `${FX}:224`]; // GC: sale la DD, que deja de ser forma porque sus cuatro cotas son números. // GD: y sale la AG con su `ultimoDesde`, como en CRUDAS_GD.
+const CRUDAS_GD = [`${FX}:224`]; // GD: la única cruda que sigue pidiendo el -1 a propósito.
 const ANTES = [`${AG}:116`, `${DD}:173`, `${EG}:232`, `${FX}:224`];
 
 /** Las cuatro líneas que el censor de la FZ contó como ciegas siendo aserciones. */
@@ -65,6 +66,8 @@ const ARTIFICIOS = [`${UI}rondaAK.test.ts:222`, `${UI}rondaCK.test.ts:120`, `${U
 
 const listado = git(['ls-tree', '-r', '--name-only', 'HEAD']).split('\n').filter((p) => /^apps\/.*\.test\.tsx?$/.test(p));
 const EN_HEAD = listado.includes(ESTA_PRUEBA);
+// GD: la ronda guardó el `lastIndexOf` con arranque de la AG, así que el censo ancho y sus crudas se leen según esté su lote dentro.
+const GD_EN_HEAD = listado.includes('apps/mobile-ui/src/rondaGD.test.ts');
 const blob = (ruta: string) => lf(git(['show', `HEAD:${ruta}`]));
 const SIN_ESTA = listado.filter((p) => p !== ESTA_PRUEBA);
 
@@ -143,7 +146,7 @@ describe('ronda GB · el ayudante sabe de arreglos', () => {
 
   it('el ayudante pesa lo que dice la ficha y sigue sin leer un archivo', () => {
     const ayuda = texto(AYUDANTE);
-    expect(peso(AYUDANTE)).toEqual([221, 10933]); // GC: el censor aprende a leer los argumentos y el ayudante sube de 100/4.834 a 221/10.933.
+    expect(peso(AYUDANTE)).toEqual([269, 13922]); // GC: el censor aprende a leer los argumentos y el ayudante sube de 100/4.834 a 221/10.933. // GD: y a 269/13.922 con el resolutor de la cota variable.
     expect(cuenta('readFileSync', ayuda)).toBe(0);
     expect(cuenta('statSync', ayuda)).toBe(0);
     expect(cuenta('\r', ayuda)).toBe(0);
@@ -244,14 +247,14 @@ describe('ronda GB · los dos sitios migrados', () => {
 });
 
 describe('ronda GB · el censo', () => {
-  it('veinticinco líneas en veinte archivos, veintinueve en veintitrés con el `lastIndexOf`', () => {
+  it('veinticinco líneas en veinte archivos, veintiocho en veintitrés con el `lastIndexOf`', () => {
     expect([CENSO.est.n, CENSO.est.f], `estrecho: ${CENSO.est.n} líneas en ${CENSO.est.f} archivos`).toEqual(EN_HEAD ? [25, 20] : [28, 23]); // GC: la DD deja el censo, así que las dos parejas bajan una unidad y un archivo.
-    expect([CENSO.anc.n, CENSO.anc.f], `ancho: ${CENSO.anc.n} líneas en ${CENSO.anc.f} archivos`).toEqual(EN_HEAD ? [29, 23] : [32, 26]);
+    expect([CENSO.anc.n, CENSO.anc.f], `ancho: ${CENSO.anc.n} líneas en ${CENSO.anc.f} archivos`).toEqual(EN_HEAD ? (GD_EN_HEAD ? [28, 23] : [29, 23]) : [32, 26]); // GD: y sale la AG con su `ultimoDesde`.
   });
 
   it('las crudas que quedan están nombradas y las cuatro que se fueron eran aserciones', () => {
-    expect(CENSO.anc.c, `ancho: ${CENSO.anc.c.join(', ')}`).toEqual(EN_HEAD ? CRUDAS : ANTES);
-    expect(CENSO.est.c, `estrecho: ${CENSO.est.c.join(', ')}`).toEqual((EN_HEAD ? CRUDAS : ANTES).filter((c) => !c.endsWith('rondaAG.test.ts:116')));
+    expect(CENSO.anc.c, `ancho: ${CENSO.anc.c.join(', ')}`).toEqual(EN_HEAD ? (GD_EN_HEAD ? CRUDAS_GD : CRUDAS) : ANTES);
+    expect(CENSO.est.c, `estrecho: ${CENSO.est.c.join(', ')}`).toEqual((EN_HEAD ? (GD_EN_HEAD ? CRUDAS_GD : CRUDAS) : ANTES).filter((c) => !c.endsWith('rondaAG.test.ts:116')));
     for (const sitio of ARTIFICIOS) {
       const [ruta, n] = sitio.split(':');
       expect(blob(ruta).split('\n')[Number(n) - 1], `el artificio ${sitio} sigue siendo una aserción`).toMatch(/toBe(GreaterThan)?\((-1|0)\)/);
@@ -259,7 +262,8 @@ describe('ronda GB · el censo', () => {
   });
 
   it('de los tres agujeros que nombró la GB, la GC deja dos en el censo', () => {
-    expect(texto(AG).split('\n')[115], 'AG:116 va por el arranque y vacía').toContain(`${ULTIMO}'/// <summary>', start)`);
+    expect(texto(AG).split('\n')[115], 'AG:116 va por el arranque y vacía').toContain(`ultimoDesde(service, '/// <summary>', start`); // GD: la línea deja de ser forma cruda: su cota nace del ayudante.
+    expect(texto(AG).split('\n')[115], 'GD: y ya no lleva el `lastIndexOf` pelado').not.toContain(ULTIMO);
     expect(texto(DD).split('\n')[172], 'DD:173 recorta con literales: por eso la GC la sacó del censo').toContain(`${CORTAR}42, 68)`);
     expect(texto(FX).split('\n')[223], 'FX:224 pide el -1 a propósito').toContain(`menu${CORTAR}0, menu.${BUSCAR}crlf(boton))`);
     expect(texto(FX).split('\n')[222]).toContain('FZ:');
@@ -317,15 +321,15 @@ describe('ronda GB · los dos documentos', () => {
     expect(heading, 'no se encuentra el heading de Ejecutado').toBeGreaterThan(0);
     let i = heading + 1;
     while (filas[i].trim() === '') i++;
-    expect(filas[i], 'el primer bullet ya no es el de la GB: la GC lo subió a su sitio').toContain('(ronda GC)'); // GC: el de la GB queda segundo, con su cuenta de censo.
-    expect(filas[i + 1], 'el bullet de la GB sigue escrito').toContain('**26**/**21**');
-    for (const [k, nombre] of [[1, 'GB'], [2, 'GA'], [3, 'FZ'], [4, 'FY'], [5, 'FX']] as [number, string][]) {
+    expect(filas[i], 'el primer bullet ya no es el de la GB: la GC lo subió a su sitio').toContain('(ronda GD)'); // GD: y la GD subió el suyo por encima, así que el de la GC queda segundo y el de la GB tercero. // GC: el de la GB queda segundo, con su cuenta de censo.
+    expect(filas[i + 2], 'el bullet de la GB sigue escrito').toContain('**26**/**21**');
+    for (const [k, nombre] of [[1, 'GC'], [2, 'GB'], [3, 'GA'], [4, 'FZ'], [5, 'FY'], [6, 'FX']] as [number, string][]) {
       expect(filas[i + k], `el bullet de la ${nombre} sigue escrito`).toContain(`(ronda ${nombre})`);
     }
   });
 
   it('los renglones y los bytes de los dos documentos son los que dicen las fichas', () => {
-    expect([filas.length - 1, Buffer.byteLength(validacion, 'utf8')]).toEqual([2_999, 2_192_675]); // GC: el bullet y la ficha de la ronda nueva sobre la torre y la validación de la GB.
-    expect([torre.split('\n').length - 1, Buffer.byteLength(torre, 'utf8')]).toEqual([1_107, 233_509]); // GC: un renglón y 2.097 bytes sobre la torre de la GB.
+    expect([filas.length - 1, Buffer.byteLength(validacion, 'utf8')]).toEqual([3_015, 2_201_627]); // GC: el bullet y la ficha de la ronda nueva sobre la torre y la validación de la GB. // GD: y los de la GD, dieciséis renglones y 8.952 bytes más.
+    expect([torre.split('\n').length - 1, Buffer.byteLength(torre, 'utf8')]).toEqual([1_108, 236_449]); // GC: un renglón y 2.097 bytes sobre la torre de la GB. // GD: y la GD suma el suyo, otro renglón y 2.940 bytes.
   });
 });

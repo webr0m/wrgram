@@ -94,7 +94,7 @@ describe('ronda FY · el ayudante', () => {
 
   it('la ayuda nueva pesa lo que dijo la ronda y no lee ningún archivo', () => {
     const ayuda = texto(`${UI}agujas.ts`);
-    expect([ayuda.split('\n').length - 1, Buffer.byteLength(ayuda, 'utf8')]).toEqual([221, 10933]); // GC: la ayuda aprende a leer los argumentos del recorte y el comentario de la aguja; la GB le había añadido `indiceEn`.
+    expect([ayuda.split('\n').length - 1, Buffer.byteLength(ayuda, 'utf8')]).toEqual([269, 13922]); // GC: la ayuda aprende a leer los argumentos del recorte y el comentario de la aguja; la GB le había añadido `indiceEn`. // GD: y la GD le añade el `lastIndexOf` con arranque y el resolutor de la cota variable.
     expect(ayuda).toContain('export function recorte(');
     expect(ayuda).toContain('export function indice(');
     expect(ayuda).toContain('if (valor < 0) throw new Error');
@@ -141,12 +141,12 @@ describe('ronda FY · la migra de las doce', () => {
 
   it('donde el ancla estaba viva, el recorte da exactamente lo mismo que el corte viejo', () => {
     const puente = crudo(`${JAVA}NativeBridge.java`);
-    const regalo = puente.indexOf('private TdApi.Chat giftChat');
-    const cierre = puente.indexOf('private static boolean hasCaption');
+    const regalo = indice(puente, 'private TdApi.Chat giftChat'); // GD: la comparación contra el corte viejo ya no puede hacerla con dos -1 que se compensen.
+    const cierre = indice(puente, 'private static boolean hasCaption', 0, 'cierre'); // GD: si falta el cierre, `slice(regalo, -1)` llegaba al final del puente y el `toBe` verde miraba otro pedazo.
     expect(recorte(puente, 'private TdApi.Chat giftChat', 'private static boolean hasCaption')).toBe(puente.slice(regalo, cierre));
     const politica = texto('apps/api/src/telegram/web-invites.ts');
-    const desde = politica.indexOf('export const INVITE_PERMISSION = {');
-    const hasta = politica.indexOf('};', desde);
+    const desde = indice(politica, 'export const INVITE_PERMISSION = {'); // GD: el `toBe` de abajo compara el ayudante contra el corte viejo, y con las dos cotas en -1 las dos mitades podían fallar parejo.
+    const hasta = indice(politica, '};', desde, 'cierre'); // GD: ahora falta una línea, no un archivo entero.
     expect(recorte(politica, 'export const INVITE_PERMISSION = {', '};')).toBe(politica.slice(desde, hasta));
   });
 });
@@ -278,8 +278,8 @@ describe('ronda FY · los documentos', () => {
     expect(heading).toBeGreaterThan(0);
     let i = heading + 1;
     while (filas[i].trim() === '') i++;
-    expect(filas[i], 'el primer bullet de `## Ejecutado` ya no es el de la FY').toContain('(ronda GC)'); // GA: la ronda subió su bullet por encima, y el de la FZ queda en medio del de la GA y del de la FY. // GB: y la GB subió el suyo por encima de todos. // GC: y la GC otro tanto, cuatro puestos más arriba del de la FY.
-    expect(filas[i + 4], 'el bullet de la FY está en su sitio').toContain('(ronda FY)');
-    expect(filas[i + 4]).toContain('**35**');
+    expect(filas[i], 'el primer bullet de `## Ejecutado` ya no es el de la FY').toContain('(ronda GD)'); // GA: la ronda subió su bullet por encima, y el de la FZ queda en medio del de la GA y del de la FY. // GB: y la GB subió el suyo por encima de todos. // GC: y la GC otro tanto, cuatro puestos más arriba del de la FY. // GD: y la GD otro tanto más, cinco puestos arriba.
+    expect(filas[i + 5], 'el bullet de la FY está en su sitio').toContain('(ronda FY)');
+    expect(filas[i + 5]).toContain('**35**');
   });
 });

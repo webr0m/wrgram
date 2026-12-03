@@ -7,7 +7,9 @@
  * lo que pasó en `rondaBY.test.ts:299` (descubierto por la ronda FX) y lo que la ronda FY encontró en
  * `rondaBL.test.ts:258`, donde el cierre pedido era `];` y `bridge.ts` cierra su lista con ` ]);`.
  *
- * `recorte`, `indice` y `ultimo` convierten el ancla que falta en un error que dice cuál falta.
+ * `recorte`, `indice`, `ultimo`, `ultimoDesde` e `indiceEn` convierten el ancla que falta en un error que dice
+ * cuál falta. `formas`, `sinGuarda` y `cotas` censan los recortes que aún se fían de su índice; `cotasVariables`
+ * ve los que lo toman de una variable definida arriba, y `ecos` y `ecoRoto` piden cuenta al peso del comentario.
  */
 
 import { resolve } from 'node:path';
@@ -44,6 +46,17 @@ export function ultimo(texto: string, ancla: string, papel = 'cierre'): number {
 }
 
 /**
+ * El último `ancla` que aparece **antes** de `desde`, que es la forma de dos argumentos del `lastIndexOf` y la que
+ * usaba `rondaAG.test.ts:116`. Con `desde` en `-1` no busca desde el principio: busca desde ahí y no encuentra nada.
+ */
+export function ultimoDesde(texto: string, ancla: string, desde: number, papel = 'cierre'): number {
+  if (desde < 0) throw new Error(`el recorte busca su ${papel} desde -1`);
+  const i = texto.lastIndexOf(ancla, desde);
+  if (i < 0) throw new Error(`el recorte no encuentra su ${papel}: ${JSON.stringify(ancla.slice(0, 70))}`);
+  return i;
+}
+
+/**
  * El índice de un elemento en un arreglo de renglones. Un `-1` usado como cota de `slice` acorta el arreglo
  * desde el final, que es el mismo silencio del `indexOf` sobre cadenas: la prueba pasa mirando otra cosa.
  */
@@ -63,6 +76,7 @@ export const GUARDA = /(?:<\s*0|>=\s*0|!==?\s*-1|===\s*-1|throw|assert|toBeGreat
 export const PREDICADO = /\.(?:filter|some|every)\(/;
 
 const LITERAL = /^-?\d+$/;
+const IDENTIFICADOR = /^[A-Za-z_$][\w$]*$/;
 const MARCA = /(?:^|\s)([A-Z][A-Z0-9]{1,4}(?:-[A-Z0-9]+)?):\s/g;
 const DIGITOS = /\d[\d._]*/g;
 
@@ -168,6 +182,40 @@ export function declarada(texto: string, ancha = false): { n: number; marca: str
       return m && /a propósito/.test(arriba) ? { n, marca: m[1] } : null;
     })
     .filter((x): x is { n: number; marca: string } => x !== null);
+}
+
+/**
+ * El censor de la cota que no está escrita en el renglón. La GC aprendió a leer los argumentos del recorte y con
+ * eso cerró el bando de las **25** líneas en **20** archivos, pero dejó fuera lo que midió como ciego:
+ * `const inicio = t.indexOf(ancla)` dos renglones más arriba y `t.slice(inicio, fin)` abajo. La búsqueda y el recorte no comparten renglón, así que ninguna regla
+ * de sintaxis los ve juntos. `cotasVariables` lista los renglones cuya cota es una variable nacida de una búsqueda
+ * en las `ventana` líneas de encima, con los nombres en juego; `sinGuardaVariables` deja las que además no tienen
+ * guarda cerca, que son las que pueden ensanchar. La ventana es **8** y no **4** porque la definición y su guarda no
+ * tienen por qué pegarse: `rondaEJ.test.ts:82` declara el ancla tres renglones antes de usarla.
+ */
+export function cotasVariables(texto: string, ventana = 8): { n: number; nombres: string[]; deBusqueda: string[] }[] {
+  const filas = texto.split('\n');
+  const out: { n: number; nombres: string[]; deBusqueda: string[] }[] = [];
+  filas.forEach((l, i) => {
+    if (COMENTARIO.test(l) || !l.includes(CORTAR)) return;
+    const cs = cotas(l);
+    if (!cs.length) return;
+    const nombres = [...new Set(cs.flat().filter((a) => IDENTIFICADOR.test(a)))];
+    if (!nombres.length) return;
+    const arriba = filas.slice(Math.max(0, i - ventana), i);
+    const deBusqueda = nombres.filter((v) => arriba.some((w) => new RegExp(`\\b${v}\\b\\s*=[^;]*index\\s*Of\\(`).test(w)));
+    if (!deBusqueda.length) return;
+    out.push({ n: i + 1, nombres, deBusqueda });
+  });
+  return out;
+}
+
+/** Las cotas variables cuyo `-1` no se cae solo: sin guarda en la ventana de arriba ni en el propio renglón. */
+export function sinGuardaVariables(texto: string, ventana = 8): { n: number; linea: string; nombres: string[] }[] {
+  const filas = texto.split('\n');
+  return cotasVariables(texto, ventana)
+    .filter(({ n }) => !GUARDA.test(filas.slice(Math.max(0, n - 1 - ventana), n + 1).join('\n')))
+    .map(({ n, nombres }) => ({ n, nombres, linea: filas[n - 1].trim() }));
 }
 
 /**

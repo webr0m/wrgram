@@ -173,7 +173,7 @@ describe('ronda CY · el registro de métodos', () => {
   });
 
   it('la cuenta que promete el borde es la lista real del puente', () => {
-    const inicio = despacho.indexOf('export const WEB_METHODS = [');
+    const inicio = indiceDe(despacho, 'export const WEB_METHODS = [', 0, 'arranque'); // GD: la cota nacía de un `indexOf` sin guarda y el bloque podía empezar en el último carácter.
     const bloque = despacho.slice(inicio, indiceDe(despacho, '] as const;', inicio, 'cierre'));
     const metodos = [...bloque.matchAll(/'([^']+)'/g)].length;
     expect(borde).toContain(`const TG_METODOS = ${metodos};`);

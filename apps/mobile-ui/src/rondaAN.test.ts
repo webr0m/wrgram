@@ -68,8 +68,8 @@ function javaBody(name: string): string {
 const count = (needle: string, source: string) => source.split(needle).length - 1;
 
 /** Lo que una capa hace antes que la otra: si el orden se pierde, la prueba dice cuál iba primero. */
-function at(needle: string, source: string): number {
-  const index = source.indexOf(needle);
+function at(needle: string, source: string, desde = 0): number { // GD: el arranque opcional deja de pedirle a la llamada su propio indexOf.
+  const index = source.indexOf(needle, desde);
   if (index < 0) throw new Error(`Falta «${needle}»`);
   return index;
 }
@@ -388,7 +388,7 @@ describe('ronda AN · la pantalla deja de esconderla en Windows', () => {
     expect(app.slice(start - 120, start)).toContain('title="Organizar"');
     expect(app.slice(start - 3, start)).not.toBe('&&<');
     const closing = 'openPoll();}}/>';
-    const end = app.indexOf(closing, start) + closing.length;
+    const end = at(closing, app, start) + closing.length; // GD: antes el -1 de este indexOf vaciaba el recorte y el `toContain` de debajo se caía sin decir por qué.
     expect(app.slice(start, end)).toContain('onClick={()=>{setDialog(undefined);openPoll();}}/>');
   });
 

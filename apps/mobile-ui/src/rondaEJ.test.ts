@@ -78,7 +78,7 @@ describe('ronda EJ · los dos pasos de correo existen y se llaman como en el pue
 
   it('el paso de correo ya no se esconde detrás de «unsupported»', () => {
     const region = (marca: string) => {
-      const inicio = mapa.indexOf(marca);
+      const inicio = indiceDe(mapa, marca, 0, 'arranque'); // GD: el ancla la pasa el llamador, así que el error dice cuál falta en vez de recortar desde el final.
       return mapa.slice(inicio, indiceDe(mapa, "case '", inicio + marca.length, 'cierre'));
     };
     for (const marca of ["case 'authorizationStateWaitEmailAddress'", "case 'authorizationStateWaitEmailCode'"]) {

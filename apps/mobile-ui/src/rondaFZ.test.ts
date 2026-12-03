@@ -50,13 +50,13 @@ const FILA = (ruta: string, n: number) => texto(ruta).split('\n')[n - 1];
 // corte era sobre un arreglo de renglones y se quedó crudo.
 type Fila = [string, number] | [string, number, number];
 const REPARTO: Fila[] = [
-  ['rondaCY.test.ts', 13], ['telegramLink.test.ts', 11], ['rondaEL.test.ts', 8, 1], ['rondaEU.test.ts', 8],
+  ['rondaCY.test.ts', 14], ['telegramLink.test.ts', 11], ['rondaEL.test.ts', 8, 1], ['rondaEU.test.ts', 8], // GD: la cota del bloque gana su `indiceDe` con guarda.
   ['rondaBY.test.ts', 7], ['rondaBZ.test.ts', 7], ['rondaFA.test.ts', 7], ['rondaII.test.ts', 7],
-  ['api:rondaV.test.ts', 6, 1], ['boost.test.ts', 6], ['rondaCX.test.ts', 6], ['rondaEJ.test.ts', 6],
+  ['api:rondaV.test.ts', 6, 1], ['boost.test.ts', 6], ['rondaCX.test.ts', 6], ['rondaEJ.test.ts', 7],
   ['rondaT.test.ts', 6], ['rondaCO.test.ts', 5], ['rondaCZ.test.ts', 5], ['rondaEY.test.ts', 5],
   ['rondaEZ.test.ts', 5], ['rondaFB.test.ts', 5], ['rondaFC.test.ts', 5], ['rondaFD.test.ts', 5],
   ['rondaFE.test.ts', 5], ['rondaFF.test.ts', 5], ['rondaGG.test.ts', 5], ['rondaHH.test.ts', 5],
-  ['rondaW.test.ts', 5], ['premium.test.ts', 4], ['rondaCG.test.ts', 4], ['rondaDD.test.ts', 4],
+  ['rondaW.test.ts', 5], ['premium.test.ts', 4], ['rondaCG.test.ts', 4], ['rondaDD.test.ts', 5],
   ['rondaV.test.ts', 4], ['rondaX.test.ts', 4], ['rondaBN.test.ts', 3], ['rondaCQ.test.ts', 3],
   ['rondaDK.test.ts', 3], ['rondaEV.test.ts', 3], ['rondaEW.test.ts', 3], ['rondaEX.test.ts', 3],
   ['rondaU.test.ts', 3], ['mob:android-contract.test.ts', 3], ['api:web-qr.test.ts', 2], ['mobileNavigation.test.ts', 2],
@@ -64,9 +64,9 @@ const REPARTO: Fila[] = [
   ['rondaAT.test.ts', 2], ['rondaAU.test.ts', 2], ['rondaBH.test.ts', 2], ['rondaCB.test.ts', 2],
   ['rondaCHA2.test.ts', 2], ['rondaDP.test.ts', 2], ['rondaFG.test.ts', 2], ['rondaY.test.ts', 2],
   ['stars.test.ts', 2], ['webScope.test.ts', 2], ['api:web-stars.test.ts', 1, 1], ['business.test.ts', 1, 1],
-  ['checklist.test.ts', 1, 1], ['rondaAA.test.ts', 1], ['rondaAG.test.ts', 1], ['rondaBJ.test.ts', 1],
+  ['checklist.test.ts', 1, 1], ['rondaAA.test.ts', 1], ['rondaAG.test.ts', 2], ['rondaBJ.test.ts', 1],
   ['rondaBK.test.ts', 1], ['rondaCKB.test.ts', 1], ['rondaDF.test.ts', 1], ['rondaDH.test.ts', 1],
-  ['rondaDL.test.ts', 1], ['rondaEP.test.ts', 1], ['rondaFX.test.ts', 1],
+  ['rondaDL.test.ts', 1], ['rondaEP.test.ts', 1], ['rondaFX.test.ts', 3], // GD: los dos índices del párrafo de la torre pasan por el ayudante.
 ];
 const PREFIJOS: Record<string, string> = { 'api:': 'apps/api/src/telegram/', 'mob:': 'apps/mobile/' };
 const rutaDe = (nombre: string) => {
@@ -156,7 +156,9 @@ const CAMBIADOS = (() => {
   const gbEnHead = rutas.includes(`${UI}rondaGB.test.ts`);
   // GC: la prueba de la GC no entra en los censos —cero formas y cero renglones—, pero su lote sí deja `rondaFX` sucia hasta el comit.
   const gcEnHead = rutas.includes(`${UI}rondaGC.test.ts`);
-  return { rutas: rutas.length, distintos, enHead, gaEnHead, gbEnHead, gcEnHead };
+  // GD: la GD envuelve cinco cotas variables, así que su lote deja cinco archivos de prueba sucios hasta el comit.
+  const gdEnHead = rutas.includes(`${UI}rondaGD.test.ts`);
+  return { rutas: rutas.length, distintos, enHead, gaEnHead, gbEnHead, gcEnHead, gdEnHead };
 })();
 
 describe('ronda FZ · el ayudante gana la última aparición', () => {
@@ -180,13 +182,13 @@ describe('ronda FZ · el ayudante gana la última aparición', () => {
 
   it('la ayuda nueva pesa lo que dijo la ronda y no lee ningún archivo', () => {
     const ayuda = texto(AYUDANTE);
-    expect([ayuda.split('\n').length - 1, Buffer.byteLength(ayuda, 'utf8')]).toEqual([221, 10933]); // GC: la ayuda aprende `cotas`, `ecos`, `ecoRoto`, `declarada` y `PREDICADO`; la GB la había subido a 100/4.834 con `indiceEn` y las dos aserciones nuevas de la guarda.
+    expect([ayuda.split('\n').length - 1, Buffer.byteLength(ayuda, 'utf8')]).toEqual([269, 13922]); // GC: la ayuda aprende `cotas`, `ecos`, `ecoRoto`, `declarada` y `PREDICADO`; la GB la había subido a 100/4.834 con `indiceEn` y las dos aserciones nuevas de la guarda. GD: y la GD le añade `ultimoDesde`, `cotasVariables` y `sinGuardaVariables`.
     for (const nombre of ['recorte', 'indice', 'ultimo']) {
       expect(ayuda, `falta la exportación de ${nombre}`).toContain('export function ' + nombre + '(');
     }
     expect(cuenta('readFileSync', ayuda)).toBe(0);
     expect(cuenta('\r', ayuda)).toBe(0);
-    expect(ayuda).toContain('`recorte`, `indice` y `ultimo`');
+    expect(ayuda).toContain('`recorte`, `indice`, `ultimo`'); // GD: el docblock del ayudante nombró las cuatro familias y la frase de tres ya no está.
   });
 
   it('el `-1` que llega de fuera sigue cayéndose en las dos funciones', () => {
@@ -204,7 +206,7 @@ describe('ronda FZ · los sesenta y siete envueltos', () => {
       return real === i && realUltimo === (u ?? 0) ? null : `${rutaDe(nombre)}: ${real}/${realUltimo}`;
     }).filter(Boolean);
     expect(desvio, `llamadas que se movieron:\n${desvio.join('\n')}`).toEqual([]);
-    expect(REPARTO.reduce((n, f) => n + f[1], 0)).toBe(247);
+    expect(REPARTO.reduce((n, f) => n + f[1], 0)).toBe(253); // GD: cinco llamadas más, una por cada cota que deja de nacer sin guarda.
     expect(REPARTO.reduce((n, f) => n + (f[2] ?? 0), 0)).toBe(5);
     expect(new Set(LAS_RUTAS).size).toBe(67);
   });
@@ -235,7 +237,7 @@ describe('ronda FZ · los sesenta y siete envueltos', () => {
       }
     };
     barrido('apps');
-    expect(importadores, 'archivos que ya importan el ayudante').toBe(86); // GA: la FX deja de tener su propio resolutor y pasa por `candidatasDe`; GB: entran la web-text, la EG y la prueba de la ronda; GC: entra la prueba de la GC, que es la octava importadora nueva desde la FY.
+    expect(importadores, 'archivos que ya importan el ayudante').toBe(87); // GA: la FX deja de tener su propio resolutor y pasa por `candidatasDe`; GB: entran la web-text, la EG y la prueba de la ronda; GC: entra la prueba de la GC, que es la octava importadora nueva desde la FY. // GD: y entra la de la GD, que importa el ayudante sin alias y por eso deja en setenta el reparto con alias.
     expect(conAlias, 'los que lo importan con alias de la FZ').toBe(70); // GB: la EG importa `indiceEn` pelado, que no es alias, y suben la web-text y la GB.
   });
 
@@ -266,7 +268,7 @@ describe('ronda FZ · los sesenta y siete envueltos', () => {
   it('cada archivo gana un renglón, menos la FX que gana dos', () => {
     // FZ: con el lote ya dentro de `HEAD` no hay numstat que mirar, y la ganancia del `import` la sostiene el censo de importadores.
     const num = git(['diff', '--numstat', 'HEAD', '--', ...LAS_RUTAS]).split('\n').filter(Boolean).map((l) => l.split('\t'));
-    expect(num.length, `${num.length} archivos distintos de HEAD de los ${LAS_RUTAS.length} del lote`).toBe(CAMBIADOS.enHead ? (CAMBIADOS.gbEnHead ? (CAMBIADOS.gcEnHead ? 0 : 1) : 67) : 67); // GB: la EG vuelve a recortar con el ayudante y sale del numstat cuando la ronda está dentro de `HEAD`. // GC: y sale también la FX que la ronda re-ancleó.
+    expect(num.length, `${num.length} archivos distintos de HEAD de los ${LAS_RUTAS.length} del lote`).toBe(CAMBIADOS.enHead ? (CAMBIADOS.gbEnHead ? (CAMBIADOS.gcEnHead ? (CAMBIADOS.gdEnHead ? 0 : 5) : 1) : 67) : 67); // GB: la EG vuelve a recortar con el ayudante y sale del numstat cuando la ronda está dentro de `HEAD`. // GC: y sale también la FX que la ronda re-ancleó. // GD: salen los cinco cuya cota variable quedó guardada.
     const desvio = num.length === LAS_RUTAS.length ? num.map((f) => f[2]).filter((ruta) => { // GC: la ganancia del `import` solo se mide mientras el lote no está dentro de `HEAD`; después el numstat se vacía.
       const fila = num.find((f) => f[2] === ruta)!;
       const ganancia = Number(fila[0]) - Number(fila[1]);
@@ -279,19 +281,19 @@ describe('ronda FZ · los sesenta y siete envueltos', () => {
 describe('ronda FZ · lo que quedó crudo', () => {
   it('la cuenta de HEAD reproduce la deuda que escribió la FY', () => {
     expect([DE_HEAD.lineas, DE_HEAD.archivos], `${DE_HEAD.lineas} líneas en ${DE_HEAD.archivos} archivos`).toEqual(CAMBIADOS.enHead ? (CAMBIADOS.gbEnHead ? [25, 20] : [28, 23]) : [191, 79]); // GC: la cuenta pasa por `formas` y la línea de la DD sale por sus cotas literales; la web-text y la EG siguen dentro.
-    expect([DE_HEAD.ancha, DE_HEAD.archivosAnchos]).toEqual(CAMBIADOS.enHead ? (CAMBIADOS.gbEnHead ? [29, 23] : [32, 26]) : [195, 79]);
+    expect([DE_HEAD.ancha, DE_HEAD.archivosAnchos]).toEqual(CAMBIADOS.enHead ? (CAMBIADOS.gbEnHead ? (CAMBIADOS.gdEnHead ? [28, 23] : [29, 23]) : [32, 26]) : [195, 79]); // GD: sale `rondaAG:116`, la única del `lastIndexOf` que quedó guardada.
   });
 
-  it('el censo del patrón baja a 25 líneas en 20 archivos, y a 29 en 23 con el `lastIndexOf`', () => { // GB: la migra de los dos cortes y la guarda que aprende cuatro aserciones. GC: la cota literal y el predicado bajan la de la DD.
+  it('el censo del patrón baja a 25 líneas en 20 archivos, y a 28 en 23 con el `lastIndexOf`', () => { // GB: la migra de los dos cortes y la guarda que aprende cuatro aserciones. GC: la cota literal y el predicado bajan la de la DD. GD: y la guarda de la cota variable baja la de la AG.
     expect([ARBOL.estrecho.lineas, ARBOL.estrecho.archivos], `${ARBOL.estrecho.lineas} en ${ARBOL.estrecho.archivos}`).toEqual([25, 20]);
-    expect([ARBOL.ancho.lineas, ARBOL.ancho.archivos], `${ARBOL.ancho.lineas} en ${ARBOL.ancho.archivos}`).toEqual([29, 23]);
-    expect(ARBOL.ancho.crudas.length).toBe(2); // GC: la DD ya no está: sus cuatro cotas son números, así que ninguna búsqueda puede ensancharla.
+    expect([ARBOL.ancho.lineas, ARBOL.ancho.archivos], `${ARBOL.ancho.lineas} en ${ARBOL.ancho.archivos}`).toEqual([28, 23]);
+    expect(ARBOL.ancho.crudas.length).toBe(1); // GD: la AG ya no está: su `lastIndexOf` con arranque pasa por `ultimoDesde` y se cae si falta el ancla.
     expect(ARBOL.estrecho.crudas.length).toBe(1);
   });
 
-  it('las dos crudas que siguen nombradas no pueden ensanchar', () => {
+  it('la cruda que sigue nombrada no puede ensanchar', () => {
     expect(ARBOL.ancho.crudas.map((l) => l.replace(/\|\s.*/, '')).sort()).toEqual([
-      `${UI}rondaAG.test.ts:116`, `${UI}rondaFX.test.ts:224`]); // GC: sale `rondaDD:173` por sus cotas literales; antes habían salido `rondaEG:232` y las cuatro aserciones (`rondaAK:222`, `rondaCK:120`/`:121`, `rondaCKB:271`).
+      `${UI}rondaFX.test.ts:224`]); // GD: sale `rondaAG:116` con su `ultimoDesde`; antes habían salido `rondaDD:173` por sus cotas literales, `rondaEG:232` y las cuatro aserciones (`rondaAK:222`, `rondaCK:120`/`:121`, `rondaCKB:271`).
     expect(ARBOL.estrecho.crudas.map((l) => l.replace(/\|\s.*/, '')).sort()).toEqual([`${UI}rondaFX.test.ts:224`]);
   });
 
@@ -305,8 +307,9 @@ describe('ronda FZ · lo que quedó crudo', () => {
     expect(FILA(`${UI}rondaCKB.test.ts`, 271)).toContain('toBe(-1)');
     // La de DD deduplica con su búsqueda y recorta con literales.
     expect(FILA(`${UI}rondaDD.test.ts`, 173)).toContain('todas.' + BUSCAR.replace('(', '') + '(clave) === index');
-    // La AG es un `lastIndexOf(ancla, start)`: su -1 estrecha el recorte a nada, no lo ensancha.
-    expect(FILA(`${UI}rondaAG.test.ts`, 116)).toContain(ULTIMO + "'/// <summary>', start)");
+    // La AG era un `lastIndexOf(ancla, start)`: su -1 estrechaba el recorte a nada; hoy pasa por `ultimoDesde` y se cae.
+    expect(FILA(`${UI}rondaAG.test.ts`, 116)).toContain(`ultimoDesde(service, '/// <summary>', start`);
+    expect(FILA(`${UI}rondaAG.test.ts`, 116), 'y la búsqueda cruda ya no está en el renglón').not.toContain(ULTIMO);
     expect(FILA(`${UI}rondaAG.test.ts`, 115)).toContain("'private void OnReactions'");
     expect('abcdef'.slice(-1, 2)).toBe('');
     // Y la FX es el -1 pedido a propósito: su marcador lo dice justo encima.
@@ -367,7 +370,7 @@ describe('ronda FZ · cero líneas de app', () => {
   it('ningún archivo de producto entra en el lote', () => {
     // Las fichas viajan con el lote y se re-anclean después del comit, así que la lista no puede exigir que estén o no en `HEAD`.
     const LOTE = new Set([...LAS_RUTAS, `${UI}rondaFY.test.ts`, `${UI}rondaFZ.test.ts`, AYUDANTE, 'docs/validation.md', 'docs/web-tdlib.md', 'apps/api/src/telegram/web-text.test.ts',
-      ...['rondaEG', 'rondaFL', 'rondaFM', 'rondaFR', 'rondaFS', 'rondaFW', 'rondaGA', 'rondaGB', 'rondaFX'].map((n) => `${UI}${n}.test.ts`)]); // GA: la prueba nueva entra en el lote de la FZ porque la FZ es la que declara la lista de permitidos; GB: entran además la web-text, la ronda nueva y la FX, que re-anclean con ella.
+      ...['rondaEG', 'rondaFL', 'rondaFM', 'rondaFR', 'rondaFS', 'rondaFW', 'rondaGA', 'rondaGB', 'rondaGC', 'rondaAN', 'rondaGD'].map((n) => `${UI}${n}.test.ts`)]); // GA: la prueba nueva entra en el lote de la FZ porque la FZ es la que declara la lista de permitidos; GB: entran además la web-text, la ronda nueva y la FX, que re-anclean con ella. // GD: y entran la GC, la AN que cede su `indexOf` de arranque y la prueba de la ronda.
     const fueraDeLote = CAMBIADOS.distintos.filter((r) => !LOTE.has(r));
     expect(fueraDeLote.sort(), `el lote toca algo que no es prueba, ayudante ni ficha: ${fueraDeLote.join(', ')}`).toEqual([]);
     expect(CAMBIADOS.distintos.filter((r) => !r.startsWith('apps/') && !r.startsWith('docs/'))).toEqual([]);
@@ -427,9 +430,9 @@ describe('ronda FZ · los documentos', () => {
     expect(heading).toBeGreaterThan(0);
     let i = heading + 1;
     while (filas[i].trim() === '') i++;
-    expect(filas[i], 'el primer bullet de `## Ejecutado` ya no es el de la GB').toContain('(ronda GC)'); // GC: la ronda subió su bullet por encima, así que el de la GB queda segundo y el de la FZ cuarto.
-    expect(filas[i + 3], 'tres puestos abajo queda el de la FZ').toContain('(ronda FZ)');
-    expect(filas[i + 3]).toContain('**252**');
-    expect(filas[i + 4], 'y debajo el de la FY').toContain('(ronda FY)');
+    expect(filas[i], 'el primer bullet de `## Ejecutado` ya no es el de la GB').toContain('(ronda GD)'); // GD: la ronda subió su bullet por encima del de la GC, que queda segundo y deja el de la FZ quinto.
+    expect(filas[i + 4], 'cuatro puestos abajo queda el de la FZ').toContain('(ronda FZ)');
+    expect(filas[i + 4]).toContain('**252**');
+    expect(filas[i + 5], 'y debajo el de la FY').toContain('(ronda FY)');
   });
 });

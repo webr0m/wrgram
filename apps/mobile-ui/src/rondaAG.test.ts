@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { indice as indiceDe } from './agujas';
+import { indice as indiceDe, ultimoDesde } from './agujas';
 
 const text = (path: string) => readFileSync(new URL(path, import.meta.url), 'utf8');
 
@@ -112,8 +112,8 @@ describe('ronda AG · leer reacciones sí existe, y ahora llega en directo', () 
   });
 
   it('el tema de un foro sigue sin usarse, dicho junto al método', () => {
-    const start = service.indexOf('private void OnReactions');
-    const doc = service.slice(service.lastIndexOf('/// <summary>', start), start);
+    const start = indiceDe(service, 'private void OnReactions'); // GD: sin guarda, el -1 de esta búsqueda convertía el recorte de abajo en el último carácter del archivo.
+    const doc = service.slice(ultimoDesde(service, '/// <summary>', start, 'cabecera'), start); // GD: `lastIndexOf` con arranque, ahora con nombre de ancla en el error.
     expect(doc).toContain('top_msg_id');
     expect(doc).toContain('messages.getMessageReactionsList');
   });

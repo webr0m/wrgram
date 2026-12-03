@@ -224,7 +224,7 @@ describe('ronda DD · el nombre registrado y contado en las tres capas', () => {
   });
 
   it('el brazo no asoma ninguna clave cruda de TDLib al navegador', () => {
-    const inicio = brazos.indexOf("    case 'message.retry':");
+    const inicio = indiceDe(brazos, "    case 'message.retry':", 0, 'arranque'); // GD: misma forma que la CY: la cota ya no puede valer -1 sin decir qué ancla falta.
     const cuerpo = brazos.slice(inicio, indiceDe(brazos, '\n    }', inicio, 'cierre'));
     expect(cuerpo).toContain("_: 'resendMessages'");
     expect(cuerpo).toContain("_: 'deleteMessages'");
