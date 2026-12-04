@@ -47,7 +47,7 @@ describe('política pública de Android aprobada', () => {
     expect(policy).toContain('nota de voz');
     expect(policy).toContain('videomensaje');
     expect(policy).toContain('última ubicación conocida');
-    expect(policy).toContain('Mini Apps y reproductor de vídeo');
+    expect(policy).toContain('Las Mini Apps, Telegraph y el reproductor de vídeo heredan la protección'); expect(policy).toContain('Permite capturas de pantalla en las listas, los ajustes y las llamadas'); expect(policy).toContain('chats privados, secretos o con contenido protegido'); expect(policy).toContain('si no se conoce el origen, se protegen por defecto');
     expect(policy).not.toContain('Limitación conocida de esta versión');
   });
   it('describe la fuente Giphy de la pestaña de GIF: nuestro proxy, consentimiento y tope de archivo', () => {
