@@ -43,7 +43,7 @@ public final class PlayerActivity extends Activity {
     @Override protected void onCreate(Bundle state){
         super.onCreate(state);
         getWindow().setBackgroundDrawable(new ColorDrawable(Color.BLACK));
-        getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON|WindowManager.LayoutParams.FLAG_SECURE);
+        getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);ScreenCaptureSource.apply(this);
         file=playable(getIntent().getStringExtra(EXTRA_FILE));
         if(file==null){finish();return;}
         String title=getIntent().getStringExtra(EXTRA_TITLE);

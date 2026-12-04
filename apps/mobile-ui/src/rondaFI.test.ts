@@ -150,7 +150,7 @@ describe('la pantalla: ya sabía pedir y ya sabía reproducir', () => {
     expect(visor.length - 1).toBe(242);
     expect(bytes('./MediaView.tsx')).toBe(21_693); // FT: el trabajo ajeno pasa el formato del tamaño al módulo nuevo `transferSize.ts`: 32 bytes menos en el visor.
     expect(contrato.length - 1).toBe(256);
-    expect(bytes('./contract.ts')).toBe(35_597); // FQ: las dos frases con las que Android pregunta el canje viajan pegadas al tipo del regalo: 494 bytes y ni un renglón.
+    expect(bytes('./contract.ts')).toBe(35_784); // FQ: las dos frases con las que Android pregunta el canje viajan pegadas al tipo del regalo: 494 bytes y ni un renglón.
   });
 
   it('la orden la sigue mandando `App.tsx` con el id de la conversación y el número de historia', () => {

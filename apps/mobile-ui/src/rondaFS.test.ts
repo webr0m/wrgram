@@ -85,7 +85,7 @@ const FAMILIAS: Record<string, string[]> = {
   'reproducción en el visor nativo': ['media.play'],
   'lista de expulsados de una comunidad': ['groups.banned'],
   // FV: `business.bot.pause` y `business.bot.remove` ya bajan su brazo en el despacho, así que salen del censo y de las familias.
-  'estado emoji, que viaja empujado': ['emojiStatus.state'],
+  'estado emoji, que viaja empujado': ['emojiStatus.state'], 'privacidad de la ventana Android': ['screen.context'],
 };
 const CIEGOS = [...android].filter(name => !brazosWeb.has(name) && name !== 'id' && name !== 'params').sort();
 
@@ -121,35 +121,35 @@ describe('ronda FS · el corte nuevo del portón', () => {
 });
 
 describe('ronda FS · el censo, sacado del árbol', () => {
-  it('cuatrocientos seis declarados, cuatrocientos ochenta y dos despachados, trescientos ochenta y nueve brazos web', () => {
-    expect(android.size, 'nombres de `BridgePolicy.java`').toBe(406);
-    expect(casos.size, 'etiquetas `case` de `NativeBridge.java`').toBe(482);
+  it('cuatrocientos siete declarados, cuatrocientos ochenta y tres despachados, trescientos ochenta y nueve brazos web', () => {
+    expect(android.size, 'nombres de `BridgePolicy.java`').toBe(407);
+    expect(casos.size, 'etiquetas `case` de `NativeBridge.java`').toBe(483);
     expect(brazosWeb.size, 'nombres con brazo en la web').toBe(389); // FV: los dos brazos del bot conectado entran en `WEB_METHODS`.
     expect(navegador.length, 'el Set de `web-browser.ts`').toBe(26);
   });
 
-  it('diecisiete sin brazo web, de los cuales dos no son métodos', () => { // FV: el censo baja de diecinueve a diecisiete con los dos brazos del bot.
+  it('dieciocho sin brazo web, de los cuales dos no son métodos', () => { // FV: el censo baja de diecinueve a diecisiete con los dos brazos del bot.
     const brutos = [...android].filter(name => !brazosWeb.has(name)).sort();
-    expect(brutos.length, 'sin brazo web').toBe(17);
+    expect(brutos.length, 'sin brazo web').toBe(18);
     expect(brutos.filter(name => !casos.has(name)), '`id` y `params` son lo único que el puente tampoco despacha').toEqual(['id', 'params']);
     expect(CIEGOS).toEqual(brutos.filter(name => name !== 'id' && name !== 'params'));
   });
 
-  it('los quince son métodos de verdad: los quince tienen su `case`', () => { // FV: salen del censo los dos del bot conectado.
+  it('los dieciséis son métodos de verdad: los dieciséis tienen su `case`', () => { // FV: salen del censo los dos del bot conectado.
     expect(CIEGOS).toEqual(['accounts.add', 'accounts.remove', 'accounts.switch', 'call.open',
-      'contacts.sync.now', 'contacts.sync.set', 'emojiStatus.state', 'groups.banned', 'media.play', 'native.assistant', 'native.settings',
+      'contacts.sync.now', 'contacts.sync.set', 'emojiStatus.state', 'groups.banned', 'media.play', 'native.assistant', 'native.settings', 'screen.context',
       'updates.check', 'updates.complete', 'updates.open', 'updates.start']);
     for (const nombre of CIEGOS) expect(casos.has(nombre), `${nombre} no tiene brazo en Android tampoco`).toBe(true);
   });
 
-  it('las familias salen exactas: trece llamados, uno nombrado, uno que ninguna capa escribe', () => { // FV: los dos del bot dejan de ser hueco, así que el tercer montón queda en uno.
+  it('las familias salen exactas: catorce llamados, uno nombrado, uno que ninguna capa escribe', () => { // FV: los dos del bot dejan de ser hueco, así que el tercer montón queda en uno.
     const todas = Object.values(FAMILIAS).flat();
     expect(todas.length, 'una familia repite un nombre').toBe(new Set(todas).size);
     expect([...todas].sort()).toEqual(CIEGOS);
     expect(pendientes).toEqual([...todas].filter(nombre => llamados.has(nombre)).sort());
-    expect(pendientes.length, 'los que la interfaz llama').toBe(13);
+    expect(pendientes.length, 'los que la interfaz llama').toBe(14);
     expect(nombradosSinBrazo).toEqual([...pendientes, 'groups.banned'].sort());
-    expect(nombradosSinBrazo.length, 'los que la interfaz nombra').toBe(14);
+    expect(nombradosSinBrazo.length, 'los que la interfaz nombra').toBe(15);
     for (const nombre of ['business.bot.pause', 'business.bot.remove', 'emojiStatus.state']) {
       expect(nombrados.has(nombre), `${nombre} sí lo nombra alguien`).toBe(false);
     }

@@ -41,4 +41,8 @@ describe('llamadas desde la pestaña Android',()=>{
     expect(signedOut).not.toContain('Nueva llamada');expect(signedOut).toContain('Inicia sesión');
     expect(run).not.toHaveBeenCalled();
   });
+  it('ofrece volver a una llamada activa y muestra su estado real',()=>{
+    const html=renderToStaticMarkup(createElement(AndroidCallsPage,{run:vi.fn(),ready:true,selfId:'1',activeCall:{active:true,peer:'42',name:'Contacto de prueba',status:'Reconectando audio…',connected:true}}));
+    expect(html).toContain('calls-active-banner');expect(html).toContain('Reconectando audio…');expect(html).toContain('Volver a la llamada');
+  });
 });

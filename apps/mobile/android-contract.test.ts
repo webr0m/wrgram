@@ -68,11 +68,14 @@ describe('contrato de la beta Android', () => {
     const activity = read('app/src/main/java/cc/webrom/wrgram/MainActivity.java');
     expect(activity).toContain('FLAG_SECURE');
     expect(activity).toContain('setSaveEnabled(false)');
-    for (const name of ['ShellActivity', 'AgeGateActivity', 'MiniAppActivity', 'PlayerActivity']) {
+    for (const name of ['ShellActivity', 'AgeGateActivity']) {
       expect(read(`app/src/main/java/cc/webrom/wrgram/${name}.java`)).toContain('FLAG_SECURE');
     }
+    for (const name of ['MiniAppActivity', 'PlayerActivity', 'TelegraphActivity']) expect(read(`app/src/main/java/cc/webrom/wrgram/${name}.java`)).toContain('ScreenCaptureSource.apply(this)');
     const player = read('app/src/main/java/cc/webrom/wrgram/PlayerActivity.java');
-    expect(player).toContain('FLAG_KEEP_SCREEN_ON|WindowManager.LayoutParams.FLAG_SECURE');
+    expect(player).toContain('FLAG_KEEP_SCREEN_ON');
+    expect(read('app/src/main/java/cc/webrom/wrgram/CallActivity.java')).not.toContain('FLAG_SECURE');
+    expect(read('app/src/main/java/cc/webrom/wrgram/ScreenCaptureSource.java')).toContain('getBooleanExtra(PRIVATE_SOURCE,true)');
   });
 
   it('mantiene el transporte Telegram aislado del asistente y sin claves de servidor', () => {
@@ -109,8 +112,8 @@ describe('contrato de la beta Android', () => {
     expect(engine).toContain('historyQuery(id, read.cursor, true)');
     expect(engine).toContain('historyQuery(id, read.cursor, false)');
     expect(engine).toContain('12_000');
-    expect(read('version.properties')).toContain('versionCode=65');
-    expect(read('version.properties')).toContain('versionName=1.0.0-beta37');
+    expect(read('version.properties')).toContain('versionCode=66');
+    expect(read('version.properties')).toContain('versionName=1.0.0-beta38');
     expect(read('app/build.gradle')).toContain('dependsOn syncMobileUiAssets');
   });
 

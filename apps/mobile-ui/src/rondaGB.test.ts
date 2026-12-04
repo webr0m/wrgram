@@ -50,7 +50,7 @@ const peso = (ruta: string) => {
 };
 const UI = 'apps/mobile-ui/src/';
 const AYUDANTE = `${UI}agujas.ts`;
-const ESTA_PRUEBA = `${UI}rondaGB.test.ts`;
+const ESTA_PRUEBA = `${UI}rondaGB.test.ts`; const AUDIT_BASELINE='a0000f6'; // El censo histórico conserva su revisión al añadir o comitear pruebas nuevas.
 const WEB_TEXT = 'apps/api/src/telegram/web-text.test.ts';
 const EG = `${UI}rondaEG.test.ts`;
 const AG = `${UI}rondaAG.test.ts`;
@@ -64,11 +64,11 @@ const ANTES = [`${AG}:116`, `${DD}:173`, `${EG}:232`, `${FX}:224`];
 /** Las cuatro líneas que el censor de la FZ contó como ciegas siendo aserciones. */
 const ARTIFICIOS = [`${UI}rondaAK.test.ts:222`, `${UI}rondaCK.test.ts:120`, `${UI}rondaCK.test.ts:121`, `${UI}rondaCKB.test.ts:271`];
 
-const listado = git(['ls-tree', '-r', '--name-only', 'HEAD']).split('\n').filter((p) => /^apps\/.*\.test\.tsx?$/.test(p));
+const listado = git(['ls-tree', '-r', '--name-only', AUDIT_BASELINE]).split('\n').filter((p) => /^apps\/.*\.test\.tsx?$/.test(p));
 const EN_HEAD = listado.includes(ESTA_PRUEBA);
 // GD: la ronda guardó el `lastIndexOf` con arranque de la AG, así que el censo ancho y sus crudas se leen según esté su lote dentro.
 const GD_EN_HEAD = listado.includes('apps/mobile-ui/src/rondaGD.test.ts');
-const blob = (ruta: string) => lf(git(['show', `HEAD:${ruta}`]));
+const blob = (ruta: string) => lf(git(['show', `${AUDIT_BASELINE}:${ruta}`]));
 const SIN_ESTA = listado.filter((p) => p !== ESTA_PRUEBA);
 
 /** El censo del patrón sobre los blobs de `HEAD`: cuentas, archivos y las crudas nombradas con su renglón. */

@@ -24,20 +24,19 @@ public final class CallAudioService extends Service {
     private int previousMode;
     private boolean previousSpeaker;
     private boolean configured;
+    private static final String END_CALL="cc.webrom.wrgram.END_VOICE_CALL";
+    private final Runnable callChanged=this::updateNotification;
 
     @Override public IBinder onBind(Intent intent) { return null; }
 
     @Override public int onStartCommand(Intent intent, int flags, int startId) {
         TelegramCalls calls = ((WrgramApplication)getApplication()).calls();
+        if(intent!=null&&END_CALL.equals(intent.getAction())){calls.hangUp();stopSelf();return START_NOT_STICKY;}
         if (!calls.active()) { stopSelf(); return START_NOT_STICKY; }
         try {
             NotificationManager manager = getSystemService(NotificationManager.class);
             manager.createNotificationChannel(new NotificationChannel(CHANNEL, "Llamadas en curso", NotificationManager.IMPORTANCE_LOW));
-            PendingIntent open = PendingIntent.getActivity(this, NOTIFICATION_ID, new Intent(this, CallActivity.class),
-                    PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
-            Notification notification = new Notification.Builder(this, CHANNEL).setSmallIcon(R.drawable.brand_foreground)
-                    .setContentTitle("Llamada de Telegram").setContentText("Toca para volver a la llamada")
-                    .setOngoing(true).setVisibility(Notification.VISIBILITY_PRIVATE).setContentIntent(open).build();
+            Notification notification = notification(calls);
             if (Build.VERSION.SDK_INT >= 30) startForeground(NOTIFICATION_ID, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE);
             else startForeground(NOTIFICATION_ID, notification);
             if (!configured) {
@@ -52,6 +51,7 @@ public final class CallAudioService extends Service {
                 if (audio.requestAudioFocus(focus) != AudioManager.AUDIOFOCUS_REQUEST_GRANTED) {
                     throw new IllegalStateException("Audio focus unavailable");
                 }
+                calls.addObserver(callChanged);
             }
             calls.serviceStarted();
         } catch (RuntimeException error) {
@@ -78,6 +78,7 @@ public final class CallAudioService extends Service {
     }
 
     @Override public void onDestroy() {
+        ((WrgramApplication)getApplication()).calls().removeObserver(callChanged);
         if (configured) {
             try {
                 if (focus != null) audio.abandonAudioFocusRequest(focus);
@@ -88,5 +89,18 @@ public final class CallAudioService extends Service {
         }
         ((WrgramApplication)getApplication()).calls().serviceStopped();
         super.onDestroy();
+    }
+    private Notification notification(TelegramCalls calls){
+        PendingIntent open=PendingIntent.getActivity(this,NOTIFICATION_ID,new Intent(this,CallActivity.class),PendingIntent.FLAG_IMMUTABLE|PendingIntent.FLAG_UPDATE_CURRENT);
+        PendingIntent end=PendingIntent.getService(this,NOTIFICATION_ID+1,new Intent(this,CallAudioService.class).setAction(END_CALL),PendingIntent.FLAG_IMMUTABLE|PendingIntent.FLAG_UPDATE_CURRENT);
+        Notification.Builder builder=new Notification.Builder(this,CHANNEL).setSmallIcon(R.drawable.brand_foreground).setContentTitle(calls.name()).setContentText(calls.status()+" · Toca para volver")
+            .setOngoing(true).setVisibility(Notification.VISIBILITY_PRIVATE).setContentIntent(open).setOnlyAlertOnce(true)
+            .addAction(new Notification.Action.Builder(android.R.drawable.ic_menu_close_clear_cancel,"Colgar",end).build());
+        if(calls.connectedAt()>0)builder.setWhen(System.currentTimeMillis()-(android.os.SystemClock.elapsedRealtime()-calls.connectedAt())).setUsesChronometer(true);
+        return builder.build();
+    }
+    private void updateNotification(){
+        TelegramCalls calls=((WrgramApplication)getApplication()).calls();NotificationManager manager=getSystemService(NotificationManager.class);
+        if(calls.active()&&manager!=null)try{manager.notify(NOTIFICATION_ID,notification(calls));}catch(RuntimeException ignored){}
     }
 }

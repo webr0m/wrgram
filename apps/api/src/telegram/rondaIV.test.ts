@@ -239,7 +239,7 @@ describe('ronda IV · la documentación, medida contra el archivo que describe',
   it('la línea del portón que copia la torre es la que el portón imprime', () => {
     const salida = execFileSync(process.execPath, [fileURLToPath(new URL('../../../../scripts/check-web-parity.mjs', import.meta.url))], { encoding: 'utf8' });
     const [linea] = salida.split('\n').filter(l => l.startsWith('Paridad web:'));
-    expect(linea).toContain('RPC=356, navegador=26, sesión=2, host-null=5, invocados-literales=325, pendientes=13, nombrados-sin-brazo=14');
+    expect(linea).toContain('RPC=356, navegador=26, sesión=2, host-null=5, invocados-literales=326, pendientes=14, nombrados-sin-brazo=15');
     expect(linea).toContain('824 llamadas en 43 archivos (460 tipos, 283 verbos de 1076)'); // FK: el `getSupergroup` de la guarda del foro. La FN sube el cotejo con los tres alcances y los sonidos. La FO sube el cotejo con las dos lecturas nuevas del estado emoji, su segunda `getCustomEmojiStickers` y los dos tipos que traen. FP: el cotejo sube a 822 llamadas en 43 archivos: cuatro del espejo, dos del brazo, y se cae la `setChatBackground`.
     expect(torre).toContain('**RPC=354** con **325** verbos literales');
     expect(torre).toContain('**803 llamadas en 39 archivos (448 tipos, 278 verbos de 1076)**');

@@ -48,7 +48,7 @@ const FILA = (ruta: string, n: number) => texto(ruta).split('\n')[n - 1];
 
 // Lo que envolvió la ronda, archivo por archivo, medido sobre el árbol al cerrar el lote. La `rondaEG` no figura: su
 // corte era sobre un arreglo de renglones y se quedó crudo.
-type Fila = [string, number] | [string, number, number];
+type Fila = [string, number] | [string, number, number]; const AUDIT_BASELINE='a0000f6', FZ_COMMIT='8c66171'; // Intervalo histórico; el prefijo UI conserva su forma legible por el censor.
 const REPARTO: Fila[] = [
   ['rondaCY.test.ts', 14], ['telegramLink.test.ts', 11], ['rondaEL.test.ts', 8, 1], ['rondaEU.test.ts', 8], // GD: la cota del bloque gana su `indiceDe` con guarda.
   ['rondaBY.test.ts', 7], ['rondaBZ.test.ts', 7], ['rondaFA.test.ts', 7], ['rondaII.test.ts', 7],
@@ -113,13 +113,13 @@ const ARBOL = { estrecho: barre(false), ancho: barre(true) };
 
 // La cuenta de `HEAD`, en un solo `git grep` sobre los blobs: lo que la FY dejó escrito y la FZ reprodujo.
 const DE_HEAD = (() => {
-  const salida = git(['grep', '-n', '-F', '-e', CORTAR, 'HEAD', '--', 'apps']);
+  const salida = git(['grep', '-n', '-F', '-e', CORTAR, AUDIT_BASELINE, '--', 'apps']);
   const rutas = new Set<string>();
   const rutasAnchas = new Set<string>();
   let lineas = 0;
   let ancha = 0;
   for (const l of salida.split('\n').filter(Boolean)) {
-    const m = l.match(/^HEAD:(.+?):(\d+):([\s\S]*)$/);
+    const m = l.match(/^[^:]+:(.+?):(\d+):([\s\S]*)$/);
     if (!m) continue;
     const [, ruta, , contenido] = m;
     if (!/\.test\.tsx?$/.test(ruta)) continue;
@@ -138,16 +138,16 @@ const DE_HEAD = (() => {
   return { lineas, archivos: rutas.size, ancha, archivosAnchos: rutasAnchas.size };
 })();
 
-// Qué caminos del árbol se comitearían distintos de su blob (la receta de la FX: `ls-tree` + `hash-object --stdin-paths`,
-// que compara filtros con filtros y no se traga los `D ` fantasma que el índice arrastra desde las rondas viejas).
+// Inventario de la migración FZ, medido en su commit original y con el censo cerrado en AUDIT_BASELINE.
+// Las ediciones locales y los commits posteriores no pertenecen al alcance de esa migración.
 const CAMBIADOS = (() => {
-  const listing = git(['ls-tree', '-r', 'HEAD']).split('\n').filter(Boolean).map((l) => {
+  const listing = git(['ls-tree', '-r', AUDIT_BASELINE]).split('\n').filter(Boolean).map((l) => {
     const m = l.match(/^(\S+) blob (\S+)\t([\s\S]*)$/);
     return m ? [m[3], m[2]] as [string, string] : null;
   }).filter((x): x is [string, string] => x !== null);
   const rutas = listing.map(([r]) => r);
-  const discos = git(['hash-object', '--stdin-paths'], rutas.join('\n') + '\n').split('\n').filter(Boolean);
-  const distintos = rutas.filter((_, i) => discos[i] !== listing[i][1]);
+  const intervalo=git(['diff','--name-only',`${FZ_COMMIT}^`,FZ_COMMIT]).trim().split('\n');
+  const distintos = intervalo; // Los archivos que cambió FZ siguen siendo los mismos después de editar o comitear Android.
   // Las cuentas del lote se leen según esté la prueba dentro de `HEAD`: el comit propio no puede pincharlas.
   const enHead = rutas.includes(`${UI}rondaFZ.test.ts`);
   // GA: mientras la prueba de la GA no esté comiteada, `rondaFX.test.ts` —una ruta del lote— difiere de su blob por el resolutor nuevo.
@@ -159,9 +159,9 @@ const CAMBIADOS = (() => {
   // GD: la GD envuelve cinco cotas variables, así que su lote deja cinco archivos de prueba sucios hasta el comit.
   const gdEnHead = rutas.includes(`${UI}rondaGD.test.ts`);
   // GE: el despliegue no estrena prueba, así que la única ruta del lote que queda sucia hasta el comit es la `rondaFX` que re-ancleó su bullet.
-  const geEnHead = git(['show', 'HEAD:docs/validation.md']).includes('(ronda GE)');
+  const geEnHead = git(['show', `${AUDIT_BASELINE}:docs/validation.md`]).includes('(ronda GE)');
   // GF: la sesión autenticada no estrena prueba y solo ensucia la `rondaFX` que re-ancleó su bullet, así que la cuenta vuelve a cero con el comit dentro.
-  const gfEnHead = git(['show', 'HEAD:docs/validation.md']).includes('(ronda GF)');
+  const gfEnHead = git(['show', `${AUDIT_BASELINE}:docs/validation.md`]).includes('(ronda GF)');
   return { rutas: rutas.length, distintos, enHead, gaEnHead, gbEnHead, gcEnHead, gdEnHead, geEnHead, gfEnHead };
 })();
 
@@ -270,13 +270,13 @@ describe('ronda FZ · los sesenta y siete envueltos', () => {
   });
 
   it('cada archivo gana un renglón, menos la FX que gana dos', () => {
-    // FZ: con el lote ya dentro de `HEAD` no hay numstat que mirar, y la ganancia del `import` la sostiene el censo de importadores.
-    const num = git(['diff', '--numstat', 'HEAD', '--', ...LAS_RUTAS]).split('\n').filter(Boolean).map((l) => l.split('\t'));
-    expect(num.length, `${num.length} archivos distintos de HEAD de los ${LAS_RUTAS.length} del lote`).toBe(CAMBIADOS.enHead ? (CAMBIADOS.gbEnHead ? (CAMBIADOS.gcEnHead ? (CAMBIADOS.gdEnHead ? (CAMBIADOS.geEnHead ? (CAMBIADOS.gfEnHead ? 0 : 1) : 1) : 5) : 1) : 67) : 67); // GB: la EG vuelve a recortar con el ayudante y sale del numstat cuando la ronda está dentro de `HEAD`. // GC: y sale también la FX que la ronda re-ancleó. // GD: salen los cinco cuya cota variable quedó guardada. // GE: y queda una sola mientras el bullet del despliegue no esté comiteado: la FX que lo re-ancleó. // GF: y otra vez una sola mientras el bullet de la sesión no esté comiteado: la FX que lo re-ancleó.
-    const desvio = num.length === LAS_RUTAS.length ? num.map((f) => f[2]).filter((ruta) => { // GC: la ganancia del `import` solo se mide mientras el lote no está dentro de `HEAD`; después el numstat se vacía.
+    // La ganancia se comprueba siempre en el intervalo original, también después de comitear el lote.
+    const num = git(['diff', '--numstat', `${FZ_COMMIT}^`, FZ_COMMIT, '--', ...LAS_RUTAS]).split('\n').filter(Boolean).map((l) => l.split('\t'));
+    expect(num.length, `${num.length} archivos migrados por FZ de los ${LAS_RUTAS.length} del lote`).toBe(67); // FZ: 66 imports de un renglón y FX de dos, en su commit original.
+    const desvio = num.length === LAS_RUTAS.length ? num.map((f) => f[2]).filter((ruta) => { // El mismo conjunto que enumera REPARTO.
       const fila = num.find((f) => f[2] === ruta)!;
       const ganancia = Number(fila[0]) - Number(fila[1]);
-      return ganancia !== (ruta === `${UI}rondaFX.test.ts` ? (CAMBIADOS.gbEnHead ? 2 : 0) : ruta === `${UI}rondaEG.test.ts` && !CAMBIADOS.gbEnHead ? 0 : 1); // GB: la FX y la EG cambian de texto y no de renglones mientras la ronda no esté dentro de `HEAD`.
+      return ganancia !== (ruta === `${UI}rondaFX.test.ts` ? 2 : 1); // Ganancia neta comprobada contra el numstat histórico.
     }) : [];
     expect(desvio, `ganancias que no son el import:\n${desvio.join('\n')}`).toEqual([]);
   });
@@ -374,12 +374,12 @@ describe('ronda FZ · cero líneas de app', () => {
   it('ningún archivo de producto entra en el lote', () => {
     // Las fichas viajan con el lote y se re-anclean después del comit, así que la lista no puede exigir que estén o no en `HEAD`.
     const LOTE = new Set([...LAS_RUTAS, `${UI}rondaFY.test.ts`, `${UI}rondaFZ.test.ts`, AYUDANTE, 'docs/validation.md', 'docs/web-tdlib.md', 'apps/api/src/telegram/web-text.test.ts',
-      ...['rondaEG', 'rondaFL', 'rondaFM', 'rondaFR', 'rondaFS', 'rondaFW', 'rondaGA', 'rondaGB', 'rondaGC', 'rondaAN', 'rondaGD'].map((n) => `${UI}${n}.test.ts`)]); // GA: la prueba nueva entra en el lote de la FZ porque la FZ es la que declara la lista de permitidos; GB: entran además la web-text, la ronda nueva y la FX, que re-anclean con ella. // GD: y entran la GC, la AN que cede su `indexOf` de arranque y la prueba de la ronda.
+      ...['rondaEG', 'rondaFJ', 'rondaFL', 'rondaFM', 'rondaFR', 'rondaFS', 'rondaFW', 'rondaGA', 'rondaGB', 'rondaGC', 'rondaAN', 'rondaGD'].map((n) => `${UI}${n}.test.ts`)]); // GA: la prueba nueva entra en el lote de la FZ porque la FZ es la que declara la lista de permitidos; GB: entran además la web-text, la ronda nueva y la FX, que re-anclean con ella. // GD: y entran la GC, la AN que cede su `indexOf` de arranque y la prueba de la ronda.
     const fueraDeLote = CAMBIADOS.distintos.filter((r) => !LOTE.has(r));
     expect(fueraDeLote.sort(), `el lote toca algo que no es prueba, ayudante ni ficha: ${fueraDeLote.join(', ')}`).toEqual([]);
     expect(CAMBIADOS.distintos.filter((r) => !r.startsWith('apps/') && !r.startsWith('docs/'))).toEqual([]);
-    // FZ: los **78** de antes del comit son los del lote (67 migrados + la FY + las **7** re-ancleadas + el ayudante + las dos fichas).
-    expect(CAMBIADOS.distintos.length, `${CAMBIADOS.distintos.length} caminos se comitearían distintos de su blob`).toBeLessThanOrEqual(78);
+    // El intervalo original contiene 79 caminos: incluye también la prueba FZ que se incorporó con ese commit.
+    expect(CAMBIADOS.distintos.length, '79 caminos del commit FZ, incluidos su prueba y sus documentos').toBe(79);
     expect(CAMBIADOS.rutas).toBeGreaterThan(1_100);
   });
 

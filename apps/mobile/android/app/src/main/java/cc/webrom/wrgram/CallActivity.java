@@ -1,145 +1,110 @@
 package cc.webrom.wrgram;
 
 import android.Manifest;
-import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.os.Bundle;
-import android.view.Gravity;
-import android.view.View;
+import android.view.WindowInsets;
 import android.view.WindowManager;
-import android.widget.Button;
-import android.widget.LinearLayout;
-import android.widget.TextView;
+import android.widget.ScrollView;
+import android.widget.Toast;
 import androidx.activity.OnBackPressedCallback;
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.core.content.ContextCompat;
+import java.util.List;
 
 public final class CallActivity extends AccessActivity {
-    static final String USER = "voice_call_user";
+    static final String USER="voice_call_user";
     private TelegramCalls calls;
-    private TextView name, status, fingerprint;
-    private Button accept, mute, speaker, finishCall;
-    private long outgoing;
-    private boolean requestingMicrophone;
-    private boolean autoAsked;
-    private boolean observed;
-    private final Runnable observer = this::render;
-    private final ActivityResultLauncher<String> microphone = registerForActivityResult(
-            new ActivityResultContracts.RequestPermission(), granted -> {
-                requestingMicrophone = false;
-                if (granted && mayShow()) begin();
-                else if (status != null) status.setText(R.string.call_microphone_denied);
-            });
+    private TdSession owner;
+    private CallScreenView screen;
+    private long outgoing,lastPeer;
+    private String lastName="Telegram",localError="";
+    private boolean requestingMicrophone,autoAsked,observed,keepAwake;
+    private Object audioObserver;
+    private final Runnable observer=this::render;
+    private final ActivityResultLauncher<String> microphone=registerForActivityResult(new ActivityResultContracts.RequestPermission(),granted->{
+        requestingMicrophone=false;
+        if(granted&&mayShow()){localError="";begin();}
+        else{localError=getString(R.string.call_microphone_denied);render();}
+    });
 
-    @Override protected void onCreate(Bundle state) {
-        super.onCreate(state);
-        getWindow().addFlags(WindowManager.LayoutParams.FLAG_SECURE);
-        if (!requireAccess()) return;
-        calls = ((WrgramApplication)getApplication()).calls();
-        outgoing = state == null ? getIntent().getLongExtra(USER, 0) : state.getLong(USER);
-        if (state != null) {
-            requestingMicrophone = state.getBoolean("requestingMicrophone");
-            autoAsked = state.getBoolean("autoAsked");
-        }
-        if (!calls.active() && outgoing == 0) { finish(); return; }
-        getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
-            @Override public void handleOnBackPressed() { finish(); }
+    @Override protected void onCreate(Bundle state){
+        super.onCreate(state);if(!requireAccess())return;
+        WrgramApplication app=(WrgramApplication)getApplication();calls=app.calls();owner=app.telegram();
+        if(state!=null&&(!owner.slot.equals(state.getString("ownerSlot"))||owner.selfId!=state.getLong("ownerId"))){finish();return;}
+        outgoing=state==null?getIntent().getLongExtra(USER,0):state.getLong(USER);
+        lastPeer=state==null?(calls.active()?calls.peer():outgoing):state.getLong("lastPeer");
+        if(state!=null){requestingMicrophone=state.getBoolean("requestingMicrophone");autoAsked=state.getBoolean("autoAsked");keepAwake=state.getBoolean("keepAwake");}
+        if(!calls.active()&&lastPeer==0){finish();return;}
+        getOnBackPressedDispatcher().addCallback(this,new OnBackPressedCallback(true){@Override public void handleOnBackPressed(){finish();}});
+        Palette palette=Palette.get(this);
+        screen=new CallScreenView(this,palette,new CallScreenView.Actions(this::finish,this::askToBegin,calls::toggleMute,this::showAudioRoutes,()->{if(calls.active())calls.hangUp();finish();},this::showFingerprint,this::showOptions));
+        ScrollView scroll=new ScrollView(this);scroll.setFillViewport(true);scroll.setBackgroundColor(palette.canvas);scroll.addView(screen,new ScrollView.LayoutParams(-1,-2));
+        scroll.setOnApplyWindowInsetsListener((view,insets)->{
+            if(android.os.Build.VERSION.SDK_INT>=30){android.graphics.Insets bars=insets.getInsets(WindowInsets.Type.systemBars()|WindowInsets.Type.displayCutout());view.setPadding(bars.left,bars.top,bars.right,bars.bottom);}
+            else view.setPadding(insets.getSystemWindowInsetLeft(),insets.getSystemWindowInsetTop(),insets.getSystemWindowInsetRight(),insets.getSystemWindowInsetBottom());
+            return insets;
         });
-        Palette palette = Palette.get(this);
-        LinearLayout content = new LinearLayout(this);
-        content.setOrientation(LinearLayout.VERTICAL);
-        content.setGravity(Gravity.CENTER);
-        int padding = Math.round(24 * getResources().getDisplayMetrics().density);
-        content.setPadding(padding,padding,padding,padding);
-        content.setBackgroundColor(palette.canvas);
-        name = label(content, palette.ink, 26);
-        status = label(content, palette.muted, 16);
-        fingerprint = label(content, palette.ink, 23);
-        accept = button(content, R.string.call_accept, this::askToBegin);
-        mute = button(content, R.string.call_mute, calls::toggleMute);
-        speaker = button(content, R.string.call_speaker, calls::toggleSpeaker);
-        finishCall = button(content, R.string.call_end, () -> { calls.hangUp(); finish(); });
-        setContentView(content);
+        setContentView(scroll);scroll.requestApplyInsets();applyAwake();
     }
-
-    @Override protected void onStart() {
-        super.onStart();
-        AppLock.activityStarted(this);
-        if (calls != null && name != null) { calls.addObserver(observer); observed = true; }
+    @Override protected void onStart(){
+        super.onStart();AppLock.activityStarted(this);
+        if(calls!=null&&screen!=null){calls.addObserver(observer);observed=true;audioObserver=CallAudioRoutes.observe(this,this::render);}
     }
-    @Override protected void onResume() {
-        super.onResume();
-        if (calls == null || name == null) return;
-        if (!mayShow()) {
-            if (AppLock.enabled(this) && !AppLock.isUnlocked()) {
-                startActivity(new Intent(this, ShellActivity.class).addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP));
-            }
-            finish();
-            return;
-        }
+    @Override protected void onResume(){
+        super.onResume();if(screen==null)return;
+        if(!mayShow()){if(AppLock.enabled(this)&&!AppLock.isUnlocked())startActivity(new android.content.Intent(this,ShellActivity.class).addFlags(android.content.Intent.FLAG_ACTIVITY_CLEAR_TOP));finish();return;}render();
+        if(outgoing>0&&!calls.active()&&!requestingMicrophone&&!autoAsked){autoAsked=true;askToBegin();}
+    }
+    @Override protected void onStop(){
+        if(observed){calls.removeObserver(observer);observed=false;}
+        CallAudioRoutes.unobserve(this,audioObserver);audioObserver=null;
+        if(screen!=null)screen.stopTimer();AppLock.activityStopped(!isChangingConfigurations()&&!requestingMicrophone);super.onStop();
+    }
+    @Override protected void onSaveInstanceState(Bundle state){
+        super.onSaveInstanceState(state);state.putLong(USER,outgoing);state.putLong("lastPeer",lastPeer);state.putBoolean("requestingMicrophone",requestingMicrophone);state.putBoolean("autoAsked",autoAsked);state.putBoolean("keepAwake",keepAwake);
+        if(owner!=null){state.putString("ownerSlot",owner.slot);state.putLong("ownerId",owner.selfId);}
+    }
+    private boolean mayShow(){return requireAccess()&&owner==((WrgramApplication)getApplication()).telegram()&&owner.ready()&&(!AppLock.enabled(this)||AppLock.isUnlocked());}
+    private void askToBegin(){
+        if(requestingMicrophone||!mayShow())return;localError="";
+        if(ContextCompat.checkSelfPermission(this,Manifest.permission.RECORD_AUDIO)==PackageManager.PERMISSION_GRANTED)begin();
+        else{requestingMicrophone=true;microphone.launch(Manifest.permission.RECORD_AUDIO);}
+    }
+    private void begin(){
+        if(calls.ringing())calls.accept();
+        else if(!calls.active()&&lastPeer>0){long peer=outgoing>0?outgoing:lastPeer;outgoing=0;calls.start(peer);}
         render();
-        if (outgoing > 0 && !calls.active() && !requestingMicrophone && !autoAsked) {
-            autoAsked = true;
-            askToBegin();
-        }
     }
-    @Override protected void onStop() {
-        if (observed) { calls.removeObserver(observer); observed = false; }
-        AppLock.activityStopped(!isChangingConfigurations() && !requestingMicrophone);
-        super.onStop();
+    private void render(){
+        if(screen==null||!mayShow())return;
+        if(calls.active()){lastPeer=calls.peer();localError="";}
+        String known=PersonName.of(owner.user(lastPeer));if(known!=null&&!known.isBlank())lastName=known;
+        screen.avatar.bind(owner,lastPeer,lastName);
+        screen.render(new CallScreenView.Model(lastName,localError.isEmpty()?calls.status():localError,calls.connectedAt(),calls.active(),calls.connected(),calls.ringing(),!calls.active()&&lastPeer>0,calls.muted(),calls.changingMute(),calls.audioReady(),CallAudioRoutes.selected(this),calls.fingerprint()));
     }
-    @Override protected void onSaveInstanceState(Bundle out) {
-        super.onSaveInstanceState(out);
-        out.putLong(USER, outgoing);
-        out.putBoolean("requestingMicrophone", requestingMicrophone);
-        out.putBoolean("autoAsked", autoAsked);
+    private void showAudioRoutes(){
+        if(!mayShow()||!calls.audioReady())return;
+        List<CallAudioRoutes.Route> routes=CallAudioRoutes.available(this);
+        if(routes.isEmpty()){Toast.makeText(this,"Android no informó salidas de audio disponibles.",Toast.LENGTH_SHORT).show();return;}
+        String[] labels=new String[routes.size()];int selected=-1;
+        for(int i=0;i<routes.size();i++){labels[i]=routes.get(i).name();if(routes.get(i).selected())selected=i;}
+        Dialogs.builder(this).setTitle("Salida de audio").setSingleChoiceItems(labels,selected,(dialog,index)->{
+            if(!mayShow()||!calls.selectAudioRoute(routes.get(index).id()))Toast.makeText(this,"Esa salida ya no está disponible.",Toast.LENGTH_SHORT).show();
+            dialog.dismiss();render();
+        }).setNegativeButton("Cancelar",null).show();
     }
-
-    private boolean mayShow() {
-        return requireAccess() && (!AppLock.enabled(this) || AppLock.isUnlocked());
+    private void showFingerprint(){
+        if(!mayShow())return;String emojis=calls.fingerprint();
+        Dialogs.builder(this).setTitle("Verificar cifrado").setMessage(emojis.isEmpty()?"Los emojis de verificación aparecen cuando Telegram establece la conexión segura.":emojis+"\n\nCompara estos emojis con los que ve tu contacto durante esta llamada. Si coinciden, la clave de la llamada es la misma en ambos dispositivos.").setPositiveButton("Entendido",null).show();
     }
-    private void askToBegin() {
-        if (requestingMicrophone || !mayShow()) return;
-        if (ContextCompat.checkSelfPermission(this, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) begin();
-        else {
-            requestingMicrophone = true;
-            microphone.launch(Manifest.permission.RECORD_AUDIO);
-        }
+    private void showOptions(){
+        if(!mayShow())return;
+        String[] options={"Elegir salida de audio","Verificar cifrado",keepAwake?"Permitir que se apague la pantalla":"Mantener la pantalla encendida","Minimizar llamada"};
+        Dialogs.builder(this).setTitle("Opciones de llamada").setItems(options,(dialog,index)->{
+            if(index==0)showAudioRoutes();else if(index==1)showFingerprint();else if(index==2){keepAwake=!keepAwake;applyAwake();}else finish();
+        }).setNegativeButton("Cerrar",null).show();
     }
-    private void begin() {
-        if (calls.ringing()) calls.accept();
-        else if (outgoing > 0 && !calls.active()) {
-            long peer = outgoing;
-            outgoing = 0;
-            calls.start(peer);
-        }
-    }
-    private void render() {
-        if (name == null || !mayShow()) return;
-        name.setText(calls.active() ? calls.name() : getString(R.string.call_title));
-        status.setText(calls.status());
-        String key = calls.fingerprint();
-        fingerprint.setText(key);
-        fingerprint.setVisibility(key.isEmpty() ? View.GONE : View.VISIBLE);
-        accept.setText(calls.ringing() ? R.string.call_accept : R.string.call_start);
-        accept.setVisibility(calls.ringing() || (!calls.active() && outgoing > 0) ? View.VISIBLE : View.GONE);
-        mute.setVisibility(calls.connected() ? View.VISIBLE : View.GONE);
-        mute.setText(calls.muted() ? R.string.call_unmute : R.string.call_mute);
-        speaker.setVisibility(calls.connected() ? View.VISIBLE : View.GONE);
-        speaker.setText(calls.speaker() ? R.string.call_earpiece : R.string.call_speaker);
-        finishCall.setText(calls.ringing() ? R.string.call_decline : calls.active() ? R.string.call_end : R.string.call_close);
-    }
-    private TextView label(LinearLayout content,int color,int size) {
-        TextView text = new TextView(this);
-        text.setTextColor(color);text.setTextSize(size);text.setGravity(Gravity.CENTER);
-        content.addView(text,new LinearLayout.LayoutParams(-1,-2));
-        return text;
-    }
-    private Button button(LinearLayout content,int label,Runnable action) {
-        Button button = new Button(this);
-        button.setText(label);button.setOnClickListener(view -> action.run());
-        content.addView(button,new LinearLayout.LayoutParams(-1,-2));
-        return button;
-    }
+    private void applyAwake(){if(keepAwake)getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);else getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);}
 }

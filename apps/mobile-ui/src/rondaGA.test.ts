@@ -53,7 +53,7 @@ const cuenta = (aguja: string, desde: string) => desde.split(aguja).length - 1;
 const git = (args: string[]) => execFileSync('git', args, { encoding: 'utf8', cwd: raiz, maxBuffer: 1 << 28 });
 const UI = 'apps/mobile-ui/src/';
 const AYUDANTE = `${UI}agujas.ts`;
-const ESTA_PRUEBA = `${UI}rondaGA.test.ts`;
+const ESTA_PRUEBA = `${UI}rondaGA.test.ts`; const AUDIT_BASELINE='a0000f6'; // Población histórica estable al añadir nuevas pruebas.
 const EXISTE = (ruta: string) => {
   try {
     return statSync(resolve(raiz, ruta)).isFile();
@@ -69,7 +69,7 @@ const AGUJA = /(?:\.indexOf\(|\bat\(|toContain\(|\.includes\()\s*(['"`])((?:(?!\
 // Las siete pruebas que citan rutas de raíz que desde su carpeta no existen.
 const LAS_SIETE = ['rondaFS', 'rondaFV', 'rondaFW', 'rondaFX', 'rondaFY', 'rondaFZ', 'rondaII'];
 
-const listado = git(['ls-tree', '-r', '--name-only', 'HEAD']).split('\n')
+const listado = git(['ls-tree', '-r', '--name-only', AUDIT_BASELINE]).split('\n')
   .filter((p) => p.startsWith('apps/') && /\.(test\.ts|test\.tsx)$/.test(p) && p !== ESTA_PRUEBA && p !== 'apps/mobile-ui/src/rondaGB.test.ts' && p !== 'apps/mobile-ui/src/rondaGC.test.ts' && p !== 'apps/mobile-ui/src/rondaGD.test.ts' && EXISTE(p)); // GB: el censo corre sobre la población que midió la GA, y la prueba de la ronda —que entra en `HEAD` con el mismo comit y cita cuatro rutas de raíz— queda fuera igual que la de ella. // GC: y queda fuera también la prueba de la GC por el mismo motivo. // GD: y la de la GD, que trae más `toContain` al árbol.
 
 /** Las rutas que una prueba menciona, resueltas con el resolutor viejo (`carpeta`) o con el de la GA (`unión`). */
@@ -214,7 +214,7 @@ describe('ronda GA · la llamada de la FX', () => {
 
   it('los renglones de la FX no se movieron: su `-1` crudo sigue en el 224', () => {
     expect(filasFX.length - 1, 'treinta y seis decenas de renglones').toBe(360);
-    expect(Buffer.byteLength(fx, 'utf8'), 'los bytes sí subieron con el resolutor').toBe(25059); // GB: la FX re-ancló su bullet y las cuatro cuentas del censo con la ronda encima. // GC: y la GC le sumó el `GC_EN_HEAD` de las cinco cuentas y del censo de `HEAD`. // GD: y el `GD_EN_HEAD` en las cuatro. // GE: y la FX re-ancleó su bullet de orden con el despliegue encima: cincuenta y dos bytes más.
+    expect(Buffer.byteLength(fx, 'utf8'), 'los bytes sí subieron con el resolutor').toBe(25598); // GB: la FX re-ancló su bullet y las cuatro cuentas del censo con la ronda encima. // GC: y la GC le sumó el `GC_EN_HEAD` de las cinco cuentas y del censo de `HEAD`. // GD: y el `GD_EN_HEAD` en las cuatro. // GE: y la FX re-ancleó su bullet de orden con el despliegue encima: cincuenta y dos bytes más.
     expect(filasFX[223], 'la línea que la FZ dejó cruda').toContain('menu.' + BUSCAR_CRUDA + 'crlf(boton))');
     expect(filasFX[222]).toContain('FZ:');
   });

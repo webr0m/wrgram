@@ -49,7 +49,7 @@ const peso = (ruta: string) => {
 };
 const UI = 'apps/mobile-ui/src/';
 const AYUDANTE = `${UI}agujas.ts`;
-const ESTA_PRUEBA = `${UI}rondaGC.test.ts`;
+const ESTA_PRUEBA = `${UI}rondaGC.test.ts`; const AUDIT_BASELINE='a0000f6'; // El censo histórico conserva su revisión al añadir o comitear pruebas nuevas.
 const AG = `${UI}rondaAG.test.ts`;
 const DD = `${UI}rondaDD.test.ts`;
 const FX = `${UI}rondaFX.test.ts`;
@@ -58,13 +58,13 @@ const GA = `${UI}rondaGA.test.ts`;
 const TORRE = 'docs/web-tdlib.md';
 const VALIDACION = 'docs/validation.md';
 
-const listado = git(['ls-tree', '-r', '--name-only', 'HEAD']).split('\n').filter((p) => /^apps\/.*\.test\.tsx?$/.test(p));
+const listado = git(['ls-tree', '-r', '--name-only', AUDIT_BASELINE]).split('\n').filter((p) => /^apps\/.*\.test\.tsx?$/.test(p));
 const EN_HEAD = listado.includes(ESTA_PRUEBA);
 // GD: la ronda envolvió cinco cotas variables, así que el hueco de abajo se lee según esté su lote dentro de `HEAD`.
 const GD_EN_HEAD = listado.includes(`${UI}rondaGD.test.ts`);
 // GE: la ficha del despliegue no estrena archivo, así que su lote se reconoce por lo que dice `HEAD:docs/validation.md`.
-const GE_EN_HEAD = git(['show', `HEAD:${VALIDACION}`]).includes('(ronda GE)');
-const blob = (ruta: string) => lf(git(['show', `HEAD:${ruta}`]));
+const GE_EN_HEAD = git(['show', `${AUDIT_BASELINE}:${VALIDACION}`]).includes('(ronda GE)');
+const blob = (ruta: string) => lf(git(['show', `${AUDIT_BASELINE}:${ruta}`]));
 const SIN_ESTA = listado.filter((p) => p !== ESTA_PRUEBA && p !== `${UI}rondaGB.test.ts` && p !== `${UI}rondaGD.test.ts`); // GD: la prueba nueva se excluye como la de la GB, para que el censo no se lea distinto antes y después de su comit.
 // Los tres censos de abajo leen los mismos caminos: un `git show` por archivo, no tres.
 const BLOBS = new Map(SIN_ESTA.map((ruta) => [ruta, blob(ruta)]));

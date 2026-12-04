@@ -35,7 +35,7 @@ final class TelegramCalls {
     private int callId;
     private long peer;
     private long connectedAt;
-    private int generation;
+    private volatile int generation;
     private boolean accepted, serviceReady, mediaStarted, mediaReady, muted, speaker;
     private boolean incomingPresented;
     private String status = "";
@@ -53,6 +53,14 @@ final class TelegramCalls {
         return true;
     }
     boolean muted() { return muted; }
+    private boolean muteChanging;
+    boolean changingMute() { return muteChanging; }
+    boolean audioReady() { return active() && serviceReady; }
+    long connectedAt() { return connectedAt; }
+    boolean selectAudioRoute(int id) {
+        if(!audioReady()||!CallAudioRoutes.select(app,id))return false;
+        speaker=CallAudioRoutes.selected(app).equals("Altavoz");updateUi(status);return true;
+    }
     boolean speaker() { return speaker; }
     long peer() { return peer; }
     String status() { return status; }
@@ -185,6 +193,7 @@ final class TelegramCalls {
                 main.post(() -> {
                     if (attempt != generation) return;
                     mediaReady = true;
+                    if(muted)mediaThread.execute(()->{if(attempt==generation&&media!=null)try{media.mute(true);}catch(RuntimeException ignored){}});
                     while (!queuedSignals.isEmpty()) deliver(queuedSignals.removeFirst());
                 });
             } catch (Exception | LinkageError error) {
@@ -218,15 +227,17 @@ final class TelegramCalls {
     }
 
     void toggleMute() {
-        if (!mediaReady) return;
+        if (!active() || muteChanging) return;
         boolean next = !muted;
+        if(!mediaReady){muted=next;updateUi(status);return;}
         int attempt = generation;
+        muteChanging=true;updateUi(status);
         mediaThread.execute(() -> {
             try {
-                if (media == null) return;
+                if (attempt!=generation||media == null) return;
                 media.mute(next);
-                main.post(() -> { if (attempt == generation) { muted = next; updateUi(status); } });
-            } catch (RuntimeException ignored) {}
+                main.post(() -> { if (attempt == generation) { muted = next; muteChanging=false; updateUi(status); } });
+            } catch (RuntimeException ignored) { main.post(()->{if(attempt==generation){muteChanging=false;updateUi(status);}}); }
         });
     }
     void toggleSpeaker() {
@@ -255,7 +266,7 @@ final class TelegramCalls {
         callId = 0;
         call = null;
         connectedAt = 0;
-        accepted = serviceReady = mediaStarted = mediaReady = muted = speaker = incomingPresented = false;
+        accepted = serviceReady = mediaStarted = mediaReady = muted = muteChanging = speaker = incomingPresented = false;
         queuedSignals.clear();
         cancelRing();
         mediaThread.execute(() -> { if (media != null) { media.close(); media = null; } });

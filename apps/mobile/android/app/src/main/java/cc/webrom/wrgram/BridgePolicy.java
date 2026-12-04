@@ -38,7 +38,7 @@ final class BridgePolicy {
     static { METHODS.addAll(Arrays.asList("chat.translatable","chat.autotranslate","message.transcribe","message.transcribe.rate")); }
     static { METHODS.addAll(Arrays.asList("business.quick.list","business.quick.messages","business.quick.add","business.quick.name","business.quick.delete","business.quick.send","business.greeting","business.away","business.hours","business.location","business.start","business.links.list","business.links.save","business.links.delete","business.bot.get","business.bot.set","business.bot.delete","business.bot.pause","business.bot.remove","business.quick.edit")); }
     static { METHODS.addAll(Arrays.asList("folders.links.list","folders.links.edit","folders.links.delete")); }
-    static { METHODS.add("call.open"); }
+    static { METHODS.add("call.open"); } static { METHODS.add("screen.context"); }
     static { METHODS.addAll(Arrays.asList("privacy.blocked","privacy.unblock")); }
     static { METHODS.addAll(Arrays.asList("sponsored.settings","sponsored.settings.set")); }
     static { METHODS.addAll(Arrays.asList("privacy.autoDelete","privacy.autoDelete.set","chat.autoDelete","chat.autoDelete.set","password.email.set","password.email.check","password.email.resend","password.email.cancel")); }

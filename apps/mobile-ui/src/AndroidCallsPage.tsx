@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
-import { ArrowLeft, LoaderCircle, Phone, Plus, RefreshCw, Search } from 'lucide-react';
-import type { Contact } from './contract';
+import { ArrowLeft, ChevronRight, LoaderCircle, Phone, Plus, RefreshCw, Search, ShieldCheck } from 'lucide-react';
+import type { ActiveVoiceCall, Chat, Contact } from './contract';
 import { CallLogPanel } from './CallLogPanel';
 import { matchesCallName } from './callLogModel';
 import { overlayCount } from './dialogs';
 import './call-log.css';
+import { CallAvatar } from './CallAvatar';
 
 type Run = <T=unknown>(method:string,params?:Record<string,unknown>)=>Promise<T|undefined>;
 export type VoiceCallTarget = { userId: string } | { id: string };
@@ -15,7 +16,7 @@ export function callableContacts(contacts: Contact[], selfId: string): Contact[]
   return contacts.filter(contact => !contact.bot && contact.id !== selfId);
 }
 
-export function AndroidCallsPage({run,ready,selfId}:{run:Run;ready:boolean;selfId:string}) {
+export function AndroidCallsPage({run,ready,selfId,chats=[],activeCall}:{run:Run;ready:boolean;selfId:string;chats?:Chat[];activeCall?:ActiveVoiceCall}) {
   const [picking,setPicking]=useState(false),[query,setQuery]=useState('');
   const [contacts,setContacts]=useState<Contact[]>([]),[loading,setLoading]=useState(false);
   const [retry,setRetry]=useState(0),[loadError,setLoadError]=useState(''),[callError,setCallError]=useState('');
@@ -40,24 +41,26 @@ export function AndroidCallsPage({run,ready,selfId}:{run:Run;ready:boolean;selfI
     window.addEventListener('wrgram:back',back,true);
     return()=>window.removeEventListener('wrgram:back',back,true);
   },[picking]);
-  async function call(target:VoiceCallTarget){
+  async function call(target:VoiceCallTarget,resume=false){
     if(launching.current||!ready)return;
     launching.current=true;setCalling(true);setCallError('');
-    try{await launchVoiceCall(run,target);}
+    try{if(resume){if(await run<boolean>('call.open',{...target,resume:true})!==true)throw new Error('La llamada ya terminó.');}else await launchVoiceCall(run,target);}
     catch(reason){if(alive.current)setCallError(reason instanceof Error?reason.message:'No se pudo abrir la llamada.');}
     finally{launching.current=false;if(alive.current)setCalling(false);}
   }
   if(!ready)return <p className="settings-note">Inicia sesión para hacer llamadas con Telegram.</p>;
   const visible=contacts.filter(contact=>matchesCallName(`${contact.name} ${contact.username}`,query)).slice(0,50);
   return <div className="android-calls-content">
-    <div className="call-log-tools"><button type="button" className={picking?'secondary':'primary'} disabled={calling} onClick={()=>{setPicking(!picking);setQuery('');setCallError('');}}>{picking?<ArrowLeft size={18}/>:<Plus size={18}/>} {picking?'Volver al historial':'Nueva llamada'}</button></div>
+    <div className="calls-overview"><div><span className="calls-eyebrow">TELEGRAM · VOZ</span><h2>{picking?'Elige a quién llamar':'Tus conversaciones, con voz'}</h2><p>{picking?'Busca entre tus contactos de Telegram.':'Inicia una llamada o retoma una conversación reciente.'}</p></div><button type="button" className="calls-new-button" disabled={calling} onClick={()=>{setPicking(!picking);setQuery('');setCallError('');}}>{picking?<ArrowLeft size={20}/>:<Plus size={20}/>}<span>{picking?'Ver historial':'Nueva llamada'}</span></button></div>
+    {activeCall?.active&&<button type="button" className="calls-active-banner" disabled={calling} onClick={()=>void call({userId:activeCall.peer},true)}><CallAvatar name={activeCall.name} photo={activeCall.photo}/><span><strong>{activeCall.name}</strong><small>{activeCall.status} · Volver a la llamada</small></span><ChevronRight size={20}/></button>}
     {callError&&<p className="settings-note settings-error" role="alert">{callError}</p>}
     {picking?<section className="call-log" aria-label="Elegir contacto para llamar">
       <label className="call-log-search"><Search size={18}/><input autoFocus aria-label="Buscar contacto para llamar" placeholder="Nombre o usuario de Telegram" maxLength={80} value={query} onChange={event=>setQuery(event.target.value)}/></label>
-      <p className="settings-note">Elige una persona para iniciar una llamada de voz. Android pedirá acceso al micrófono si hace falta.</p>
-      {loading?<p className="settings-note" role="status"><LoaderCircle size={16} className="spin"/>Cargando contactos…</p>:loadError?<div role="alert"><p className="settings-note settings-error">{loadError}</p><button type="button" className="secondary" onClick={()=>setRetry(value=>value+1)}><RefreshCw size={16}/>Reintentar</button></div>:<ul className="call-log-list" aria-label="Contactos para llamar">{visible.map(contact=><li key={contact.id} className="call-log-row"><span className="call-log-icon" aria-hidden="true">{(contact.name||'?').slice(0,1).toUpperCase()}</span><span className="call-log-body"><strong>{contact.name}</strong><small>{contact.username?`@${contact.username}`:'Contacto de Telegram'}</small></span><button type="button" className="icon-button" disabled={calling} aria-label={`Llamar por voz a ${contact.name}`} onClick={()=>void call({userId:contact.id})}><Phone size={20}/></button></li>)}</ul>}
+      <p className="calls-picker-note">Toca el teléfono para llamar por voz. Android pedirá el permiso del micrófono si hace falta.</p>
+      {loading?<p className="settings-note" role="status"><LoaderCircle size={16} className="spin"/>Cargando contactos…</p>:loadError?<div role="alert"><p className="settings-note settings-error">{loadError}</p><button type="button" className="secondary" onClick={()=>setRetry(value=>value+1)}><RefreshCw size={16}/>Reintentar</button></div>:<ul className="call-log-list" aria-label="Contactos para llamar">{visible.map(contact=><li key={contact.id} className="call-log-row call-contact-row"><CallAvatar name={contact.name} photo={contact.photo}/><span className="call-log-body"><strong>{contact.name}</strong><small>{contact.username?`@${contact.username}`:'Contacto de Telegram'}</small></span><button type="button" className="icon-button call-again-button" disabled={calling} aria-label={`Llamar por voz a ${contact.name}`} onClick={()=>void call({userId:contact.id})}><Phone size={20}/></button></li>)}</ul>}
       {!loading&&!loadError&&!visible.length&&<p className="settings-note">No hay contactos disponibles para esta búsqueda.</p>}
       {!loading&&contacts.length>50&&<p className="settings-note">Se muestran hasta 50 personas. Escribe un nombre para buscar al resto.</p>}
-    </section>:<CallLogPanel run={run} ready={ready} onCall={row=>void call({id:row.chatId})} calling={calling}/>}
+    </section>:<CallLogPanel run={run} ready={ready} onCall={row=>void call({id:row.chatId})} calling={calling} chats={chats}/>}
+    <p className="calls-security-note"><ShieldCheck size={16}/><span>Llamadas de voz con cifrado de extremo a extremo de Telegram.</span></p>
   </div>;
 }

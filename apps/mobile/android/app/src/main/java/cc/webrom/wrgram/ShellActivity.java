@@ -51,7 +51,7 @@ public final class ShellActivity extends AccessActivity {
     static final String EXTRA_INLINE_QUERY = "query";
     static final String EXTRA_MINIAPP_SHORTCUT = "shortcut";
     private WebView web; private final ActivityResultLauncher<String[]> galleryPermission=registerForActivityResult(new ActivityResultContracts.RequestMultiplePermissions(),result->{if(this.bridge!=null)this.bridge.galleryPermissionResult();}); void requestGalleryPermission(){galleryPermission.launch(DeviceGallery.permissions());} void composerRichInput(boolean active){if(web instanceof RichInputWebView)((RichInputWebView)web).composer(active);}
-    private NativeBridge bridge;
+    private NativeBridge bridge; private final ScreenCapturePolicy capturePolicy=new ScreenCapturePolicy(); private int captureEpoch,captureRequest; private boolean capturePending=true;
     private PlayUpdateController updateController;
     private FrameLayout root;
     private AppLockScreen lockScreen;
@@ -153,13 +153,13 @@ public final class ShellActivity extends AccessActivity {
     Uri cameraOutput(){return cameraOutput;}
     void clearCameraOutput(){cameraOutput=null;}
 
-    private void onAppUnlocked(){
+    private void onAppUnlocked(){refreshCaptureGuard();
         if(bridge!=null)bridge.changed("security");
         dispatchPendingDeepLink();
         dispatchPendingInlineQuery();dispatchPendingMiniAppShortcut();dispatchPendingThemeLink();dispatchPendingShare();
         showIncomingCall();
     }
-    private void showIncomingCall(){
+    private void showIncomingCall(){if(bridge!=null)bridge.changed("calls");
         WrgramApplication app=(WrgramApplication)getApplication();
         if(resumed&&app.ageAccess().allowed()&&AppLock.isUnlocked()&&app.calls().claimIncomingScreen()){
             startActivity(new Intent(this,CallActivity.class));
@@ -396,7 +396,7 @@ public final class ShellActivity extends AccessActivity {
         if(AppLock.isUnlocked()){dispatchPendingInlineQuery();dispatchPendingMiniAppShortcut();dispatchPendingThemeLink();dispatchPendingShare();}
     }
     @Override public void onConfigurationChanged(android.content.res.Configuration configuration){
-        super.onConfigurationChanged(configuration);applyThemeBars();if(bridge!=null)bridge.changed("appearance");
+        super.onConfigurationChanged(configuration);captureEpoch++;capturePolicy.invalidate();refreshCaptureGuard();applyThemeBars();if(bridge!=null)bridge.changed("appearance");
     }
     private void captureIntentExtras(Intent intent){
         if(intent==null)return;
@@ -431,9 +431,36 @@ public final class ShellActivity extends AccessActivity {
             startActivity(new Intent(this,MiniAppActivity.class).putExtra("launch",MiniAppLaunch.put(session,entry.title(),url)));
         },error->android.widget.Toast.makeText(this,error,android.widget.Toast.LENGTH_SHORT).show());
     }
-    @Override protected void onResume(){super.onResume();resumed=true;if(lockScreen!=null){if(AppLock.isUnlocked())lockScreen.hide();else lockScreen.show(true);}if(((WrgramApplication)getApplication()).ageAccess().allowed()){((WrgramApplication)getApplication()).telegram().onForeground();if(updateController!=null)updateController.resume();}showIncomingCall();}
+    @Override protected void onResume(){super.onResume();resumed=true;refreshCaptureGuard();if(lockScreen!=null){if(AppLock.isUnlocked())lockScreen.hide();else lockScreen.show(true);}if(((WrgramApplication)getApplication()).ageAccess().allowed()){((WrgramApplication)getApplication()).telegram().onForeground();if(updateController!=null)updateController.resume();}showIncomingCall();}
     @Override protected void onPause(){resumed=false;super.onPause();}
     @Override protected void onStop() { ((WrgramApplication)getApplication()).calls().removeObserver(incomingCall);AppLock.activityStopped(!isChangingConfigurations()&&(lockScreen==null||!lockScreen.authenticating()));if (bridge != null) bridge.detach(); super.onStop(); }
     @Override protected void onDestroy() { if(fileChooserCallback!=null){fileChooserCallback.onReceiveValue(null);fileChooserCallback=null;}if (bridge != null) bridge.destroy();if(updateController!=null)updateController.close(); if (web != null) { web.stopLoading(); web.destroy(); } super.onDestroy(); }
     void dispatchPendingDeepLink(){if(pendingDeepLink!=null&&bridge!=null&&uiReady&&AppLock.isUnlocked()&&((WrgramApplication)getApplication()).telegram().ready()){String link=pendingDeepLink;pendingDeepLink=null;bridge.openSystemLink(link);}}
+
+    private boolean sensitiveChat(org.drinkless.tdlib.TdApi.Chat chat){
+        return chat!=null&&(chat.type instanceof org.drinkless.tdlib.TdApi.ChatTypePrivate||chat.type instanceof org.drinkless.tdlib.TdApi.ChatTypeSecret||chat.hasProtectedContent);
+    }
+    int captureEpoch(){return captureEpoch;}
+    boolean captureContext(long account,long chatId,boolean visible,int epoch){
+        TdSession session=((WrgramApplication)getApplication()).telegram();
+        if(web==null||epoch!=captureEpoch||account!=session.selfId||chatId!=session.activeChat||(chatId!=0&&session.chat(chatId)==null))return false;
+        capturePolicy.rendered(account,chatId,visible&&sensitiveChat(session.chat(chatId)),visible);
+        capturePending=true;int request=++captureRequest;refreshCaptureGuard();
+        // A JS commit can precede the WebView's painted frame. Keep old private pixels
+        // protected until the replacement is ready to draw and has crossed a full frame.
+        web.postVisualStateCallback(request,new WebView.VisualStateCallback(){@Override public void onComplete(long id){
+            if(web!=null)web.postOnAnimation(()->{if(web!=null)web.postOnAnimation(()->{
+                TdSession current=((WrgramApplication)getApplication()).telegram();
+                if(isDestroyed()||request!=captureRequest||epoch!=captureEpoch||current!=session||account!=current.selfId||chatId!=current.activeChat)return;
+                capturePending=false;refreshCaptureGuard();
+            });});
+        }});
+        return true;
+    }
+    void refreshCaptureGuard(){
+        TdSession session=((WrgramApplication)getApplication()).telegram();
+        boolean secure=capturePending||capturePolicy.secure(session.selfId,session.activeChat,sensitiveChat(session.chat(session.activeChat)),AppLock.enabled(this)&&!AppLock.isUnlocked());
+        if(secure)getWindow().addFlags(WindowManager.LayoutParams.FLAG_SECURE);else getWindow().clearFlags(WindowManager.LayoutParams.FLAG_SECURE);
+    }
+
 }

@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { LoaderCircle, Phone, PhoneMissed, RefreshCw, Search, Video, X } from 'lucide-react';
+import { LoaderCircle, RefreshCw, Search, X } from 'lucide-react';
 import type { CallLogEntry, CallLogPage } from './contract';
 import { callLogOffsetProblem, matchesCallName } from './callLogModel';
-import './call-log.css'; import { CallAgainButton } from './CallAgainButton';
+import './call-log.css'; import { CallLogRow } from './CallLogRow'; import type { Chat } from './contract';
 
 type Run = <T=unknown>(method:string,params?:Record<string,unknown>)=>Promise<T|undefined>;
 
@@ -15,7 +15,7 @@ interface Register {rows: CallLogEntry[]; fetched: number; total: number; nextOf
  * tiene `query`, así que escribir un nombre solo puede recortar lo que ya bajó—. Por eso el cuadro avisa en vez de
  * prometer «sin resultados».
  */
-export function CallLogPanel({run,ready,onCall,calling=false}:{run:Run;ready:boolean;onCall?(row:CallLogEntry):void;calling?:boolean}) {
+export function CallLogPanel({run,ready,onCall,calling=false,chats=[]}:{run:Run;ready:boolean;onCall?(row:CallLogEntry):void;calling?:boolean;chats?:Chat[]}) {
   const [register,setRegister]=useState<Register>();
   const [onlyMissed,setOnlyMissed]=useState(false);
   const [typed,setTyped]=useState('');
@@ -76,11 +76,7 @@ export function CallLogPanel({run,ready,onCall,calling=false}:{run:Run;ready:boo
     </p>}
     {query!==''&&<p className="settings-note settings-unavailable">El nombre solo recorta lo que ya se descargó: Telegram no permite buscar llamadas por nombre, así que una fila que aún no está aquí no puede aparecer.</p>}
     <ul className="call-log-list" aria-label="Registro de llamadas">
-      {visible.map(row=><li className="call-log-row" key={row.chatId+':'+row.messageId}>
-        <span className="call-log-icon" aria-hidden="true">{row.missed?<PhoneMissed size={17}/>:(row.video||row.group)?<Video size={17}/>:<Phone size={17}/>}</span>
-        <span className="call-log-body"><strong dir="auto">{row.title||'Chat de Telegram'}</strong><small dir="auto">{row.label}</small></span>
-        <time className="call-log-date" dateTime={new Date(row.date*1000).toISOString()}>{new Date(row.date*1000).toLocaleString('es',{dateStyle:'medium',timeStyle:'short'})}</time>{onCall&&<CallAgainButton row={row} call={onCall} disabled={calling}/>}
-      </li>)}
+      {visible.map(row=><CallLogRow key={row.chatId+':'+row.messageId} row={row} photo={chats.find(chat=>chat.id===row.chatId)?.photo} onCall={onCall} calling={calling}/>)}
     </ul>
     {busy&&<p className="settings-note" role="status"><LoaderCircle size={15} className="spin"/>Consultando Telegram…</p>}
     {!busy&&error&&<p className="settings-note settings-error" role="alert">{error}</p>}

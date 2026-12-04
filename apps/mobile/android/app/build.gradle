@@ -77,6 +77,7 @@ android {
         }
     }
     buildFeatures { buildConfig true }
+    sourceSets { androidTest { assets.srcDir layout.buildDirectory.dir('generated/call-review') } }
     signingConfigs {
         if (!signing.isEmpty()) {
             upload {
@@ -121,6 +122,15 @@ def syncMobileUiAssets = tasks.register('syncMobileUiAssets', Sync) {
     }
 }
 tasks.named('preBuild').configure { dependsOn syncMobileUiAssets }
+
+def callReviewFixture=tasks.register('prepareCallReviewFixture',Exec){
+    workingDir rootProject.file('../../..')
+    commandLine 'node','scripts/prepare-call-review.mjs'
+    inputs.dir rootProject.file('../../mobile-ui/src')
+    inputs.dir mobileUiDist
+    outputs.file layout.buildDirectory.file('generated/call-review/call-menu.html')
+}
+tasks.configureEach { if(name=='mergeDebugAndroidTestAssets')dependsOn callReviewFixture }
 
 dependencies {
     implementation 'androidx.activity:activity:1.10.1'

@@ -149,8 +149,8 @@ describe('ronda FW · el censo de los trece', () => {
     expect(PARES, 'los pares con llamado del reparto').toBe(15);
   });
 
-  it('lo que el árbol ajeno sumó fuera de los cinco, es un solo llamado y de Android', () => {
-    expect(fuera.length, 'los llamados fuera de los cinco comiteados').toBeLessThanOrEqual(1);
+  it('el menú Android abre llamadas nuevas y retoma la llamada activa', () => {
+    expect(fuera.length, 'llamada nueva y retorno sin crear otra llamada').toBe(2);
     for (const [nombre, archivo] of fuera) {
       expect(nombre, `${archivo} pide ${nombre}`).toBe('call.open');
       expect(archivo, `${nombre} viene de una pantalla nueva`).toBe('AndroidCallsPage.tsx');

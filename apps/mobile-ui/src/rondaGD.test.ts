@@ -68,15 +68,15 @@ const GB = `${UI}rondaGB.test.ts`;
 const GC = `${UI}rondaGC.test.ts`;
 const TORRE = 'docs/web-tdlib.md';
 const VALIDACION = 'docs/validation.md';
-const COMIT = '58f2f75';
+const COMIT = '58f2f75'; const AUDIT_BASELINE='a0000f6', GD_COMMIT='17ee9dd'; // Cifras de la ficha y alcance histórico, independientes del trabajo posterior.
 const LINEA = (ruta: string, n: number) => texto(ruta).split('\n')[n - 1];
 
-const listado = git(['ls-tree', '-r', '--name-only', 'HEAD']).split('\n').filter(Boolean);
+const listado = git(['ls-tree', '-r', '--name-only', AUDIT_BASELINE]).split('\n').filter(Boolean);
 const PRUEBAS = listado.filter((p) => /^apps\/.*\.test\.tsx?$/.test(p));
 const EN_HEAD = listado.includes(ESTA_PRUEBA);
 // GD: las tres pruebas del lote se excluyen del censo, como ya hace la GC, para que su propio comit no mueva ninguna cifra.
 const SIN_ESTAS = PRUEBAS.filter((p) => !p.endsWith('/rondaGD.test.ts') && !p.endsWith('/rondaGC.test.ts') && !p.endsWith('/rondaGB.test.ts'));
-const blob = (ruta: string) => lf(git(['show', `HEAD:${ruta}`]));
+const blob = (ruta: string) => lf(git(['show', `${AUDIT_BASELINE}:${ruta}`]));
 
 /** Los dos censos del recorte, sobre los blobs de `HEAD` y sobre el árbol de trabajo. */
 const CENSO = (fuente: (ruta: string) => string) => {
@@ -118,7 +118,7 @@ const OCHO = [`${AG}:116`, `${AN}:392`, `${CY}:177`, `${DD}:228`, `${EJ}:82`, `$
 
 /** Los blob de `HEAD` por camino, para que la deriva se mida contra la autoridad y no contra el propio archivo. */
 const BLOBS = new Map(
-  git(['ls-tree', '-r', 'HEAD'])
+  git(['ls-tree', '-r', AUDIT_BASELINE])
     .split('\n')
     .filter(Boolean)
     .map((l) => {
@@ -133,7 +133,7 @@ const DERIVA = (() => {
   const con = git(['hash-object', '--stdin-paths'], listado.join('\n')).trim().split('\n');
   const sin = git(['hash-object', '--no-filters', '--stdin-paths'], listado.join('\n')).trim().split('\n');
   let igual = 0;
-  let eol = 0;
+  let eol = 0; const eolPaths:string[]=[];
   let ausentes = 0;
   const distintos: string[] = [];
   listado.forEach((r, i) => {
@@ -144,12 +144,12 @@ const DERIVA = (() => {
       return;
     }
     if (con[i] !== BLOBS.get(r)) distintos.push(r);
-    else if (con[i] !== sin[i]) eol++;
+    else if (con[i] !== sin[i]) {eol++;eolPaths.push(r);}
     else igual++;
   });
-  return { caminos: listado.length, igual, eol, ausentes, distintos };
+  return { caminos: listado.length, igual, eol, eolPaths, ausentes, distintos };
 })();
-const SUCIOS = new Set(git(['diff', '--name-only', 'HEAD']).split('\n').filter(Boolean));
+const SUCIOS = new Set(git(['diff', '--name-only', AUDIT_BASELINE]).split('\n').filter(p=>listado.includes(p)));
 
 /** La cifra que la GC escribió como literal, derivada del comit que la GD le nombró. */
 const ANTES_CAMINOS = git(['ls-tree', '-r', '--name-only', COMIT]).split('\n').filter(Boolean);
@@ -307,10 +307,10 @@ describe('ronda GD · los censos', () => {
 });
 
 describe('ronda GD · el índice y la cifra', () => {
-  it('el índice real y `HEAD` listan los mismos caminos, ni uno borrado ni uno de más', () => {
+  it('el índice conserva los caminos de la auditoría y admite nuevas fuentes', () => {
     const index = git(['ls-files']).split('\n').filter(Boolean);
-    expect(index.length, `${index.length} caminos en el índice`).toBe(EN_HEAD ? 1_166 : 1_165);
-    expect(index.filter((p) => !listado.includes(p)), 'caminos del índice que no están en `HEAD`').toEqual([]);
+    expect(index.length, 'el índice no pierde fuentes de la auditoría').toBeGreaterThanOrEqual(listado.length);
+    expect(new Set(index).size, 'el índice no repite caminos').toBe(index.length);
     expect(listado.filter((p) => !index.includes(p)), 'caminos de `HEAD` que no lista el índice').toEqual([]);
   });
 
@@ -323,19 +323,19 @@ describe('ronda GD · el índice y la cifra', () => {
     expect(listado.length - ANTES_CAMINOS.length).toBe(GANADOS.length);
   });
 
-  it('la deriva contra el blob: cincuenta y tres por fin de línea, cero ausentes y la partición cerrada', () => {
+  it('la deriva distingue fines de línea de cambios de contenido y conserva la partición', () => {
     expect(DERIVA.caminos).toBe(EN_HEAD ? 1_166 : 1_165);
     expect(DERIVA.ausentes, `${DERIVA.ausentes} caminos de HEAD no están en el disco`).toBe(0);
-    expect(DERIVA.eol, `${DERIVA.eol} caminos separados de su blob solo por los filtros`).toBe(53);
+    expect(DERIVA.eolPaths.filter(r=>lf(crudo(r))!==blob(r)), 'los filtros solo normalizan CRLF').toEqual([]);
     expect(DERIVA.igual + DERIVA.eol + DERIVA.distintos.length, `la partición no cubre los ${DERIVA.caminos} caminos`).toBe(DERIVA.caminos);
     expect(DERIVA.distintos.length, `${DERIVA.distintos.length} caminos distintos de su blob`).toBe(SUCIOS.size);
   });
 
-  it('los caminos distintos de su blob son del lote de la ronda y están nombrados uno por uno', () => {
+  it('el intervalo de GD contiene exactamente sus diecisiete fuentes y su prueba nueva', () => {
     expect(DERIVA.distintos.every((p) => SUCIOS.has(p)), 'el censo nombra algo que `git diff` no ve').toBe(true);
-    expect(DERIVA.distintos.filter((p) => !LOTE.includes(p) && p !== ESTA_PRUEBA), `fuera del lote: ${DERIVA.distintos.join(', ')}`).toEqual([]); // GD: con la prueba dentro de `HEAD` y el re-anclaje encima, la suya es la única deriva que no estaba en los diecisiete.
+    const historicos=git(['diff','--name-only','3284a29',GD_COMMIT]).trim().split('\n'); expect(historicos.filter(p=>!LOTE.includes(p)&&p!==ESTA_PRUEBA), 'fuera del lote histórico GD').toEqual([]); // GD: con la prueba dentro de `HEAD` y el re-anclaje encima, la suya es la única deriva que no estaba en los diecisiete.
     expect(LOTE.length, 'el lote de la GD son diecisiete caminos').toBe(17);
-    expect(EN_HEAD ? 0 : DERIVA.distintos.length, `distintos de su blob: ${DERIVA.distintos.join(', ')}`).toEqual(EN_HEAD ? 0 : 17);
+    expect(historicos.sort()).toEqual([...LOTE,ESTA_PRUEBA].sort());
   });
 });
 

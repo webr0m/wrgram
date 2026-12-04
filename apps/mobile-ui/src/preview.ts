@@ -2619,7 +2619,7 @@ export async function designRequest(method: string, params: Record<string, unkno
   // TDLib devuelve de esa escritura, así que se queda en el rechazo sintético de abajo.
   if (method === 'background.set' && !designCloudColors(params)) return designBackgroundSet(params, state);
   if (method === 'background.set' && state.platform === 'desktop') throw new Error(CLOUD_REFUSALS.noCreate);
-  if (method === 'calls.list') return designCallPage(params, state);
+  if(method==='screen.context')return params.accountId===state.selfId&&params.chatId===state.active; if (method === 'calls.list') return designCallPage(params, state);
   if (method === 'chats.list' || method === 'error.clear') return true;  if (method === 'feed.channels') return designFeed(state);
   // Las dos del selector de expresiones (ronda DO): `catalog` lista y `send.catalog` gasta la clave que se mintó
   // arriba, con las mismas cuatro negativas del brazo para que la pantalla las pueda ver sin cuenta.

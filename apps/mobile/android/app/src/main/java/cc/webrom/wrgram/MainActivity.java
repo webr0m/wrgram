@@ -131,14 +131,14 @@ public final class MainActivity extends AccessActivity implements TdSession.List
         else { if (screen.page.equals("home")) fillChats(); if (screen.page.equals("chat")) fillMessages("resume"); refreshStatus(); }
     }
     @Override protected void onResume() {
-        super.onResume();
+        super.onResume();updateCaptureProtection();
         if(lockScreen!=null){if(AppLock.isUnlocked())lockScreen.hide();else lockScreen.show(true);}
     }
     @Override protected void onStop() {
         AppLock.activityStopped(!isChangingConfigurations()&&(lockScreen==null||!lockScreen.authenticating()));
         if (telegram != null) { telegram.stopTyping(); telegram.unobserve(this); assistant.unobserve(assistantChanged); } visible = false; super.onStop();
     }
-    private void onAppUnlocked(){if(telegram!=null)telegram.onForeground();}
+    private void onAppUnlocked(){updateCaptureProtection();if(telegram!=null)telegram.onForeground();}
     @Override protected void onDestroy() { main.removeCallbacks(searchChats); main.removeCallbacks(searchMessages);if(mediaStore!=null)mediaStore.clear(); super.onDestroy(); }
     @Override public boolean onKeyUp(int key, KeyEvent event) {
         if (event.isCtrlPressed() && key == KeyEvent.KEYCODE_K && telegram.ready()) { showPage("home"); if (searchInput != null) searchInput.requestFocus(); return true; }
@@ -230,7 +230,7 @@ public final class MainActivity extends AccessActivity implements TdSession.List
         else if (!telegram.ready()) authentication();
         else if (screen.page.equals("chat") && telegram.activeChat != 0) conversation();
         else { screen.page = "home"; home(); }
-        navigation(); refreshStatus();
+        navigation(); refreshStatus(); updateCaptureProtection();
     }
     void header(String title, boolean back) {
         LinearLayout bar = row(); padded(bar, 12, 8); bar.setBackgroundColor(palette.surface);
@@ -597,7 +597,7 @@ public final class MainActivity extends AccessActivity implements TdSession.List
             catch (Exception ignored) { main.post(() -> { if (!isDestroyed() && visible) showInfo(failure); }); }
         });
     }
-    private void refreshStatus() {
+    private void refreshStatus() { updateCaptureProtection();
         if (status != null) status.setText(getString(telegram.chatsBusy ? R.string.connection_loading : R.string.connection_plain, telegram.connection));
         if (alert != null) { alert.setText(telegram.error); errorBox.setVisibility(telegram.error.isEmpty() ? View.GONE : View.VISIBLE); }
         if (authButton != null) authButton.setEnabled(!telegram.busy);
@@ -606,4 +606,12 @@ public final class MainActivity extends AccessActivity implements TdSession.List
         if (typingLabel != null) { String value = telegram.typingLabel(); typingLabel.setText(value); typingLabel.setVisibility(value.isEmpty() ? View.GONE : View.VISIBLE); }
         if (historyBox != null) updateHistoryState(); refreshSend();
     }
+
+    private void updateCaptureProtection(){
+        TdApi.Chat chat=telegram==null?null:telegram.chat(telegram.activeChat);
+        boolean privateChat=screen!=null&&screen.page.equals("chat")&&chat!=null&&(chat.type instanceof TdApi.ChatTypePrivate||chat.type instanceof TdApi.ChatTypeSecret||chat.hasProtectedContent);
+        if(privateChat||(AppLock.enabled(this)&&!AppLock.isUnlocked()))getWindow().addFlags(WindowManager.LayoutParams.FLAG_SECURE);
+        else getWindow().clearFlags(WindowManager.LayoutParams.FLAG_SECURE);
+    }
+
 }

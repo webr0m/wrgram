@@ -93,7 +93,7 @@ const FAMILIAS: Record<string, string[]> = {
   'actualización de la app': ['updates.check', 'updates.complete', 'updates.open', 'updates.start'],
   'reproducción en el visor nativo': ['media.play'],
   'lista de expulsados de una comunidad': ['groups.banned'],
-  'estado emoji, que viaja empujado': ['emojiStatus.state'],
+  'estado emoji, que viaja empujado': ['emojiStatus.state'], 'privacidad de la ventana Android': ['screen.context'],
 };
 
 describe('ronda FV · los dos brazos bajan al gateway', () => {
@@ -151,9 +151,9 @@ describe('ronda FV · los dos brazos bajan al gateway', () => {
 });
 
 describe('ronda FV · el censo del revés baja de diecisiete a quince', () => {
-  it('cuatrocientos seis declarados, cuatrocientos ochenta y dos despachados, trescientos ochenta y nueve brazos web', () => {
-    expect(android.size, 'nombres de `BridgePolicy.java`').toBe(406);
-    expect(casos.size, 'etiquetas `case` de `NativeBridge.java`').toBe(482);
+  it('cuatrocientos siete declarados, cuatrocientos ochenta y tres despachados, trescientos ochenta y nueve brazos web', () => {
+    expect(android.size, 'nombres de `BridgePolicy.java`').toBe(407);
+    expect(casos.size, 'etiquetas `case` de `NativeBridge.java`').toBe(483);
     expect(brazosWeb.size, 'nombres con brazo en la web').toBe(389);
     expect(navegador.length, 'el Set de `web-browser.ts`').toBe(26);
   });
@@ -164,19 +164,19 @@ describe('ronda FV · el censo del revés baja de diecisiete a quince', () => {
     expect(CIEGOS).not.toContain('business.bot.pause');
     expect(CIEGOS).not.toContain('business.bot.remove');
     expect(CIEGOS).toEqual(['accounts.add', 'accounts.remove', 'accounts.switch', 'call.open', 'contacts.sync.now', 'contacts.sync.set',
-      'emojiStatus.state', 'groups.banned', 'media.play', 'native.assistant', 'native.settings', 'updates.check', 'updates.complete',
+      'emojiStatus.state', 'groups.banned', 'media.play', 'native.assistant', 'native.settings', 'screen.context', 'updates.check', 'updates.complete',
       'updates.open', 'updates.start']);
     for (const nombre of CIEGOS) expect(casos.has(nombre), `${nombre} no lo despacha ni Android`).toBe(true);
   });
 
-  it('las familias salen exactas: trece llamados, uno nombrado, uno que ninguna capa escribe', () => {
+  it('las familias salen exactas: catorce llamados, uno nombrado, uno que ninguna capa escribe', () => {
     const todas = Object.values(FAMILIAS).flat();
     expect(todas.length, 'una familia repite un nombre').toBe(new Set(todas).size);
     expect([...todas].sort()).toEqual(CIEGOS);
-    expect(pendientes.length, 'los que la interfaz llama').toBe(13);
+    expect(pendientes.length, 'los que la interfaz llama').toBe(14);
     expect(pendientes).toEqual([...todas].filter(nombre => llamados.has(nombre)).sort());
     expect(nombradosSinBrazo).toEqual([...pendientes, 'groups.banned'].sort());
-    expect(nombradosSinBrazo.length, 'los que la interfaz nombra').toBe(14);
+    expect(nombradosSinBrazo.length, 'los que la interfaz nombra').toBe(15);
     expect(llamados.has('emojiStatus.state') || nombrados.has('emojiStatus.state'), 'el estado emoji no lo escribe ninguna capa').toBe(false);
   });
 

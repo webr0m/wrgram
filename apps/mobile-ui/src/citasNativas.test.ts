@@ -231,7 +231,7 @@ const cables: Record<number, string[]> = {
   881: ['notes.read', 'notes.write', 'notes.clear'],
   // Las tres ramas del asistente, citadas por la ronda EA al portar `AssistantController.java` al navegador:
   // ninguna pasa por el rpc del miniPC porque el servicio no lleva sesión de Telegram.
-  882: ['assistant.status'],
+  882: ['screen.context', 'assistant.status'],
   883: ['assistant.consent'],
   884: ['assistant.send'],
   // La rama que la ronda EA dejó sin declarar a propósito: abre la pantalla nativa de las notas cifradas.

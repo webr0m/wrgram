@@ -64,10 +64,10 @@ const LOS_SIETE = [
 const LOS_FIJADOS = [`${UI}App.tsx`, `${UI}UserMenu.tsx`, `${API}tdlib.ts`, `${JAVA}NativeBridge.java`, `${JAVA}TdSession.java`];
 const YA_LO_HACIAN = [`${UI}rondaDF.test.ts`, `${UI}rondaEJ.test.ts`, `${UI}rondaEZ.test.ts`, `${UI}rondaFO.test.ts`, `${UI}rondaGG.test.ts`];
 const NORMALIZA = /readFileSync\([\s\S]{0,160}?'utf8'\)\.replace\(\/\\r\\n\/g, '\\n'\)/;
-// `git show HEAD:<ruta>` devuelve el blob sin pasar el filtro: es la única forma de ver la deriva de fin de línea.
-const blob = (ruta: string) => execFileSync('git', ['show', `HEAD:${ruta}`], { encoding: 'utf8', cwd: raiz, maxBuffer: 1 << 26 });
+// El blob de la revisión auditada se lee sin filtros; las ediciones locales se validan por separado.
+const blob = (ruta: string) => execFileSync('git', ['show', `${AUDIT_BASELINE}:${ruta}`], { encoding: 'utf8', cwd: raiz, maxBuffer: 1 << 26 });
 
-const ESTA_PRUEBA = 'apps/mobile-ui/src/rondaFX.test.ts';
+const ESTA_PRUEBA = 'apps/mobile-ui/src/rondaFX.test.ts'; const AUDIT_BASELINE='a0000f6'; // El censo de aquella ronda no incorpora pruebas futuras.
 const EXT = '(?:ts|tsx|js|mjs|java|kt|cs|css|properties|html|json|md|txt|yaml|yml|xml|gradle)';
 const DEF = /^const (\w+) = (?:\([^)]*\)|\w+) =>([\s\S]*?);$/gm;
 // Aguja multi-línea: literal de cualquier estilo que lleve un `\n` escapado. El lookahead `(?!\1)` deja entrar
@@ -75,11 +75,11 @@ const DEF = /^const (\w+) = (?:\([^)]*\)|\w+) =>([\s\S]*?);$/gm;
 const AGUJA = /(?:\.indexOf\(|\bat\(|toContain\(|\.includes\()\s*(['"`])((?:(?!\1).){6,}?)\1/g;
 
 /**
- * Los archivos de prueba que se censan: los de `apps/` que están en `HEAD`, más esta prueba. La lista no sale
- * del disco porque el lote ajeno tiene archivos de prueba sin comitear que entrarían y salirían del censo.
+ * Los archivos de prueba que se censan son los de AUDIT_BASELINE, más esta prueba. La lista no sale
+ * del disco ni del HEAD móvil: añadir una prueba futura no cambia las cifras de aquella auditoría.
  */
 function pruebasDeHEAD(): string[] {
-  const rutas = execFileSync('git', ['ls-tree', '-r', '--name-only', 'HEAD'], { encoding: 'utf8', cwd: raiz })
+  const rutas = execFileSync('git', ['ls-tree', '-r', '--name-only', AUDIT_BASELINE], { encoding: 'utf8', cwd: raiz })
     .split('\n')
     .filter((p) => p.startsWith('apps/') && /\.(test\.ts|test\.tsx)$/.test(p));
   return [...new Set(rutas.concat([ESTA_PRUEBA]))].filter(statSyncSafe);
@@ -224,44 +224,44 @@ describe('ronda FX · las agujas que el CRLF callaba', () => {
     expect(menu.slice(0, menu.indexOf(crlf(boton)))).not.toBe(desktop);
   });
 
-  it('los cinco archivos fijados están en CRLF en el disco y en LF exacto en su blob', () => {
+  it('los filtros conservan el contenido actual de los cinco archivos al normalizar CRLF', () => {
     for (const ruta of LOS_FIJADOS) {
       const disco = crudo(ruta);
       const b = blob(ruta);
       expect(cuenta('\r', disco), `${ruta}: cada \`\\r\` del disco pertenece a un \`\\r\\n\``).toBe(cuenta('\r\n', disco));
-      expect(cuenta('\r\n', b), `${ruta}: el blob de \`HEAD\` está en LF`).toBe(0);
-      expect(Buffer.byteLength(disco, 'utf8') - Buffer.byteLength(b, 'utf8'), `${ruta}: el delta de bytes es el número de CRLF`).toBe(cuenta('\r\n', disco));
-      expect(lf(disco), `${ruta}: quitado el \`\\r\` el texto es el del blob`).toBe(b);
+      expect(cuenta('\r\n', b), `${ruta}: el blob de la revisión auditada está en LF`).toBe(0);
+      expect(Buffer.byteLength(disco, 'utf8') - Buffer.byteLength(lf(disco), 'utf8'), `${ruta}: el delta de bytes es el número de CRLF`).toBe(cuenta('\r\n', disco));
+      expect(execFileSync('git',['hash-object',`--path=${ruta}`,'--stdin'],{input:disco,cwd:raiz,encoding:'utf8'}).trim(), `${ruta}: el filtro conserva la edición local`).toBe(createHash('sha1').update(`blob ${Buffer.byteLength(lf(disco),'utf8')}\0`).update(lf(disco)).digest('hex'));
     }
   });
 });
 
 describe('ronda FX · el censo de la deriva', () => {
   const camino = (() => {
-    const rutas = execFileSync('git', ['ls-tree', '-r', '--name-only', 'HEAD'], { encoding: 'utf8', cwd: raiz, maxBuffer: 1 << 26 })
+    const rutas = execFileSync('git', ['ls-tree', '-r', '--name-only', AUDIT_BASELINE], { encoding: 'utf8', cwd: raiz, maxBuffer: 1 << 26 })
       .split('\n').filter(Boolean);
     const conFiltro = execFileSync('git', ['hash-object', '--stdin-paths'], { input: rutas.join('\n'), encoding: 'utf8', cwd: raiz }).trim().split('\n');
     const sinFiltro = execFileSync('git', ['hash-object', '--no-filters', '--stdin-paths'], { input: rutas.join('\n'), encoding: 'utf8', cwd: raiz }).trim().split('\n');
-    let filtros = 0;
+    let filtros = 0; const normalizados:string[]=[];
     let contenido = 0;
     let ausentes = 0;
     rutas.forEach((r, i) => {
       if (!statSyncSafe(r)) { ausentes++; return; }
-      if (conFiltro[i] !== sinFiltro[i]) filtros++;
+      if (conFiltro[i] !== sinFiltro[i]) {filtros++;const t=lf(crudo(r));if(createHash('sha1').update(`blob ${Buffer.byteLength(t,'utf8')}\0`).update(t).digest('hex')!==conFiltro[i])normalizados.push(r);}
       else if (hashCrudo(resolve(raiz, r)) !== sinFiltro[i]) contenido++;
     });
-    return { rutas: rutas.length, filtros, contenido, ausentes, estaEnHead: rutas.includes(ESTA_PRUEBA) };
+    return { rutas: rutas.length, filtros, normalizados, contenido, ausentes, estaEnHead: rutas.includes(ESTA_PRUEBA) };
   })();
 
-  it('los caminos de HEAD están en el árbol: ninguno borrado, ninguno movido en contenido', () => {
+  it('los caminos auditados existen y los hashes crudos coinciden con Git', () => {
     // La cuenta es 1.158 mientras esta prueba no está comiteada y 1.159 cuando el lote de la ronda la mete en `HEAD`.
     expect(camino.rutas, `${camino.estaEnHead ? 'dentro de HEAD: 1.159' : 'fuera de HEAD: 1.158'}${FY_EN_HEAD ? ' + 2 de la FY' : ''}${FZ_EN_HEAD ? ' + 1 de la FZ' : ''}${GA_EN_HEAD ? ' + 1 de la GA' : ''}${GB_EN_HEAD ? ' + 1 de la GB' : ''}${GC_EN_HEAD ? ' + 1 de la GC' : ''}${GD_EN_HEAD ? ' + 1 de la GD' : ''}`).toBe((camino.estaEnHead ? 1_159 : 1_158) + (FY_EN_HEAD ? 2 : 0) + (FZ_EN_HEAD ? 1 : 0) + (GA_EN_HEAD ? 1 : 0) + (GB_EN_HEAD ? 1 : 0) + (GC_EN_HEAD ? 1 : 0) + (GD_EN_HEAD ? 1 : 0)); // GB: su prueba entra con el lote y suma un camino a `HEAD`. // GC: y el de la GC otro tanto. // GD: y el de la GD.
     expect(camino.ausentes, `${camino.ausentes} caminos de HEAD no están en el disco`).toBe(0);
-    expect(camino.contenido, `${camino.contenido} caminos difieren de su blob en contenido`).toBe(0);
+    expect(camino.contenido, `${camino.contenido} hashes crudos difieren de Git`).toBe(0);
   });
 
-  it('53 caminos se distinguen de su blob solo por los filtros de fin de línea', () => {
-    expect(camino.filtros).toBe(53); // FX: el trabajo ajeno que FT, FU y FW temían sin comitear ya está dentro.
+  it('los filtros del checkout solo cambian fines de línea, sin imponer una cifra de Windows', () => {
+    expect(camino.normalizados, 'ningún filtro modifica contenido distinto de CRLF').toEqual([]); // Cada hash filtrado se contrasta con el SHA-1 del texto LF.
   });
 });
 

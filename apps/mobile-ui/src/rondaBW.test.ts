@@ -115,14 +115,14 @@ describe('ronda BW · una persona sin nombre deja de ser un relleno para siempre
     // archivos después de insertar sus métodos de lectura: 5578 líneas el puente y 1429 la sesión.
     expect(bridge.split('\n').length - 1).toBe(5601);
     expect(session.split('\n').length - 1).toBe(1429);
-    expect(calls.split('\n').length - 1).toBe(289);
+    expect(calls.split('\n').length - 1).toBe(300); // Llamadas Android: estado del micrófono, rutas y duración.
     // Las cuatro superficies que pintan un nombre llaman a la misma función.
     expect(line(bridge, 2818)).toContain('PersonName.of(user)');
     expect(line(bridge, 2871)).toContain('PersonName.of(user)');
     expect(line(session, 1313)).toContain('PersonName.of(user)');
-    expect(line(calls, 65)).toContain('String name = PersonName.of(user); return name == null ? "Telegram" : name;');
+    expect(line(calls, 73)).toContain('String name = PersonName.of(user); return name == null ? "Telegram" : name;');
     // Y ninguna de las cuatro vuelve a concatenar los dos nombres por su cuenta.
-    expect(bridge.split('\n').slice(2779, 2790).join('\n') + line(calls, 65)).not.toContain('user.firstName + ');
+    expect(bridge.split('\n').slice(2779, 2790).join('\n') + line(calls, 73)).not.toContain('user.firstName + ');
     // El recorte a noventa que Windows cita está donde dice la cita.
     expect(line(person, 21)).toContain('NativeSnapshot.limit(join(user.firstName, user.lastName), 90)');
     expect(line(person, 24)).toContain('NativeSnapshot.limit("@" + username, 90)');

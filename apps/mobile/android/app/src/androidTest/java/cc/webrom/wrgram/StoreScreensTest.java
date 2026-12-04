@@ -38,8 +38,9 @@ public class StoreScreensTest {
     }
     private static void capture(android.app.Activity activity, String name) {
         assertTrue(BuildConfig.DEBUG); assertFalse(AccessTestSupport.app().telegram().ready());
-        assertTrue((activity.getWindow().getAttributes().flags & WindowManager.LayoutParams.FLAG_SECURE)!=0);
-        // Render this app's own empty/non-account view tree. Never remove FLAG_SECURE or capture other apps.
+        if(activity instanceof AgeGateActivity)assertTrue((activity.getWindow().getAttributes().flags & WindowManager.LayoutParams.FLAG_SECURE)!=0);
+        else assertEquals(0,activity.getWindow().getAttributes().flags & WindowManager.LayoutParams.FLAG_SECURE);
+        // Render only this app's empty/non-account views; private conversations are never captured here.
         View root=activity.getWindow().getDecorView(); assertTrue("La vista debe tener dimensiones reales antes de capturar",root.getWidth()>0&&root.getHeight()>0);
         Bitmap bitmap=Bitmap.createBitmap(root.getWidth(),root.getHeight(),Bitmap.Config.ARGB_8888);
         root.draw(new Canvas(bitmap));

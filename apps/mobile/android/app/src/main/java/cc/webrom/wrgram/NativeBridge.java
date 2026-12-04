@@ -130,7 +130,7 @@ final class NativeBridge implements TdSession.Listener {
     private static void reject(JavaScriptReplyProxy proxy,String id,String error){try{post(proxy,object("id",id,"result",JSONObject.NULL,"error",error).toString());}catch(Exception ignored){}}
     void refreshAccessGate(){chatsDirty=true;messagesDirty=true;schedule();}
     void updateChanged(){schedule();}
-    private JSONObject bridgeState(boolean includeChats,boolean includeMessages)throws Exception{if(((WrgramApplication)activity.getApplication()).ageAccess().allowed()){JSONObject value=dto.state(includeChats,includeMessages);value.put("update",activity.playUpdateStatus());value.put("contactsSync",contactSyncStatus());value.put("voiceAutoStopped",voiceAutoStopped);return value;}return object("ready",false,"auth","age","consent",false,"busy",false,"connection","Sin conectar","online",false,"error","","notice","","version",BuildConfig.VERSION_NAME,"selfId","0","name","","active","0","canSend",false,"sending",false,"uncertain",false,"chatsBusy",false,"chats",new JSONArray(),"messages",new JSONArray(),"folders",new JSONArray(),"history",object("loading",false,"error","","end",false,"latest",true),"appearance",NativeSnapshot.appearanceDto(prefs,activity,String.valueOf(session.selfId)),"permissions",object("notes",false,"replies",false),"assistant",object("state","Sin comprobar","ready",false,"busy",false,"consent",false,"error","","turns",new JSONArray()),"security",AppLock.status(activity),"access",session.accessState(),"wallet",object("stars",0,"nanostars",0,"premium",false));}
+    private JSONObject bridgeState(boolean includeChats,boolean includeMessages)throws Exception{if(((WrgramApplication)activity.getApplication()).ageAccess().allowed()){JSONObject value=dto.state(includeChats,includeMessages);value.put("captureEpoch",activity.captureEpoch());value.put("update",activity.playUpdateStatus());value.put("contactsSync",contactSyncStatus());value.put("voiceAutoStopped",voiceAutoStopped);return value;}return object("ready",false,"auth","age","consent",false,"busy",false,"connection","Sin conectar","online",false,"error","","notice","","version",BuildConfig.VERSION_NAME,"selfId","0","name","","active","0","canSend",false,"sending",false,"uncertain",false,"chatsBusy",false,"chats",new JSONArray(),"messages",new JSONArray(),"folders",new JSONArray(),"history",object("loading",false,"error","","end",false,"latest",true),"appearance",NativeSnapshot.appearanceDto(prefs,activity,String.valueOf(session.selfId)),"permissions",object("notes",false,"replies",false),"assistant",object("state","Sin comprobar","ready",false,"busy",false,"consent",false,"error","","turns",new JSONArray()),"security",AppLock.status(activity),"access",session.accessState(),"wallet",object("stars",0,"nanostars",0,"premium",false));}
     private void schedule(){
         if(scheduled||destroyed||!currentAccount())return;
         scheduled=true;
@@ -140,7 +140,7 @@ final class NativeBridge implements TdSession.Listener {
             try{
                 syncAccount();
                 JSONObject state=bridgeState(chatsDirty,messagesDirty);
-                post(events,object("event","state","state",state).toString());
+                activity.refreshCaptureGuard();post(events,object("event","state","state",state).toString());
                 chatsDirty=false;
                 messagesDirty=false;
             }catch(Exception error){
@@ -879,7 +879,7 @@ final class NativeBridge implements TdSession.Listener {
             case "storage.optimize":optimizeStorage(p,a);break;
             case "plugin.permission":requireAccount();String plugin=BridgePolicy.text(p,"plugin",20);if(!plugin.equals("notes")&&!plugin.equals("replies"))throw new IllegalArgumentException();prefs.edit().putBoolean("plugin."+session.selfId+"."+plugin,p.getBoolean("value")).apply();schedule();a.ok(true);break;
             case "notes.read":case "notes.write":case "notes.clear":notes(method,p,a);break;
-            case "assistant.status":assistant.status();a.ok(true);break;
+            case "screen.context":a.ok(activity.captureContext(BridgePolicy.id(p,"accountId"),BridgePolicy.id(p,"chatId"),p.getBoolean("chatVisible"),p.getInt("epoch")));break; case "assistant.status":assistant.status();a.ok(true);break;
             case "assistant.consent":if(p.getBoolean("value"))assistant.consent=true;else assistant.revoke();schedule();a.ok(true);break;
             case "assistant.send":a.ok(assistant.send(BridgePolicy.text(p,"text",4000)));break;
              case "native.settings":activity.showSettingsSupport();a.ok(true);break;
@@ -4156,7 +4156,7 @@ final class NativeBridge implements TdSession.Listener {
         TelegramCalls calls=((WrgramApplication)activity.getApplication()).calls();
         // CallActivity keeps the existing microphone, access and audio lifecycle.
         Consumer<TdApi.User> open=user->{
-            String refusal=VoiceCallPolicy.refusal(user.id,session.selfId,user.type instanceof TdApi.UserTypeRegular,calls.active(),calls.peer());
+            if(params.optBoolean("resume")&&(!calls.active()||calls.peer()!=user.id)){answer.fail("La llamada ya terminó.");return;} String refusal=VoiceCallPolicy.refusal(user.id,session.selfId,user.type instanceof TdApi.UserTypeRegular,calls.active(),calls.peer());
             if(refusal!=null){answer.fail(refusal);return;}
             activity.startActivity(new Intent(activity,CallActivity.class).putExtra(CallActivity.USER,calls.active()?0L:user.id));
             answer.ok(true);

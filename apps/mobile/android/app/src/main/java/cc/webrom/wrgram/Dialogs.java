@@ -41,6 +41,7 @@ final class Dialogs {
         }
 
         private AlertDialog tracked(AlertDialog dialog) {
+            if(dialog.getWindow()!=null&&(activity.getWindow().getAttributes().flags&android.view.WindowManager.LayoutParams.FLAG_SECURE)!=0)dialog.getWindow().addFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE);
             if (activity instanceof Host) ((Host) activity).trackDialog(dialog);
             return dialog;
         }

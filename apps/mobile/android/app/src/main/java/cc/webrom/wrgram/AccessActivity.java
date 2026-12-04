@@ -33,4 +33,5 @@ abstract class AccessActivity extends FragmentActivity implements Dialogs.Host {
     @Override protected void onPause() { accessTimer.removeCallbacks(expired); super.onPause(); }
     @Override public void trackDialog(android.app.Dialog dialog) { dialogs.trackDialog(dialog); }
     @Override protected void onDestroy() { dialogs.closeAll(); accessTimer.removeCallbacksAndMessages(null); super.onDestroy(); }
+    @Override public void startActivity(Intent intent){ScreenCaptureSource.inherit(this,intent);super.startActivity(intent);}
 }

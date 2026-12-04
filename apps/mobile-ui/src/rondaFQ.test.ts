@@ -99,7 +99,7 @@ describe('el puente: la criba, el cuadro y sus dos salidas', () => {
 describe('la pantalla: la pregunta vive dentro de la ficha del código', () => {
   it('`contract.ts` no cambia de renglón y estrena las dos frases al pie de la ficha', () => {
     expect(contrato.length - 1, 'contract.ts cambió de renglón').toBe(256);
-    expect(bytes('./contract.ts'), 'el contrato pesa lo que dice la ficha').toBe(35_597);
+    expect(bytes('./contract.ts'), 'el contrato pesa lo que dice la ficha').toBe(35_784);
     const fila = linea(contrato, 108, 'export interface PremiumGiftCode');
     expect(fila, 'las dos salen pegadas a la interfaz que describen, como `BOT_DROP_*` de `:39`').toContain('export const GIFT_APPLY_TITLE = ');
     expect(fila).toContain('export const GIFT_APPLY_BODY = ');

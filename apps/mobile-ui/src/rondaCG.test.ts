@@ -128,7 +128,7 @@ describe('ronda CG · la rama muerta de TdSession.unsupported() no vuelve a ment
     expect(bridge.split('\n').length - 1).toBe(5601);
     expect(session.split('\n').length - 1).toBe(1429);
     expect(snapshot.split('\n').length - 1).toBe(553);
-    expect(activity.split('\n').length - 1).toBe(609);
+    expect(activity.split('\n').length - 1).toBe(617); // Capturas por conversación, bloqueo y reanudación.
     expect(read('./desktopScope.ts')).toContain("'notes.write', 'notes.read', 'notes.clear'");
     // Los tres huecos que CG encontró siguen existiendo en la biblioteca vendada, pero ninguno está vacío ya: la CK
     // cableó `EditMessageMedia`, la CJ `ToggleChatDefaultDisableNotification` y la CL `SearchCallMessages`. Dicho en

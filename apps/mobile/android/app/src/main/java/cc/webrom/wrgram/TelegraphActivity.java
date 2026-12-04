@@ -30,7 +30,7 @@ public final class TelegraphActivity extends AccessActivity {
 
     @Override protected void onCreate(Bundle state) {
         super.onCreate(state);
-        getWindow().addFlags(WindowManager.LayoutParams.FLAG_SECURE);
+        ScreenCaptureSource.apply(this);
         String url = TelegraphUrl.normalize(getIntent().getStringExtra(URL));
         if (url == null || !requireAccess() || !allowed()) { finish(); return; }
 
