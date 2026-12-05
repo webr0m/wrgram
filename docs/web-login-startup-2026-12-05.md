@@ -35,6 +35,18 @@ Windows, donde el puerto ya está instalado.
 
 ## Publicación
 
-Autorizados commit, push y publicación web por el propietario. No requiere
-cambios en el gateway, reiniciar el miniPC, borrar sesiones ni otra entrega
-de Google Play. El resultado del despliegue se registrará al completarlo.
+Autorizados commit, push y publicación web por el propietario:
+
+- Corrección `92ff647`, subida a `origin/main`.
+- Worker `wrgram`, versión `74f96826-88f7-45c5-903b-15a3533dbe91`;
+  diez assets actualizados. Bundle publicado `index-DbKL09-F.js`.
+- En Chromium sobre `https://wrgram.webrom.cc/app/`: QR real recibido y
+  decodificado por el navegador, cambio a teléfono correcto, y QR visible
+  después de recargar. Receptor instalado y respuestas HTTP 200 de sesión/RPC,
+  sin errores de consola en la comprobación inicial.
+- Se cerró únicamente el acceso de prueba no autenticado con `onlyPending`.
+  No se escaneó el QR, se introdujeron credenciales ni se autenticó una cuenta.
+
+Sin cambios en el gateway, reinicio del miniPC, borrado de sesiones existentes
+ni entrega de Google Play. La entrada completa con la cuenta del propietario
+requiere que este escanee el QR o introduzca sus credenciales en WRGram.
