@@ -23,3 +23,21 @@ Certificado Android SHA-256: `f6165d203d50c88a3c6bcd0e41fa1aa463a4b75b209d4727b1
 ## Publicación
 
 Pendiente registrar los resultados de Git, miniPC, Worker y Alpha después de completarlos. En Play Console se guardó el público objetivo 16–17 y mayores de 18, retirando 13–15: Play no ofrece una banda exclusiva de 17. El nuevo cuestionario IARC está pendiente de aceptar sus condiciones; la clasificación se obtiene de respuestas veraces y puede variar según la región.
+
+### Código y despliegue completados
+
+- Código `cfc79fa60b0237a98ba64b86df8fe61e8479a80c` subido a `origin/main` en GitHub; es el único remoto configurado.
+- MiniPC: 48 archivos sincronizados y verificados con SHA-256; copia anterior en `C:\Users\ridro\wrgram-web\.deploy\beta40-cfc79fa\backup`. Gateway reiniciado, `/health` local 200; `.env` y sesiones preservadas.
+- Worker `wrgram`: versión `71a94826-17cf-4acf-9627-68473b63a493` publicada. `/api/health`, `/app/` y `/android/privacy/` respondieron 200; la política pública contiene beta40 y público 17+.
+- Windows: ejecutable local actualizado en `artifacts/desktop/win-x64/WRGram.Desktop.exe`; no se ha afirmado una distribución remota del instalador.
+- Google Play: creada la entrega Alpha `54`, carga del AAB iniciada. Falta registrar la aceptación del paquete, los metadatos y el envío a revisión.
+
+### Google Play: envío observado
+
+Entrega `54`: Google aceptó `68 (1.0.0-beta40)` y el mapping. Se guardó el lanzamiento completo al 100 % en **Prueba cerrada - Alpha**. La única advertencia del AAB fue la recomendación de símbolos de depuración nativos.
+
+Se guardó la descripción es-419 sustituyendo exclusivamente la autodeclaración de edad/país por público de 17 años o más y acceso directo a Telegram. Se conservaron los restantes textos de la ficha actual; no se usó como sustitución el borrador histórico de beta16. Las instrucciones existentes para revisores no contenían un paso de edad y no se modificaron.
+
+Se enviaron los tres cambios (Alpha, descripción y público objetivo) y Play mostró **Cambios en la etapa de revisión** para código 68. Seguían ejecutándose las verificaciones rápidas automáticas, hasta 15 minutos restantes; Google indica que pasarán a revisión cuando estas terminen correctamente. No se confirmó aprobación ni distribución de beta40. Antes de crear beta40, beta39/código67 ya figuraba disponible para verificadores.
+
+La actualización adicional del cuestionario IARC no se envió: solicita aceptar sus Condiciones de Uso y está pendiente de la confirmación del propietario. La audiencia de Play agrupa 16–17 y mayores de18; el texto público precisa 17+. No se ha afirmado que IARC haya asignado una nueva clasificación17+.
