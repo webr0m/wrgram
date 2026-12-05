@@ -52,7 +52,7 @@ describe('la orden sale del puente y llega a las operaciones', () => {
     linea(puente, 862, 'case "location.live.stop":stopLiveLocation(p,a);break;');
     linea(agenda, 202, "'location.live.start'");
     linea(agenda, 202, "case 'location.live.start': return session.webOperation(method, params);");
-    linea(permitidos, 23, "'share.location', 'location.live.start',");
+    linea(permitidos, 24, "'share.location', 'location.live.start',");
   });
   it('la cuenta del borde es la lista, y la criba la lee de ahí', () => {
     const lista = (/export const WEB_METHODS = \[([\s\S]*?)\] as const;/.exec(agenda.join('\n'))?.[1] ?? '')

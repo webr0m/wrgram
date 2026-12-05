@@ -110,7 +110,7 @@ export const DESKTOP_PENDING: readonly ScopeClaim[] = [
   // La ronda CI cableó los tres enlaces de carpeta; lo que queda de la línea son las notas, y esas sí siguen sin
   // con qué: la sonda de la CG no encontró en MTProto más que `Contacts_UpdateContactNote`, nota de un contacto.
   { label: 'notas privadas por chat', methods: ['notes.write', 'notes.read', 'notes.clear'] },
-  // Empezar a compartir no es que falte tiempo: `WRGram.Desktop.csproj:5` se compila contra `net8.0-windows`, que no
+  // Empezar a compartir no es que falte tiempo: `WRGram.Desktop.csproj:6` se compila contra `net8.0-windows`, que no
   // proyecta `Windows.Devices.Geolocation`, y el único `CoreWebView2.Environment` del host (`MainWindow.xaml.cs:134`)
   // sirve archivos —no pide permisos— porque `PermissionRequested` no aparece en ninguno. Sin sensor que leer no hay
   // punto que enviar, y la ronda CB lo negó por su nombre en vez de dejarlo caer en el rechazo genérico del `switch`.

@@ -269,8 +269,8 @@ describe('el puerto: los huecos se pliegan dentro del aspecto', () => {
   });
 
   it('el puente sigue mezclando el parche de un golpe, que es por lo que el pliegue va en el puerto', () => {
-    expect(envio.length - 1, 'bridge.ts cambió de renglón').toBe(137); // FT: el trabajo ajeno añade `WEB_TRANSFERS` y su puerta de 24 h: un renglón más.
-    expect(linea(envio, 98, 'acceptState({ ...base, ...next, startupError: undefined });'), ':97: un parche con solo los huecos borraría el tema').toContain('...next');
+    expect(envio.length - 1, 'bridge.ts cambió de renglón').toBe(142); // Inicialización explícita del puerto instalado después de cargar el chunk compartido.
+    expect(linea(envio, 99, 'acceptState({ ...base, ...next, startupError: undefined });'), 'un parche con solo los huecos borraría el tema').toContain('...next');
   });
 
   it('el `state` del rpc sale con los huecos dentro de `appearance` y sin la clave suelta', async () => {

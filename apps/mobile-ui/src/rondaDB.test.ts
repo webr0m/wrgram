@@ -323,7 +323,7 @@ describe('ronda DB · la cuenta de la ronda', () => {
       'App.tsx:781': "run<boolean>(remove?'contacts.remove':'contacts.add',{id:peer.id})",
       'RecoveryEmailSettings.tsx:21': "'password.email.'+action",
       'contract.ts:220': 'export interface PasswordState {',
-      'bridge.ts:22': "'contacts.add', 'contacts.sync.set'",
+      'bridge.ts:23': "'contacts.add', 'contacts.sync.set'",
       'desktopScope.ts:43': "methods: ['contacts.add', 'contacts.remove']",
       'desktopScope.ts:96': "'password.email.set', 'password.email.check'",
       'preview.ts:1379': "throw new Error(CONTACT_WRITE_REFUSALS.notPrivate)",

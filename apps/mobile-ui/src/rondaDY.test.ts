@@ -216,7 +216,7 @@ describe('la pantalla ya esperaba estas filas', () => {
   });
 
   it('el pulsado entra en la lista de órdenes lentas y la lectura no', () => {
-    linea(puenteUi, 38, "'payments.stars.confirm'");
+    linea(puenteUi, 39, "'payments.stars.confirm'");
     // `confirm` es el clic de un diálogo que la persona pudo dejar abierto; `prepare` son tres lecturas y se queda
     // con el plazo corto, que es lo que Android también hace al no dar plazo ninguno a su `perform`.
     expect(puenteUi[37]).not.toContain('payments.stars.prepare');

@@ -566,7 +566,7 @@ describe('ronda CB · las citas de los archivos de la ronda', () => {
     'TelegramService.cs:3418': 'Outgoing = (message.flags & TL.Message.Flags.out_) != 0,',
     'TdApi.java:35709': 'between 60 and 86400',
     'TdApi.java:46978': '1-360; 0 if unknown',
-    'WRGram.Desktop.csproj:5': '<TargetFramework>net8.0-windows</TargetFramework>',
+    'WRGram.Desktop.csproj:6': '<TargetFramework>net8.0-windows</TargetFramework>',
     // Las dos que trajo la CH-B: su comentario del andamio vive entre las dos agujas de `preview.ts` que esta ronda
     // vigila, así que la cita es escrita y aquí tiene que estar anclada.
     'DesktopBackgroundsFlow.cs:70': 'if (raw.Length == 0 && top.Length == 0) throw new BridgeException(DesktopBackgrounds.Nothing);',

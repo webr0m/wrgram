@@ -1,4 +1,5 @@
 import { createHttpPort, shouldInstallHttpPort } from './httpPort';
+import { initializeNativeBridge } from './bridge';
 
 function installWebPort(): boolean {
   if (!shouldInstallHttpPort({ hasNative: !!window.WRGramNative, pathname: location.pathname, search: location.search })) return false;
@@ -6,7 +7,7 @@ function installWebPort(): boolean {
   return true;
 }
 
-// El puente engancha `onmessage` y dispara su primer `state` durante la propia evaluación del módulo, así que
-// el puerto tiene que existir ya: `main.tsx` importa este módulo el primero. Llamar a `installWebPort()` desde
-// el cuerpo de `main.tsx` no serviría —los import estáticos se evalúan antes de la primera sentencia.
+// Un chunk compartido puede evaluar el puente antes de este módulo, aunque main importe web-boot primero.
+// Inicializar explícitamente después de instalar el puerto evita depender del orden del empaquetador.
 installWebPort();
+initializeNativeBridge();

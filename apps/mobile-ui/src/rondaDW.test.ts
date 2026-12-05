@@ -98,7 +98,7 @@ describe('las nueve órdenes, sobre su fila del puente', () => {
     expect(text('../../api/src/telegram/rpc.test.ts')).toContain('expect(WEB_METHODS).toHaveLength(356);');
     linea(borde, 117, 'const TG_METODOS = 356;');
     // Las cinco que escriben van en la lista de plazo largo, porque su respuesta llega tras la confirmación.
-    linea(puenteUi, 39, "'stars.subscription.cancel', 'stars.subscription.resume', 'stars.subscription.reuse', 'stars.withdraw', 'stars.ads.url',");
+    linea(puenteUi, 40, "'stars.subscription.cancel', 'stars.subscription.resume', 'stars.subscription.reuse', 'stars.withdraw', 'stars.ads.url',");
   });
 
   it('Windows tiene la familia entera y la lista lo dice por su nombre', () => {

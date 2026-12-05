@@ -11,7 +11,7 @@ using TL;
 /// las dos razones son de biblioteca y de sistema, no de pereza.
 /// <para>
 /// <b>Empezar a compartir no se puede.</b> El proyecto se compila contra <c>net8.0-windows</c>
-/// (<c>WRGram.Desktop.csproj:5</c>), que no proyecta <c>Windows.Devices.Geolocation</c>; el otro camino era el
+/// (<c>WRGram.Desktop.csproj:6</c>), que no proyecta <c>Windows.Devices.Geolocation</c>; el otro camino era el
 /// navegador embebido, y <c>MainWindow.xaml.cs:134</c> es lo único que toca su entorno —no hay manejador de
 /// <c>PermissionRequested</c> que conceda <c>CoreWebView2PermissionKind.Geolocation</c>—, así que la pregunta de
 /// <c>navigator.geolocation</c> cae en el deniegue por defecto. Sin posición que leer no hay nada que enviar, y

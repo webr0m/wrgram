@@ -83,7 +83,7 @@ describe('el cliente lleva la marca por los dos caminos', () => {
 
   it('la tarjeta de Android no paga la marca: el host del puente no tiene log que leer', () => {
     linea(puente, 1, "import { mediaHrefWithTag } from './web-build';");
-    const firma = linea(puente, 128, 'export const mediaUrl = (id: number) =>');
+    const firma = linea(puente, 133, 'export const mediaUrl = (id: number) =>');
     expect(firma).toContain('appassets.androidplatform.net');
     expect(firma).toContain('mediaHrefWithTag(base, id)');
     expect(cuenta(texto('./bridge.ts'), 'export const mediaUrl')).toBe(1);

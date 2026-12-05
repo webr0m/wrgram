@@ -150,7 +150,7 @@ describe('la pantalla: la pregunta vive dentro de la ficha del código', () => {
 
   it('el método sigue pedido por la interfaz y el puente sigue esperándolo humano', () => {
     expect(veces(envio.join('\n'), "'premium.gift.apply'"), '`bridge.ts:40` lo sigue listando').toBe(1);
-    linea(envio, 40, "'premium.gift.apply', 'chat.boost.apply',");
+    linea(envio, 41, "'premium.gift.apply', 'chat.boost.apply',");
     expect(rpc.length - 1, 'rpc.ts cambió de renglón').toBe(534);
     linea(rpc, 391, "case 'premium.gift.apply': return session.webOperation(method, params);");
   });

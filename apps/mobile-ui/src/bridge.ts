@@ -7,7 +7,8 @@ let initialRequest: Promise<void> | undefined;
 const listeners = new Set<() => void>();
 let serial = 0;
 const pending = new Map<string, { resolve(value: unknown): void; reject(error: Error): void; timer: ReturnType<typeof setTimeout> }>();
-export const native = typeof window !== 'undefined' && !!window.WRGramNative; // El módulo también se carga en Node con las pruebas del puerto, donde no hay ventana.
+export let native = typeof window !== 'undefined' && !!window.WRGramNative; // El puerto web puede instalarse después de evaluar un chunk compartido.
+let boundPort: NativePort | undefined;
 let designTransport: ((method: string, params: Record<string, unknown>) => Promise<unknown>) | undefined;
 export function installDesignTransport(transport: typeof designTransport) { if (import.meta.env.DEV) designTransport = transport; }
 export function acceptState(next: State) { state = next; for (const listener of listeners) listener(); }
@@ -111,8 +112,11 @@ export function refreshInitialState(): Promise<void> {
   return initialRequest;
 }
 
-if (typeof window !== 'undefined' && window.WRGramNative) { // El puerto web se importa también en Node (`httpPort.test.ts`), donde no hay ventana que instalar.
-  window.WRGramNative.onmessage = event => {
+export function initializeNativeBridge(): void {
+  const port = typeof window !== 'undefined' ? window.WRGramNative : undefined;
+  if (!port || boundPort === port) return;
+  boundPort = port; native = true;
+  port.onmessage = event => {
     try {
       const data = JSON.parse(event.data);
       if (data.event === 'state' && data.state && typeof data.state === 'object') { applyNativeState(data.state, false, data.snapshot === true); return; } if(data.event==='keyboard.attachment'){deliverKeyboardContent(data);return;}
@@ -123,6 +127,7 @@ if (typeof window !== 'undefined' && window.WRGramNative) { // El puerto web se 
   };
   void refreshInitialState();
 }
+initializeNativeBridge();
 // La marca de la compilación viaja en la URL porque un `<img>` no puede poner cabeceras. Solo en la web: el
 // host del puente nativo es el `WebView` de Android, que no tiene log que leer ni conoce el nombre del bundle.
 export const mediaUrl = (id: number) => { const base = window.WRGRAM_MEDIA_BASE || 'https://appassets.androidplatform.net'; return base === 'https://appassets.androidplatform.net' ? `${base}/media/${id}` : mediaHrefWithTag(base, id); };
