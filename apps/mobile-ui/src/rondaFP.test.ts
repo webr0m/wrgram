@@ -230,7 +230,7 @@ describe('el espejo web: `web-backgrounds.ts`', () => {
 describe('el despacho: los dos brazos delegan sin mover su renglón', () => {
   it('pesa lo medido y las agujas de posición de las rondas anteriores siguen en su sitio', () => {
     expect(operaciones.length - 1).toBe(5506); // FQ: el canje pregunta dentro de la ficha y su brazo baja dieciocho renglones nuevos (1.696 bytes) por debajo de la última aguja citada.
-    expect(bytes(`${apiDir}web-operations.ts`)).toBe(370_115); // FQ: el canje pregunta dentro de la ficha y su brazo baja dieciocho renglones nuevos (1.696 bytes) por debajo de la última aguja citada.FT: el trabajo ajeno de transferencias escribe 240 bytes encima del despacho sin abrir renglón.
+    expect(bytes(`${apiDir}web-operations.ts`)).toBe(370_413); // FQ: el canje pregunta dentro de la ficha y su brazo baja dieciocho renglones nuevos (1.696 bytes) por debajo de la última aguja citada.FT: el trabajo ajeno de transferencias escribe 240 bytes encima del despacho sin abrir renglón.
     linea(operaciones, 10, "from './web-backgrounds'");
     linea(operaciones, 197, 'backgrounds?: () => WebBackgroundSlotStore;');
     linea(operaciones, 2640, 'const target = await forumChat(context, params)');

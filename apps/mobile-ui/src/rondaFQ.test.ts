@@ -99,7 +99,7 @@ describe('el puente: la criba, el cuadro y sus dos salidas', () => {
 describe('la pantalla: la pregunta vive dentro de la ficha del código', () => {
   it('`contract.ts` no cambia de renglón y estrena las dos frases al pie de la ficha', () => {
     expect(contrato.length - 1, 'contract.ts cambió de renglón').toBe(256);
-    expect(bytes('./contract.ts'), 'el contrato pesa lo que dice la ficha').toBe(35_784);
+    expect(bytes('./contract.ts'), 'el contrato pesa lo que dice la ficha').toBe(35_818);
     const fila = linea(contrato, 108, 'export interface PremiumGiftCode');
     expect(fila, 'las dos salen pegadas a la interfaz que describen, como `BOT_DROP_*` de `:39`').toContain('export const GIFT_APPLY_TITLE = ');
     expect(fila).toContain('export const GIFT_APPLY_BODY = ');
@@ -159,7 +159,7 @@ describe('la pantalla: la pregunta vive dentro de la ficha del código', () => {
 describe('el despacho: el brazo delega sin mover su renglón', () => {
   it('pesa lo medido y las agujas de posición de las rondas anteriores siguen en su sitio', () => {
     expect(operaciones.length - 1, 'web-operations.ts cambió de renglón').toBe(5506);
-    expect(bytes(`${apiDir}web-operations.ts`), 'el despacho pesa lo que dice la ficha').toBe(370_115); // FT: el trabajo ajeno de transferencias escribe 240 bytes encima del despacho sin abrir renglón.
+    expect(bytes(`${apiDir}web-operations.ts`), 'el despacho pesa lo que dice la ficha').toBe(370_413); // FT: el trabajo ajeno de transferencias escribe 240 bytes encima del despacho sin abrir renglón.
     linea(operaciones, 2640, 'const target = await forumChat(context, params)');
     linea(operaciones, 2681, 'return await premiumGiftCheckDto(context, params);');
     linea(operaciones, 2687, "case 'premium.gift.options': {");

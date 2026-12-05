@@ -128,7 +128,7 @@ describe('publicar en chats con un bot propio', () => {
   });
 
   it('ofrece el chip únicamente donde el nativo puede publicar y sin portales paralelos', () => {
-    const bar = app.split('{(active.senderKind||canPublishAsBot)&&<div className="sender-bar">')[1]?.split('<div className="composer">')[0] || '';
+    const bar = app.split('{canPublishAsBot&&<div className="sender-bar">')[1]?.split('<div className="composer">')[0] || '';
     expect(bar).toContain('{canPublishAsBot&&<button type="button" className="sender-chip" onClick={()=>openBotChat(active)}>');
     expect(bar).toContain('<Bot size={13}/>');
     expect(bar).toContain('Publicar con un bot');

@@ -28,11 +28,11 @@ export function MediaView({media,auto=false,eager=false,fallback,passive=false,f
   const format=media.kind==='file'?documentFormat(media):undefined;
   const [fileBusy,setFileBusy]=useState(false);
   // La talla nítida llega más tarde que la miniatura: hasta que el navegador la decodifica se ve el relleno.
-  const [sharp,setSharp]=useState(false);
+  const [sharp,setSharp]=useState('');
   const stickerError=useCallback(()=>setError(true),[]);
   // `media.play` abre el reproductor nativo de Android; en Windows el vídeo se reproduce con el <video> del WebView.
   const nativePlayer=native&&state.platform!=='desktop'&&state.platform!=='web';
-  // Only message photos carry variants; avatars, stickers and previews keep using `media.id`.
+  // Photos and avatars expose sizes; stickers and single-file previews keep using `media.id`.
   const variants=media.variants&&media.variants.length>0?media.variants:undefined;
   const chosen=variants?pickImageVariant(variants,imageTargetWidth(boxWidth,density())):undefined;
   const loadId=chosen?.id??media.id;
@@ -65,7 +65,7 @@ export function MediaView({media,auto=false,eager=false,fallback,passive=false,f
   // Las acciones del archivo se ofrecen donde tienen brazo: todas en el dispositivo, y en la web las dos que el
   // navegador sabe hacer (leer el documento proyectado y guardarlo desde la ruta de la sesión).
   const hasFileActions=native||media.kind!=='sticker';
-  const viewable=ready||(servedOnRequest&&loadId>0&&canFetch&&!tooLarge);
+  const viewable=(!variants||boxWidth>0)&&(ready||(servedOnRequest&&loadId>0&&canFetch&&!tooLarge));
 
   useEffect(()=>{
     if(!ready)return;
@@ -74,7 +74,7 @@ export function MediaView({media,auto=false,eager=false,fallback,passive=false,f
   },[ready,resourceKey]);
   useEffect(()=>{setLoad(false);setError(false);setNativePlayback(false);setFileError('');setDocumentOpen(false);setFileBusy(false);setThumbError(false);setVisible(false);setThumbVisible(false);setViewerOpen(false);setViewerError(false);setPendingPlayer(false);setBoxWidth(0);setRetry(0);setAutoAttempts(0);setThumbAttempts(0);},[media.id]);
   useEffect(()=>{setThumbError(false);setThumbAttempts(0);},[thumb?.id]);
-  useEffect(()=>{setSharp(false);},[loadId,retry]);
+  useEffect(()=>{const image=ref.current?.querySelector<HTMLImageElement>('.media-shot>img,:scope>img');if(viewable&&image?.complete&&image.naturalWidth>0)setSharp(resourceKey+':'+retry);},[resourceKey,retry,viewable]);
   // IntersectionObserver is the fast path; the timer is a fallback for WebViews
   // that do not fire it inside virtualized lists. Avatars and small previews are eager.
   useEffect(()=>{
@@ -198,15 +198,15 @@ export function MediaView({media,auto=false,eager=false,fallback,passive=false,f
     return <TgsSticker key={`${media.id}:${retry}`} id={media.id} onError={stickerError}/>;
   }
   const sharpImage=(enlarge?:boolean)=>enlarge
-    ? <span className="media-shot"><img key={`${loadId}:${retry}`} src={mediaUrl(loadId)} alt={media.name||'Imagen de Telegram'} loading={eager?'eager':'lazy'} decoding="async" onLoad={()=>setSharp(true)} onClick={openViewer} onError={()=>setError(true)}/><button type="button" className="media-expand" aria-label={`Ampliar ${media.name||'foto'}`} onClick={openViewer}><Maximize2 size={14}/></button></span>
-    : <img key={`${loadId}:${retry}`} src={mediaUrl(loadId)} alt={media.name||'Imagen de Telegram'} loading={eager?'eager':'lazy'} decoding="async" onLoad={()=>setSharp(true)} onError={()=>setError(true)}/>;
+    ? <span className="media-shot"><img key={`${loadId}:${retry}`} src={mediaUrl(loadId)} alt={media.name||'Imagen de Telegram'} loading={eager?'eager':'lazy'} decoding="async" onLoad={()=>setSharp(resourceKey+':'+retry)} onClick={openViewer} onError={()=>setError(true)}/><button type="button" className="media-expand" aria-label={`Ampliar ${media.name||'foto'}`} onClick={openViewer}><Maximize2 size={14}/></button></span>
+    : <img key={`${loadId}:${retry}`} src={mediaUrl(loadId)} alt={media.name||'Imagen de Telegram'} loading={eager?'eager':'lazy'} decoding="async" onLoad={()=>setSharp(resourceKey+':'+retry)} onError={()=>setError(true)}/>;
   const presentation=viewable&&!error&&(!animate||visible)?media.kind==='video'?renderVideo():media.kind==='audio'?<><span className="audio-cover">{placeholder&&<img src={placeholder} alt="Portada del audio" loading="eager" decoding="async" onError={()=>setThumbError(true)}/>}</span><audio key={`${media.id}:${retry}`} src={mediaUrl(media.id)} controls preload="metadata" onError={()=>setError(true)}/></>:media.kind==='sticker'?renderSticker():media.kind==='image'?sharpImage(expandable):<span className="file-ready">{thumbnailVideo?<video className="document-thumb" src={mediaUrl(thumb!.id)} muted autoPlay loop playsInline preload="metadata" aria-label="Vista previa animada" onError={()=>setThumbError(true)}/>:thumbnailSticker?<TgsSticker id={thumb!.id} onError={()=>setThumbError(true)}/>:placeholder?<img className="document-thumb" src={placeholder} alt="Miniatura del documento" loading="eager" decoding="async" onError={()=>setThumbError(true)}/>:<FileText/>}{media.name}</span>
       :passive||(media.animated&&ready&&!failed)?<span className="media-passive" aria-hidden="true">{fallback&&!placeholder?fallback:thumbnailVideo&&(!trackVisibility||visible)?<video className="media-thumbnail" src={mediaUrl(thumb!.id)} muted autoPlay loop playsInline preload="metadata"/>:thumbnailSticker&&(!trackVisibility||visible)?<TgsSticker id={thumb!.id} onError={()=>setThumbError(true)}/>:placeholder&&!thumbnailVideo&&!thumbnailSticker?<img src={placeholder} alt="" loading="eager" decoding="async"/>:spinner?<LoaderCircle className="spin" size={18}/>:media.kind==='video'?<Video size={18}/>:media.kind==='image'?<Image size={18}/>:<FileText size={18}/>}</span>
       :<button className="media-load" disabled={tooLarge||spinner} title={tooLarge?`Límite de descarga: ${bytes(media.downloadLimit||0)}`:undefined} onClick={media.kind==='video'&&nativePlayer?startVideo:beginLoad} aria-label={tooLarge?`Archivo demasiado grande: ${media.name}`:`Descargar ${media.name}`}>{thumbnailVideo?<video className="media-thumbnail" src={mediaUrl(thumb!.id)} muted autoPlay loop playsInline preload="metadata" aria-label={`Vista previa de ${media.name||'archivo'}`} onError={()=>setThumbError(true)}/>:thumbnailSticker?<TgsSticker id={thumb!.id} onError={()=>setThumbError(true)}/>:placeholder&&<img className="media-thumbnail" src={placeholder} alt={`Miniatura de ${media.name||'archivo'}`} loading="eager" decoding="async" onError={()=>setThumbError(true)}/>}<span>{media.kind==='video'?<Video/>:media.kind==='image'?<Image/>:<FileText/>}</span>{spinner?<LoaderCircle className="spin" size={18}/>:<Download size={18}/>}<small>{tooLarge?`Límite ${bytes(media.downloadLimit||0)}`:failed?'No se pudo cargar · toca para reintentar':bytes(media.size)}</small></button>;
   // Sólo cuando lo que se pinta es la talla nítida tiene sentido el relleno debajo: en las ramas de
   // miniatura y de descarga el `<img>` que se ve es la propia miniatura y ocultarla sería dejar hueco.
   const lqip=media.kind==='image'&&viewable&&!error&&(!animate||visible)&&!!placeholder;
-  return <span className={`media-view ${media.kind}${animationFrame?" media-animated":""}${lqip?" media-lqip":""}${lqip&&sharp?" media-sharp":""}`} ref={ref} style={lqip?{backgroundImage:`url(${placeholder})`}:undefined}>
+  return <span className={`media-view ${media.kind}${animationFrame?" media-animated":""}${lqip?" media-lqip":""}${lqip&&sharp===resourceKey+':'+retry?" media-sharp":""}`} ref={ref} style={lqip?{backgroundImage:`url(${placeholder})`}:undefined}>
     {animationFrame?<span className="animation-frame" style={{aspectRatio}}>{presentation}</span>:presentation}
     {ready&&hasFileActions&&fileControls&&<span className="file-actions">
       {format&&(format!=='video'||nativePlayer)&&<button type="button" disabled={fileBusy} onClick={()=>format==='video'?void fileAction('media.play',loadId):setDocumentOpen(true)}>{format==='video'?<Play size={14}/>:<FileText size={14}/>} {format==='video'?'Reproducir':'Vista previa'}</button>}

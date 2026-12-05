@@ -27,13 +27,13 @@ const avatar: Media = {
 };
 
 describe('las miniaturas del navegador se descargan pidéndolas', () => {
-  it('dibuja la talla de Telegram en lugar del minithumbnail borroso', () => {
+  it('espera a medir el hueco antes de solicitar una talla de Telegram', () => {
     const html = renderToStaticMarkup(createElement(MediaView, { media: avatar, eager: true, passive: true }));
-    expect(html).toContain('https://web.wrgram.test/api/v1/telegram/media/77');
-    expect(html).not.toContain('<img src="data:image/jpeg;base64');
+    expect(html).not.toContain('https://web.wrgram.test/api/v1/telegram/media/77');
+    expect(html).toContain('<img src="data:image/jpeg;base64');
   });
   it('deja la miniatura como relleno hasta que la talla nítida decodifica', () => {
-    const html = renderToStaticMarkup(createElement(MediaView, { media: avatar, eager: true, passive: true }));
+    const html = renderToStaticMarkup(createElement(MediaView, { media: {...avatar,variants:undefined}, eager: true, passive: true }));
     expect(html).toContain('media-lqip');
     expect(html).toContain('background-image:url(');
     expect(html).not.toContain('media-sharp');
@@ -46,7 +46,7 @@ describe('las miniaturas del navegador se descargan pidéndolas', () => {
   });
   it('no fuerza la foto completa por un hueco pequeño', () => {
     const html = renderToStaticMarkup(createElement(MediaView, { media: avatar, eager: true }));
-    expect(html).toContain('/media/77');
+    expect(html).not.toContain('/media/77');
     expect(html).not.toContain('/media/78');
   });
 });

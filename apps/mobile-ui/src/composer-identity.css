@@ -1,0 +1,13 @@
+.composer-identity{position:relative;display:inline-flex;align-items:center;justify-content:center;flex:0 0 44px;width:44px;min-width:44px;height:44px;align-self:flex-end;padding:5px 7px 5px 3px;border:0;border-radius:50%;background:transparent;color:var(--muted);cursor:pointer}
+.composer-identity:hover{background:var(--hover)}
+.composer-identity:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.composer-identity:disabled{opacity:.5;cursor:default}
+.sender-avatar{display:grid;place-items:center;flex:0 0 34px;width:34px;height:34px;overflow:hidden;border-radius:50%;background:var(--selected);color:var(--accent);font-size:13px;font-weight:650;line-height:1;isolation:isolate}
+.sender-avatar :is(.media-view,.media-passive,.media-shot){display:block;width:100%;height:100%;max-width:100%;min-height:0;margin:0;border-radius:inherit;background:transparent}
+.sender-avatar :is(img,video){display:block;width:100%;height:100%;max-height:none;object-fit:cover;border-radius:inherit}
+.composer-identity-arrow{position:absolute;right:0;bottom:5px;border-radius:50%;background:var(--surface);box-shadow:0 0 0 2px var(--surface)}
+.sender-row .sender-avatar{flex-basis:40px;width:40px;height:40px;font-size:15px}
+.sender-row .sender-text{min-width:0;flex:1}
+.sender-row .sender-text strong{overflow-wrap:anywhere}
+.sender-row .sender-flag{flex-shrink:0}
+.sender-list .sender-row{min-height:58px;gap:12px}

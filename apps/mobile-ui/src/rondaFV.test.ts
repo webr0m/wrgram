@@ -211,7 +211,7 @@ describe('ronda FV · lo que pesa el lote', () => {
   it('los cuatro archivos del gateway y del borde, medidos', () => {
     expect(bytes('apps/api/src/telegram/rpc.ts'), 'rpc.ts').toBe(46_367);
     expect(rpc.length - 1, 'renglones de rpc.ts').toBe(534);
-    expect(bytes('apps/api/src/telegram/web-operations.ts'), 'web-operations.ts').toBe(370_115);
+    expect(bytes('apps/api/src/telegram/web-operations.ts'), 'web-operations.ts').toBe(370_413);
     expect(despacho.length - 1, 'renglones del despacho').toBe(5_506);
     expect(bytes('apps/api/src/telegram/web-operations.test.ts'), 'la prueba del gateway').toBe(400_059);
     expect(gateway.length - 1, 'renglones de la prueba del gateway').toBe(5_466);

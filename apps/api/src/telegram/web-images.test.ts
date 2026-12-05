@@ -36,8 +36,8 @@ describe('miniaturas y fotos: contrato web', () => {
   });
   it('expone las dos tallas del avatar para que la interfaz no dependa del minithumbnail borroso', () => {
     expect(chatPhotoMedia({ photo: { small: { id: 77 }, big: { id: 78 }, minithumbnail: { data: '/9j/AA==' } } })).toMatchObject({
-      id: 78, thumbnail: { id: 77, width: 100, height: 100 },
-      variants: [{ id: 77, width: 100, height: 100 }, { id: 78, width: 600, height: 600 }],
+      id: 78, thumbnail: { id: 77, width: 160, height: 160 },
+      variants: [{ id: 77, width: 160, height: 160 }, { id: 78, width: 640, height: 640 }],
     });
   });
   it('usa las dimensiones reales cuando el esquema de chatPhoto ya las trae', () => {

@@ -14,3 +14,9 @@
 .bot-command-copy .bot-command-author{font-size:11px}
 .bot-composer-error{display:flex;align-items:center;gap:8px;padding:5px 2px;color:var(--muted);font-size:12px}
 .bot-composer-error button{border:0;background:none;color:var(--accent);font:inherit;cursor:pointer}
+.composer-bot-controls{display:flex;align-items:center;align-self:flex-end;flex-shrink:0;gap:0}
+.composer .composer-bot-controls .icon-button{flex:0 0 40px;width:40px;min-width:40px;height:44px;border:0;border-radius:50%;padding:8px;background:transparent;color:var(--muted)}
+.composer .composer-bot-controls .icon-button:hover,.composer .composer-bot-controls .icon-button[aria-expanded=true]{background:var(--hover);color:var(--accent)}
+.composer .composer-bot-controls .composer-miniapp{color:var(--accent)}
+.composer .composer-bot-controls .icon-button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.workspace[data-platform=android] .composer .composer-bot-controls .icon-button{flex-basis:40px;width:40px;min-width:40px;height:44px}

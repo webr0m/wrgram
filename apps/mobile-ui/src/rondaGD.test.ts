@@ -76,7 +76,7 @@ const PRUEBAS = listado.filter((p) => /^apps\/.*\.test\.tsx?$/.test(p));
 const EN_HEAD = listado.includes(ESTA_PRUEBA);
 // GD: las tres pruebas del lote se excluyen del censo, como ya hace la GC, para que su propio comit no mueva ninguna cifra.
 const SIN_ESTAS = PRUEBAS.filter((p) => !p.endsWith('/rondaGD.test.ts') && !p.endsWith('/rondaGC.test.ts') && !p.endsWith('/rondaGB.test.ts'));
-const blob = (ruta: string) => lf(git(['show', `${AUDIT_BASELINE}:${ruta}`]));
+const blobCache=blobBatch(SIN_ESTAS); const blob = (ruta:string) => {let value=blobCache.get(ruta);if(value===undefined){value=lf(git(['show',`${AUDIT_BASELINE}:${ruta}`]));blobCache.set(ruta,value);}return value;};
 
 /** Los dos censos del recorte, sobre los blobs de `HEAD` y sobre el árbol de trabajo. */
 const CENSO = (fuente: (ruta: string) => string) => {
@@ -326,7 +326,7 @@ describe('ronda GD · el índice y la cifra', () => {
   it('la deriva distingue fines de línea de cambios de contenido y conserva la partición', () => {
     expect(DERIVA.caminos).toBe(EN_HEAD ? 1_166 : 1_165);
     expect(DERIVA.ausentes, `${DERIVA.ausentes} caminos de HEAD no están en el disco`).toBe(0);
-    expect(DERIVA.eolPaths.filter(r=>lf(crudo(r))!==blob(r)), 'los filtros solo normalizan CRLF').toEqual([]);
+    const originales=blobBatch(DERIVA.eolPaths); expect(DERIVA.eolPaths.filter(r=>lf(crudo(r))!==originales.get(r)), 'los filtros solo normalizan CRLF').toEqual([]);
     expect(DERIVA.igual + DERIVA.eol + DERIVA.distintos.length, `la partición no cubre los ${DERIVA.caminos} caminos`).toBe(DERIVA.caminos);
     expect(DERIVA.distintos.length, `${DERIVA.distintos.length} caminos distintos de su blob`).toBe(SUCIOS.size);
   });
@@ -339,6 +339,8 @@ describe('ronda GD · el índice y la cifra', () => {
   });
 });
 
+
+
 describe('ronda GD · cero líneas de app y los dos documentos', () => {
   const torre = texto(TORRE);
   const validacion = texto(VALIDACION);
@@ -349,7 +351,7 @@ describe('ronda GD · cero líneas de app y los dos documentos', () => {
 
   it('los cuatro pesos de la criba no se movieron', () => {
     expect(peso('apps/api/src/telegram/rpc.ts')).toEqual([534, 46367]);
-    expect(peso('apps/api/src/telegram/web-operations.ts')).toEqual([5506, 370115]);
+    expect(peso('apps/api/src/telegram/web-operations.ts')).toEqual([5506, 370413]);
     expect(peso('apps/edge/src/index.ts')).toEqual([228, 15111]);
     expect(peso('scripts/check-web-parity.mjs')).toEqual([168, 11430]);
   });
@@ -390,3 +392,18 @@ describe('ronda GD · cero líneas de app y los dos documentos', () => {
     expect([torre.split('\n').length - 1, Buffer.byteLength(torre, 'utf8')]).toEqual([1_108, 236_449]); // GD: un renglón y 2.940 bytes sobre la torre de la GC, hasta 236.449.
   });
 });
+
+/** One Git process for all newline-only files, so this check stays fast during Android builds. */
+function blobBatch(rutas:string[]):Map<string,string>{
+  const result=new Map<string,string>();
+  if(!rutas.length)return result;
+  const data=execFileSync('git',['cat-file','--batch'],{cwd:raiz,input:rutas.map(r=>`${AUDIT_BASELINE}:${r}\n`).join(''),maxBuffer:1<<27});
+  let offset=0;
+  for(const ruta of rutas){
+    const end=data.indexOf(10,offset),header=data.subarray(offset,end).toString('ascii');
+    if(end<0||!/^\w+ blob \d+$/.test(header))throw new Error(`Missing historical blob: ${ruta}`);
+    const size=Number(header.split(' ')[2]);
+    result.set(ruta,lf(data.subarray(end+1,end+1+size).toString('utf8')));offset=end+1+size+1;
+  }
+  return result;
+}

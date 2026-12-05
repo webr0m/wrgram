@@ -195,7 +195,7 @@ describe('el espejo web: el módulo nuevo y los dos brazos que delegan', () => {
 describe('el gateway: las cuatro funciones nuevas, por debajo de la última aguja', () => {
   it('pesa lo medido y las agujas de posición de las rondas anteriores siguen en su renglón', () => {
     expect(operaciones.length - 1).toBe(5506); // FO: ochenta y dos renglones nuevos, todos por debajo de `giftCodeCreator`. FP: los dos brazos caben en los renglones que ya ocupaban y sus dos ayudantes bajan de `communityStatsDto`: 46 renglones y 3.919 bytes. FQ: el canje pregunta dentro de la ficha y su brazo baja dieciocho renglones nuevos (1.696 bytes) por debajo de la última aguja citada.
-    expect(bytes(`${apiDir}web-operations.ts`)).toBe(370_115); // FO: lo mismo en bytes. FP: lo mismo en bytes. FQ: el canje pregunta dentro de la ficha y su brazo baja dieciocho renglones nuevos (1.696 bytes) por debajo de la última aguja citada.FT: el trabajo ajeno de transferencias escribe 240 bytes encima del despacho sin abrir renglón.
+    expect(bytes(`${apiDir}web-operations.ts`)).toBe(370_413); // FO: lo mismo en bytes. FP: lo mismo en bytes. FQ: el canje pregunta dentro de la ficha y su brazo baja dieciocho renglones nuevos (1.696 bytes) por debajo de la última aguja citada.FT: el trabajo ajeno de transferencias escribe 240 bytes encima del despacho sin abrir renglón.
     linea(operaciones, 27, "import { scopeSave, scopesRead } from './web-scopes';");
     linea(operaciones, 2640, 'const target = await forumChat(context, params)'); // FK
     linea(operaciones, 5250, 'async function forumChat(context: WebOperationContext, params: TdValue): Promise<string> {');

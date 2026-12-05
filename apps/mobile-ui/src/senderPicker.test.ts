@@ -56,10 +56,10 @@ describe('selector de remitente en chats', () => {
   });
 
   it('pinta el chip solo con datos reales del chat y abre el selector por la pila de diálogos', () => {
-    const chip = app.split('{active.senderKind&&')[1]?.split('<div className="composer">')[0] || '';
-    expect(chip).toContain('openSenders(active)');
-    expect(chip).toContain('active.senderName');
-    expect(app).toMatch(/function openSenders\(chat:Chat\)\{setDialog\(\{title:'Escribir como',body:<p>Consultando/);
+    const composer = app.split('<div className={`composer ')[1]?.split('<RichComposer')[0] || '';
+    expect(composer).toContain('<ComposerIdentity chat={active} state={state} open={()=>openSenders(active)}/>');
+    expect(composer).toContain('{botComposer.controls}');
+    expect(app).toMatch(/function openSenders\(chat:Chat\)\{const owner=state.selfId/);
     expect(app).toMatch(/void run<ChatSenders>\('chat\.senders\.get',\{id:chat\.id\}\)/);
     expect(app).toContain("run<boolean>('chat.senders.set',{id:chat.id,kind:sender.kind,senderId:sender.id})");
     expect(app).not.toMatch(/openSenders[\s\S]{0,400}createPortal/);
@@ -79,7 +79,7 @@ describe('selector de remitente en chats', () => {
 
   it('declara los tipos compartidos que la interfaz lee del nativo', () => {
     expect(ui('contract.ts')).toMatch(/senderKind\?:'user'\|'chat'; senderId\?:string; senderName\?:string/);
-    expect(ui('contract.ts')).toMatch(/export interface ChatSender \{ kind:'user'\|'chat'; id:string; name:string; premium:boolean \}/);
+    expect(ui('contract.ts')).toMatch(/export interface ChatSender \{ kind:'user'\|'chat'; id:string; name:string; premium:boolean; photo\?:Media \}/);
     expect(ui('contract.ts')).toContain('export interface ChatSenders { canChoose:boolean; senders:ChatSender[]; current?:ChatSender }');
   });
 });

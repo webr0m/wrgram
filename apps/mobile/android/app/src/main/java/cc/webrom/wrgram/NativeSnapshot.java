@@ -22,7 +22,7 @@ final class NativeSnapshot {
         if(session.authorization instanceof TdApi.AuthorizationStateWaitPassword){TdApi.AuthorizationStateWaitPassword password=(TdApi.AuthorizationStateWaitPassword)session.authorization;data.put("authHint",password.passwordHint==null?"":password.passwordHint).put("authRecoveryAvailable",password.hasRecoveryEmailAddress).put("authRecoveryPattern",password.recoveryEmailAddressPattern==null?"":password.recoveryEmailAddressPattern);}
         if(session.authorization instanceof TdApi.AuthorizationStateWaitRegistration){TdApi.TermsOfService terms=((TdApi.AuthorizationStateWaitRegistration)session.authorization).termsOfService;if(terms!=null){data.put("authMinAge",terms.minUserAge);if(terms.text!=null&&terms.text.text!=null)data.put("authTerms",limit(terms.text.text,4000));}}
          if(session.authorization instanceof TdApi.AuthorizationStateWaitOtherDeviceConfirmation)data.put("qrImage",QrCodeImage.dataUri(((TdApi.AuthorizationStateWaitOtherDeviceConfirmation)session.authorization).link));
-         TdApi.User self=session.user(session.selfId);if(self!=null&&self.profilePhoto!=null){TdApi.ProfilePhoto photo=self.profilePhoto;if(photo.small!=null)data.put("profilePhoto",preview(media.register(photo.small,"image/jpeg","image",session.displayName),null,photo.minithumbnail));else if(photo.minithumbnail!=null&&photo.minithumbnail.data!=null&&photo.minithumbnail.data.length<=16384)data.put("profilePhoto",new JSONObject().put("id",0).put("ready",false).put("mime","image/jpeg").put("kind","image").put("name",session.displayName).put("size",0).put("minithumbnail","data:image/jpeg;base64,"+java.util.Base64.getEncoder().encodeToString(photo.minithumbnail.data)));}
+         TdApi.User self=session.user(session.selfId);if(self!=null&&self.profilePhoto!=null){JSONObject photo=userPhoto(self);if(photo!=null)data.put("profilePhoto",photo);}
         if(!data.has("profilePhoto"))data.put("profilePhoto",JSONObject.NULL);
         JSONObject ownStatus=emojiStatus(self);
         data.put("emojiStatus",ownStatus==null?JSONObject.NULL:ownStatus);
@@ -78,8 +78,8 @@ final class NativeSnapshot {
     // Both variants are optional in different TDLib states; the minithumbnail keeps initials
     // from replacing a real photo while the small file is still being fetched.
     JSONObject photoDto(TdApi.File small,TdApi.File big,TdApi.Minithumbnail mini,String name)throws Exception{
-        JSONObject photo=small!=null?preview(media.register(small,"image/jpeg","image",name),null,mini):big!=null?preview(media.register(big,"image/jpeg","image",name),null,mini):null;
-        if(photo==null&&mini!=null&&mini.data!=null&&mini.data.length<=16384)photo=new JSONObject().put("id",0).put("ready",false).put("mime","image/jpeg").put("kind","image").put("name",name==null?"":name).put("size",0).put("minithumbnail","data:image/jpeg;base64,"+java.util.Base64.getEncoder().encodeToString(mini.data));
+        JSONObject photo=AvatarPhoto.create(media,small,big,mini,name);
+        // Register both sizes; MediaView downloads only the variant required by the rendered avatar.
         return photo;
     }
     boolean granted(String plugin){return session.selfId>0&&prefs.getBoolean("plugin."+session.selfId+"."+plugin,false);}
@@ -116,7 +116,7 @@ final class NativeSnapshot {
             TdApi.MessageContent content=chat.lastMessage.content;
             data.put("preview",content instanceof TdApi.MessagePhoto?"Foto":content instanceof TdApi.MessageAnimation?"GIF":content instanceof TdApi.MessageVideo?"Vídeo":content instanceof TdApi.MessageDocument?"Documento":content instanceof TdApi.MessageAudio?"Audio":content instanceof TdApi.MessagePaidMedia?"Contenido de pago":"Mensaje");
         }
-        if(chat.messageSenderId!=null)data.put("senderKind",TdSession.senderKind(chat.messageSenderId)).put("senderId",String.valueOf(TdSession.senderId(chat.messageSenderId))).put("senderName",session.senderName(chat.messageSenderId));
+        if(chat.messageSenderId!=null)data.put("senderKind",TdSession.senderKind(chat.messageSenderId)).put("senderId",String.valueOf(TdSession.senderId(chat.messageSenderId))).put("senderName",session.senderName(chat.messageSenderId)).put("senderPhoto",MessageSenderPhoto.of(session,this,chat.messageSenderId));
         TdApi.SecretChat secret=session.secret(chat);if(secret!=null){data.put("secretState",secret.state instanceof TdApi.SecretChatStateReady?"ready":secret.state instanceof TdApi.SecretChatStatePending?"pending":"closed");if(secret.keyHash!=null&&secret.keyHash.length>=32){StringBuilder hash=new StringBuilder();for(int i=0;i<32;i++)hash.append(String.format(java.util.Locale.ROOT,"%02x",secret.keyHash[i]&255)).append(i%8==7?"\n":" ");data.put("fingerprint",hash.toString().trim());}}
         if(chat.photo!=null)try{JSONObject photo=photoDto(chat.photo.small,chat.photo.big,chat.photo.minithumbnail,chat.title);if(photo!=null)data.put("photo",photo);}catch(Exception ignored){}return data;
     }

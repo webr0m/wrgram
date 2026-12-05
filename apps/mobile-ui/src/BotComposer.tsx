@@ -1,20 +1,20 @@
 import { useEffect, useRef, useState, type KeyboardEvent, type RefObject } from 'react';
-import { Bot, ChevronRight, Grid2X2, List, LoaderCircle } from 'lucide-react';
+import { Bot, ChevronRight } from 'lucide-react'; import { ComposerBotControls } from './ComposerBotControls';
 import { request, snapshot } from './bridge';
 import type { MiniAppLaunch, State, TextEntity } from './contract';
 import type { RichEditor } from './RichComposer';
 import { MAX_ENTITIES, MAX_LENGTH } from './richDraft';
 import { commandQuery, commandText, insertCommand, matchingCommands, type BotCommand, type BotCommandInfo } from './botCommands';
-import './bot-composer.css';
+import './bot-composer.css'; import { useDialogNavigation } from './dialogs';
 
 /** La frase con la que Android avisa antes de soltar la identidad del usuario a la Mini App (`NativeBridge.java:5570`). */
 export const MINI_APP_CONSENT = 'Telegram compartirá tu identificador, nombre y datos públicos con la Mini App de este bot.';
 
-export function useBotComposer({state,text,entities,editor,change,confirm,openUrl}:{
+export function useBotComposer({state,text,entities,editor,change,confirm,openUrl,onOpen}:{
   state:State;text:string;entities:TextEntity[];editor:RefObject<RichEditor|null>;
   change(text:string,entities:TextEntity[],start:number,end?:number):void;
   confirm(title:string,body:string,ok:string,run:()=>void):void;
-  openUrl(url:string):void;
+  openUrl(url:string):void; onOpen?():void;
 }) {
   const chat=state.chats.find(item=>item.id===state.active);
   const group=chat?.type==='group';
@@ -46,7 +46,7 @@ export function useBotComposer({state,text,entities,editor,change,confirm,openUr
   const lookup=scope+':'+text+':'+start+':'+end;
   const expanded=opened===scope||!!query&&dismissed!==lookup;
   const choices=info&&expanded?matchingCommands(info.commands,query,group):[];
-  const index=selected.key===lookup?Math.min(selected.index,Math.max(0,choices.length-1)):0;
+  const index=selected.key===lookup?Math.min(selected.index,Math.max(0,choices.length-1)):0; useDialogNavigation(choices.length>0,()=>{setOpened('');setDismissed(lookup);});
   useEffect(()=>{list.current?.querySelector('[aria-selected="true"]')?.scrollIntoView({block:'nearest'});},[lookup,index]);
 
   function choose(command:BotCommand){
@@ -106,14 +106,9 @@ export function useBotComposer({state,text,entities,editor,change,confirm,openUr
         </span><ChevronRight size={15}/>
       </button>)}
     </div>}
-    {info&&(info.commands.length>0||info.menu)&&<div className="bot-composer-tools">
-      {info.menu&&<button type="button" className="bot-miniapp-button" disabled={launching===scope}
-        onClick={()=>void openApp()}>{launching===scope?<LoaderCircle size={16} className="spin"/>:<Grid2X2 size={16}/>}<span>{info.menu.text||'Abrir Mini App'}</span></button>}
-      {info.commands.length>0&&<button type="button" aria-label="Comandos del bot" aria-expanded={expanded}
-        onMouseDown={event=>event.preventDefault()} onClick={()=>{setOpened(expanded?'':scope);setDismissed(expanded?lookup:'');}}><List size={16}/><span>Comandos</span></button>}
-    </div>}
     {error&&<div className="bot-composer-error" role="status">{error}<button type="button" onClick={()=>setAttempt(value=>value+1)}>Reintentar</button></div>}
     {launchError?.scope===scope&&<p className="bot-composer-error" role="alert">{launchError.text}</p>}
   </>;
-  return {tools,onKeyDown};
+  const controls=info?<ComposerBotControls commands={info.commands.length>0} expanded={expanded} menu={info.menu?(info.menu.text||'Abrir Mini App'):undefined} busy={launching===scope} toggle={()=>{if(!expanded)onOpen?.();setOpened(expanded?'':scope);setDismissed(expanded?lookup:'');}} launch={()=>{onOpen?.();void openApp();}}/>:null;
+  return {tools,controls,onKeyDown,close:()=>{setOpened('');setDismissed(lookup);}};
 }

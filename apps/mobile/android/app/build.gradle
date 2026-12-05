@@ -128,9 +128,15 @@ def callReviewFixture=tasks.register('prepareCallReviewFixture',Exec){
     commandLine 'node','scripts/prepare-call-review.mjs'
     inputs.dir rootProject.file('../../mobile-ui/src')
     inputs.dir mobileUiDist
-    outputs.file layout.buildDirectory.file('generated/call-review/call-menu.html')
+    inputs.file rootProject.file('../../../scripts/prepare-call-review.mjs')
+    inputs.dir rootProject.file('../../../scripts/fixtures')
+    outputs.dir layout.buildDirectory.dir('generated/call-review')
 }
-tasks.configureEach { if(name=='mergeDebugAndroidTestAssets')dependsOn callReviewFixture }
+tasks.configureEach {
+    if ((name.startsWith('merge') && name.endsWith('AndroidTestAssets')) ||
+        (name.startsWith('lintAnalyze') && name.endsWith('AndroidTest')) ||
+        (name.startsWith('generate') && name.endsWith('AndroidTestLintModel'))) dependsOn callReviewFixture
+}
 
 dependencies {
     implementation 'androidx.activity:activity:1.10.1'

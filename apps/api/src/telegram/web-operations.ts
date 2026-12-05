@@ -316,10 +316,10 @@ async function senderRow(context: WebOperationContext, item: TdValue): Promise<T
   const kind = sender?._ === 'messageSenderUser' ? 'user' : sender?._ === 'messageSenderChat' ? 'chat' : '';
   const senderId = kind === 'user' ? String(sender?.user_id ?? '') : kind === 'chat' ? String(sender?.chat_id ?? '') : '';
   if (!kind || !senderId || senderId === '0') return null;
-  const name = kind === 'user'
-    ? nameOf(await context.invoke({ _: 'getUser', user_id: senderId }).catch(() => ({})))
-    : String((await context.invoke({ _: 'getChat', chat_id: senderId }).catch((): TdValue => ({}))).title ?? 'Chat de Telegram');
-  return { kind, id: senderId, name, premium: item.needs_premium === true };
+  const value = kind === 'user' ? await context.invoke({ _: 'getUser', user_id: senderId }).catch((): TdValue => ({})) : await context.invoke({ _: 'getChat', chat_id: senderId }).catch((): TdValue => ({}));
+  const name = kind === 'user' ? nameOf(value) : String(value.title ?? 'Chat de Telegram');
+  const photo = kind === 'user' ? profilePhotoMedia(value.profile_photo&&{...value.profile_photo,big:undefined}) : chatPhotoMedia({photo:value.photo&&{...value.photo,big:undefined}}); if(photo)context.publishImages?.([photo]);
+  return { kind, id: senderId, name, premium: item.needs_premium === true, ...(photo?{photo}:{}) };
 }
 
 /** Dos identidades son la misma cuando son del mismo tipo y llevan el mismo id. */

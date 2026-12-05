@@ -312,8 +312,8 @@ describe('la pantalla dejó de pedir Android para abrir una Mini App', () => {
     linea(paneles, 22, "if(!chat&&answer?.action==='link'&&answer.url)openUrl(answer.url);");
   });
   it('el compositor pinta el botón con comandos o sin ellos', () => {
-    linea(compositor, 109, "{info&&(info.commands.length>0||info.menu)&&<div className=\"bot-composer-tools\">");
-    linea(compositor, 110, '{info.menu&&<button type="button" className="bot-miniapp-button"');
+    expect(compositor.join('\n')).toContain('<ComposerBotControls commands={info.commands.length>0}');
+    expect(compositor.join('\n')).toContain("menu={info.menu?(info.menu.text||'Abrir Mini App'):undefined}");
     expect(compositor.slice(105, 115).join('\n')).not.toContain("state.platform==='android'");
     expect(compositor.slice(105, 115).join('\n')).not.toContain('native&&');
   });

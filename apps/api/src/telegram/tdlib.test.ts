@@ -685,8 +685,8 @@ describe('el avatar de la cuenta llega al estado web', () => {
     expect(await session.webOperation('account.photo.delete', {})).toBe(true);
     const media = session.stateSnapshot().profilePhoto;
     expect(media).toMatchObject({
-      id: 71, name: 'Foto de perfil', width: 600, height: 600,
-      variants: [{ id: 70, width: 100, height: 100 }, { id: 71, width: 600, height: 600 }],
+      id: 71, name: 'Foto de perfil', width: 640, height: 640,
+      variants: [{ id: 70, width: 160, height: 160 }, { id: 71, width: 640, height: 640 }],
     });
     expect(media?.thumbnail?.id).toBe(70);
   });

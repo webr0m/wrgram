@@ -243,7 +243,7 @@ describe('el fotograma: entra el aviso y salen los huecos', () => {
 
   it('la interfaz no se movió: ya los leía donde el contrato los declara', () => {
     expect(contrato.length - 1, 'contract.ts cambió de renglón').toBe(256);
-    expect(bytes('./contract.ts'), 'la FR no toca el contrato').toBe(35_784);
+    expect(bytes('./contract.ts'), 'la FR no toca el contrato').toBe(35_818);
     linea(contrato, 210, 'accountBackgrounds?: CloudBackgroundSlots;');
     expect(pantalla.length - 1, 'App.tsx cambió de renglón').toBe(1_618);
     expect(linea(pantalla, 468, 'state.appearance.accountBackgrounds'), ':468: el lienzo los pinta desde el bloque').toContain('--cloud-background');
@@ -354,7 +354,7 @@ describe('el portón, los pesos y las fichas', () => {
   });
 
   it('el despacho de la FP no tocó un byte y el andamio seguía fingiendo lo que el gateway no publicaba', () => {
-    expect(bytes(`${apiDir}web-operations.ts`), 'el despacho no cambia con la FR').toBe(370_115); // FT: el trabajo ajeno de transferencias escribe 240 bytes encima del despacho sin abrir renglón.
+    expect(bytes(`${apiDir}web-operations.ts`), 'el despacho no cambia con la FR').toBe(370_413); // FT: el trabajo ajeno de transferencias escribe 240 bytes encima del despacho sin abrir renglón.
     expect(texto(`${apiDir}web-operations.ts`).split('\n').length - 1, 'web-operations.ts cambió de renglón').toBe(5_506);
     expect(veces(andamio.join('\n'), 'accountBackgrounds'), '`preview.ts` los escribe una sola vez, dentro del aspecto').toBe(1);
     linea(andamio, 2_674, 'accountBackgrounds: { light: rows.find(row => row.selected && !row.dark), dark: rows.find(row => row.selected && row.dark) },');

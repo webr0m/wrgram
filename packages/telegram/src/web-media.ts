@@ -54,11 +54,11 @@ function mediaName(label: string, size: Td) {
 /**
  * `chatPhotoInfo` no trae dimensiones en sus `file`: son las que TDLib documenta para las dos tallas
  * fija del avatar. Sin ellas la interfaz no puede elegir talla y el círculo grande se dibuja con la
- * imagen de 100 px, que es lo que se ve borroso.
+ * imagen de 160 px, que es lo que se ve borroso.
  */
 const CHAT_PHOTO_LADDER = [
-  { key: 'small', width: 100, height: 100 },
-  { key: 'big', width: 600, height: 600 },
+  { key: 'small', width: 160, height: 160 },
+  { key: 'big', width: 640, height: 640 },
 ];
 export function chatPhotoMedia(chat: Td): WebMedia | undefined {
   const photo = chat?.photo;

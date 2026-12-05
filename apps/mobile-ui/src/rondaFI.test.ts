@@ -146,11 +146,11 @@ describe('la pantalla: ya sabía pedir y ya sabía reproducir', () => {
     linea(visor, 203, "media.kind==='video'?renderVideo()");
   });
 
-  it('el visor no se movió: ni un renglón ni un byte del bundle', () => {
+  it('el visor conserva sus líneas y registra el ajuste de calidad de las miniaturas', () => {
     expect(visor.length - 1).toBe(242);
-    expect(bytes('./MediaView.tsx')).toBe(21_693); // FT: el trabajo ajeno pasa el formato del tamaño al módulo nuevo `transferSize.ts`: 32 bytes menos en el visor.
+    expect(bytes('./MediaView.tsx')).toBe(21_943); // Calidad: espera la medición y conserva el estado de decodificación por archivo/reintento.
     expect(contrato.length - 1).toBe(256);
-    expect(bytes('./contract.ts')).toBe(35_784); // FQ: las dos frases con las que Android pregunta el canje viajan pegadas al tipo del regalo: 494 bytes y ni un renglón.
+    expect(bytes('./contract.ts')).toBe(35_818); // FQ: las dos frases con las que Android pregunta el canje viajan pegadas al tipo del regalo: 494 bytes y ni un renglón.
   });
 
   it('la orden la sigue mandando `App.tsx` con el id de la conversación y el número de historia', () => {

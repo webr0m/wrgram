@@ -44,12 +44,17 @@ describe('pickImageVariant',()=>{
     expect(pickImageVariant([],200)).toBeUndefined();
     expect(pickImageVariant(undefined,200)).toBeUndefined();
   });
-  it('tolerates a slight upscale only below avatar size',()=>{
+  it('does not upscale a blurry variant when a sharper size is available',()=>{
     const avatar:MediaVariant[]=[{id:1,width:100,height:100,size:5000},{id:2,width:600,height:600,size:70000}];
-    // Un avatar de 44 px a 3x son 132 px físicos: la talla de 100 se reescala 1,3x y ahorra 65 KB por fila.
-    expect(pickImageVariant(avatar,132)?.id).toBe(1);
+    expect(pickImageVariant(avatar,132)?.id).toBe(2);
     expect(pickImageVariant(avatar,160)?.id).toBe(2);
     expect(pickImageVariant(avatar,320)?.id).toBe(2);
+  });
+  it('keeps the small TDLib avatar for rows, upgrading only when the screen needs it',()=>{
+    const avatar:MediaVariant[]=[{id:1,width:160,height:160,size:5000},{id:2,width:640,height:640,size:70000}];
+    expect(pickImageVariant(avatar,imageTargetWidth(44,3))?.id).toBe(1);
+    expect(pickImageVariant(avatar,imageTargetWidth(80,3))?.id).toBe(2);
+    expect(pickImageVariant(avatar,imageTargetWidth(160,3))?.id).toBe(2);
   });
 });
 

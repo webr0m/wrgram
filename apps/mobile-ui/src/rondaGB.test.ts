@@ -279,7 +279,7 @@ describe('ronda GB · el censo', () => {
 describe('ronda GB · cero líneas de app', () => {
   it('los cuatro pesos de la criba no se movieron', () => {
     expect(peso('apps/api/src/telegram/rpc.ts')).toEqual([534, 46367]);
-    expect(peso('apps/api/src/telegram/web-operations.ts')).toEqual([5506, 370115]);
+    expect(peso('apps/api/src/telegram/web-operations.ts')).toEqual([5506, 370413]);
     expect(peso('apps/edge/src/index.ts')).toEqual([228, 15111]);
     expect(peso('scripts/check-web-parity.mjs')).toEqual([168, 11430]);
   });

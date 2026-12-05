@@ -63,8 +63,8 @@ describe('Android guarda la identidad elegida en la fila del chat', () => {
     linea(java, 1316, 'return "Telegram"');
   });
   it('la pantalla abre el panel con el chip, y nada más lo inventa', () => {
-    linea(app, 1294, '{(active.senderKind||canPublishAsBot)&&<div className="sender-bar">');
-    linea(app, 1294, '{active.senderKind&&<button type="button" className="sender-chip" onClick={()=>openSenders(active)}><Megaphone size={13}/><span>{active.senderName||\'Remitente\'}</span>');
+    linea(app, 1294, '{canPublishAsBot&&<div className="sender-bar">');
+    linea(app, 1294, '<ComposerIdentity chat={active} state={state} open={()=>openSenders(active)}/>');
   });
 });
 

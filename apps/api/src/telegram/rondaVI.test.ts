@@ -142,13 +142,14 @@ describe('el borde registra lo que la proyección anunció', () => {
 });
 
 describe('el espejo, medido contra el puente', () => {
-  it('Android llama a `media.register` en treinta sitios y la web tenía cuatro', () => {
-    const llamadas = (fuente: string) => (fuente.match(/media\.register\(/g) ?? []).length;
-    expect(llamadas(java('NativeSnapshot.java'))).toBe(23);
+  it('el registro de Android incluye el helper de avatares y la web conserva sus cuatro bordes', () => {
+    const llamadas = (fuente: string) => (fuente.match(/(?:media|store)\.register\(/g) ?? []).length;
+    expect(llamadas(java('NativeSnapshot.java'))).toBe(20);
+    expect(llamadas(java('AvatarPhoto.java'))).toBe(1);
     expect(llamadas(java('NativeBridge.java'))).toBe(6);
     expect(llamadas(java('ConversationAdapter.java'))).toBe(1);
     expect(llamadas(java('NativeMediaStore.java')), 'la definición no es una llamada').toBe(0);
-    expect(llamadas(java('NativeSnapshot.java')) + llamadas(java('NativeBridge.java')) + llamadas(java('ConversationAdapter.java'))).toBe(30);
+    expect(llamadas(java('NativeSnapshot.java')) + llamadas(java('AvatarPhoto.java')) + llamadas(java('NativeBridge.java')) + llamadas(java('ConversationAdapter.java'))).toBe(28);
     // La web registra una vez por respuesta, y esa vez cubre las proyecciones que el puente recorre a mano.
     expect(cuenta(mapa, 'this.images().remember('), 'los cuatro sitios que ya estaban siguen ahí').toBe(4);
   });
