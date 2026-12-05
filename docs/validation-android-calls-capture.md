@@ -4,7 +4,7 @@ Fecha: 4 de diciembre de 2026.
 
 ## Publicación autorizada
 
-El usuario autorizó el push y los despliegues el 4 de diciembre de 2026, después de la validación local. Se prepara beta38, código 66; los artefactos anteriores de beta37 no contienen estos cambios. Los resultados remotos se registrarán al completarse.
+El usuario autorizó el push y los despliegues el 4 de diciembre de 2026, después de la validación local. Beta38, código 66, quedó subida a Alpha y enviada a revisión. El código está en GitHub y en el miniPC, y los assets web y la política actualizada están desplegados. Los identificadores, artefactos y límites de esa confirmación se registran en [validación de beta38](validation-beta38.md).
 
 ## Capturas
 
