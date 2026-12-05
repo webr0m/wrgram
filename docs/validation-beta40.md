@@ -41,3 +41,25 @@ Se guardó la descripción es-419 sustituyendo exclusivamente la autodeclaració
 Se enviaron los tres cambios (Alpha, descripción y público objetivo) y Play mostró **Cambios en la etapa de revisión** para código 68. Seguían ejecutándose las verificaciones rápidas automáticas, hasta 15 minutos restantes; Google indica que pasarán a revisión cuando estas terminen correctamente. No se confirmó aprobación ni distribución de beta40. Antes de crear beta40, beta39/código67 ya figuraba disponible para verificadores.
 
 La actualización adicional del cuestionario IARC no se envió: solicita aceptar sus Condiciones de Uso y está pendiente de la confirmación del propietario. La audiencia de Play agrupa 16–17 y mayores de18; el texto público precisa 17+. No se ha afirmado que IARC haya asignado una nueva clasificación17+.
+
+### IARC completado y enviado a revisión
+
+El 5 de diciembre de 2026, tras la autorización expresa del propietario, se aceptaron las Condiciones de Uso de IARC y se completó el cuestionario como **app social o de comunicación**, subtipo **social**. WRGram permite canales y grupos numerosos y no es una app centrada en citas ni en desnudos. Se declararon contenido público que puede incluir desnudos y violencia gráfica, ubicación compartida por decisión del usuario, compras digitales y regalos con mejoras de atributos aleatorios; bloqueo, denuncias y moderación disponibles. No se declaró una limitación global de las interacciones exclusivamente a amigos invitados.
+
+Las respuestas se contrastaron con las funciones nativas de bloqueo, denuncia, administración de grupos, ubicación, pagos Stars y regalos. Para contenido público se consultó la ayuda oficial de Google: https://support.google.com/googleplay/android-developer/answer/6160452?hl=en y los términos vigentes de Telegram: https://telegram.org/tos?setln=en. La prohibición de contenido ilegal o promoción de violencia no equivale a excluir toda desnudez o representación de violencia del contenido público.
+
+Clasificación calculada y guardada:
+
+| Autoridad / región | Resultado |
+| --- | --- |
+| ESRB | Para mayores de 17 años |
+| PEGI | PEGI 18 |
+| ClassInd, Brasil | 18 años |
+| USK, Alemania | 18 años |
+| IARC Generic, resto del mundo | 18 años |
+| Google Play, Rusia | 18 años |
+| Google Play, Corea del Sur | 19 años |
+
+Se guardó el cuestionario y se envió el cambio a revisión. Play exigió reiniciar la revisión en curso para añadirlo; se confirmó el reinicio. La consola mostró **Se envió 1 cambio a revisión** y **Cambios en la etapa de revisión**, incluyendo el nuevo cuestionario, Alpha beta40/código68, descripción es-419 y público objetivo. No quedaron cambios IARC pendientes de envío. Al terminar seguían las verificaciones rápidas automáticas, hasta15minutos; no se confirmó aprobación ni distribución.
+
+Esto resuelve la aceptación y el cuestionario pendientes indicados arriba. La edad final varía por región y no es17+ universal. No requirió cambiar binarios ni desplegar nuevamente la web.
