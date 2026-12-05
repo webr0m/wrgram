@@ -508,7 +508,7 @@ public sealed partial class TelegramService : IAsyncDisposable
                 "background.set" => await BackgroundSetAsync(args),
                 "updates.check" => _state.Update,
                 "sponsored.retry" => null,
-                "access.declare" or "access.privacy" or "access.terms" => true,
+                "access.declare" or "access.privacy" or "access.terms" => method == "access.declare" ? (object)_state.Access : new { action = "link", url = method == "access.terms" ? "https://telegram.org/tos" : "https://wrgram.webrom.cc/android/privacy/" },
                 "state" => _state,
                 _ => throw new BridgeException($"No disponible en escritorio (beta): {method}")
             };

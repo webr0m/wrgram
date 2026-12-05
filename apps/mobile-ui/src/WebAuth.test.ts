@@ -28,6 +28,11 @@ describe('acceso web directo a Telegram', () => {
     expect(await switchWebLoginToPhone(send, 'qr')).toBe(true);
     expect(send.mock.calls).toEqual([['logout', { onlyPending: true }], ['connect']]);
   });
+  it('informa del público 17+ y mantiene los requisitos de registro enviados por Telegram', () => {
+    const html=renderToStaticMarkup(createElement(WebAuth,{state:state('registration',{authMinAge:18,authTerms:'Condiciones recibidas de Telegram'}),run}));
+    expect(html).toContain('17 años o más');expect(html).toContain('18');expect(html).toContain('años para registrarte en Telegram');
+    expect(html).toContain('Condiciones recibidas de Telegram');expect(html).not.toMatch(/type="date"|access.declare/);
+  });
   it('conserva la sesión cuando ya está autenticada o el servidor rechaza el cambio', async () => {
     const send = vi.fn().mockResolvedValue(undefined);
     expect(await switchWebLoginToPhone(send, 'ready')).toBe(false); expect(send).not.toHaveBeenCalled();

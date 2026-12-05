@@ -648,7 +648,7 @@ public sealed class FolderDto
 
 public static class DesktopInfo
 {
-    public const string Version = "0.1.0-desktop3";
+    public const string Version = "1.0.0-beta40";
 }
 
 /// <summary>

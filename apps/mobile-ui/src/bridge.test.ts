@@ -72,15 +72,15 @@ describe('recuperación del estado inicial', () => {
     expect(vi.getTimerCount()).toBe(0);
   });
 
-  it('retira la cuenta y sus datos cuando se revoca el acceso durante el arranque', async () => {
+  it('ignora los recibos de edad antiguos sin desconectar la cuenta durante el arranque', async () => {
     const bridge = await loadBridge();
     const initialId = lastId();
     reply({ event: 'state', state: { access: allowed, selfId: '42', ready: true, emojiStatus: { customEmojiId: '7', expiration: 0 }, chats: [{ id: '42' }] } });
     reply({ event: 'state', state: { access: { ...allowed, allowed: false }, chats: [{ id: '42' }] } });
     reply({ id: initialId, result: { access: allowed, selfId: '42', ready: true } });
     await bridge.refreshInitialState();
-    expect(bridge.snapshot()).toMatchObject({ selfId: '0', auth: 'age', ready: false, chats: [] });
-    expect(bridge.snapshot().emojiStatus).toBeUndefined();
+    expect(bridge.snapshot()).toMatchObject({ selfId: '42', ready: true, access: allowed, chats: [{id:'42'}] });
+    expect(bridge.snapshot().emojiStatus).toEqual({customEmojiId:'7',expiration:0});
   });
 });
 afterEach(() => { vi.useRealTimers(); vi.unstubAllGlobals(); });

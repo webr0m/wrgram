@@ -68,7 +68,7 @@ describe('contrato de la beta Android', () => {
     const activity = read('app/src/main/java/cc/webrom/wrgram/MainActivity.java');
     expect(activity).toContain('FLAG_SECURE');
     expect(activity).toContain('setSaveEnabled(false)');
-    for (const name of ['ShellActivity', 'AgeGateActivity']) {
+    for (const name of ['ShellActivity']) {
       expect(read(`app/src/main/java/cc/webrom/wrgram/${name}.java`)).toContain('FLAG_SECURE');
     }
     for (const name of ['MiniAppActivity', 'PlayerActivity', 'TelegraphActivity']) expect(read(`app/src/main/java/cc/webrom/wrgram/${name}.java`)).toContain('ScreenCaptureSource.apply(this)');
@@ -112,28 +112,18 @@ describe('contrato de la beta Android', () => {
     expect(engine).toContain('historyQuery(id, read.cursor, true)');
     expect(engine).toContain('historyQuery(id, read.cursor, false)');
     expect(engine).toContain('12_000');
-    expect(read('version.properties')).toContain('versionCode=67');
-    expect(read('version.properties')).toContain('versionName=1.0.0-beta39');
+    expect(read('version.properties')).toContain('versionCode=68');
+    expect(read('version.properties')).toContain('versionName=1.0.0-beta40');
     expect(read('app/build.gradle')).toContain('dependsOn syncMobileUiAssets');
   });
 
-  it('exige la declaración nativa en ambos accesos y antes de abrir TDLib', () => {
-    for (const name of ['ShellActivity', 'MainActivity']) {
-      const source = read(`app/src/main/java/cc/webrom/wrgram/${name}.java`);
-      expect(source).toContain('extends AccessActivity');
-      expect(source).toContain('if (!requireAccess()) return;');
-    }
-    const engine = read('app/src/main/java/cc/webrom/wrgram/TdSession.java');
-    expect(engine.indexOf('if (!ageAllowed())')).toBeLessThan(engine.indexOf('System.loadLibrary'));
-    expect(engine).toContain('client.send(new TdApi.Close()');
-    const gate = read('app/src/main/java/cc/webrom/wrgram/AgeGateActivity.java');
-    expect(gate).toContain('IMPORTANT_FOR_AUTOFILL_NO_EXCLUDE_DESCENDANTS');
-    expect(gate).toContain('field.setSaveEnabled(false)');
-    expect(gate).not.toMatch(/getDefault\(\)|getSimCountryIso|getNetworkCountryIso|TelephonyManager|HttpURLConnection/);
+  it('el inicio no depende de una declaración de edad ni guarda fecha o residencia', () => {
     const store = read('app/src/main/java/cc/webrom/wrgram/AgeAccessStore.java');
-    expect(store).toContain('getNoBackupFilesDir()');
-    expect(store).toContain('AES/GCM/NoPadding');
-    expect(store).not.toMatch(/put\("(birth|dateOfBirth|age|userId|phone)"/);
+    expect(store).toContain('boolean allowed() { return true; }');
+    expect(store).not.toContain('Cipher');expect(store).not.toContain('writeFile');
+    const gate = read('app/src/main/java/cc/webrom/wrgram/AgeGateActivity.java');
+    expect(gate).toContain('startActivity(new Intent(this,destination)');
+    expect(gate).not.toMatch(/EditText|Spinner|pauseForAgeGate|setContentView/);
   });
 
   it('cierra el descriptor de un Range si la respuesta nunca llega a construirse', () => {
@@ -151,7 +141,6 @@ describe('contrato de la beta Android', () => {
     const host = read('app/src/main/java/cc/webrom/wrgram/Dialogs.java');
     const tracker = read('app/src/main/java/cc/webrom/wrgram/DialogTracker.java');
     const access = read('app/src/main/java/cc/webrom/wrgram/AccessActivity.java');
-    const gate = read('app/src/main/java/cc/webrom/wrgram/AgeGateActivity.java');
     expect(host).toContain('class Builder extends AlertDialog.Builder');
     expect(host).toContain('((Host) activity).trackDialog(dialog)');
     // Builder.show() invoca create() de forma virtual: rastrear también allí dejaría referencias dobles.
@@ -160,14 +149,13 @@ describe('contrato de la beta Android', () => {
     expect(tracker).toContain('dialog.dismiss()');
     expect(access).toContain('implements Dialogs.Host');
     expect(access.slice(indiceDe(access, 'protected void onDestroy'))).toContain('dialogs.closeAll()');
-    expect(gate.slice(indiceDe(gate, 'protected void onDestroy'))).toContain('dialogs.closeAll()');
     // Ningún diálogo de la carpeta — escrita la clase como sea — se construye fuera del factory.
     const dir = new URL('./android/app/src/main/java/cc/webrom/wrgram/', import.meta.url);
     const sueltos = readdirSync(dir)
       .filter((name) => name.endsWith('.java'))
       .filter((name) => /new (android\.app\.)?AlertDialog\.Builder\(/.test(readFileSync(new URL(name, dir), 'utf8')));
     expect(sueltos).toEqual([]);
-    for (const name of ['MainActivity', 'ShellActivity', 'MiniAppActivity', 'NativeBridge', 'AssistantScreen', 'ExternalLinks', 'AgeGateActivity']) {
+    for (const name of ['MainActivity', 'ShellActivity', 'MiniAppActivity', 'NativeBridge', 'AssistantScreen', 'ExternalLinks']) {
       expect(read(`app/src/main/java/cc/webrom/wrgram/${name}.java`)).toContain('Dialogs.builder(');
     }
   });

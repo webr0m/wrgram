@@ -59,7 +59,7 @@ const REPARTO: Fila[] = [
   ['rondaW.test.ts', 5], ['premium.test.ts', 4], ['rondaCG.test.ts', 4], ['rondaDD.test.ts', 5],
   ['rondaV.test.ts', 4], ['rondaX.test.ts', 4], ['rondaBN.test.ts', 3], ['rondaCQ.test.ts', 3],
   ['rondaDK.test.ts', 3], ['rondaEV.test.ts', 3], ['rondaEW.test.ts', 3], ['rondaEX.test.ts', 3],
-  ['rondaU.test.ts', 3], ['mob:android-contract.test.ts', 3], ['api:web-qr.test.ts', 2], ['mobileNavigation.test.ts', 2],
+  ['rondaU.test.ts', 3], ['mob:android-contract.test.ts', 2], ['api:web-qr.test.ts', 2], ['mobileNavigation.test.ts', 2],
   ['phoneChange.test.ts', 2], ['rondaAH.test.ts', 2], ['rondaAI.test.ts', 2], ['rondaAJ.test.ts', 2],
   ['rondaAT.test.ts', 2], ['rondaAU.test.ts', 2], ['rondaBH.test.ts', 2], ['rondaCB.test.ts', 2],
   ['rondaCHA2.test.ts', 2], ['rondaDP.test.ts', 2], ['rondaFG.test.ts', 2], ['rondaY.test.ts', 2],
@@ -210,7 +210,7 @@ describe('ronda FZ · los sesenta y siete envueltos', () => {
       return real === i && realUltimo === (u ?? 0) ? null : `${rutaDe(nombre)}: ${real}/${realUltimo}`;
     }).filter(Boolean);
     expect(desvio, `llamadas que se movieron:\n${desvio.join('\n')}`).toEqual([]);
-    expect(REPARTO.reduce((n, f) => n + f[1], 0)).toBe(253); // GD: cinco llamadas más, una por cada cota que deja de nacer sin guarda.
+    expect(REPARTO.reduce((n, f) => n + f[1], 0)).toBe(252); // Retirada del formulario: se elimina un recorte de su prueba. GD: cinco llamadas más, una por cada cota que deja de nacer sin guarda.
     expect(REPARTO.reduce((n, f) => n + (f[2] ?? 0), 0)).toBe(5);
     expect(new Set(LAS_RUTAS).size).toBe(67);
   });

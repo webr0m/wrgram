@@ -497,7 +497,7 @@ final class NativeBridge implements TdSession.Listener {
                 }
                 break;
             case "access.countries":a.ok(session.accessCountries());break;
-            case "access.declare":{String country=BridgePolicy.text(p,"country",2);int day=Integer.parseInt(BridgePolicy.text(p,"day",2)),month=Integer.parseInt(BridgePolicy.text(p,"month",2)),year=Integer.parseInt(BridgePolicy.text(p,"year",4));if(session.ageStore().blocked())throw new IllegalStateException("La espera de 24 horas aún no termina.");session.ageStore().declare(country,java.time.LocalDate.of(year,month,day));((WrgramApplication)activity.getApplication()).scheduleAgeExpiry();activity.checkPlayUpdate();a.ok(session.accessState());activity.accessGranted();schedule();break;}
+            case "access.declare":{a.ok(session.accessState());break;} // Legacy RPC: no date/country is read, stored or required.
             case "updates.check":activity.checkPlayUpdate();a.ok(activity.playUpdateStatus());break;
             case "updates.start":activity.startPlayUpdate();a.ok(true);break;
             case "updates.complete":activity.completePlayUpdate();a.ok(true);break;

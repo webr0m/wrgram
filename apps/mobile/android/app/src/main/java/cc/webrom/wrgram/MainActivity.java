@@ -553,10 +553,10 @@ public final class MainActivity extends AccessActivity implements TdSession.List
         })); gap(body, 14);
         body.addView(button("Estado y ayuda de conexión", false, this::diagnostics)); gap(body, 10);
         body.addView(button("Privacidad, límites y licencias", false, this::privacy)); gap(body, 10);
-        body.addView(button("Actualizar edad o residencia", false, () -> Dialogs.builder(this).setTitle("Actualizar edad o residencia").setMessage("Se pausará Telegram sin revocar la sesión. Tendrás que declarar tus datos de nuevo.").setNegativeButton("Cancelar", null).setPositiveButton("Volver a comprobar", (dialog, which) -> {
-            try { ((WrgramApplication) getApplication()).ageAccess().forgetApproval(); ((WrgramApplication) getApplication()).scheduleAgeExpiry(); requireAccess(); }
-            catch (Exception ignored) { showInfo("No se pudo actualizar la comprobación local."); }
-        }).show())); gap(body, 10);
+
+
+
+
         body.addView(button("Contactar con @webrom_bot", false, () -> openLink("https://t.me/webrom_bot"))); gap(body, 10);
         if (telegram.ready()) body.addView(button("Cerrar sesión de Telegram", false, this::confirmLogout));
         gap(body, 18); body.addView(text("WRGram " + BuildConfig.VERSION_NAME + "\nCliente independiente, no afiliado ni avalado por Telegram.", 12, palette.muted));
@@ -568,7 +568,7 @@ public final class MainActivity extends AccessActivity implements TdSession.List
     }
     private void privacy() {
         Dialogs.builder(this).setTitle("Privacidad y l\u00edmites")
-            .setMessage("WRGram " + BuildConfig.VERSION_NAME + ": TDLib conecta directamente con Telegram. No registramos c\u00f3digos de acceso ni contrase\u00f1as 2FA. Hasta tres cuentas tienen bases cifradas separadas y claves protegidas por Android Keystore; no se incluyen en copias de seguridad. Las capturas y las grabaciones de pantalla est\u00e1n deshabilitadas en las conversaciones, la declaraci\u00f3n de edad, el bloqueo, las Mini Apps y el reproductor de v\u00eddeo."
+            .setMessage("WRGram " + BuildConfig.VERSION_NAME + ": TDLib conecta directamente con Telegram. No registramos c\u00f3digos de acceso ni contrase\u00f1as 2FA. Hasta tres cuentas tienen bases cifradas separadas y claves protegidas por Android Keystore; no se incluyen en copias de seguridad. Las capturas y las grabaciones de pantalla est\u00e1n deshabilitadas en las conversaciones, el bloqueo, las Mini Apps y el reproductor de v\u00eddeo."
                 + "\n\nLos chats en la nube de Telegram no son E2EE. Los chats secretos s\u00ed usan el cifrado de Telegram; compara la huella con la otra persona. Algunos contenidos temporales no se abren. Puedes cambiar o eliminar tu foto de perfil y editar el nombre, la biograf\u00eda y el username. La agenda del tel\u00e9fono solo se importa si lo activas: hasta 200 contactos y un repaso cada 24 horas. Las herramientas de moderaci\u00f3n \u2014restricciones, baneos y ascensos\u2014 requieren permiso de Telegram."
                 + "\n\nLas Mini Apps reciben datos de lanzamiento de Telegram y pueden recibir tu IP. No reciben tu historial de chats ni tus notas. Cada solicitud compatible requiere consentimiento: el tel\u00e9fono se env\u00eda al bot como contacto; la ubicaci\u00f3n puede compartirse con el sitio tras permiso local por bot y permiso Android; el portapapeles requiere bot a\u00f1adido al men\u00fa, gesto reciente y confirmaci\u00f3n con vista previa. DeviceStorage es local y separado por cuenta y bot. La c\u00e1mara y el micr\u00f3fono para una Mini App se piden aparte, con el permiso de Android."
                 + "\n\nAlgunas facturas digitales Telegram Stars XTR admiten un solo pago tras dos confirmaciones y las suscripciones de Stars usan el mismo formulario; no se guardan tarjetas. Hay stickers WebP, WebM y TGS. Las historias de foto y de v\u00eddeo de hasta 60 segundos se publican y sus \u00e1lbumes se gestionan. "

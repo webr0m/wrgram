@@ -72,10 +72,9 @@ describe('todos los paneles comparten el comportamiento', () => {
         expect(back.startsWith('()=>{if(closeTopOverlay())return;'), back.slice(0, 90)).toBe(true);
     });
 
-    it('la puerta de edad no se solapa con el panel de revisión', () => {
-        const gate = source('AgeGate.tsx');
-        expect(gate).toMatch(/const back=\(\)=>\{if\(overlayCount\(\)\)return;/);
-        expect(gate).toMatch(/if\(!working\)back\(\)/);
+    it('la autenticación no monta un formulario local de edad sobre los diálogos', () => {
+        expect(source('App.tsx')).not.toContain('<AgeGate');
+        expect(source('AgeGate.tsx')).not.toContain('Modal');
     });
 
     it('el visor bloquea el contenedor que desplaza, no el body', () => {

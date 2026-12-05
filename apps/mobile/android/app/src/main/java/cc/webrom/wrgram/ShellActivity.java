@@ -77,10 +77,10 @@ public final class ShellActivity extends AccessActivity {
     void openPlayStore(){if(updateController!=null)updateController.openPlayStore();}
     void updateChanged(){if(bridge!=null)bridge.updateChanged();}
     void showSettingsSupport(){
-        String[] actions={"Privacidad y límites","Actualizar edad o residencia","Estado y ayuda de conexión","Contactar con @webrom_bot"};
-        Dialogs.builder(this).setTitle("Privacidad, edad y soporte · WRGram "+BuildConfig.VERSION_NAME).setItems(actions,(dialog,which)->{
+        String[] actions={"Privacidad y límites","Condiciones de Telegram","Estado y ayuda de conexión","Contactar con @webrom_bot"};
+        Dialogs.builder(this).setTitle("Privacidad y soporte · WRGram "+BuildConfig.VERSION_NAME).setItems(actions,(dialog,which)->{
             if(which==0)showPrivacyInformation();
-            else if(which==1)confirmAgeRefresh();
+            else if(which==1)ExternalLinks.open(this,"https://telegram.org/tos",()->{},()->{});
             else if(which==2)showConnectionHelp();
             else ExternalLinks.open(this,"https://t.me/webrom_bot",()->{},()->{});
         }).setNegativeButton("Cerrar",null).show();
@@ -90,13 +90,13 @@ public final class ShellActivity extends AccessActivity {
         Dialogs.builder(this).setTitle("Privacidad y límites · "+BuildConfig.VERSION_NAME).setMessage(message)
             .setNegativeButton("Cerrar",null).setPositiveButton("Política de privacidad",(dialog,which)->ExternalLinks.open(this,"https://wrgram.webrom.cc/android/privacy/",()->{},()->{})).show();
     }
-    private void confirmAgeRefresh(){
-        Dialogs.builder(this).setTitle("Actualizar edad o residencia").setMessage("Telegram se pausará sin revocar la sesión. Tendrás que completar de nuevo la autodeclaración en esta misma versión de WRGram.")
-            .setNegativeButton("Cancelar",null).setPositiveButton("Continuar",(dialog,which)->{
-                try{WrgramApplication app=(WrgramApplication)getApplication();app.ageAccess().forgetApproval();app.scheduleAgeExpiry();if(bridge!=null)bridge.refreshAccessGate();requireAccess();}
-                catch(Exception ignored){Dialogs.builder(this).setMessage("No se pudo actualizar la comprobación local. Si hay una restricción temporal, espera antes de volver a intentarlo.").setPositiveButton("Cerrar",null).show();}
-            }).show();
-    }
+
+
+
+
+
+
+
     private void showConnectionHelp(){
         TdSession session=((WrgramApplication)getApplication()).telegram();
         String sending=session.activeChat==0?"selecciona una conversación":session.canSend()?"disponible":!session.connected()?"esperando conexión con Telegram":"el chat no permite enviar o tiene permisos restringidos";

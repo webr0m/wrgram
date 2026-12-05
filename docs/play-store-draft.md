@@ -48,7 +48,7 @@ SEGURIDAD Y ENLACES
 LIMITACIONES DE ESTA BETA
 • No incluye llamadas de voz o vídeo. Las notificaciones push requieren una configuración de Firebase que no está activa en esta versión.
 • No están disponibles todas las funciones de Telegram o de las Mini Apps; por ejemplo, pagos desde Mini Apps o grabación de vídeo desde la propia Mini App. Conserva el cliente oficial para esas funciones.
-• Antes de iniciar sesión se solicita una autodeclaración de edad y país; no verifica identidad ni residencia.
+• Dirigida a personas de 17 años o más. Inicia sesión con Telegram sin una solicitud local de fecha de nacimiento o residencia. Se aplican las condiciones de Telegram.
 
 ## Recursos gráficos
 

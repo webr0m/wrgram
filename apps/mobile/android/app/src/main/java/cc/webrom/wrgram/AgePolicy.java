@@ -8,7 +8,7 @@ import java.util.HashSet;
 import java.util.Locale;
 import java.util.Set;
 
-/** Product eligibility, not identity verification or an exhaustive survey of local law. */
+/** Legacy receipt model, no longer used to gate login. Product audience: 17+; Telegram terms still apply. */
 final class AgePolicy {
     static final int REVISION = 1;
     static final long APPROVAL_MS = 30L * 24 * 60 * 60 * 1000;
@@ -23,7 +23,7 @@ final class AgePolicy {
 
     static int minimumAge(String country) {
         if (!COUNTRIES.contains(country)) throw new IllegalArgumentException("Residence required");
-        return ADULT_REGIONS.contains(country) ? 18 : 13;
+        return ADULT_REGIONS.contains(country) ? 18 : 17;
     }
     static boolean eligible(String country, LocalDate birth, LocalDate today) {
         int minimum = minimumAge(country);

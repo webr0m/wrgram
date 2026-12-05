@@ -40,7 +40,7 @@ const puerto = rows('./httpPort.ts');
 const app = rows('./App.tsx');
 const paneles = rows('./Panels.tsx');
 const ajustes = rows('./SettingsPage.tsx');
-const edades = rows('./AgeGate.tsx');
+// The retired age form is not part of the login flow.
 const miniapp = rows('./BetaPanels.tsx');
 const aspecto = rows('./AppearanceSettings.tsx');
 
@@ -185,9 +185,9 @@ describe('las frases que nombraban Android', () => {
     expect(linea(app, 410, "'Importar desde un archivo .vcf'")).toContain("'El navegador lee el archivo que tú exportes de tu agenda;");
     expect(linea(app, 659, "web?'Nombre del filtro guardado (en tu cuenta de WRGram)'")).toBeTruthy();
     expect(linea(app, 1204, "web?'El navegador pedirá permiso para leer tu ubicación")).toBeTruthy();
-    expect(linea(app, 1262, "web?'Comprobando el acceso de tu cuenta en WRGram…'")).toBeTruthy();
+    expect(linea(app, 1262, "Iniciando WRGram…")).toBeTruthy();
     expect(linea(ajustes, 193, "hostOnly?'Una cuenta real, con la sesión guardada en el servidor de WRGram.'")).toBeTruthy();
-    expect(linea(edades, 36, "'instalación: la web no pasa por ninguna tienda'")).toBeTruthy();
+    expect(app.join('\n')).not.toContain('<AgeGate');
     expect(linea(miniapp, 14, "el permiso de {web?'")).toBeTruthy();
     expect(linea(aspecto, 111, "{state.platform==='web'?'Toma el color de acento")).toBeTruthy();
     expect(linea(aspecto, 112, "description={state.platform==='web'?'Usa Día u Noche según el modo oscuro de tu sistema'")).toBeTruthy();

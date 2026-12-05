@@ -96,6 +96,7 @@ export function WebAuth({ state, run, initialMode = 'qr' }: { state: State; run:
           <label>Nombre<input autoComplete="given-name" value={first} onChange={event => setFirst(event.target.value)} maxLength={64} disabled={waiting} required/></label>
           <label>Apellido (opcional)<input autoComplete="family-name" value={last} onChange={event => setLast(event.target.value)} maxLength={64} disabled={waiting}/></label>
           {state.authTerms && <details><summary>Términos de servicio de Telegram</summary><p>{state.authTerms}</p></details>}
+          {state.authMinAge ? <p className="web-auth-caption">Debes tener al menos {state.authMinAge} años para registrarte en Telegram.</p> : null}
           <button className="primary full" disabled={waiting || !first.trim()}>Crear cuenta</button>
         </form> : !welcome && ['phone', 'code', 'password', 'email', 'emailCode'].includes(step) ? <form onSubmit={submit}>
           <label>{label}<input key={step} autoFocus type={step === 'phone' ? 'tel' : step === 'password' ? 'password' : step === 'email' ? 'email' : 'text'} inputMode={step === 'code' || step === 'emailCode' ? 'numeric' : undefined} autoComplete={step === 'phone' ? 'tel' : step === 'password' ? 'current-password' : step === 'code' || step === 'emailCode' ? 'one-time-code' : 'email'} autoCorrect="off" spellCheck={false} placeholder={step === 'phone' ? '+56 9 1234 5678' : undefined} value={step === 'phone' ? phone : value} onChange={event => step === 'phone' ? setPhone(event.target.value) : setValue(event.target.value)} maxLength={step === 'password' ? 256 : step === 'email' ? 254 : 32} disabled={waiting} required/></label>
@@ -109,7 +110,7 @@ export function WebAuth({ state, run, initialMode = 'qr' }: { state: State; run:
       {(error || state.error) && <div className="web-auth-error" role="alert"><p>{error || state.error}</p>{(welcome || showQr) && <button type="button" className="web-auth-alternative" disabled={waiting} onClick={() => void act(() => runRef.current(welcome ? 'connect' : 'authenticate.qr'))}>Reintentar conexión</button>}</div>}
       {state.notice && <p role="status">{state.notice}</p>}
       <p className="web-auth-disclosure"><ShieldCheck size={17}/>Cliente independiente de Telegram. Al entrar, WRGram mantiene tu sesión en su servidor para conectar este navegador con Telegram.</p>
-      <footer>WRGram · <a href="https://telegram.org/tos" target="_blank" rel="noreferrer">Términos de Telegram</a> · <a href="/android/privacy/" target="_blank" rel="noreferrer">Privacidad</a></footer>
+      <footer>WRGram · 17 años o más · <a href="https://telegram.org/tos" target="_blank" rel="noreferrer">Términos de Telegram</a> · <a href="/android/privacy/" target="_blank" rel="noreferrer">Privacidad</a></footer>
     </div>
   </section>;
 }

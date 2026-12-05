@@ -15,9 +15,9 @@ describe('política pública de Android aprobada', () => {
     expect(policy).not.toMatch(/PENDIENTE|\[TODO\]|BORRADOR/);
   });
   it('distingue el control local, Telegram y la IA opcional con consentimiento', () => {
-    expect(policy).toContain('no se guarda ni se envía');
-    expect(policy).toContain('cuatro campos');
-    expect(policy).toContain('autodeclaración, no verificación');
+    expect(policy).toContain('No solicita ni registra fecha de nacimiento o país de residencia');
+    expect(policy).toContain('17 años o más');
+    expect(policy).toContain('los términos y requisitos de registro que proporciona Telegram');
     expect(policy).toContain('no tienen cifrado de extremo a extremo');
     expect(policy).toContain('La generación de WR IA está habilitada');
     expect(policy).toContain('consentimiento explícito');

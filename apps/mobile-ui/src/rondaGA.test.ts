@@ -238,8 +238,8 @@ describe('ronda GA · las rutas que el resolutor viejo no veía', () => {
 
 describe('ronda GA · el censo de agujas no se movió', () => {
   it('diecinueve agujas en diecisiete pruebas con los dos resolutores', () => {
-    expect(DOS_MEDIAS.carpeta, JSON.stringify(DOS_MEDIAS.carpeta)).toEqual({ pool: 2389, agujas: 19, conAgujas: 17, muertas: 0, resucitadas: 2 });
-    expect(DOS_MEDIAS.union, JSON.stringify(DOS_MEDIAS.union)).toEqual({ pool: 2498, agujas: 19, conAgujas: 17, muertas: 0, resucitadas: 2 }); // GD: la prueba que la FZ nombra en su lote entra por la raíz y sube el pool union. // GB: una cita de raíz más en la FZ sube el pool union; el de la carpeta no se entera. // GC: y la FZ suma la prueba de la ronda a su propio lote.
+    expect(DOS_MEDIAS.carpeta, JSON.stringify(DOS_MEDIAS.carpeta)).toEqual({ pool: 2375, agujas: 19, conAgujas: 17, muertas: 0, resucitadas: 2 });
+    expect(DOS_MEDIAS.union, JSON.stringify(DOS_MEDIAS.union)).toEqual({ pool: 2484, agujas: 19, conAgujas: 17, muertas: 0, resucitadas: 2 }); // GD: la prueba que la FZ nombra en su lote entra por la raíz y sube el pool union. // GB: una cita de raíz más en la FZ sube el pool union; el de la carpeta no se entera. // GC: y la FZ suma la prueba de la ronda a su propio lote.
   });
 
   it('el pool crece ciento nueve entradas y ni una prueba cambia de cuenta', () => {

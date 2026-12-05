@@ -56,8 +56,8 @@ public class StoreScreensTest {
         AccessTestSupport.app().getSharedPreferences("appearance",0).edit().putBoolean("consent",false).putString("theme","gold").commit();
         try {
             try(ActivityScenario<ShellActivity> gate=ActivityScenario.launch(ShellActivity.class)) {
-                until(gate,"!!document.querySelector('.age-gate-page') && !!window.WRGramNative && document.querySelectorAll('.age-label select option').length>200");
-                gate.onActivity(activity->{try{AccessTestSupport.assertNoEngine();}catch(Exception failure){throw new AssertionError(failure);}capture(activity,"01-age-access.png");});
+                until(gate,"!!document.querySelector('.auth-screen') && !!window.WRGramNative && !document.querySelector('.age-gate-page')");
+                gate.onActivity(activity->{try{AccessTestSupport.assertNoEngine();}catch(Exception failure){throw new AssertionError(failure);}capture(activity,"01-telegram-login.png");});
             }
             AccessTestSupport.allow();
             AccessTestSupport.app().getSharedPreferences("appearance",0).edit().putBoolean("consent",false).commit();

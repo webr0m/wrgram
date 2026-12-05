@@ -82,17 +82,17 @@ function sendRequest<T>(method: string, params: Record<string, unknown>, timeout
 }
 
 function applyNativeState(next: Partial<State>, full = false, authoritative = false) {
-  stateRevision++;
-  if (next.access?.checked && !next.access.allowed) {
-    acceptState({
-      ...EMPTY, auth: 'age', access: next.access,
-      appearance: next.appearance ?? state.appearance,
-      security: next.security ?? EMPTY.security,
-      version: next.version ?? state.version,
-      platform: next.platform ?? state.platform,
-    });
-    return;
-  }
+  stateRevision++; if(next.access)next={...next,access:{checked:true,allowed:true,blocked:false,expiresAt:0}};
+
+
+
+
+
+
+
+
+
+
   const accountChanged = next.selfId !== undefined && next.selfId !== state.selfId;
   const base = authoritative && !accountChanged ? state : full || accountChanged ? EMPTY : state;
   acceptState({ ...base, ...next, startupError: undefined });

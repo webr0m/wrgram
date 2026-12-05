@@ -164,8 +164,8 @@ describe('ronda FY · el ancla muerta de `rondaBL:258`', () => {
   it('el `-1` ensanchaba el recorte hasta el final del archivo', () => {
     const ancho = puente.slice(at, -1);
     const cenido = recorte(puente, 'const USER_DRIVEN', ']);');
-    expect(ancho.length).toBe(9025);
-    expect(cenido.length).toBe(2662);
+    expect(ancho.length).toBe(8663);
+    expect(cenido.length).toBe(2627);
     // La ceguera exacta: el recorte ancho llegaba hasta el ayudante de plazos, que ya no es la lista.
     expect(ancho).toContain('requestTimeoutMs');
     expect(cenido).not.toContain('requestTimeoutMs');

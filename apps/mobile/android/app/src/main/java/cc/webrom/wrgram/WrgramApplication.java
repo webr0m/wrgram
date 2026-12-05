@@ -41,7 +41,7 @@ public final class WrgramApplication extends Application {
     void scheduleAgeExpiry() {
         accessTimer.removeCallbacks(expiry);
         AgePolicy.Receipt receipt = ageAccess.receipt();
-        if (ageAccess.allowed()) accessTimer.postDelayed(expiry, Math.max(1, receipt.expiresAt() - System.currentTimeMillis()));
+        if (ageAccess.allowed() && receipt != null) accessTimer.postDelayed(expiry, Math.max(1, receipt.expiresAt() - System.currentTimeMillis()));
         else expiry.run();
     }
     java.util.concurrent.ExecutorService storage() { return storage; }

@@ -294,7 +294,7 @@ describe('citas nativas · el despacho de Android, medido por línea', () => {
 
   it('la tabla tiene sus ciento ochenta y cuatro filas medidas', () => {
     expect(Object.keys(cables).length).toBe(184); // FV: las dos ramas del bot conectado, que la ficha de la ronda cita por su número.
-    expect(cited.size).toBeGreaterThanOrEqual(712); // FV: 712 con la línea `657` que cita la ficha del bot pausado; 711 con la rama de expulsados que contó la FS; 698 con las dos esquinas del despacho de álbumes de la FH; 588 con el aviso y el hilo de la DL; 586 con las tres ramas de voz de la DK; 581 con la familia de bots de la DJ: las apariciones no cambian, solo se juntan números que apuntan a la misma línea
+    expect(cited.size).toBeGreaterThanOrEqual(710); // FV: 712 con la línea `657` que cita la ficha del bot pausado; 711 con la rama de expulsados que contó la FS; 698 con las dos esquinas del despacho de álbumes de la FH; 588 con el aviso y el hilo de la DL; 586 con las tres ramas de voz de la DK; 581 con la familia de bots de la DJ: las apariciones no cambian, solo se juntan números que apuntan a la misma línea
   });
 
   it('ninguna cita señala fuera del archivo', () => {

@@ -18,17 +18,17 @@ public class AgePolicyTest {
         for (String code : new String[]{"AX","GF","GP","MQ","RE","YT","MF"}) assertEquals(code, 18, AgePolicy.minimumAge(code));
     }
     @Test public void bothTeenBandsAndAdultsRemainEligibleInChile() {
-        for (int age : new int[]{13,14,15,16,17,18,30}) assertTrue(AgePolicy.eligible("CL", TODAY.minusYears(age), TODAY));
-        assertFalse(AgePolicy.eligible("CL", TODAY.minusYears(12), TODAY));
+        for (int age : new int[]{17,18,30}) assertTrue(AgePolicy.eligible("CL", TODAY.minusYears(age), TODAY));
+        assertFalse(AgePolicy.eligible("CL", TODAY.minusYears(16), TODAY));
     }
-    @Test public void otherCountriesRetainThirteenAsProductFloor() {
-        for (String code : new String[]{"US","MX","AR","BR","PE","CA","JP","NZ","NO","CH"}) assertEquals(code, 13, AgePolicy.minimumAge(code));
+    @Test public void otherCountriesHaveSeventeenAsProductFloor() {
+        for (String code : new String[]{"US","MX","AR","BR","PE","CA","JP","NZ","NO","CH"}) assertEquals(code, 17, AgePolicy.minimumAge(code));
     }
     @Test public void birthdayIsNotRoundedToBirthYear() {
         assertFalse(AgePolicy.eligible("ES", LocalDate.of(2008,11,7), TODAY));
         assertTrue(AgePolicy.eligible("ES", LocalDate.of(2008,11,6), TODAY));
-        assertFalse(AgePolicy.eligible("CL", LocalDate.of(2013,11,7), TODAY));
-        assertTrue(AgePolicy.eligible("CL", LocalDate.of(2013,11,6), TODAY));
+        assertFalse(AgePolicy.eligible("CL", LocalDate.of(2009,11,7), TODAY));
+        assertTrue(AgePolicy.eligible("CL", LocalDate.of(2009,11,6), TODAY));
     }
     @Test public void leapBirthdayUsesConservativeMarchFirst() {
         assertFalse(AgePolicy.eligible("ES", LocalDate.of(2008,2,29), LocalDate.of(2026,2,28)));
