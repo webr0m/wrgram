@@ -5479,3 +5479,19 @@ describe('Paginación y permisos del foro',()=>{
     expect(Array.isArray(await executeWebOperation(context,'forum.topics',{id:'555'}))).toBe(true);
   });
 });
+
+describe('Emojis personalizados: contrato de todas las plataformas',()=>{
+  it('acepta el id individual, proyecta el medio y lo registra sin rutas privadas',async()=>{
+    const invoke=vi.fn(async()=>({stickers:[{emoji:'🦊',format:{_:'stickerFormatTgs'},sticker:{id:77,size:400,local:{is_downloading_completed:true,path:'C:/private/emoji.tgs'}}}]}));
+    const {context,published}=fixture({invoke});
+    const result=await executeWebOperation(context,'customEmoji.get',{id:'12345'});
+    expect(invoke).toHaveBeenCalledWith({_: 'getCustomEmojiStickers',custom_emoji_ids:['12345']});
+    expect(result).toMatchObject({id:'12345',emoji:'🦊',media:{id:77,kind:'sticker',mime:'application/x-tgsticker'}});
+    expect(published).toHaveLength(1);expect(JSON.stringify(result)).not.toContain('private');
+  });
+  it('rechaza ids inválidos y emojis retirados sin devolver el DTO crudo',async()=>{
+    const {context}=fixture({invoke:vi.fn(async()=>({stickers:[]}))});
+    await expect(executeWebOperation(context,'customEmoji.get',{id:'-1'})).rejects.toThrow();
+    await expect(executeWebOperation(context,'customEmoji.get',{id:'12345'})).rejects.toThrow('no está disponible');
+  });
+});

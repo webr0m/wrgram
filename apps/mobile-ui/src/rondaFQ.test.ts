@@ -159,7 +159,7 @@ describe('la pantalla: la pregunta vive dentro de la ficha del código', () => {
 describe('el despacho: el brazo delega sin mover su renglón', () => {
   it('pesa lo medido y las agujas de posición de las rondas anteriores siguen en su sitio', () => {
     expect(operaciones.length - 1, 'web-operations.ts cambió de renglón').toBe(5523);
-    expect(bytes(`${apiDir}web-operations.ts`), 'el despacho pesa lo que dice la ficha').toBe(372215); // FT: el trabajo ajeno de transferencias escribe 240 bytes encima del despacho sin abrir renglón.
+    expect(bytes(`${apiDir}web-operations.ts`), 'el despacho pesa lo que dice la ficha').toBe(372338); // FT: el trabajo ajeno de transferencias escribe 240 bytes encima del despacho sin abrir renglón.
     linea(operaciones, 2640, 'const target = await forumChat(context, params)');
     linea(operaciones, 2681, 'return await premiumGiftCheckDto(context, params);');
     linea(operaciones, 2687, "case 'premium.gift.options': {");
@@ -202,11 +202,11 @@ describe('el despacho: el brazo delega sin mover su renglón', () => {
 
 describe('la prueba del gateway, el portón y las fichas', () => {
   it('`web-operations.test.ts` cubre el canje en sus cuatro casos', () => {
-    expect(pruebaOperaciones.length - 1).toBe(5481);
-    expect(bytes(`${apiDir}web-operations.test.ts`)).toBe(401476); // FT: el trabajo ajeno añade dos bytes a la prueba del despacho.
+    expect(pruebaOperaciones.length - 1).toBe(5497);
+    expect(bytes(`${apiDir}web-operations.test.ts`)).toBe(402663); // FT: el trabajo ajeno añade dos bytes a la prueba del despacho.
     linea(pruebaOperaciones, 5438, "describe('ronda FQ · el canje del regalo escribe lo que la pantalla confirmó', () => {");
-    const bloque = tramo(pruebaOperaciones, 5438, 5481);
-    expect(veces(bloque, '  it('), 'cuatro pruebas de canje y una de paginación').toBe(5);
+    const bloque = tramo(pruebaOperaciones, 5438, 5497);
+    expect(veces(bloque, '  it('), 'canje, paginación y contrato de emojis').toBe(7);
     expect(bloque).toContain("await expect(executeWebOperation(context, 'premium.gift.apply', { code: 'https://t.me/premium/AAAA-BBBB_CCCC?x=1', accountId: '9' })).resolves.toBe(true);");
     expect(bloque).toContain("await expect(executeWebOperation(context, 'premium.gift.apply', { code: 'AAAA-BBBB-CCCC', accountId: '11' })).rejects.toThrow('La cuenta cambió. No se canjeó el código.');");
     expect(bloque).toContain("expect(veces(aplicar, 'applyPremiumGiftCode'), 'el guarda de `:4443` cae antes del `perform`, como en el puente').toBe(0);");

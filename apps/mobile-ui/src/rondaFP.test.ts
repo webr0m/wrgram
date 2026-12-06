@@ -230,7 +230,7 @@ describe('el espejo web: `web-backgrounds.ts`', () => {
 describe('el despacho: los dos brazos delegan sin mover su renglón', () => {
   it('pesa lo medido y las agujas de posición de las rondas anteriores siguen en su sitio', () => {
     expect(operaciones.length - 1).toBe(5523); // FQ: el canje pregunta dentro de la ficha y su brazo baja dieciocho renglones nuevos (1.696 bytes) por debajo de la última aguja citada.
-    expect(bytes(`${apiDir}web-operations.ts`)).toBe(372215); // FQ: el canje pregunta dentro de la ficha y su brazo baja dieciocho renglones nuevos (1.696 bytes) por debajo de la última aguja citada.FT: el trabajo ajeno de transferencias escribe 240 bytes encima del despacho sin abrir renglón.
+    expect(bytes(`${apiDir}web-operations.ts`)).toBe(372338); // FQ: el canje pregunta dentro de la ficha y su brazo baja dieciocho renglones nuevos (1.696 bytes) por debajo de la última aguja citada.FT: el trabajo ajeno de transferencias escribe 240 bytes encima del despacho sin abrir renglón.
     linea(operaciones, 10, "from './web-backgrounds'");
     linea(operaciones, 197, 'backgrounds?: () => WebBackgroundSlotStore;');
     linea(operaciones, 2640, 'const target = await forumChat(context, params)');
@@ -324,8 +324,8 @@ describe('el andamio: por qué esto no se veía roto en desarrollo', () => {
 
 describe('la prueba del gateway, el portón y las fichas', () => {
   it('`web-operations.test.ts` cubre la pareja en nueve pruebas', () => {
-    expect(pruebaOperaciones.length - 1).toBe(5481); // FQ: las cuatro pruebas del canje, por debajo del bloque de la FP: 30 renglones y 2.273 bytes.
-    expect(bytes(`${apiDir}web-operations.test.ts`)).toBe(401476); // FQ: las cuatro pruebas del canje, por debajo del bloque de la FP: 30 renglones y 2.273 bytes.FT: el trabajo ajeno añade dos bytes a la prueba del despacho.
+    expect(pruebaOperaciones.length - 1).toBe(5497); // FQ: las cuatro pruebas del canje, por debajo del bloque de la FP: 30 renglones y 2.273 bytes.
+    expect(bytes(`${apiDir}web-operations.test.ts`)).toBe(402663); // FQ: las cuatro pruebas del canje, por debajo del bloque de la FP: 30 renglones y 2.273 bytes.FT: el trabajo ajeno añade dos bytes a la prueba del despacho.
     linea(pruebaOperaciones, 5313, "describe('ronda FP · los fondos de la cuenta se leen proyectados y se ponen en el modo que toca', () => {");
     const bloque = tramo(pruebaOperaciones, 5313, 5_436);
     expect(veces(bloque, '  it('), 'nueve pruebas').toBe(9);

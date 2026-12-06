@@ -2097,10 +2097,10 @@ async function dispatchWebOperation(context: WebOperationContext, method: string
     // Antes leía `size`, `ttl` y `count` —ninguna pantalla los manda— y devolvía el `StorageStatistics` crudo.
     case 'storage.optimize': return cacheClear(context, invoke, params);
     case 'customEmoji.get': {
-      const ids = Array.isArray(params.ids) ? params.ids.map((x: unknown) => String(x)) : [];
-      if (!ids.length || ids.length > 200) invalid('Selecciona entre 1 y 200 emojis.');
-      const result = await invoke({ _: 'getCustomEmojiStickers', custom_emoji_ids: ids });
-      return (result.stickers ?? []).map((s: any) => ({ id: String(s.custom_emoji_id ?? s.id), sticker: s }));
+      const emojiId = id(params.id); if (!/^[1-9]\d*$/.test(emojiId)) invalid('Emoji personalizado no válido.');
+      const customEmojiIds = [emojiId];
+      const result = await invoke({ _: 'getCustomEmojiStickers', custom_emoji_ids: customEmojiIds });
+      const sticker = (result.stickers ?? [])[0], media = stickerMedia(sticker); if (!media) invalid('Ese emoji personalizado no está disponible.'); context.publishImages?.([media]); return { id: emojiId, media, emoji: String(sticker.emoji ?? '') };
     }
     case 'emojiStatus.options': {
       // `NativeBridge.java:318-346`: tres lecturas encadenadas que siguen adelante aunque falle una, y la media al final.

@@ -303,7 +303,7 @@ describe('ronda FX · el censo de agujas del repo', () => {
 describe('ronda FX · cero líneas de app', () => {
   it('los cuatro pesos de siempre no se movieron', () => {
     expect([crudo(`${API}rpc.ts`).split('\n').length - 1, Buffer.byteLength(crudo(`${API}rpc.ts`), 'utf8')]).toEqual([534, 46_367]);
-    expect([crudo(`${API}web-operations.ts`).split('\n').length - 1, Buffer.byteLength(crudo(`${API}web-operations.ts`), 'utf8')]).toEqual([5_523, 372215]);
+    expect([crudo(`${API}web-operations.ts`).split('\n').length - 1, Buffer.byteLength(crudo(`${API}web-operations.ts`), 'utf8')]).toEqual([5_523, 372338]);
     expect([crudo('apps/edge/src/index.ts').split('\n').length - 1, Buffer.byteLength(crudo('apps/edge/src/index.ts'), 'utf8')]).toEqual([228, 15_111]);
     expect([crudo('scripts/check-web-parity.mjs').split('\n').length - 1, Buffer.byteLength(crudo('scripts/check-web-parity.mjs'), 'utf8')]).toEqual([168, 11_430]);
   });

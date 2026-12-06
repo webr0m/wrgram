@@ -116,7 +116,7 @@ describe('ronda FS · el corte nuevo del portón', () => {
     expect(lista('WEB_METHODS').length, 'la lista RPC').toBe(356);
     expect(lista('HOST_ONLY_METHODS').length, 'la lista de host').toBe(5);
     expect(rpc.split('\n').length - 1, 'rpc.ts cambió de renglón').toBe(534);
-    expect(bytes('apps/api/src/telegram/web-operations.ts'), 'el despacho no se tocó').toBe(372215); // FT: el trabajo ajeno de transferencias escribe 240 bytes encima del despacho sin abrir renglón.
+    expect(bytes('apps/api/src/telegram/web-operations.ts'), 'el despacho no se tocó').toBe(372338); // FT: el trabajo ajeno de transferencias escribe 240 bytes encima del despacho sin abrir renglón.
   });
 });
 

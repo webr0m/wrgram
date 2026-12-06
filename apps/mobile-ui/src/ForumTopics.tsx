@@ -9,8 +9,8 @@ import './forum-topics.css';
 type Run = <T = unknown>(method: string, params?: Record<string, unknown>) => Promise<T | undefined>;
 const dateText = (date: Date) => date.toDateString() === new Date().toDateString() ? new Intl.DateTimeFormat('es', { hour: '2-digit', minute: '2-digit' }).format(date) : new Intl.DateTimeFormat('es', { day: '2-digit', month: '2-digit' }).format(date);
 export function TopicIcon({ topic }: { topic: ForumTopicInfo }) {
-  const color = topic.iconColor ? `#${topic.iconColor.toString(16).padStart(6, '0')}` : undefined;
-  return <span className={`forum-topic-icon ${color ? 'colored' : ''} ${topic.general ? 'general' : ''}`} style={color ? { background: color } : undefined} aria-hidden="true">{topic.iconEmoji ? <CustomEmoji id={topic.iconEmoji} size={22} alt={topic.name} playInView/> : <Hash size={19}/>}</span>;
+  const color = !topic.iconEmoji && topic.iconColor ? `#${topic.iconColor.toString(16).padStart(6, '0')}` : undefined;
+  return <span className={`forum-topic-icon ${color ? 'colored' : ''} ${topic.general ? 'general' : ''} ${topic.iconEmoji ? 'custom' : ''}`} style={color ? { background: color } : undefined} aria-hidden="true">{topic.iconEmoji ? <CustomEmoji id={topic.iconEmoji} size={44} alt={topic.name} playInView/> : <Hash size={19}/>}</span>;
 }
 export function ForumTopicRows({ topics, opening, open, selected = 0, menu }: { topics: ForumTopicInfo[]; opening: number; open(topic: ForumTopicInfo): void; selected?:number; menu?(topic:ForumTopicInfo):void }) {
   return <ul className="forum-topic-list">{topics.map(topic => {
