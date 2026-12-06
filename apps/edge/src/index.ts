@@ -114,7 +114,7 @@ async function gifMedia(url: URL): Promise<Response> {
 const TG_ROUTES = '/api/v1/telegram/';
 // Cantidad de brazos que sirve `WEB_METHODS` en apps/api. La treceava criba (`.tools/web-rpc.mjs`) compara
 // este número con la lista real: `/api/health` no puede prometer una cifra que el servidor ya no tenga.
-const TG_METODOS = 356; // Dos más que en la ronda EI: `business.bot.pause` y `business.bot.remove` (ronda FV), los dos brazos del bot conectado que el puente android ya tenía.
+const TG_METODOS = 357; // Uno más que en la ronda FV: `call.open` (videollamadas), el brazo que el puente android ya tenía.
 
 // Las rutas de cuenta no las resuelve este Worker: viven en el TDLib del miniPC, detrás del túnel. Se
 // reenvía tal cual (cuerpo y transmisión inclusives) y sólo se cambian las credenciales de máquina:

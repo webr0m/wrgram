@@ -3,7 +3,7 @@ import type { CallLogEntry,Media } from './contract';
 import { CallAvatar } from './CallAvatar';
 import { CallAgainButton } from './CallAgainButton';
 
-export function CallLogRow({row,photo,onCall,calling=false}:{row:CallLogEntry;photo?:Media;onCall?(row:CallLogEntry):void;calling?:boolean}) {
+export function CallLogRow({row,photo,onCall,calling=false}:{row:CallLogEntry;photo?:Media;onCall?(target:{id?:string;userId?:string;video?:boolean}):void;calling?:boolean}) {
   const date=new Date(row.date*1000),valid=Number.isFinite(date.getTime());
   return <li className="call-log-row">
     <CallAvatar name={row.title||'Telegram'} photo={photo}/>

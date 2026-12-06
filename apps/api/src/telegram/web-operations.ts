@@ -3351,6 +3351,35 @@ async function dispatchWebOperation(context: WebOperationContext, method: string
       }
       return callPage(rows, found.length, result.total_count, next);
     }
+    case 'call.open': {
+      const owner = context.selfId();
+      if (!owner) invalid('Inicia sesión para llamar.');
+      const video = boolean(params.video, false);
+      let userId: number;
+      if (typeof params.userId === 'string' && /^\d+$/.test(params.userId)) {
+        userId = Number(params.userId);
+      } else if (typeof params.id === 'string' && /^\d+$/.test(params.id)) {
+        const target = Number(params.id);
+        const chat = await invoke({ _: 'getChat', chat_id: target });
+        if (!chat || chat.type?._ !== 'chatTypePrivate') invalid('Elige un contacto para iniciar la llamada.');
+        userId = chat.type.user_id;
+      } else {
+        invalid('Falta el contacto al que llamar.');
+      }
+      if (userId <= 0) invalid('Contacto no válido.');
+      const full = await invoke({ _: 'getUserFullInfo', user_id: userId });
+      if (full.can_be_called !== true) invalid('Este contacto no admite llamadas.');
+      const protocol: TdValue = { _: 'callProtocol', ...{ udp_p2p: true, udp_reflector: true, min_layer: 65, max_layer: 65, library_versions: [] } as TdValue };
+      const result = await invoke({
+        _: 'createCall',
+        user_id: userId,
+        protocol,
+        is_video: video,
+      });
+      const callId = Number(result.id ?? 0);
+      if (!callId) invalid('Telegram no creó la llamada.');
+      return { id: String(callId), video };
+    }
     case 'chat.safety': {
       if (params.accountId !== undefined && id(params.accountId) !== context.selfId()) invalid('La cuenta cambió. Vuelve a abrir la conversación.');
       const target = panelChat(context, params);

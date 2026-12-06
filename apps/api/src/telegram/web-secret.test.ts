@@ -153,7 +153,7 @@ describe('la puerta, brazo por brazo', () => {
   it('las tres órdenes son las que la interfaz ya pedía', async () => {
     const agenda = filas('./rpc.ts');
     linea(agenda, 13, "'chat.saved', 'chat.find', 'chat.secret', 'chat.pin',");
-    linea(agenda, 524, "case 'chat.secret': return session.webOperation(method, params);");
+    linea(agenda, 525, "case 'chat.secret': return session.webOperation(method, params);");
     const brazos = filas('./web-operations.ts');
     linea(brazos, 1333, "case 'chat.secret': return createSecretChat(context, params);");
     const pantalla = filas('../../../mobile-ui/src/App.tsx');

@@ -253,4 +253,4 @@ export interface CommunityStats {kind:'channel'|'group';from?:string;to?:string;
 /** Registro de llamadas (ronda CL). `label` es la frase que ya se lee dentro del chat; `total` es aproximado y
  *  viene 0 cuando Telegram no lo sabe; `more` solo es cierto si el servidor devolvió cursor para la página siguiente. */
 export interface CallLogEntry {chatId:string;messageId:string;title:string;label:string;date:number;missed:boolean;video:boolean;group:boolean;duration:number}
-export interface CallLogPage {rows:CallLogEntry[];fetched:number;shown:number;total:number;nextOffset:string;more:boolean} export interface ActiveVoiceCall {active:boolean;peer:string;name:string;status:string;connected:boolean;photo?:Media} export interface State {call?:ActiveVoiceCall;captureEpoch?:number}
+export interface CallLogPage {rows:CallLogEntry[];fetched:number;shown:number;total:number;nextOffset:string;more:boolean} export interface ActiveVoiceCall {active:boolean;peer:string;name:string;status:string;connected:boolean;video:boolean;photo?:Media} export interface State {call?:ActiveVoiceCall;captureEpoch?:number}

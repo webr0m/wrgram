@@ -15,7 +15,7 @@ interface Register {rows: CallLogEntry[]; fetched: number; total: number; nextOf
  * tiene `query`, así que escribir un nombre solo puede recortar lo que ya bajó—. Por eso el cuadro avisa en vez de
  * prometer «sin resultados».
  */
-export function CallLogPanel({run,ready,onCall,calling=false,chats=[]}:{run:Run;ready:boolean;onCall?(row:CallLogEntry):void;calling?:boolean;chats?:Chat[]}) {
+export function CallLogPanel({run,ready,onCall,calling=false,chats=[]}:{run:Run;ready:boolean;onCall?(target:{id?:string;userId?:string;video?:boolean}):void;calling?:boolean;chats?:Chat[]}) {
   const [register,setRegister]=useState<Register>();
   const [onlyMissed,setOnlyMissed]=useState(false);
   const [typed,setTyped]=useState('');
