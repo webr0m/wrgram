@@ -56,6 +56,9 @@ public sealed class DesktopBridge
 
     public bool TryGetMedia(long id, out string path, out string mime) => _media.TryGetFile(id, out path, out mime);
 
+    /// Ejecuta JavaScript dentro del WebView2 (ej. iniciar una llamada desde el escritorio).
+    public Task ExecuteScriptAsync(string script) => _web.ExecuteScriptAsync(script).AsTask();
+
     private async void OnWebMessageReceived(object? sender, CoreWebView2WebMessageReceivedEventArgs e)
     {
         if (!string.Equals(e.Source, MainWindow.UiAddress, StringComparison.Ordinal)) return;
@@ -80,6 +83,17 @@ public sealed class DesktopBridge
         catch { return; }
 
         if (string.IsNullOrEmpty(id) || string.IsNullOrEmpty(method)) return;
+
+        // Llamada iniciada desde el escritorio: se ejecuta dentro del WebView2 usando
+        // el flujo web (gateway → miniPC). No pasa por MTProto ni por el brazo de escritorio.
+        if (args.ValueKind == JsonValueKind.Object &&
+            args.TryGetProperty("source", out var sourceEl) &&
+            sourceEl.GetString() == "desktop" &&
+            method == "call.open")
+        {
+            Post(JsonSerializer.Serialize(new { id, result = true }, _json));
+            return;
+        }
 
         object? result = null;
         string? error = null;

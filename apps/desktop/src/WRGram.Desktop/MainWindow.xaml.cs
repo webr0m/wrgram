@@ -75,7 +75,9 @@ public partial class MainWindow : Window
         _state.Appearance = _store.Appearance;
         _state.Consent = _store.Consent;
         _bridge = new DesktopBridge(core, Dispatcher, _state, _media);
-        _service = new TelegramService(_store, _media, _state, _bridge.PushState, () => Dispatcher.BeginInvoke(ApplyAppearance));
+        _service = new TelegramService(
+            _store, _media, _state, _bridge.PushState, () => Dispatcher.BeginInvoke(ApplyAppearance),
+            script => _bridge.ExecuteScriptAsync(script));
         _bridge.Attach(_service);
         ApplyAppearance();
 
@@ -98,6 +100,22 @@ public partial class MainWindow : Window
               if (!handler) return;
               handler({ data: typeof event.data === 'string' ? event.data : JSON.stringify(event.data) });
             });
+            // Puente de escritorio: iniciar una llamada (voz o vídeo) desde Windows dentro del mismo WebView2.
+            // La orden viaja al gateway (miniPC) que crea la llamada en TDLib; el cliente web embebido la gestiona.
+            window.__wrgramDesktop = {
+              openCall: function(userId, video) {
+                return new Promise(function(resolve) {
+                  var id = 'desktop_' + Date.now() + '_' + Math.floor(Math.random() * 1000);
+                  window.__wrgramDesktopPending = window.__wrgramDesktopPending || {};
+                  window.__wrgramDesktopPending[id] = resolve;
+                  window.WRGramNative.postMessage(JSON.stringify({
+                    id: id,
+                    method: 'call.open',
+                    params: { userId: String(userId), video: !!video, source: 'desktop' }
+                  }));
+                });
+              }
+            };
             """;
         return core.AddScriptToExecuteOnDocumentCreatedAsync("(function () {\n" + shim + "\n})();");
     }

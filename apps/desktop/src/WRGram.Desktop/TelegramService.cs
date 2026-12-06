@@ -60,6 +60,7 @@ public sealed partial class TelegramService : IAsyncDisposable
     private bool _dialogsDirty;
     private DateTime _lastHistoryLoad;
     private DateTime _lastDialogsLoad;
+    private readonly Func<string, Task>? _executeJs;
 
     /// Chat → mensaje fijado que ya confirmamos; `0` es «Telegram dijo que no hay ninguno». Es un caché y no
     /// una lectura: la pantalla pregunta `chat.pinned` cada vez que cambia la ventana, y la petición real
@@ -72,13 +73,14 @@ public sealed partial class TelegramService : IAsyncDisposable
     /// aviso de Telegram y al cerrar la sesión.
     private readonly HashSet<string> _pinProbed = new();
 
-    public TelegramService(DesktopStore store, MediaRegistry media, DesktopState state, Action push, Action appearanceChanged)
+    public TelegramService(DesktopStore store, MediaRegistry media, DesktopState state, Action push, Action appearanceChanged, Func<string, Task>? executeJs = null)
     {
         _store = store;
         _media = media;
         _state = state;
         _push = push;
         _appearanceChanged = appearanceChanged;
+        _executeJs = executeJs;
         _state.Appearance = store.Appearance;
         _state.Consent = store.Consent;
         _media.Changed += Push;
@@ -423,12 +425,12 @@ public sealed partial class TelegramService : IAsyncDisposable
                 "message.viewers" => await MessageViewersAsync(args),
                 "message.transcribe" => await TranscribeAsync(args),
                 "message.transcribe.rate" => await TranscribeRateAsync(args),
-                // Las llamadas de voz y vídeo requieren TDLib + WebRTC (pytgcalls en Android). Este host usa
-                // WTelegramClient (MTProto), que no tiene CreateCall ni canal de medios, así que no hay brazo
-                // real para ellas en escritorio. `calls.list` devuelve una bandeja vacía y `call.open` niega con
-                // su causa nombrada en vez de caer en el genérico «No disponible en escritorio (beta)».
+                // Las llamadas de voz y vídeo se ejecutan dentro del WebView2 usando el flujo web
+                // (gateway → miniPC). Este host no tiene TDLib ni WebRTC nativo, así que no hay
+                // brazo de medios en escritorio; la llamada se crea en el servidor y se gestiona
+                // desde el cliente web embebido.
                 "calls.list" => await CallsListAsync(),
-                "call.open" => throw new BridgeException("Las llamadas de voz y vídeo no están disponibles en esta beta de escritorio. Usa la app de Android o el navegador."),
+                "call.open" => await OpenCallAsync(args),
                 // Las cuatro lectoras de la ronda BZ: la bandeja es `stories.getPeerStories`, las del perfil son
                 // `stories.getPinnedStories`, abrir es `stories.getStoriesByID` con su `incrementStoryViews` y cerrar es
                 // `stories.readStories`. El orden de cada una, en <see cref="DesktopStoriesFlow"/>. Crear una historia
@@ -3357,6 +3359,30 @@ public sealed partial class TelegramService : IAsyncDisposable
             nextOffset = "",
             more = false
         };
+    }
+
+    /// Inicia una llamada desde el escritorio dentro del WebView2. El flujo web (ya conectado a
+    /// la sesión) envía `call.open` al gateway, que crea la llamada en TDLib del miniPC. La
+    /// respuesta `true` confirma que la orden se aceptó; la llamada en sí se maneja desde el
+    /// servidor y los dispositivos vinculados.
+    private async Task<object?> OpenCallAsync(JsonElement args)
+    {
+        var userId = Str(args, "userId");
+        if (string.IsNullOrEmpty(userId)) throw new BridgeException("Falta el contacto al que llamar.");
+        var video = Bool(args, "video");
+
+        var id = Guid.NewGuid().ToString("N");
+        var script = $$"""
+            (function(){
+              var target = { userId: "{{userId}}", video: {{video.ToString().ToLower()}} };
+              if (window.__wrgramDesktop?.openCall) {
+                return window.__wrgramDesktop.openCall("{{userId}}", {{video.ToString().ToLower()}});
+              }
+              window.WRGramNative.postMessage(JSON.stringify({ id: "{{id}}", method: "call.open", params: { userId: "{{userId}}", video: {{video.ToString().ToLower()}}, source: "desktop" } }));
+            })();
+            """;
+        _executeJs?.Invoke(script);
+        return true;
     }
 
     private bool OpenDataFolder()
