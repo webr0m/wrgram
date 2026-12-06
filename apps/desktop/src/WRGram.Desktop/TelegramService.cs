@@ -423,6 +423,12 @@ public sealed partial class TelegramService : IAsyncDisposable
                 "message.viewers" => await MessageViewersAsync(args),
                 "message.transcribe" => await TranscribeAsync(args),
                 "message.transcribe.rate" => await TranscribeRateAsync(args),
+                // Las llamadas de voz y vídeo requieren TDLib + WebRTC (pytgcalls en Android). Este host usa
+                // WTelegramClient (MTProto), que no tiene CreateCall ni canal de medios, así que no hay brazo
+                // real para ellas en escritorio. `calls.list` devuelve una bandeja vacía y `call.open` niega con
+                // su causa nombrada en vez de caer en el genérico «No disponible en escritorio (beta)».
+                "calls.list" => await CallsListAsync(),
+                "call.open" => throw new BridgeException("Las llamadas de voz y vídeo no están disponibles en esta beta de escritorio. Usa la app de Android o el navegador."),
                 // Las cuatro lectoras de la ronda BZ: la bandeja es `stories.getPeerStories`, las del perfil son
                 // `stories.getPinnedStories`, abrir es `stories.getStoriesByID` con su `incrementStoryViews` y cerrar es
                 // `stories.readStories`. El orden de cada una, en <see cref="DesktopStoriesFlow"/>. Crear una historia
@@ -3339,6 +3345,19 @@ public sealed partial class TelegramService : IAsyncDisposable
     }
 
     private bool ClearError() { _state.Error = ""; return true; }
+
+    private object CallsListAsync()
+    {
+        return new
+        {
+            rows = Array.Empty<object>(),
+            fetched = 0,
+            shown = 0,
+            total = 0,
+            nextOffset = "",
+            more = false
+        };
+    }
 
     private bool OpenDataFolder()
     {
