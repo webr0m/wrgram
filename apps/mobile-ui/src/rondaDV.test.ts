@@ -82,7 +82,7 @@ describe('las cuatro órdenes, sobre su fila del puente', () => {
     // Aquí no hay nada que hacer en el aparato: lo que se limpia está en el disco del gateway.
     expect(navegador.join('\n')).not.toContain('storage.');
     expect(text('../../api/src/telegram/rpc.test.ts')).toContain('expect(WEB_METHODS).toHaveLength(356);');
-    linea(borde, 117, 'const TG_METODOS = 356;');
+    linea(borde, 117, 'const TG_METODOS = 357;');
   });
 
   it('Windows sigue negando las cuatro y la lista lo dice por su nombre', () => {

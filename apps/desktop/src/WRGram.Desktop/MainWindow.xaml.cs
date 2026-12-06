@@ -1,7 +1,10 @@
-﻿using System.Diagnostics;
+﻿using System;
+using System.Diagnostics;
 using System.IO;
 using System.Runtime.InteropServices;
+using System.Text.Json;
 using System.Windows;
+using System.Windows.Interop;
 using System.Windows.Media;
 using Microsoft.Web.WebView2.Core;
 
@@ -15,10 +18,6 @@ public partial class MainWindow : Window
     private const string MediaOrigin = "https://" + MediaHost;
     internal const string UiAddress = UiOrigin + "/index.html";
 
-    private readonly DesktopState _state = new();
-    private DesktopStore? _store;
-    private MediaRegistry? _media;
-    private TelegramService? _service;
     private DesktopBridge? _bridge;
 
     public MainWindow()
@@ -60,33 +59,83 @@ public partial class MainWindow : Window
         core.Settings.IsSwipeNavigationEnabled = false;
         core.Settings.AreDevToolsEnabled = Environment.GetEnvironmentVariable("WRGRAM_DEBUG") == "1";
 
+        // Permitir cámara, micrófono, notificaciones y portapapeles para videollamadas dentro del WebView2.
+        core.PermissionRequested += OnPermissionRequested;
+
         core.SetVirtualHostNameToFolderMapping(VirtualHost, ui, CoreWebView2HostResourceAccessKind.DenyCors);
-        // Los recursos de un host mapeado a una carpeta no pasan por WebResourceRequested.
         core.AddWebResourceRequestedFilter(MediaOrigin + "/media/*", CoreWebView2WebResourceContext.All,
             CoreWebView2WebResourceRequestSourceKinds.All);
         core.WebResourceRequested += OnWebResourceRequested;
         core.NavigationStarting += OnNavigationStarting;
         core.NewWindowRequested += OnNewWindowRequested;
 
-        await InstallShimAsync(core);
+        _bridge = new DesktopBridge(core, Dispatcher);
+        _bridge.MessageFromWeb += OnMessageFromWeb;
 
-        _store = new DesktopStore();
-        _media = new MediaRegistry(_store, () => _service?.Client);
-        _state.Appearance = _store.Appearance;
-        _state.Consent = _store.Consent;
-        _bridge = new DesktopBridge(core, Dispatcher, _state, _media);
-        _service = new TelegramService(
-            _store, _media, _state, _bridge.PushState, () => Dispatcher.BeginInvoke(ApplyAppearance),
-            script => _bridge.ExecuteScriptAsync(script));
-        _bridge.Attach(_service);
-        ApplyAppearance();
+        await InstallShimAsync(core);
 
         Web.NavigationCompleted += OnNavigationCompleted;
         core.Navigate(UiAddress);
-        _ = _service.InitializeAsync();
     }
 
-    private static Task<string> InstallShimAsync(CoreWebView2 core)
+    private void OnPermissionRequested(object? sender, CoreWebView2PermissionRequestedEventArgs e)
+    {
+        // Conceder automáticamente cámara, micrófono, notificaciones, portapapeles y geolocalización
+        // dentro del origen de la app. Los demás orígenes se deniegan.
+        var host = new Uri(e.Uri).Host;
+        if (host == VirtualHost || host == MediaHost)
+        {
+            if (e.PermissionKind == CoreWebView2PermissionKind.Microphone ||
+                e.PermissionKind == CoreWebView2PermissionKind.Camera ||
+                e.PermissionKind == CoreWebView2PermissionKind.Notifications ||
+                e.PermissionKind == CoreWebView2PermissionKind.Geolocation ||
+                e.PermissionKind == CoreWebView2PermissionKind.ClipboardRead ||
+                e.PermissionKind == CoreWebView2PermissionKind.ClipboardWrite)
+            {
+                e.State = CoreWebView2PermissionState.Allow;
+                return;
+            }
+        }
+        e.State = CoreWebView2PermissionState.Deny;
+    }
+
+    private void OnMessageFromWeb(string raw)
+    {
+        try
+        {
+            using var document = JsonDocument.Parse(raw);
+            if (document.RootElement.ValueKind != JsonValueKind.Object) return;
+            if (!document.RootElement.TryGetProperty("method", out var methodEl)) return;
+            var method = methodEl.GetString() ?? "";
+            var args = document.RootElement.TryGetProperty("params", out var p) ? p : default;
+            var id = document.RootElement.TryGetProperty("id", out var idEl) ? idEl.GetString() ?? "" : "";
+
+            switch (method)
+            {
+                case "desktop.showNotification":
+                    _bridge?.ShowNotification(
+                        GetString(args, "title", "WRGram"),
+                        GetString(args, "body", ""));
+                    break;
+                case "desktop.pickFile":
+                    _bridge?.PickFile(GetString(args, "accept", ""), id);
+                    break;
+                case "desktop.saveFile":
+                    _bridge?.SaveFile(GetString(args, "name", "archivo"), GetString(args, "blob", ""), id);
+                    break;
+            }
+        }
+        catch { /* Mensaje no válido, se ignora. */ }
+    }
+
+    private static string GetString(JsonElement el, string name, string fallback)
+    {
+        return el.ValueKind == JsonValueKind.Object && el.TryGetProperty(name, out var v) && v.ValueKind == JsonValueKind.String
+            ? v.GetString() ?? fallback
+            : fallback;
+    }
+
+    private async Task InstallShimAsync(CoreWebView2 core)
     {
         const string shim = $$"""
             if (window.self !== window.top || window.location.href !== '{{UiAddress}}') return;
@@ -100,30 +149,60 @@ public partial class MainWindow : Window
               if (!handler) return;
               handler({ data: typeof event.data === 'string' ? event.data : JSON.stringify(event.data) });
             });
-            // Puente de escritorio: iniciar una llamada (voz o vídeo) desde Windows dentro del mismo WebView2.
-            // La orden viaja al gateway (miniPC) que crea la llamada en TDLib; el cliente web embebido la gestiona.
-            window.__wrgramDesktop = {
-              openCall: function(userId, video) {
+            // Puente de escritorio nativo embebido en la PWA.
+            // Lógica de Telegram vive en la web; este puente solo expone lo que el navegador no puede hacer.
+            window.wrgramDesktop = {
+              showNotification: function(title, body) {
                 return new Promise(function(resolve) {
-                  var id = 'desktop_' + Date.now() + '_' + Math.floor(Math.random() * 1000);
+                  var id = 'notify_' + Date.now();
                   window.__wrgramDesktopPending = window.__wrgramDesktopPending || {};
                   window.__wrgramDesktopPending[id] = resolve;
                   window.WRGramNative.postMessage(JSON.stringify({
                     id: id,
-                    method: 'call.open',
-                    params: { userId: String(userId), video: !!video, source: 'desktop' }
+                    method: 'desktop.showNotification',
+                    params: { title: String(title), body: String(body) }
                   }));
                 });
-              }
+              },
+              pickFile: function(accept) {
+                return new Promise(function(resolve) {
+                  var id = 'file_' + Date.now();
+                  window.__wrgramDesktopPending = window.__wrgramDesktopPending || {};
+                  window.__wrgramDesktopPending[id] = resolve;
+                  window.WRGramNative.postMessage(JSON.stringify({
+                    id: id,
+                    method: 'desktop.pickFile',
+                    params: { accept: String(accept ?? ''), id: id }
+                  }));
+                });
+              },
+              saveFile: function(name, blobBase64) {
+                return new Promise(function(resolve) {
+                  var id = 'save_' + Date.now();
+                  window.__wrgramDesktopPending = window.__wrgramDesktopPending || {};
+                  window.__wrgramDesktopPending[id] = resolve;
+                  window.WRGramNative.postMessage(JSON.stringify({
+                    id: id,
+                    method: 'desktop.saveFile',
+                    params: { name: String(name), blob: String(blobBase64 ?? ''), id: id }
+                  }));
+                });
+              },
             };
             """;
-        return core.AddScriptToExecuteOnDocumentCreatedAsync("(function () {\n" + shim + "\n})();");
+        await core.AddScriptToExecuteOnDocumentCreatedAsync("(function () {\n" + shim + "\n})();");
     }
 
     private void OnNavigationCompleted(object? sender, CoreWebView2NavigationCompletedEventArgs e)
     {
-        if (e.IsSuccess) Splash.Visibility = Visibility.Collapsed;
-        else SplashText.Text = $"No se pudo cargar la interfaz (error {e.WebErrorStatus}).";
+        if (e.IsSuccess)
+        {
+            Splash.Visibility = Visibility.Collapsed;
+        }
+        else
+        {
+            SplashText.Text = $"No se pudo cargar la interfaz (error {e.WebErrorStatus}).";
+        }
     }
 
     private static void OnNavigationStarting(object? sender, CoreWebView2NavigationStartingEventArgs e)
@@ -153,42 +232,21 @@ public partial class MainWindow : Window
         const string headers = "Access-Control-Allow-Origin: " + UiOrigin + "\r\n"
             + "Access-Control-Expose-Headers: Accept-Ranges, Content-Range\r\n"
             + "Cache-Control: no-store\r\nX-Content-Type-Options: nosniff";
-        Stream? body = null;
         try
         {
             var path = new Uri(e.Request.Uri).AbsolutePath;
-            if (!path.StartsWith("/media/", StringComparison.Ordinal) || !long.TryParse(path[7..], out var id)
-                || _media == null || !_media.TryGetFile(id, out var file, out var mime))
+            if (!path.StartsWith("/media/", StringComparison.Ordinal) || !long.TryParse(path[7..], out var id))
             {
                 e.Response = environment.CreateWebResourceResponse(null, 404, "Not Found", headers);
                 return;
             }
-            if (e.Request.Method == "OPTIONS")
-            {
-                e.Response = environment.CreateWebResourceResponse(null, 204, "No Content", headers
-                    + "\r\nAccess-Control-Allow-Methods: GET, HEAD\r\nAccess-Control-Allow-Headers: Range");
-                return;
-            }
-            if (e.Request.Method is not ("GET" or "HEAD"))
-            {
-                e.Response = environment.CreateWebResourceResponse(null, 405, "Method Not Allowed", headers + "\r\nAllow: GET, HEAD, OPTIONS");
-                return;
-            }
-            var range = e.Request.Method == "GET" && e.Request.Headers.Contains("Range") ? e.Request.Headers.GetHeader("Range") : null;
-            var response = DesktopMediaResponse.Open(file, mime, range, e.Request.Method == "HEAD");
-            body = response.Body;
-            e.Response = environment.CreateWebResourceResponse(body, response.Status, response.Reason, headers + "\r\n" + response.Headers);
-            body = null; // WebView2 mantiene el stream hasta consumir la respuesta.
+            // En la arquitectura PWA los medios los sirve la web/gateway; el escritorio no aloja medios propios.
+            e.Response = environment.CreateWebResourceResponse(null, 404, "Not Found", headers);
         }
-        catch (FileNotFoundException)
+        catch
         {
             e.Response = environment.CreateWebResourceResponse(null, 404, "Not Found", headers);
         }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or COMException)
-        {
-            e.Response = environment.CreateWebResourceResponse(null, 500, "Internal Error", headers);
-        }
-        finally { body?.Dispose(); }
     }
 
     private static string? ResolveUiDirectory()
@@ -225,58 +283,12 @@ public partial class MainWindow : Window
         return found && File.Exists(Path.Combine(root, "index.html")) ? root : null;
     }
 
-    private void ApplyAppearance()
-    {
-        var palette = DesktopPalette.Resolve(_state.Appearance);
-        var canvas = Brush(palette.Canvas);
-        Background = canvas;
-        Splash.Background = canvas;
-        BrandText.Foreground = Brush(palette.Accent);
-        SubtitleText.Foreground = Brush(palette.Muted);
-        SplashText.Foreground = Brush(palette.Text);
-        ApplyTitleBar(palette);
-    }
-
-    private static SolidColorBrush Brush(string hex)
-    {
-        var brush = new SolidColorBrush((Color)ColorConverter.ConvertFromString(hex));
-        brush.Freeze();
-        return brush;
-    }
-
     [DllImport("dwmapi.dll", PreserveSig = true)]
     private static extern int DwmSetWindowAttribute(IntPtr window, int attribute, ref int value, int size);
-
-    private void ApplyTitleBar(DesktopColors palette)
-    {
-        try
-        {
-            var handle = new System.Windows.Interop.WindowInteropHelper(this).Handle;
-            if (handle == IntPtr.Zero) return;
-            var immersive = palette.Dark ? 1 : 0;
-            if (DwmSetWindowAttribute(handle, 20, ref immersive, sizeof(int)) != 0)
-                DwmSetWindowAttribute(handle, 19, ref immersive, sizeof(int));
-            var caption = ColorRef(palette.Surface);
-            var text = ColorRef(palette.Text);
-            var border = ColorRef(palette.Canvas);
-            DwmSetWindowAttribute(handle, 35, ref caption, sizeof(int));
-            DwmSetWindowAttribute(handle, 36, ref text, sizeof(int));
-            DwmSetWindowAttribute(handle, 34, ref border, sizeof(int));
-        }
-        catch { /* Older Windows builds keep the system title bar. */ }
-    }
-
-    private static int ColorRef(string hex)
-    {
-        var value = Convert.ToInt32(hex[1..7], 16);
-        return (value & 0xFF) << 16 | value & 0xFF00 | (value >> 16) & 0xFF;
-    }
 
     protected override void OnClosed(EventArgs e)
     {
         base.OnClosed(e);
-        var service = _service;
-        _service = null;
-        if (service != null) _ = service.DisposeAsync().AsTask();
+        _bridge = null;
     }
 }

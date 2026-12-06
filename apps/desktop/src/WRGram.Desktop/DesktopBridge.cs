@@ -1,128 +1,169 @@
+using System;
 using System.IO;
 using System.Text.Json;
 using System.Windows.Threading;
 using Microsoft.Web.WebView2.Core;
-using TL;
-using WTelegram;
 
 namespace WRGram.Desktop;
 
+/// <summary>
+/// Puente mínimo entre el escritorio (.NET/WPF) y la PWA embebida en WebView2.
+/// La lógica de Telegram (chats, llamadas, sesiones, medios) vive al 100 % en la
+/// capa web. Este puente solo expone lo que el navegador no puede hacer por sí
+/// mismo: notificaciones de Windows, selección y guardado de archivos, y
+/// ejecución de JavaScript dentro del WebView2.
+/// </summary>
 public sealed class DesktopBridge
 {
-    /// <summary>
-    /// La única frase que Android deja oír cuando un brazo falla por su cuenta: el <c>catch</c> general del envoltorio
-    /// (<c>NativeBridge.java:167</c>) no distingue causas, y los brazos que lanzan un <c>throw new
-    /// IllegalArgumentException()</c> vacío —sin texto— acaban todos sonando igual delante de la persona. Aquí vive esa
-    /// cadena una sola vez por capa, y la piden por alias los brazos que copian esa forma de negarse.
-    /// <para>
-    /// No es el <c>UserMessage</c> de abajo reescrito: ese sigue diciendo la causa concreta cuando la hay, que es como
-    /// este host se comportaba ya desde la ronda A y de lo que dependen las demás claves. La diferencia de protocolo se
-    /// anota donde se usa, en <see cref="TelegramService.MessageLinkAsync"/>.
-    /// </para>
-    /// </summary>
-    public const string InvalidRequest = "Solicitud no válida o función no disponible.";
-
     private readonly CoreWebView2 _web;
     private readonly Dispatcher _dispatcher;
-    private readonly DesktopState _state;
-    private readonly MediaRegistry _media;
     private readonly JsonSerializerOptions _json = new(JsonSerializerDefaults.Web)
     {
         PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
-        PropertyNameCaseInsensitive = true
+        PropertyNameCaseInsensitive = true,
     };
 
-    private TelegramService? _service;
+    /// Evento disparado cuando la página web envía un mensaje al puente.
+    public event Action<string>? MessageFromWeb;
 
-    public DesktopBridge(CoreWebView2 web, Dispatcher dispatcher, DesktopState state, MediaRegistry media)
+    public DesktopBridge(CoreWebView2 web, Dispatcher dispatcher)
     {
         _web = web;
         _dispatcher = dispatcher;
-        _state = state;
-        _media = media;
+        web.WebMessageReceived += OnWebMessageReceived;
     }
 
-    public void Attach(TelegramService service)
+    private void OnWebMessageReceived(object? sender, CoreWebView2WebMessageReceivedEventArgs e)
     {
-        _service = service;
-        _web.WebMessageReceived += OnWebMessageReceived;
+        try
+        {
+            var raw = e.TryGetWebMessageAsString();
+            MessageFromWeb?.Invoke(raw);
+        }
+        catch { /* Mensaje no válido, se ignora. */ }
     }
 
-    public void PushState()
-    {
-        var payload = JsonSerializer.Serialize(new { @event = "state", state = _state }, _json);
-        Post(payload);
-    }
-
-    public bool TryGetMedia(long id, out string path, out string mime) => _media.TryGetFile(id, out path, out mime);
-
+    /// <summary>
     /// Ejecuta JavaScript dentro del WebView2 (ej. iniciar una llamada desde el escritorio).
-    public Task ExecuteScriptAsync(string script) => _web.ExecuteScriptAsync(script).AsTask();
-
-    private async void OnWebMessageReceived(object? sender, CoreWebView2WebMessageReceivedEventArgs e)
+    /// </summary>
+    public Task ExecuteScriptAsync(string script)
     {
-        if (!string.Equals(e.Source, MainWindow.UiAddress, StringComparison.Ordinal)) return;
-
-        string raw;
-        try { raw = e.TryGetWebMessageAsString(); }
-        catch { return; }
-
-        string id = "", method = "";
-        JsonElement args = default;
-        try
-        {
-            using var document = JsonDocument.Parse(raw);
-            if (document.RootElement.ValueKind != JsonValueKind.Object) return;
-            if (document.RootElement.TryGetProperty("id", out var idElement) && idElement.ValueKind == JsonValueKind.String)
-                id = idElement.GetString() ?? "";
-            if (document.RootElement.TryGetProperty("method", out var methodElement) && methodElement.ValueKind == JsonValueKind.String)
-                method = methodElement.GetString() ?? "";
-            if (document.RootElement.TryGetProperty("params", out var paramsElement))
-                args = paramsElement.Clone();
-        }
-        catch { return; }
-
-        if (string.IsNullOrEmpty(id) || string.IsNullOrEmpty(method)) return;
-
-        // Llamada iniciada desde el escritorio: se ejecuta dentro del WebView2 usando
-        // el flujo web (gateway → miniPC). No pasa por MTProto ni por el brazo de escritorio.
-        if (args.ValueKind == JsonValueKind.Object &&
-            args.TryGetProperty("source", out var sourceEl) &&
-            sourceEl.GetString() == "desktop" &&
-            method == "call.open")
-        {
-            Post(JsonSerializer.Serialize(new { id, result = true }, _json));
-            return;
-        }
-
-        object? result = null;
-        string? error = null;
-        try
-        {
-            var service = _service ?? throw new BridgeException("La aplicación todavía se está iniciando.");
-            result = await service.HandleAsync(method, args);
-        }
-        catch (Exception ex)
-        {
-            error = UserMessage(ex);
-        }
-
-        var payload = error == null
-            ? JsonSerializer.Serialize(new { id, result }, _json)
-            : JsonSerializer.Serialize(new { id, error }, _json);
-        Post(payload);
+        return _web.ExecuteScriptAsync(script).AsTask();
     }
 
-    private void Post(string payload) => _dispatcher.BeginInvoke(() =>
+    /// <summary>
+    /// Envía un mensaje desde .NET hacia la página web embebida.
+    /// </summary>
+    public void Post(string payload)
     {
-        try { _web.PostWebMessageAsString(payload); }
-        catch { /* The page may be navigating; the next state push re-sends it. */ }
-    });
+        _dispatcher.BeginInvoke(() =>
+        {
+            try
+            {
+                _web.PostWebMessageAsString(payload);
+            }
+            catch
+            {
+                // La página puede estar navegando; el siguiente estado reenvía.
+            }
+        });
+    }
 
-    private static string UserMessage(Exception exception) => exception switch
+    /// <summary>
+    /// Muestra una notificación nativa de Windows.
+    /// </summary>
+    public void ShowNotification(string title, string body)
     {
-        BridgeException bridge => bridge.Message,
-        RpcException rpc when !string.IsNullOrWhiteSpace(rpc.Message) => rpc.Message,
-        _ => string.IsNullOrWhiteSpace(exception.Message) ? "No se pudo completar la operación." : exception.Message
-    };
+        _dispatcher.BeginInvoke(() =>
+        {
+            try
+            {
+                using var notification = new System.Windows.Forms.NotifyIcon
+                {
+                    BalloonTipTitle = title,
+                    BalloonTipText = body,
+                    BalloonTipIcon = System.Windows.Forms.ToolTipIcon.Info,
+                    Visible = true,
+                };
+                notification.ShowBalloonTip(3000);
+            }
+            catch
+            {
+                /* Notificaciones no críticas. */
+            }
+        });
+    }
+
+    /// <summary>
+    /// Abre un diálogo de selección de archivos y devuelve la ruta elegida al web.
+    /// </summary>
+    public void PickFile(string accept, string id)
+    {
+        _dispatcher.BeginInvoke(() =>
+        {
+            try
+            {
+                using var dialog = new System.Windows.Forms.OpenFileDialog
+                {
+                    Multiselect = false,
+                    Filter = string.IsNullOrWhiteSpace(accept) ? "Todos los archivos (*.*)|*.*" : accept,
+                };
+                if (dialog.ShowDialog() == System.Windows.Forms.DialogResult.OK)
+                {
+                    Post(JsonSerializer.Serialize(new
+                    {
+                        type = "file-picked",
+                        id,
+                        path = dialog.FileName,
+                        name = Path.GetFileName(dialog.FileName),
+                    }, _json));
+                }
+            }
+            catch
+            {
+                Post(JsonSerializer.Serialize(new { type = "file-picked", id, error = "No se pudo abrir el selector." }, _json));
+            }
+        });
+    }
+
+    /// <summary>
+    /// Abre un diálogo para guardar un archivo y devuelve la ruta elegida al web.
+    /// </summary>
+    public void SaveFile(string name, string blobBase64, string id)
+    {
+        _dispatcher.BeginInvoke(() =>
+        {
+            try
+            {
+                using var dialog = new System.Windows.Forms.SaveFileDialog
+                {
+                    FileName = name,
+                    Filter = "Todos los archivos (*.*)|*.*",
+                };
+                if (dialog.ShowDialog() == System.Windows.Forms.DialogResult.OK)
+                {
+                    try
+                    {
+                        var bytes = Convert.FromBase64String(blobBase64);
+                        File.WriteAllBytes(dialog.FileName, bytes);
+                        Post(JsonSerializer.Serialize(new
+                        {
+                            type = "file-saved",
+                            id,
+                            path = dialog.FileName,
+                            name = Path.GetFileName(dialog.FileName),
+                        }, _json));
+                    }
+                    catch
+                    {
+                        Post(JsonSerializer.Serialize(new { type = "file-saved", id, error = "No se pudo guardar el archivo." }, _json));
+                    }
+                }
+            }
+            catch
+            {
+                Post(JsonSerializer.Serialize(new { type = "file-saved", id, error = "No se pudo abrir el selector." }, _json));
+            }
+        });
+    }
 }

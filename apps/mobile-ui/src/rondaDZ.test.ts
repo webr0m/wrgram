@@ -107,7 +107,7 @@ describe('La web, punto por punto', () => {
     linea(agenda, 13, "'chat.saved', 'chat.find', 'chat.secret', 'chat.pin',");
     linea(agenda, 524, "case 'chat.secret': return session.webOperation(method, params);");
     linea(brazos, 1333, "case 'chat.secret': return createSecretChat(context, params);");
-    linea(borde, 117, 'const TG_METODOS = 356;');
+    linea(borde, 117, 'const TG_METODOS = 357;');
   });
 
   it('el brazo lee las dos filas antes de escribir, con las negativas de Android', () => {

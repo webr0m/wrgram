@@ -78,7 +78,7 @@ describe('las tres órdenes salen del puente android, cada una de su línea', ()
     linea(agenda, 120, "case 'retry': session.retry(); return true;");
     linea(agenda, 121, "case 'error.clear': session.clearError(); return true;");
     linea(agenda, 310, "case 'forum.close': await session.closeTopic(); return true;");
-    expect(borde).toContain('const TG_METODOS = 356;');
+    expect(borde).toContain('const TG_METODOS = 357;');
   });
   it('el reintento web no espera a Telegram, como el del puente', () => {
     // `NativeBridge.java:690` contesta `a.ok(true)` en la misma línea: el botón se suelta al tocarlo.

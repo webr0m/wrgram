@@ -96,7 +96,7 @@ describe('las nueve órdenes, sobre su fila del puente', () => {
     // Lo que se lee y se escribe está en la sesión del miniPC; del navegador solo sale el enlace ya resuelto.
     expect(navegador.join('\n')).not.toContain('stars.');
     expect(text('../../api/src/telegram/rpc.test.ts')).toContain('expect(WEB_METHODS).toHaveLength(356);');
-    linea(borde, 117, 'const TG_METODOS = 356;');
+    linea(borde, 117, 'const TG_METODOS = 357;');
     // Las cinco que escriben van en la lista de plazo largo, porque su respuesta llega tras la confirmación.
     linea(puenteUi, 40, "'stars.subscription.cancel', 'stars.subscription.resume', 'stars.subscription.reuse', 'stars.withdraw', 'stars.ads.url',");
   });

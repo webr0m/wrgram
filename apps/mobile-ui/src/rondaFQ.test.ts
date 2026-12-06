@@ -151,15 +151,15 @@ describe('la pantalla: la pregunta vive dentro de la ficha del código', () => {
   it('el método sigue pedido por la interfaz y el puente sigue esperándolo humano', () => {
     expect(veces(envio.join('\n'), "'premium.gift.apply'"), '`bridge.ts:40` lo sigue listando').toBe(1);
     linea(envio, 41, "'premium.gift.apply', 'chat.boost.apply',");
-    expect(rpc.length - 1, 'rpc.ts cambió de renglón').toBe(534);
+    expect(rpc.length - 1, 'rpc.ts cambió de renglón').toBe(535);
     linea(rpc, 391, "case 'premium.gift.apply': return session.webOperation(method, params);");
   });
 });
 
 describe('el despacho: el brazo delega sin mover su renglón', () => {
   it('pesa lo medido y las agujas de posición de las rondas anteriores siguen en su sitio', () => {
-    expect(operaciones.length - 1, 'web-operations.ts cambió de renglón').toBe(5523);
-    expect(bytes(`${apiDir}web-operations.ts`), 'el despacho pesa lo que dice la ficha').toBe(372338); // FT: el trabajo ajeno de transferencias escribe 240 bytes encima del despacho sin abrir renglón.
+    expect(operaciones.length - 1, 'web-operations.ts cambió de renglón').toBe(5552);
+    expect(bytes(`${apiDir}web-operations.ts`), 'el despacho pesa lo que dice la ficha').toBe(373738); // FT: el trabajo ajeno de transferencias escribe 240 bytes encima del despacho sin abrir renglón.
     linea(operaciones, 2640, 'const target = await forumChat(context, params)');
     linea(operaciones, 2681, 'return await premiumGiftCheckDto(context, params);');
     linea(operaciones, 2687, "case 'premium.gift.options': {");
@@ -225,7 +225,7 @@ describe('la prueba del gateway, el portón y las fichas', () => {
     for (const archivo of ['rondaIV.test.ts', 'rondaV.test.ts', 'rondaVI.test.ts']) {
       expect(texto(`${apiDir}${archivo}`), `${archivo} dejó de contar el canje`).toContain('825 llamadas en 43 archivos (460 tipos, 283 verbos de 1076)');
     }
-    expect(texto('./rondaII.test.ts'), 'la suma del árbol no sube: `applyPremiumGiftCode` ya estaba contado').toContain("'llamadas `_:` del árbol').toBe(825)");
+    expect(texto('./rondaII.test.ts'), 'la suma del árbol no sube: `applyPremiumGiftCode` ya estaba contado').toContain("'llamadas `_:` del árbol').toBe(829)");
     expect(texto('./rondaII.test.ts'), 'la lista de la criba').toContain("'la lista de la criba').toBe(43)");
   });
 

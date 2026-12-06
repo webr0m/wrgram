@@ -332,7 +332,7 @@ describe('ronda FZ · la equivalencia', () => {
       [`${UI}bridge.ts`, 'const USER_DRIVEN = new Set(['],
       ['apps/api/src/telegram/web-operations.ts', "case 'forum.topics':"],
       ['apps/api/src/telegram/rpc.ts', 'async function handleRpc('],
-      ['apps/edge/src/index.ts', 'const TG_METODOS = 356;'],
+      ['apps/edge/src/index.ts', 'const TG_METODOS = 357;'],
     ];
     for (const [ruta, ancla] of anclas) {
       const src = texto(ruta);

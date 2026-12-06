@@ -223,7 +223,7 @@ describe('la pantalla ya hacía su parte, y el andamio también', () => {
 describe('la cuenta del portón no se movió', () => {
   it('la orden ya estaba en la lista y en el contador', () => {
     linea(agenda, 13, "'history.newer'");
-    linea(borde, 117, 'const TG_METODOS = 356;');
+    linea(borde, 117, 'const TG_METODOS = 357;');
     expect(text('../../../scripts/check-web-parity.mjs')).toContain('TG_METODOS');
   });
 });

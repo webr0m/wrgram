@@ -100,7 +100,7 @@ describe('ronda FV · los dos brazos bajan al gateway', () => {
   it('los dos nombres entran en la lista RPC y en su despacho', () => {
     expect(lista).toContain('business.bot.pause');
     expect(lista).toContain('business.bot.remove');
-    expect(lista.length, 'la lista RPC').toBe(356);
+    expect(lista.length, 'la lista RPC').toBe(357);
     expect(host.length, 'la lista de host no se tocó').toBe(5);
     linea(rpc, 358, "case 'business.bot.pause': return session.webOperation(method, params);");
     linea(rpc, 359, "case 'business.bot.remove': return session.webOperation(method, params);");
@@ -145,7 +145,7 @@ describe('ronda FV · los dos brazos bajan al gateway', () => {
   });
 
   it('el borde no promete una cifra que el servidor ya no tiene', () => {
-    linea(borde, 117, 'const TG_METODOS = 356;');
+    linea(borde, 117, 'const TG_METODOS = 357;');
     expect(Number(/const TG_METODOS = (\d+);/.exec(borde[116])?.[1]), 'la promesa de `/api/health`').toBe(lista.length);
   });
 });
@@ -154,7 +154,7 @@ describe('ronda FV · el censo del revés baja de diecisiete a quince', () => {
   it('cuatrocientos siete declarados, cuatrocientos ochenta y tres despachados, trescientos ochenta y nueve brazos web', () => {
     expect(android.size, 'nombres de `BridgePolicy.java`').toBe(407);
     expect(casos.size, 'etiquetas `case` de `NativeBridge.java`').toBe(483);
-    expect(brazosWeb.size, 'nombres con brazo en la web').toBe(389);
+    expect(brazosWeb.size, 'nombres con brazo en la web').toBe(390);
     expect(navegador.length, 'el Set de `web-browser.ts`').toBe(26);
   });
 
@@ -209,9 +209,9 @@ describe('ronda FV · el censo del revés baja de diecisiete a quince', () => {
 
 describe('ronda FV · lo que pesa el lote', () => {
   it('los cuatro archivos del gateway y del borde, medidos', () => {
-    expect(bytes('apps/api/src/telegram/rpc.ts'), 'rpc.ts').toBe(46_367);
-    expect(rpc.length - 1, 'renglones de rpc.ts').toBe(534);
-    expect(bytes('apps/api/src/telegram/web-operations.ts'), 'web-operations.ts').toBe(372338);
+    expect(bytes('apps/api/src/telegram/rpc.ts'), 'rpc.ts').toBe(46447);
+    expect(rpc.length - 1, 'renglones de rpc.ts').toBe(535);
+    expect(bytes('apps/api/src/telegram/web-operations.ts'), 'web-operations.ts').toBe(373738);
     expect(despacho.length - 1, 'renglones del despacho').toBe(5_523);
     expect(bytes('apps/api/src/telegram/web-operations.test.ts'), 'la prueba del gateway').toBe(402663);
     expect(gateway.length - 1, 'renglones de la prueba del gateway').toBe(5497);

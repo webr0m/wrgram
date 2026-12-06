@@ -240,7 +240,7 @@ describe('el transporte', () => {
   });
 
   it('el contador de la puerta y la cuenta de la agenda suben juntos', () => {
-    linea(borde, 117, 'const TG_METODOS = 356;');
+    linea(borde, 117, 'const TG_METODOS = 357;');
     expect(text('../../api/src/telegram/rpc.test.ts')).toContain('expect(WEB_METHODS).toHaveLength(356);');
   });
 

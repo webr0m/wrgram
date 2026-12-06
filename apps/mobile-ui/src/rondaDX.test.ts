@@ -195,7 +195,7 @@ describe('la cadena queda medida', () => {
   });
 
   it('no hay orden nueva: la cartera viaja con el fotograma', () => {
-    linea(borde, 117, 'const TG_METODOS = 356;');
+    linea(borde, 117, 'const TG_METODOS = 357;');
     expect(agenda.join('\n')).not.toContain('wallet.');
     expect(estado.join('\n')).toMatch(/export interface WebState \{[\s\S]*wallet\?: WebWallet;[\s\S]*\}/);
   });

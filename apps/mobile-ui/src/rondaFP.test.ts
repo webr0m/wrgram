@@ -229,8 +229,8 @@ describe('el espejo web: `web-backgrounds.ts`', () => {
 
 describe('el despacho: los dos brazos delegan sin mover su renglón', () => {
   it('pesa lo medido y las agujas de posición de las rondas anteriores siguen en su sitio', () => {
-    expect(operaciones.length - 1).toBe(5523); // FQ: el canje pregunta dentro de la ficha y su brazo baja dieciocho renglones nuevos (1.696 bytes) por debajo de la última aguja citada.
-    expect(bytes(`${apiDir}web-operations.ts`)).toBe(372338); // FQ: el canje pregunta dentro de la ficha y su brazo baja dieciocho renglones nuevos (1.696 bytes) por debajo de la última aguja citada.FT: el trabajo ajeno de transferencias escribe 240 bytes encima del despacho sin abrir renglón.
+    expect(operaciones.length - 1).toBe(5552); // FQ: el canje pregunta dentro de la ficha y su brazo baja dieciocho renglones nuevos (1.696 bytes) por debajo de la última aguja citada.
+    expect(bytes(`${apiDir}web-operations.ts`)).toBe(373738); // FQ: el canje pregunta dentro de la ficha y su brazo baja dieciocho renglones nuevos (1.696 bytes) por debajo de la última aguja citada.FT: el trabajo ajeno de transferencias escribe 240 bytes encima del despacho sin abrir renglón.
     linea(operaciones, 10, "from './web-backgrounds'");
     linea(operaciones, 197, 'backgrounds?: () => WebBackgroundSlotStore;');
     linea(operaciones, 2640, 'const target = await forumChat(context, params)');
@@ -286,8 +286,8 @@ describe('la sesión y el despacho de métodos: la pareja ya estaba declarada', 
   });
 
   it('`rpc.ts` delega las dos y sigue siendo el mismo archivo', () => {
-    expect(rpc.length - 1, 'rpc.ts cambió de renglón').toBe(534);
-    expect(bytes(`${apiDir}rpc.ts`)).toBe(46_367);
+    expect(rpc.length - 1, 'rpc.ts cambió de renglón').toBe(535);
+    expect(bytes(`${apiDir}rpc.ts`)).toBe(46447);
     linea(rpc, 253, "case 'backgrounds.list': return session.webOperation(method, params);");
     expect(linea(rpc, 254, "case 'background.set': return session.webOperation(method, params);"), 'los dos nombres ya pasaban por aquí').toBeTruthy();
   });
@@ -355,7 +355,7 @@ describe('la prueba del gateway, el portón y las fichas', () => {
     for (const archivo of ['rondaIV.test.ts', 'rondaV.test.ts', 'rondaVI.test.ts']) {
       expect(texto(`${apiDir}${archivo}`), `${archivo} dejó de contar los fondos`).toContain('825 llamadas en 43 archivos (460 tipos, 283 verbos de 1076)');
     }
-    expect(texto('./rondaII.test.ts'), 'la suma del árbol').toContain("'llamadas `_:` del árbol').toBe(825)");
+    expect(texto('./rondaII.test.ts'), 'la suma del árbol').toContain("'llamadas `_:` del árbol').toBe(829)");
     expect(texto('./rondaII.test.ts'), 'el espejo estrena archivo porque escribe literales').toContain("'archivos del gateway con llamadas TDLib').toBe(28)");
     expect(texto('./rondaII.test.ts'), 'la lista de la criba').toContain("'la lista de la criba').toBe(43)");
     expect(texto('./rondaII.test.ts'), 'los verbos con brazo').toContain('las 283 órdenes de primer nivel');

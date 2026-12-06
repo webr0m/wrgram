@@ -71,7 +71,7 @@ describe('el nombre, sobre su fila del puente', () => {
     // Aquí sí hay una llamada que hacer: Telegram tiene que enterarse del toque.
     expect(navegador).not.toContain('message.emoji');
     expect(text('../../api/src/telegram/rpc.test.ts')).toContain('expect(WEB_METHODS).toHaveLength(356);');
-    linea(borde, 117, 'const TG_METODOS = 356;');
+    linea(borde, 117, 'const TG_METODOS = 357;');
   });
 
   it('Windows todavía no lo conoce y la lista lo dice por su nombre', () => {

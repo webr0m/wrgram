@@ -113,10 +113,10 @@ describe('ronda FS · el corte nuevo del portón', () => {
   it('el script pesa lo que dice la ficha y no tocó nada del gateway', () => {
     expect(criba.length - 1, 'renglones del portón').toBe(168);
     expect(bytes('scripts/check-web-parity.mjs'), 'bytes del portón').toBe(11_430);
-    expect(lista('WEB_METHODS').length, 'la lista RPC').toBe(356);
+    expect(lista('WEB_METHODS').length, 'la lista RPC').toBe(357);
     expect(lista('HOST_ONLY_METHODS').length, 'la lista de host').toBe(5);
-    expect(rpc.split('\n').length - 1, 'rpc.ts cambió de renglón').toBe(534);
-    expect(bytes('apps/api/src/telegram/web-operations.ts'), 'el despacho no se tocó').toBe(372338); // FT: el trabajo ajeno de transferencias escribe 240 bytes encima del despacho sin abrir renglón.
+    expect(rpc.split('\n').length - 1, 'rpc.ts cambió de renglón').toBe(535);
+    expect(bytes('apps/api/src/telegram/web-operations.ts'), 'el despacho no se tocó').toBe(373738); // FT: el trabajo ajeno de transferencias escribe 240 bytes encima del despacho sin abrir renglón.
   });
 });
 
@@ -124,7 +124,7 @@ describe('ronda FS · el censo, sacado del árbol', () => {
   it('cuatrocientos siete declarados, cuatrocientos ochenta y tres despachados, trescientos ochenta y nueve brazos web', () => {
     expect(android.size, 'nombres de `BridgePolicy.java`').toBe(407);
     expect(casos.size, 'etiquetas `case` de `NativeBridge.java`').toBe(483);
-    expect(brazosWeb.size, 'nombres con brazo en la web').toBe(389); // FV: los dos brazos del bot conectado entran en `WEB_METHODS`.
+    expect(brazosWeb.size, 'nombres con brazo en la web').toBe(390); // FV: los dos brazos del bot conectado entran en `WEB_METHODS`.
     expect(navegador.length, 'el Set de `web-browser.ts`').toBe(26);
   });
 
