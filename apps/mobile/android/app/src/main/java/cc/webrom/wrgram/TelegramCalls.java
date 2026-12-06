@@ -36,7 +36,7 @@ final class TelegramCalls {
     private long peer;
     private long connectedAt;
     private volatile int generation;
-    private boolean accepted, serviceReady, mediaStarted, mediaReady, muted, speaker;
+    private boolean accepted, serviceReady, mediaStarted, mediaReady, muted, speaker, isVideo;
     private boolean incomingPresented;
     private String status = "";
     private final Runnable timedOut = () -> {
@@ -79,12 +79,13 @@ final class TelegramCalls {
         for (Runnable observer : observers.toArray(new Runnable[0])) observer.run();
     }
 
-    void start(long userId) {
+    void start(long userId, boolean isVideo) {
         if (active() || !mayUseMicrophone() || !app.telegram().ready()) return;
         TdSession owner = app.telegram();
         session = owner;
         peer = userId;
         accepted = true;
+        this.isVideo = isVideo;
         int attempt = ++generation;
         updateUi("Comprobando si el contacto admite llamadas…");
         main.postDelayed(timedOut, 45000);
@@ -93,8 +94,8 @@ final class TelegramCalls {
             if (!info.canBeCalled) { end(false, "Este contacto no está disponible para llamadas."); return; }
             TdApi.CallProtocol protocol = protocol();
             if (protocol == null || !startAudioService()) return;
-            updateUi("Llamando…");
-            owner.perform(new TdApi.CreateCall(userId, protocol, false), result -> {
+            updateUi(isVideo?"Iniciando videollamada…":"Llamando…");
+            owner.perform(new TdApi.CreateCall(userId, protocol, isVideo), result -> {
                 if (attempt != generation) {
                     discard(owner, result.id, false, 0);
                     return;
@@ -149,7 +150,7 @@ final class TelegramCalls {
     }
 
     void changed(TdSession owner, TdApi.Call update) {
-        if (owner != app.telegram() || update.isVideo) return;
+        if (owner != app.telegram()) return;
         if (!active()) {
             if (update.isOutgoing || !(update.state instanceof TdApi.CallStatePending)) return;
             generation++;
@@ -266,7 +267,7 @@ final class TelegramCalls {
         callId = 0;
         call = null;
         connectedAt = 0;
-        accepted = serviceReady = mediaStarted = mediaReady = muted = muteChanging = speaker = incomingPresented = false;
+        accepted = serviceReady = mediaStarted = mediaReady = muted = muteChanging = speaker = incomingPresented = isVideo = false;
         queuedSignals.clear();
         cancelRing();
         mediaThread.execute(() -> { if (media != null) { media.close(); media = null; } });

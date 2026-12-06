@@ -15,12 +15,13 @@ import java.util.List;
 
 public final class CallActivity extends AccessActivity {
     static final String USER="voice_call_user";
+    static final String VIDEO="video_call_video";
     private TelegramCalls calls;
     private TdSession owner;
     private CallScreenView screen;
     private long outgoing,lastPeer;
     private String lastName="Telegram",localError="";
-    private boolean requestingMicrophone,autoAsked,observed,keepAwake;
+    private boolean requestingMicrophone,autoAsked,observed,keepAwake,isVideo;
     private Object audioObserver;
     private final Runnable observer=this::render;
     private final ActivityResultLauncher<String> microphone=registerForActivityResult(new ActivityResultContracts.RequestPermission(),granted->{
@@ -34,6 +35,7 @@ public final class CallActivity extends AccessActivity {
         WrgramApplication app=(WrgramApplication)getApplication();calls=app.calls();owner=app.telegram();
         if(state!=null&&(!owner.slot.equals(state.getString("ownerSlot"))||owner.selfId!=state.getLong("ownerId"))){finish();return;}
         outgoing=state==null?getIntent().getLongExtra(USER,0):state.getLong(USER);
+        isVideo=state==null?getIntent().getBooleanExtra(VIDEO,false):state.getBoolean("isVideo");
         lastPeer=state==null?(calls.active()?calls.peer():outgoing):state.getLong("lastPeer");
         if(state!=null){requestingMicrophone=state.getBoolean("requestingMicrophone");autoAsked=state.getBoolean("autoAsked");keepAwake=state.getBoolean("keepAwake");}
         if(!calls.active()&&lastPeer==0){finish();return;}
@@ -63,7 +65,7 @@ public final class CallActivity extends AccessActivity {
         if(screen!=null)screen.stopTimer();AppLock.activityStopped(!isChangingConfigurations()&&!requestingMicrophone);super.onStop();
     }
     @Override protected void onSaveInstanceState(Bundle state){
-        super.onSaveInstanceState(state);state.putLong(USER,outgoing);state.putLong("lastPeer",lastPeer);state.putBoolean("requestingMicrophone",requestingMicrophone);state.putBoolean("autoAsked",autoAsked);state.putBoolean("keepAwake",keepAwake);
+        super.onSaveInstanceState(state);state.putLong(USER,outgoing);state.putLong("lastPeer",lastPeer);state.putBoolean("requestingMicrophone",requestingMicrophone);state.putBoolean("autoAsked",autoAsked);state.putBoolean("keepAwake",keepAwake);state.putBoolean("isVideo",isVideo);
         if(owner!=null){state.putString("ownerSlot",owner.slot);state.putLong("ownerId",owner.selfId);}
     }
     private boolean mayShow(){return requireAccess()&&owner==((WrgramApplication)getApplication()).telegram()&&owner.ready()&&(!AppLock.enabled(this)||AppLock.isUnlocked());}
@@ -74,7 +76,7 @@ public final class CallActivity extends AccessActivity {
     }
     private void begin(){
         if(calls.ringing())calls.accept();
-        else if(!calls.active()&&lastPeer>0){long peer=outgoing>0?outgoing:lastPeer;outgoing=0;calls.start(peer);}
+        else if(!calls.active()&&lastPeer>0){long peer=outgoing>0?outgoing:lastPeer;outgoing=0;calls.start(peer,isVideo);}
         render();
     }
     private void render(){

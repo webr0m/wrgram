@@ -4155,15 +4155,16 @@ final class NativeBridge implements TdSession.Listener {
         requireAccount();
         TelegramCalls calls=((WrgramApplication)activity.getApplication()).calls();
         // CallActivity keeps the existing microphone, access and audio lifecycle.
+        boolean video=params.optBoolean("video",false);
         Consumer<TdApi.User> open=user->{
             if(params.optBoolean("resume")&&(!calls.active()||calls.peer()!=user.id)){answer.fail("La llamada ya terminó.");return;} String refusal=VoiceCallPolicy.refusal(user.id,session.selfId,user.type instanceof TdApi.UserTypeRegular,calls.active(),calls.peer());
             if(refusal!=null){answer.fail(refusal);return;}
-            activity.startActivity(new Intent(activity,CallActivity.class).putExtra(CallActivity.USER,calls.active()?0L:user.id));
+            activity.startActivity(new Intent(activity,CallActivity.class).putExtra(CallActivity.USER,calls.active()?0L:user.id).putExtra(CallActivity.VIDEO,video));
             answer.ok(true);
         };
         if(params.has("userId"))perform(new TdApi.GetUser(BridgePolicy.id(params,"userId")),answer,open);
         else perform(new TdApi.GetChat(BridgePolicy.id(params,"id")),answer,chat->{
-            if(!(chat.type instanceof TdApi.ChatTypePrivate)){answer.fail("Elige un contacto para una llamada de voz.");return;}
+            if(!(chat.type instanceof TdApi.ChatTypePrivate)){answer.fail("Elige un contacto para la llamada.");return;}
             perform(new TdApi.GetUser(((TdApi.ChatTypePrivate)chat.type).userId),answer,open);
         });
     }
