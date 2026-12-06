@@ -35,4 +35,9 @@ Referencias de implementación: [instalación](https://developer.mozilla.org/en-
 
 ## Publicación
 
-Pendiente de registrar los identificadores del commit y del despliegue y el resultado de salud del miniPC.
+- Código publicado: `df2228d9411aa5c06fe8b9ea004a6787e92660e2`, enviado a `origin/main` (GitHub; único remoto configurado).
+- Worker: `a93ad0a2-71ca-4fc0-93ef-c0a6e8af99c6` en `wrgram.webrom.cc`.
+- PWA: `1.0.0-beta40`, entrada `index-PgYbb5vW.js`, build `bcdd2964558efaaa`. Los siete archivos comprobados (página, versión, manifest, worker, página sin conexión y ambos PNG) responden 200 y coinciden byte a byte con el build local.
+- MiniPC: 84 archivos verificados por SHA-256 y gateway reiniciado; salud 200. Copia de respaldo en `.deploy/topics-pwa-df2228d/backup`; datos de sesión conservados.
+- Chrome en producción: la sesión existente cargó chats y miniaturas; Ajustes mostró instalación, versión y «Ya usas la versión más reciente». No se envió ningún mensaje ni se completó una instalación local.
+- Muestra puntual posterior: CPU del proceso gateway 0,03 % del equipo durante 3 s, memoria residente 127 MB. Últimos cuatro minutos del tramo de log: 28 respuestas registradas, 8 respuestas 401, cero 429. No es una prueba de carga ni demuestra ausencia permanente de errores; otros clientes antiguos pueden seguir abiertos.
