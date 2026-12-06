@@ -44,7 +44,8 @@ export async function checkPwaUpdate() {
     const release = await response.json() as { version?: string; entry?: string };
     const entry = document.querySelector('script[type="module"][src]')?.getAttribute('src')?.split('/').pop();
     if (!release.entry || !release.version) throw new Error();
-    publish({ update: !!entry && entry !== release.entry, message: entry === release.entry ? 'Ya usas la versión más reciente.' : 'Hay una nueva versión lista.' });
+    const available = (!!registration?.waiting && !!navigator.serviceWorker?.controller) || (!!entry && entry !== release.entry);
+    publish({ update: available, message: available ? 'Hay una nueva versión lista.' : 'Ya usas la versión más reciente.' });
   } catch { publish({ message: 'No se pudo comprobar la actualización. Inténtalo cuando tengas conexión.' }); }
   finally { publish({ checking: false }); }
 }

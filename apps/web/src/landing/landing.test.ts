@@ -17,7 +17,7 @@ describe('landing y nueva identidad', () => {
     expect(demo).toContain('/src/main.tsx');
     expect(demo).toContain('content="noindex, nofollow"');
     expect(html).toContain('href="/demo/"');
-    expect(html).not.toContain('href="/app/"');
+    expect(html).toContain('class="lp-button lp-button-gold" href="/app/"');
     expect(html).not.toContain('href="/src/');
   });
 

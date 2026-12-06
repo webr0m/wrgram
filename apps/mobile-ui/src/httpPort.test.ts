@@ -338,3 +338,22 @@ describe('el stream de avisos vive con la sesión', () => {
     port.close();
   });
 });
+
+describe('volver a la lista de chats en la web móvil', () => {
+  it('traduce la selección vacía del gateway al cero del cliente, en el arranque y en SSE', async () => {
+    const heard: Record<string, any>[] = [];
+    const fetchImpl = vi.fn(async (url: string) => answer(url === '/api/v1/telegram/session'
+      ? { enabled: true, active: true, auth: { step: 'ready' } }
+      : { id: 'initial', result: { active: '', ready: true } }));
+    const port = createHttpPort({ fetchImpl, SourceImpl: FakeSource });
+    port.onmessage = event => heard.push(JSON.parse(event.data));
+    await port.postMessage(JSON.stringify({ id: 'initial', method: 'state', params: {} }));
+    expect(heard.find(item => item.id === 'initial')?.result.active).toBe('0');
+    const source = FakeSource.opened.at(-1)!;
+    source.emit(JSON.stringify({ type: 'state', state: { active: '' } }));
+    expect(heard.at(-1)).toMatchObject({ event: 'state', state: { active: '0' } });
+    source.emit(JSON.stringify({ type: 'state', state: { typing: '' } }));
+    expect(heard.at(-1)?.state).toEqual({ typing: '' });
+    port.close();
+  });
+});

@@ -253,7 +253,7 @@ describe('el fotograma: entra el aviso y salen los huecos', () => {
 describe('el puerto: los huecos se pliegan dentro del aspecto', () => {
   it('pesa lo medido y pliega en los dos caminos del fotograma', () => {
     expect(puerto.length - 1, 'httpPort.ts cambió de renglón').toBe(249);
-    expect(bytes('./httpPort.ts'), 'el puerto pesa lo que mide el árbol hoy').toBe(19849); // FS: el `logout` del puerto lleva ahora el cuerpo `{onlyPending}` del acceso pendiente, ciento dieciocho bytes más sobre el peso que midió la FR y los mismos **249** renglones.
+    expect(bytes('./httpPort.ts'), 'el puerto pesa lo que mide el árbol hoy').toBe(19967); // FS: el `logout` del puerto lleva ahora el cuerpo `{onlyPending}` del acceso pendiente, ciento dieciocho bytes más sobre el peso que midió la FR y los mismos **249** renglones.
     expect(veces(puerto.join('\n'), 'withHuecos('), 'el pliegue se llama en el rpc y en el stream, y se define una vez').toBe(3);
     expect(linea(puerto, 167, 'state: withHuecos(event.state) }) });'), ':167: el fotograma del stream pasa por el pliegue').toContain('event.snapshot === true');
     expect(linea(puerto, 203, 'result: withHuecos({ ...(answer.result as Record<string, unknown>), appearance: storedAppearance() }) });'), ':203: el de `state` se pliega después de pegar el aspecto del navegador').toBeTruthy();

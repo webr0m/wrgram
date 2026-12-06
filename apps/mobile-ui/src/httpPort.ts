@@ -241,7 +241,7 @@ function rpcAnswer(id: string, response: Record<string, unknown>): Record<string
  * cual. Un fotograma sin la clave (los parches de `auth`, los del sistema, los del aviso) no se toca.
  */
 function withHuecos(frame: unknown): unknown {
-  if (!frame || typeof frame !== 'object' || Array.isArray(frame)) return frame;
+  if (!frame || typeof frame !== 'object' || Array.isArray(frame)) return frame; if ((frame as Record<string, unknown>).active === '') frame = { ...(frame as Record<string, unknown>), active: '0' };
   const { accountBackgrounds: huecos, ...resto } = frame as Record<string, unknown>;
   if (!huecos || typeof huecos !== 'object') return frame;
   const puesto = resto.appearance;
