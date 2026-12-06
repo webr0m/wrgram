@@ -18,9 +18,9 @@ Los nuevos registros de rechazo solo añaden método, compilación, estado y tip
 
 ## PWA y actualizaciones
 
-La PWA de `/app/` comparte el mismo bundle en navegador, Android y escritorio. Añade iconos PNG 192/512, icono de inicio de iOS, panel de instalación en Ajustes y versión compilada en `version.json`. Comprueba actualizaciones al arrancar, al solicitarlas y al volver a primer plano tras una hora. Los archivos estáticos se sirven desde Cloudflare; esta comprobación no consulta TDLib ni el miniPC.
+La PWA de `/app/` comparte el mismo bundle en navegador, Android y escritorio. Añade iconos PNG 192/512, icono de inicio de iOS, panel de instalación en Ajustes y versión compilada en `version.json`. Comprueba actualizaciones al arrancar, al solicitarlas y al volver a primer plano y mientras está visible, como máximo cada cinco minutos. Los archivos estáticos se sirven desde Cloudflare; esta comprobación no consulta TDLib ni el miniPC.
 
-Una actualización muestra un aviso y solo recarga con confirmación, recordando terminar transferencias y guardar borradores. El service worker conserva push y compartir, y solo almacena la explicación pública sin conexión. No guarda respuestas de API, mensajes, medios ni credenciales en Cache Storage. Los chats requieren conexión. Las aplicaciones nativas siguen teniendo su propio canal de distribución y capacidades del sistema; esta PWA no convierte los paquetes nativos en aplicaciones remotas.
+Una actualización muestra un aviso y solo recarga con confirmación, recordando terminar transferencias y guardar borradores. El service worker conserva push y compartir, y almacena módulos públicos de la interfaz y la explicación sin conexión; conserva dos generaciones previas de módulos para las pestañas pendientes de actualizar. No guarda respuestas de API, mensajes, medios ni credenciales en Cache Storage. Los chats requieren conexión. Las aplicaciones nativas siguen teniendo su propio canal de distribución y capacidades del sistema; esta PWA no convierte los paquetes nativos en aplicaciones remotas.
 
 Referencias de implementación: [instalación](https://developer.mozilla.org/en-US/docs/Web/API/Window/beforeinstallprompt_event) y [ciclo del service worker](https://web.dev/articles/service-worker-lifecycle).
 

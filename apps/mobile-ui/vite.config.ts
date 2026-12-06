@@ -1,7 +1,7 @@
 import { createRequire } from 'node:module';
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
-import { readFileSync, writeFileSync } from 'node:fs';
+import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { createHash } from 'node:crypto';
 
@@ -20,7 +20,8 @@ function pwaRelease() {
       const build = createHash('sha256').update(html).digest('hex').slice(0, 16);
       writeFileSync(join(outDir, 'version.json'), JSON.stringify({ version, build, entry }));
       const worker = join(outDir, 'sw.js');
-      writeFileSync(worker, readFileSync(worker, 'utf8').replace('__WRGRAM_BUILD__', build));
+      const assets = readdirSync(join(outDir, 'assets'), { recursive: true }).filter(name => /\.(?:m?js|css|wasm|woff2?)$/.test(String(name))).map(name => `assets/${String(name).replaceAll('\\', '/')}`);
+      writeFileSync(worker, readFileSync(worker, 'utf8').replace('__WRGRAM_BUILD__', build).replace('/*__WRGRAM_ASSETS__*/[]', JSON.stringify(assets)));
     },
   };
 }

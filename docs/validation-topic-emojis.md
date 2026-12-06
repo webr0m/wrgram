@@ -19,4 +19,4 @@ Solo se carga cerca del viewport; la reproducción se pausa fuera de pantalla y 
 - Windows: compilación Debug correcta, sin errores ni advertencias, con SDK portátil .NET 8.0.428. Salida en `apps/desktop/src/WRGram.Desktop/bin/Debug/net8.0-windows/`.
 - Las compilaciones nativas incluyen el renderer actualizado; no se ha enviado una nueva versión a Google Play ni se ha publicado un instalador Windows.
 
-Pendientes de registrar: commit, publicación del gateway y Worker y revisión visual de la PWA instalada tras actualizar y recargar.
+Código: `a219687b4b9a383f6fe5406a36611ed84f000119`, publicado en GitHub. Worker `3c7acb1e-764a-4b1c-9f76-9c206945c3cd`; gateway actualizado con 40 archivos verificados y salud 200. En la PWA instalada se aceptó la actualización y se observaron los emojis reales, en lugar de las estrellas genéricas. Se elimina también el fondo del marcador de carga. Sigue pendiente la comprobación visual sostenida tras el cierre nativo del emulador descrito en `validation-pwa-emulator.md`.

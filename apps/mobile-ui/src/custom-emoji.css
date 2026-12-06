@@ -35,4 +35,5 @@
 .custom-emoji-picker .chat-search { min-inline-size:0; }
 .custom-emoji-picker .chat-search input { min-inline-size:0; }
 .tgs-sticker-animation{display:block;inline-size:100%;block-size:100%;background:transparent}
-.tgs-sticker-animation svg{display:block;pointer-events:none;backface-visibility:hidden}
+.tgs-sticker-animation svg{display:block;pointer-events:none}
+.custom-emoji .media-passive{background:transparent}

@@ -20,4 +20,12 @@ La revisión pudo actualizar el estado de lectura de los mensajes visibles, como
 
 ## Validación y actualización
 
-Pruebas específicas: 33 correctas. Suite global: 364 archivos y 7.601 pruebas correctas. Tipos y build público/paridad correctos. Pendientes de registrar la publicación y la prueba de actualización/recarga de la PWA instalada.
+Pruebas específicas: 33 correctas. Suite global final: 367 archivos y 7.609 pruebas correctas. Tipos y build público/paridad correctos. Pendientes de registrar la publicación y la prueba de actualización/recarga de la PWA instalada.
+
+## Actualización y reapertura observadas
+
+La versión instalada permitió aceptar «Actualizar» y su confirmación, recargó y conservó la sesión sin un nuevo QR. Se reabrió CofraRnetarios y volvieron los diez tópicos. Tras cerrar y volver a arrancar el emulador, el icono y la sesión también se conservaron.
+
+Se detectó además un fallo al abrir Ajustes desde una versión anterior a un despliegue: su chunk con hash ya no existía. La protección nueva precarga solo módulos estáticos de `/app/assets/`, conserva dos generaciones anteriores y atiende esos archivos desde caché. No intercepta API, sesiones ni medios de Telegram. El aviso de actualización se comprueba en Cloudflare cada cinco minutos mientras la aplicación está visible, sin recargar automáticamente.
+
+Durante la prueba de animaciones se cerró QEMU dos veces con una excepción nativa `0xc0000005`. Los logs también muestran avisos Vulkan/SwiftShader; se repite el ensayo con `-feature -Vulkan`, según la guía de diagnóstico de Android. Esto no demuestra que un teléfono físico falle ni permite afirmar todavía una tasa de fotogramas estable en este emulador.

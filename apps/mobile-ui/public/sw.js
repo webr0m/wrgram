@@ -219,22 +219,29 @@ self.addEventListener('message', event => {
   })).catch(() => port.postMessage({ type: SHARE_TAKE, shares: [] }));
 });
 
-// Only a public offline explanation is cached. API responses, session state,
-// Telegram messages and media always retain their normal network behaviour.
+// Only public application modules and the offline explanation are cached.
+// API responses, sessions, Telegram messages and media keep network behaviour.
 const SHELL_CACHE = 'wrgram-shell-__WRGRAM_BUILD__';
+const SHELL_ASSETS = /*__WRGRAM_ASSETS__*/[];
 const OFFLINE = new URL('offline.html', APP).href;
 self.addEventListener('install', event => {
-  event.waitUntil(caches.open(SHELL_CACHE).then(cache => cache.add(new Request(OFFLINE, { cache: 'reload' }))));
+  event.waitUntil(caches.open(SHELL_CACHE).then(cache => cache.addAll([OFFLINE, ...SHELL_ASSETS.map(path => new URL(path, APP).href)].map(url => new Request(url, { cache: 'reload', credentials: 'omit' })))));
 });
 self.addEventListener('activate', event => {
-  event.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(key => key.startsWith('wrgram-shell-') && key !== SHELL_CACHE).map(key => caches.delete(key)))).then(() => self.clients.claim()));
+  // Keep two previous module sets for tabs that have not accepted the update yet.
+  event.waitUntil(caches.keys().then(keys => { const previous = keys.filter(key => key.startsWith('wrgram-shell-') && key !== SHELL_CACHE), keep = previous.slice(-2); return Promise.all(previous.filter(key => !keep.includes(key)).map(key => caches.delete(key))); }).then(() => self.clients.claim()));
 });
 self.addEventListener('message', event => {
   if (event.data?.type === 'wrgram:update') event.waitUntil(self.skipWaiting());
 });
 self.addEventListener('fetch', event => {
-  if (event.request.method !== 'GET' || event.request.mode !== 'navigate') return;
+  if (event.request.method !== 'GET') return;
   const url = new URL(event.request.url);
   if (url.origin !== new URL(APP).origin || !url.href.startsWith(APP)) return;
+  const assetPath = url.href.slice(APP.length).split('?')[0];
+  if (/^assets\/[A-Za-z0-9_./-]+\.(?:m?js|css|wasm|woff2?)$/.test(assetPath)) {
+    event.respondWith(caches.match(event.request).then(cached => cached || fetch(event.request))); return;
+  }
+  if (event.request.mode !== 'navigate') return;
   event.respondWith(fetch(event.request).catch(async () => (await caches.match(OFFLINE)) || new Response('WRGram necesita conexión.', { status: 503 })));
 });

@@ -32,7 +32,8 @@ export async function startPwa() {
     }
   } catch { publish({ message: 'La instalación necesita HTTPS y un navegador compatible.' }); }
   void checkPwaUpdate();
-  document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - lastCheck > 3600000) void checkPwaUpdate(); });
+  const checkIfDue = () => { if (!document.hidden && Date.now() - lastCheck >= 300000) void checkPwaUpdate(); };
+  document.addEventListener('visibilitychange', checkIfDue); setInterval(checkIfDue, 300000);
 }
 export async function checkPwaUpdate() {
   if (!state.enabled || state.checking) return;

@@ -21,7 +21,7 @@ describe('Instalación PWA compartida', () => {
       return response;
     };
     expect(navigation('https://wrgram.webrom.cc/api/v1/telegram/session')).toBeUndefined();
-    expect(navigation('https://wrgram.webrom.cc/app/assets/main.js', 'GET', 'cors')).toBeUndefined();
+    expect(navigation('https://wrgram.webrom.cc/app/assets/main.js', 'GET', 'cors')).toBeInstanceOf(Promise);
     expect(navigation('https://wrgram.webrom.cc/api/v1/telegram/rpc', 'POST')).toBeUndefined();
     expect(await (await navigation('https://wrgram.webrom.cc/app/'))?.text()).toBe('Sin conexión');
   });
