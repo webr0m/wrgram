@@ -1,7 +1,7 @@
 {
   "name": "WRGram",
   "short_name": "WRGram",
-  "description": "Cliente web de Telegram: chats, archivos y recepción de lo que comparten otras aplicaciones.",
+  "description": "WRGram: tus chats de Telegram en una aplicación instalable para Android, escritorio y navegador.",
   "id": "/app/",
   "start_url": "./",
   "scope": "./",
@@ -9,7 +9,24 @@
   "background_color": "#101113",
   "theme_color": "#101113",
   "icons": [
-    { "src": "./brand/wrgram-icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+    {
+      "src": "./brand/wrgram-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "./brand/wrgram-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./brand/wrgram-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
   ],
   "share_target": {
     "action": "share-target",
@@ -20,7 +37,12 @@
       "text": "text",
       "url": "url",
       "files": [
-        { "name": "files", "accept": ["*/*"] }
+        {
+          "name": "files",
+          "accept": [
+            "*/*"
+          ]
+        }
       ]
     }
   }

@@ -127,7 +127,7 @@ describe('el borde escribe lo que antes solo contaba', () => {
     linea(rutas, 381, 'logRpcRejection(request, method, error);');
     linea(rutas, 463, 'logMediaRejection(request, value, error);');
     linea(rutas, 476, 'function logRpcRejection(request: FastifyRequest, method: string, error: unknown): void {');
-    linea(rutas, 478, 'if (status === 404 || status >= 500)');
+    linea(rutas, 478, 'if (status === 400 || status === 404 || status === 429 || status >= 500)');
     linea(rutas, 480, 'function logMediaRejection(request: FastifyRequest, value: string, error: unknown): void {');
     linea(rutas, 481, "'archivo rechazado por el almacén'");
     expect(rutas.length, 'los diecisiete renglones nuevos cayeron todos después del último ancla').toBe(483); // FT: el arreglo ajeno del acceso por QR se lleva cinco renglones del borde.

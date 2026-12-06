@@ -316,7 +316,7 @@ describe('ronda CE · las agujas de las capas tocadas', () => {
     expect(rules).toHaveLength(134);
     expect(service).toHaveLength(4312);
     expect(stateCs.split(/\r?\n/)).toHaveLength(760);
-    expect(java).toHaveLength(5602);
+    expect(java).toHaveLength(5613);
     expect(snapshot).toHaveLength(554);
     expect(policy.split(/\r?\n/)).toHaveLength(63);
     expect(model.split(/\r?\n/)).toHaveLength(202);

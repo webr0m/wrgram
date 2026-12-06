@@ -512,7 +512,7 @@ describe('ronda CF · las citas de los archivos de la ronda', () => {
   it('las agujas de las capas tocadas no se movieron sin que la ronda lo sepa', () => {
     // Las longitudes se miden hoy sobre los archivos en disco, después de CT y de las rondas posteriores. Los
     // incrementos históricos se explican en sus propias pruebas; aquí solo se fija el tamaño actual de cada capa.
-    expect(java).toHaveLength(5602);
+    expect(java).toHaveLength(5613);
     expect(snapshot).toHaveLength(554);
     expect(service).toHaveLength(4312);
     expect(pollCs).toHaveLength(500);

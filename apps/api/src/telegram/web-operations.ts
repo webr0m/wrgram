@@ -2639,7 +2639,7 @@ async function dispatchWebOperation(context: WebOperationContext, method: string
     case 'forum.topics': {
       const target = await forumChat(context, params); // `NativeBridge.java:2350`: la lista va detrás de la guarda del foro.
       const result = await invoke({ _: 'getForumTopics', chat_id: target, query: text(params.query ?? '', 100, true), offset_date: integer(params.offsetDate, 0, 2147483647, 0), offset_message_id: integer(params.offsetMessage, 0, Number.MAX_SAFE_INTEGER, 0), offset_forum_topic_id: integer(params.offsetTopic, 0, Number.MAX_SAFE_INTEGER, 0), limit: integer(params.limit, 1, 100, 50) });
-      return await forumTopicsDto(context, result); // sale la lista del puente, no el `forumTopics` de TDLib: ver `forumTopicsDto` al final del archivo.
+      const rows = await forumTopicsDto(context, result); return params.page === true ? await forumPage(context, target, result, rows, integer(params.limit, 1, 100, 50)) : rows; // sale la lista del puente, no el `forumTopics` de TDLib: ver `forumTopicsDto` al final del archivo.
     }
     case 'poll.voters': {
       const target = chatId(context, params), at = messageId(params.id);
@@ -2850,7 +2850,7 @@ async function dispatchWebOperation(context: WebOperationContext, method: string
     case 'forum.create': {
       const target = await forumChat(context, params);
       const name = text(params.name, 128);
-      const result = await invoke({ _: 'createForumTopic', chat_id: target, name, icon: { _: 'forumTopicIcon', color: 0x6FB9F0, custom_emoji_id: '0' } });
+      const result = await invoke({ _: 'createForumTopic', chat_id: target, name, icon: { _: 'forumTopicIcon', color: forumColor(params.iconColor), custom_emoji_id: '0' } });
       return { id: result.forum_topic_id, name: result.name };
     }
     case 'forum.rename': {
@@ -5503,4 +5503,21 @@ async function premiumGiftApplyDto(context: WebOperationContext, params: TdValue
   if (params.accountId !== undefined && id(String(params.accountId)) !== context.selfId()) invalid('La cuenta cambió. No se canjeó el código.'); // `session.selfId!=a.owner` de `:4443`
   await context.invoke({ _: 'applyPremiumGiftCode', code });
   return true; // `ignored->{schedule();a.ok(true);}` de `:4443`
+}
+
+/** Page metadata is opt-in so older clients keep receiving their array DTO. */
+function forumColor(value: unknown): number {
+  const colors = [0x6fb9f0,0xffd67e,0xcb86db,0x8eee98,0xff93b2,0xfb6f5f];
+  if(value === undefined)return colors[0];
+  if(!colors.includes(Number(value)))invalid('El color del tema no es válido.');
+  return Number(value);
+}
+async function forumPage(context: WebOperationContext, target: string, result: TdValue, topics: TdValue[], limit: number): Promise<TdValue> {
+  const raw = Array.isArray(result.topics) ? result.topics : [], last = raw.at(-1);
+  const chat = await context.chatOf?.(target), group = chat?.type?.supergroup_id ? await context.invoke({_: 'getSupergroup',supergroup_id: String(chat.type.supergroup_id)}) : undefined;
+  const status = group?.status, owner = status?._ === 'chatMemberStatusCreator' && status.is_member !== false;
+  const rights = status?._ === 'chatMemberStatusAdministrator' ? status.rights ?? {} : {};
+  return { topics, total: Number(result.total_count) || 0, owned: raw.filter((t:TdValue)=>t.info?.is_outgoing === true).map((t:TdValue)=>t.info.forum_topic_id),
+    rights: {create: owner || rights.can_manage_topics === true || chat?.permissions?.can_create_topics === true, manage: owner || rights.can_manage_topics === true, pin: owner || rights.can_manage_topics === true, delete: owner || rights.can_delete_messages === true},
+    ...(raw.length >= limit && last?.info?.forum_topic_id ? { next: { offsetDate: Number(last.last_message?.date ?? last.info.creation_date) || 0, offsetMessage: Number(last.last_message?.id) || 0, offsetTopic: Number(last.info.forum_topic_id) } } : {}) };
 }

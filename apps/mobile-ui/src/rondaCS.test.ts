@@ -100,7 +100,7 @@ describe('ronda CS · la cita de texto en las tres capas', () => {
   it('las longitudes de las capas tocadas no se movieron sin que la ronda lo sepa', () => {
     expect(lines(engine).length).toBe(1430);
     expect(lines(snapshot).length).toBe(554);
-    expect(lines(bridge).length).toBe(5602);
+    expect(lines(bridge).length).toBe(5613);
     expect(lines(service).length).toBe(4312);
     expect(lines(app).length).toBe(1619);
     expect(lines(contract).length).toBe(257);

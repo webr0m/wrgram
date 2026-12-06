@@ -89,7 +89,7 @@ const HUECO = { dark: { id: '7', name: 'Fondo', type: 'backgroundTypeFillGradien
 describe('la autoridad: el aviso oído, pasado a la tienda y publicado dentro del aspecto', () => {
   it('los cuatro archivos del puente y su clase no cambiaron de renglón', () => {
     expect(sesion.length - 1, 'TdSession.java cambió de renglón').toBe(1_429);
-    expect(puente.length - 1, 'NativeBridge.java cambió de renglón').toBe(5_601);
+    expect(puente.length - 1, 'NativeBridge.java cambió de renglón').toBe(5_612);
     expect(fondos.length - 1, 'AccountBackgrounds.java cambió de renglón').toBe(214);
     expect(retrato.length - 1, 'NativeSnapshot.java cambió de renglón').toBe(553);
     linea(tdapi, 99_598, 'public static class UpdateDefaultBackground extends Update {');
@@ -222,7 +222,7 @@ describe('la tienda del gateway: oye, absorbe y publica', () => {
 describe('el fotograma: entra el aviso y salen los huecos', () => {
   it('`tdlib.ts` no cambia de renglón y estrena el caso del aviso', () => {
     expect(mapa.length - 1, 'tdlib.ts cambió de renglón').toBe(2_385);
-    expect(bytes(`${apiDir}tdlib.ts`), 'el mapa pesa lo que mide el árbol hoy').toBe(154_110); // FS: el fix ajeno reescribió tres renglones del mapa sin abrir uno —`ageGranted` y `ageStateOf` entran en el `import` de `:21`, `:608` y `:2122`— y trece bytes suben sobre lo que midió la ficha de la FR, que queda con su **153.268** histórico. FT: el trabajo ajeno del premium oye `updateOption` y `updateUser` y escribe 829 bytes encima del mapa sin abrir renglón.
+    expect(bytes(`${apiDir}tdlib.ts`), 'el mapa pesa lo que mide el árbol hoy').toBe(155_069); // FS: el fix ajeno reescribió tres renglones del mapa sin abrir uno —`ageGranted` y `ageStateOf` entran en el `import` de `:21`, `:608` y `:2122`— y trece bytes suben sobre lo que midió la ficha de la FR, que queda con su **153.268** histórico. FT: el trabajo ajeno del premium oye `updateOption` y `updateUser` y escribe 829 bytes encima del mapa sin abrir renglón.
     expect(veces(mapa.join('\n'), "case 'updateDefaultBackground'"), 'un solo caso para un solo aviso').toBe(1);
     const fila = linea(mapa, 1_434, "case 'updateDefaultBackground': this.backgrounds().note(update); void this.backgrounds().absorb(this.meId).then(() => this.pushState()); break;");
     expect(fila, ':318: el aviso entra por el mapa de avisos').toContain('`TdSession.java:318`');
@@ -253,7 +253,7 @@ describe('el fotograma: entra el aviso y salen los huecos', () => {
 describe('el puerto: los huecos se pliegan dentro del aspecto', () => {
   it('pesa lo medido y pliega en los dos caminos del fotograma', () => {
     expect(puerto.length - 1, 'httpPort.ts cambió de renglón').toBe(249);
-    expect(bytes('./httpPort.ts'), 'el puerto pesa lo que mide el árbol hoy').toBe(18_290); // FS: el `logout` del puerto lleva ahora el cuerpo `{onlyPending}` del acceso pendiente, ciento dieciocho bytes más sobre el peso que midió la FR y los mismos **249** renglones.
+    expect(bytes('./httpPort.ts'), 'el puerto pesa lo que mide el árbol hoy').toBe(19849); // FS: el `logout` del puerto lleva ahora el cuerpo `{onlyPending}` del acceso pendiente, ciento dieciocho bytes más sobre el peso que midió la FR y los mismos **249** renglones.
     expect(veces(puerto.join('\n'), 'withHuecos('), 'el pliegue se llama en el rpc y en el stream, y se define una vez').toBe(3);
     expect(linea(puerto, 167, 'state: withHuecos(event.state) }) });'), ':167: el fotograma del stream pasa por el pliegue').toContain('event.snapshot === true');
     expect(linea(puerto, 203, 'result: withHuecos({ ...(answer.result as Record<string, unknown>), appearance: storedAppearance() }) });'), ':203: el de `state` se pliega después de pegar el aspecto del navegador').toBeTruthy();
@@ -336,9 +336,9 @@ describe('el portón, los pesos y las fichas', () => {
   it('la criba no cobra ni una llamada ni un archivo: la FR no habla con TDLib', () => {
     expect(texto('../../../scripts/check-web-parity.mjs').split('\n').length - 1, 'check-web-parity.mjs cambió de renglón').toBe(168); // FS: la FS le añade el inventario de Android sin brazo web; ocho renglones, ninguna lista a mano.
     for (const archivo of ['rondaIV.test.ts', 'rondaV.test.ts', 'rondaVI.test.ts']) {
-      expect(texto(`${apiDir}${archivo}`), `${archivo} dejó de contar los huecos`).toContain('824 llamadas en 43 archivos (460 tipos, 283 verbos de 1076)');
+      expect(texto(`${apiDir}${archivo}`), `${archivo} dejó de contar los huecos`).toContain('825 llamadas en 43 archivos (460 tipos, 283 verbos de 1076)');
     }
-    expect(texto('./rondaII.test.ts'), 'la suma del árbol no sube: no hay literal `_: ` nuevo').toContain("'llamadas `_:` del árbol').toBe(824)");
+    expect(texto('./rondaII.test.ts'), 'la suma del árbol no sube: no hay literal `_: ` nuevo').toContain("'llamadas `_:` del árbol').toBe(825)");
     expect(texto('./rondaII.test.ts'), 'la lista de la criba no crece: la FR no estrena archivo en el gateway').toContain("'la lista de la criba').toBe(43)");
   });
 
@@ -354,8 +354,8 @@ describe('el portón, los pesos y las fichas', () => {
   });
 
   it('el despacho de la FP no tocó un byte y el andamio seguía fingiendo lo que el gateway no publicaba', () => {
-    expect(bytes(`${apiDir}web-operations.ts`), 'el despacho no cambia con la FR').toBe(370_413); // FT: el trabajo ajeno de transferencias escribe 240 bytes encima del despacho sin abrir renglón.
-    expect(texto(`${apiDir}web-operations.ts`).split('\n').length - 1, 'web-operations.ts cambió de renglón').toBe(5_506);
+    expect(bytes(`${apiDir}web-operations.ts`), 'el despacho no cambia con la FR').toBe(372215); // FT: el trabajo ajeno de transferencias escribe 240 bytes encima del despacho sin abrir renglón.
+    expect(texto(`${apiDir}web-operations.ts`).split('\n').length - 1, 'web-operations.ts cambió de renglón').toBe(5_523);
     expect(veces(andamio.join('\n'), 'accountBackgrounds'), '`preview.ts` los escribe una sola vez, dentro del aspecto').toBe(1);
     linea(andamio, 2_674, 'accountBackgrounds: { light: rows.find(row => row.selected && !row.dark), dark: rows.find(row => row.selected && row.dark) },');
   });

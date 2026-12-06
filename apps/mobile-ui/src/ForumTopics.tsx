@@ -1,62 +1,91 @@
-import { useEffect, useState } from 'react';
-import { ChevronRight, Hash, LoaderCircle, LockKeyhole, MessageCircle, MoreHorizontal, Pencil, Pin, Search } from 'lucide-react';
-import type { Chat, ForumTopicInfo } from './contract';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
+import { ArrowDown, ArrowLeft, ArrowUp, Check, ChevronRight, Hash, LayoutPanelLeft, List, LoaderCircle, LockKeyhole, MessageCircle, MoreHorizontal, Pencil, Pin, Plus, RefreshCw, Search, X } from 'lucide-react';
+import type { Chat, ForumTopicInfo, State } from './contract';
 import { CustomEmoji } from './CustomEmoji';
-import { forumTopicDate, loadForumTopics, type ForumTopicsResult } from './forumTopicsModel';
+import { Modal } from './dialogs';
+import { readPreference, writePreference } from './devicePreferences';
+import { forumTopicDate, mergeForumTopics, nextUnreadForumTopic, normalizeForumPage, TOPIC_COLORS, visibleForumTopics, type ForumFilter, type ForumPage, type ForumSort } from './forumTopicsModel';
 import './forum-topics.css';
-
 type Run = <T = unknown>(method: string, params?: Record<string, unknown>) => Promise<T | undefined>;
-const dateText = (date: Date) => {
-  const today = new Date();
-  return date.toDateString() === today.toDateString()
-    ? new Intl.DateTimeFormat('es', { hour: '2-digit', minute: '2-digit' }).format(date)
-    : new Intl.DateTimeFormat('es', { day: '2-digit', month: '2-digit' }).format(date);
-};
-
-export function ForumTopicRows({ topics, opening, open }: { topics: ForumTopicInfo[]; opening: number; open(topic: ForumTopicInfo): void }) {
-  return <div className="forum-topic-list" role="list">
-    {topics.map(topic => {
-      const color = topic.iconColor ? `#${topic.iconColor.toString(16).padStart(6, '0')}` : undefined;
-      const count = topic.unread ?? 0, date = forumTopicDate(topic.date);
-      return <button type="button" role="listitem" key={topic.id} className={`forum-topic-row ${topic.closed ? 'closed' : ''} ${count > 0 ? 'unread' : ''}`} disabled={opening === topic.id} onClick={() => open(topic)}>
-        <span className={`forum-topic-icon ${color ? 'colored' : ''}`} style={color ? { background: color } : undefined} aria-hidden="true">{topic.iconEmoji ? <CustomEmoji id={topic.iconEmoji} size={22} alt={topic.name}/> : <Hash size={19}/>}</span>
-        <span className="forum-topic-body"><span className="forum-topic-title"><strong>{topic.name}</strong>{topic.pinned && <Pin size={12} className="forum-topic-pin" aria-label="Fijado"/>}{topic.closed && <LockKeyhole size={12} className="forum-topic-lock" aria-label="Cerrado"/>}</span><small>{topic.lastSender ? `${topic.lastSender}: ` : ''}{topic.lastText || (topic.closed ? 'Tema cerrado' : 'Sin mensajes todavía')}</small></span>
-        <span className="forum-topic-side">{opening === topic.id ? <LoaderCircle className="spin" size={15}/> : <>{date && <time dateTime={date.toISOString()}>{dateText(date)}</time>}{count > 0 ? <b>{count > 99 ? '99+' : count}</b> : <ChevronRight size={14}/>}</>}</span>
-      </button>;
-    })}
-  </div>;
+const dateText = (date: Date) => date.toDateString() === new Date().toDateString() ? new Intl.DateTimeFormat('es', { hour: '2-digit', minute: '2-digit' }).format(date) : new Intl.DateTimeFormat('es', { day: '2-digit', month: '2-digit' }).format(date);
+export function TopicIcon({ topic }: { topic: ForumTopicInfo }) {
+  const color = topic.iconColor ? `#${topic.iconColor.toString(16).padStart(6, '0')}` : undefined;
+  return <span className={`forum-topic-icon ${color ? 'colored' : ''} ${topic.general ? 'general' : ''}`} style={color ? { background: color } : undefined} aria-hidden="true">{topic.iconEmoji ? <CustomEmoji id={topic.iconEmoji} size={22} alt={topic.name} playInView/> : <Hash size={19}/>}</span>;
 }
-
-export function ForumTopics({ chat, run, version, manage, create }: { chat: Chat; run: Run; version: number; manage(): void; create(): void }) {
-  const [result, setResult] = useState<ForumTopicsResult & { key: string }>();
-  const [query, setQuery] = useState(''), [attempt, setAttempt] = useState(0);
-  const [opening, setOpening] = useState(0), [openError, setOpenError] = useState('');
-  const key = `${chat.id}:${version}:${attempt}`;
-  const current = result?.key === key ? result : undefined;
-  const topics = current?.topics ?? [], busy = !current, error = current?.error;
-  useEffect(() => loadForumTopics(run, chat.id, value => setResult({ ...value, key })), [chat.id, version, attempt]);
-  async function open(topic: ForumTopicInfo) {
-    if (opening) return;
-    setOpening(topic.id); setOpenError('');
-    try {
-      const answer = await run('forum.open', { id: chat.id, topicId: topic.id });
-      if (!answer) setOpenError('No se pudo abrir este tema. Vuelve a seleccionarlo.');
-    } catch { setOpenError('No se pudo abrir este tema. Vuelve a seleccionarlo.'); }
-    finally { setOpening(0); }
+export function ForumTopicRows({ topics, opening, open, selected = 0, menu }: { topics: ForumTopicInfo[]; opening: number; open(topic: ForumTopicInfo): void; selected?:number; menu?(topic:ForumTopicInfo):void }) {
+  return <ul className="forum-topic-list">{topics.map(topic => {
+    const count = topic.unread ?? 0, date = forumTopicDate(topic.date);
+    return <li key={topic.id} className={`forum-topic-item ${selected === topic.id ? 'selected' : ''}`}>
+      <button type="button" className={`forum-topic-row ${topic.closed ? 'closed' : ''} ${count ? 'unread' : ''}`} aria-current={selected === topic.id ? 'true' : undefined} disabled={opening !== 0} onClick={() => open(topic)} onContextMenu={event => { if(menu){event.preventDefault();menu(topic);} }}>
+        <TopicIcon topic={topic}/><span className="forum-topic-body"><span className="forum-topic-title"><strong>{topic.name}</strong>{topic.pinned && <Pin size={12} aria-label="Fijado"/>}{topic.closed && <LockKeyhole size={12} aria-label="Cerrado"/>}</span><small>{topic.lastSender ? `${topic.lastSender}: ` : ''}{topic.lastText || (topic.closed ? 'Tema cerrado' : 'Sin mensajes todavía')}</small></span>
+        <span className="forum-topic-side">{opening === topic.id ? <LoaderCircle className="spin" size={15}/> : <>{date && <time dateTime={date.toISOString()}>{dateText(date)}</time>}{count > 0 && <b aria-label={`${count} mensajes sin leer`}>{count > 999 ? '999+' : count}</b>}</>}</span>
+      </button>{menu && <button className="forum-row-menu" type="button" aria-label={`Opciones de ${topic.name}`} onClick={() => menu(topic)}><MoreHorizontal size={18}/></button>}
+    </li>;
+  })}</ul>;
+}
+export function ForumTopicEditor({ initial, submit, busy }: { initial?:ForumTopicInfo; submit(name:string,color:number):void; busy:boolean }) {
+  const [name,setName] = useState(initial?.name ?? ''), [color,setColor] = useState<number>(TOPIC_COLORS[0]);
+  return <form className="forum-topic-editor" onSubmit={event => { event.preventDefault();if(name.trim())submit(name.trim(),color); }}><label>Nombre del tema<input autoFocus value={name} maxLength={128} required onChange={event => setName(event.target.value)} disabled={busy}/></label>{!initial && <fieldset><legend>Color del icono</legend><div className="forum-colors">{TOPIC_COLORS.map(value => <button type="button" key={value} aria-label={`Color ${value.toString(16)}`} aria-pressed={color === value} style={{background:`#${value.toString(16)}`}} onClick={() => setColor(value)}>{color === value ? <Check size={19}/> : <Hash size={19}/>}</button>)}</div></fieldset>}<button className="primary full" disabled={busy || !name.trim()}>{busy ? 'Guardando…' : initial ? 'Guardar nombre' : 'Crear tema'}</button></form>;
+}
+type Settings = { layout:'tabs'|'side'; sort:ForumSort };
+function readSettings(value:unknown):Settings { const v=value&&typeof value==='object'?value as Partial<Settings>:{};return {layout:v.layout==='tabs'?'tabs':'side',sort:v.sort==='activity'||v.sort==='name'?v.sort:'telegram'}; }
+export function ForumTopics({ chat, run, version, activeTopic, accountId='0' }: { chat: Chat; run: Run; version: number; manage():void; create():void; activeTopic?:State['topic']; accountId?:string }) {
+  const settingsKey=`wrgram.forum-view:${accountId}:${chat.id}`;
+  const [wide,setWide]=useState(() => typeof matchMedia==='function' && matchMedia('(min-width: 1180px)').matches);
+  useEffect(() => {if(typeof matchMedia!=='function')return;const media=matchMedia('(min-width: 1180px)'),update=()=>setWide(media.matches);media.addEventListener('change',update);return()=>media.removeEventListener('change',update);},[]);
+  const [settings,setSettings]=useState(() => readSettings(undefined));
+  const [page,setPage]=useState<ForumPage>(), [query,setQuery]=useState(''), [remoteQuery,setRemoteQuery]=useState('');
+  const [filter,setFilter]=useState<ForumFilter>('all'), [attempt,setAttempt]=useState(0), [busy,setBusy]=useState(true), [moreBusy,setMoreBusy]=useState(false);
+  const [opening,setOpening]=useState(0), [error,setError]=useState(''), [actionBusy,setActionBusy]=useState(false);
+  const [menu,setMenu]=useState<ForumTopicInfo>(), [editor,setEditor]=useState<{topic?:ForumTopicInfo}>(), [deleting,setDeleting]=useState<ForumTopicInfo>(), [deleteName,setDeleteName]=useState(''), [reorder,setReorder]=useState<ForumTopicInfo[]>();
+  const generation=useRef(0), active=activeTopic?.id ?? 0;
+  const dirty=useRef(false), [settingsLoaded,setSettingsLoaded]=useState(false); const lock=useRef(false), alive=useRef(true), runRef=useRef(run);runRef.current=run;
+  const tabs=useRef<HTMLDivElement>(null);
+  useEffect(() => {alive.current=true;return () => {alive.current=false;generation.current++;};},[]);
+  useEffect(()=>{let current=true;void readPreference<Settings>(settingsKey).then(value=>{if(current&&!dirty.current)setSettings(readSettings(value));},()=>{}).finally(()=>{if(current)setSettingsLoaded(true);});return()=>{current=false;};},[settingsKey]);
+  useEffect(()=>{if(settingsLoaded)void writePreference(settingsKey,settings).catch(()=>{});},[settings,settingsKey,settingsLoaded]);
+  function saveSettings(value:Settings){dirty.current=true;setSettings(value);}
+  useEffect(() => {const timer=setTimeout(() => setRemoteQuery(query.trim()),350);return () => clearTimeout(timer);},[query]);
+  useEffect(() => {
+    const request=++generation.current;let cancelled=false;setBusy(true);setError('');
+    void runRef.current('forum.topics',{id:chat.id,page:true,query:remoteQuery,limit:50}).then(normalizeForumPage).then(value => {if(!cancelled && generation.current===request)setPage(value);},failure => {if(!cancelled)setError(failure instanceof Error?failure.message:'No se pudieron cargar los temas.');}).finally(() => {if(!cancelled)setBusy(false);});
+    return () => {cancelled=true;};
+  },[chat.id,accountId,version,attempt,remoteQuery]);
+  useEffect(() => {tabs.current?.querySelector('[aria-current="true"]')?.scrollIntoView({block:'nearest',inline:'nearest'});},[active,page?.topics.length]);
+  const refresh=() => setAttempt(value => value+1);
+  async function more() {
+    if(moreBusy||busy||!page?.next)return;
+    const request=generation.current, cursor=page.next;setMoreBusy(true);setError('');
+    try{const next=normalizeForumPage(await runRef.current('forum.topics',{id:chat.id,page:true,query:remoteQuery,limit:50,...cursor}));if(request!==generation.current||!alive.current)return;setPage(previous => previous?{...next,rights:previous.rights,topics:mergeForumTopics(previous.topics,next.topics),owned:[...new Set([...previous.owned,...next.owned])],next:JSON.stringify(next.next)===JSON.stringify(cursor)?undefined:next.next}:next);}catch(failure){if(request===generation.current)setError(failure instanceof Error?failure.message:'No se pudieron cargar más temas.');}finally{if(alive.current)setMoreBusy(false);}
   }
-  // Keep Telegram's order within the pinned and unpinned groups.
-  const ordered = [...topics].sort((a, b) => Number(!!b.pinned) - Number(!!a.pinned));
-  const needle = query.trim().toLocaleLowerCase();
-  const filtered = needle ? ordered.filter(topic => `${topic.name} ${topic.lastText ?? ''}`.toLocaleLowerCase().includes(needle)) : ordered;
-  const unread = topics.reduce((total, topic) => total + (topic.unread ?? 0), 0);
-  return <><section className="forum-topics" aria-label={`Temas de ${chat.title}`}>
-    <header className="forum-topics-head"><div><strong>Temas</strong><small>{busy ? 'Cargando temas…' : error ? 'Lista no disponible' : `${topics.length === 1 ? '1 tema' : `${topics.length} temas`}${unread > 0 ? ` · ${unread} sin leer` : ''}`}</small></div><div className="forum-topics-tools"><button type="button" className="icon-button" aria-label="Administrar temas" title="Administrar temas" onClick={manage}><MoreHorizontal size={19}/></button></div></header>
-    <label className="forum-topics-search"><Search size={16}/><input aria-label="Buscar temas del foro" placeholder="Buscar temas" value={query} maxLength={100} onChange={event => setQuery(event.target.value)}/>{busy && <LoaderCircle className="spin" size={15}/>}</label>
-    {error ? <div className="forum-topics-empty" role="alert"><MessageCircle size={28}/><h4>No se pudieron cargar los temas</h4><p>{error}</p><button type="button" className="secondary" onClick={() => setAttempt(value => value + 1)}>Reintentar</button></div> : <ForumTopicRows topics={filtered} opening={opening} open={topic => void open(topic)}/>}
-    {openError && <p className="forum-topics-open-error" role="alert">{openError}</p>}
-    {!busy && !error && filtered.length === 0 && <div className="forum-topics-empty"><MessageCircle size={28}/><h4>{query.trim() ? 'Sin coincidencias' : 'Sin temas todavía'}</h4><p>{query.trim() ? 'Prueba otro nombre o revisa la búsqueda.' : 'Crea el primer tema para organizar este foro.'}</p></div>}
-    <p className="forum-topics-note">Temas reales de Telegram. Los temas fijados aparecen primero.</p>
+  async function action(method:string,params:Record<string,unknown>,done?:()=>void) {
+    if(lock.current)return false;lock.current=true;setActionBusy(true);setError('');
+    try{const result=await runRef.current(method,{id:chat.id,...params});if(!result)throw new Error('Telegram no confirmó la operación.');if(alive.current){done?.();refresh();}return true;}catch(failure){if(alive.current)setError(failure instanceof Error?failure.message:'No se pudo completar la operación.');return false;}finally{lock.current=false;if(alive.current)setActionBusy(false);}
+  }
+  async function open(topic:ForumTopicInfo) {
+    if(opening||lock.current||topic.id===active)return;setOpening(topic.id);setError('');lock.current=true;
+    try{if(!await runRef.current('forum.open',{id:chat.id,topicId:topic.id}))throw new Error('No se pudo abrir este tema.');}catch(failure){if(alive.current)setError(failure instanceof Error?failure.message:'No se pudo abrir este tema.');}finally{lock.current=false;if(alive.current)setOpening(0);}
+  }
+  const topics=(page?.topics ?? []).map(topic=>topic.id===active&&activeTopic?{...topic,...activeTopic}:topic), rights=page?.rights, current=topics.find(topic=>topic.id===active) ?? (activeTopic?.id?{...activeTopic,general:activeTopic.id===1}:undefined);
+  const rows=visibleForumTopics(topics,query,filter,settings.sort), unread=nextUnreadForumTopic(topics,active), inTopic=active>0;
+  const side=inTopic&&wide&&settings.layout==='side';
+  const canEdit=(topic:ForumTopicInfo) => rights?.manage===true || page?.owned.includes(topic.id)===true;
+  const canDelete=(topic:ForumTopicInfo) => !topic.general&&(rights?.delete===true || page?.owned.includes(topic.id)===true);
+  const canCreate=rights?.create !== false;
+  function newTopic(){setEditor({});}
+  const controls=<><label className="forum-topics-search"><Search size={16}/><input aria-label="Buscar temas del foro" placeholder="Buscar temas en el grupo" value={query} maxLength={100} onChange={event=>setQuery(event.target.value)}/>{query&&<button type="button" aria-label="Limpiar búsqueda de temas" onClick={()=>setQuery('')}><X size={15}/></button>}{busy&&<LoaderCircle className="spin" size={15}/>}</label><div className="forum-filters" aria-label="Filtrar temas">{([['all','Todos'],['unread','No leídos'],['pinned','Fijados'],['open','Abiertos'],['closed','Cerrados']] as const).map(([value,label])=><button type="button" key={value} aria-pressed={filter===value} onClick={()=>setFilter(value)}>{label}</button>)}</div><label className="forum-sort">Ordenar<select aria-label="Orden de los temas" value={settings.sort} onChange={event=>saveSettings({...settings,sort:event.target.value as ForumSort})}><option value="telegram">Orden de Telegram</option><option value="activity">Actividad reciente</option><option value="name">Nombre</option></select></label></>;
+  const list=<>{controls}{busy?<div className="forum-loading" role="status"><LoaderCircle className="spin" size={22}/>Cargando temas…</div>:<ForumTopicRows topics={rows} selected={active} opening={opening} open={topic=>void open(topic)} menu={setMenu}/>}<div className="forum-list-footer">{error&&<div className="forum-topics-open-error" role="alert"><p>{error}</p><button type="button" className="text-button" onClick={refresh}>Reintentar</button></div>}{!busy&&!error&&!rows.length&&<div className="forum-topics-empty"><MessageCircle size={30}/><h4>{query||filter!=='all'?'No hay temas con estos filtros':'Sin temas visibles'}</h4><p>{query||filter!=='all'?'Cambia la búsqueda o el filtro.':'Telegram no devolvió temas para esta cuenta.'}</p></div>}{page?.next&&<button type="button" className="secondary full" disabled={moreBusy||busy} onClick={()=>void more()}>{moreBusy?'Cargando…':'Cargar más temas'}</button>}</div></>;
+  return <><section className={`forum-topics ${inTopic?'forum-navigation':''} ${side?'forum-side':'forum-tabs'}`} aria-label={`Temas de ${chat.title}`} style={{'--forum-rail':side?'272px':'0px'} as CSSProperties}>
+    {!inTopic&&<header className="forum-topics-head"><div><strong>Temas</strong><small>{page?.total ?? topics.length} temas · {topics.filter(t=>(t.unread??0)>0).length} con mensajes sin leer</small></div><div className="forum-topics-tools"><button type="button" className="icon-button" aria-label="Actualizar temas" disabled={busy} onClick={refresh}><RefreshCw size={18}/></button>{canCreate&&<button type="button" className="icon-button" aria-label="Crear tema" disabled={!rights?.create||busy} onClick={newTopic}><Plus size={20}/></button>}{rights?.pin&&topics.filter(t=>t.pinned).length>1&&<button className="icon-button" aria-label="Ordenar temas fijados" onClick={()=>setReorder(topics.filter(t=>t.pinned))}><Pin size={18}/></button>}</div></header>}
+    {inTopic&&<><div className="forum-navigation-head"><button type="button" className="icon-button" aria-label="Volver a todos los temas" disabled={!!opening||actionBusy} onClick={()=>void action('forum.close',{})}><ArrowLeft size={19}/></button><span><strong>{current?.name || 'Tema'}</strong><small>{activeTopic?.closed?'Tema cerrado':chat.title}</small></span>{unread&&<button type="button" className="forum-next-unread" disabled={!!opening} onClick={()=>void open(unread)} title={`Siguiente sin leer: ${unread.name}`}><ArrowDown size={17}/><span>Siguiente sin leer</span></button>}<button type="button" className="icon-button forum-layout-toggle" aria-label={side?'Usar pestañas de temas':'Usar lista lateral de temas'} onClick={()=>saveSettings({...settings,layout:side?'tabs':'side'})}>{side?<List size={19}/>:<LayoutPanelLeft size={19}/>}</button>{current&&<button type="button" className="icon-button" aria-label="Opciones del tema actual" onClick={()=>setMenu(current)}><MoreHorizontal size={19}/></button>}</div>
+      {!side&&<div className="forum-tab-strip" ref={tabs} aria-label="Cambiar de tema" data-horizontal-scroll><button type="button" className="forum-all-tab" onClick={()=>void action('forum.close',{})}><List size={17}/>Todos</button>{visibleForumTopics(topics,'','all',settings.sort).map(topic=><button type="button" key={topic.id} aria-current={active===topic.id?'true':undefined} disabled={!!opening} onClick={()=>void open(topic)} onContextMenu={event=>{event.preventDefault();setMenu(topic);}}><TopicIcon topic={topic}/><span>{topic.name}</span>{topic.closed&&<LockKeyhole size={12}/>} {!!topic.unread&&<b>{topic.unread>99?'99+':topic.unread}</b>}</button>)}{page?.next&&<button type="button" onClick={()=>void more()} disabled={moreBusy}><Plus size={17}/>Más</button>}</div>}
+    </>}
+    {(!inTopic||side)&&<div className={side?'forum-side-list':'forum-overview-list'}>{side&&<div className="forum-side-tools"><strong>Temas</strong><button type="button" className="icon-button" aria-label="Actualizar temas" onClick={refresh}><RefreshCw size={16}/></button>{canCreate&&<button type="button" className="icon-button" aria-label="Crear tema" disabled={!rights?.create||busy} onClick={newTopic}><Plus size={18}/></button>}</div>}{list}</div>}
+    {inTopic&&!side&&error&&<p className="forum-topics-open-error" role="alert">{error}<button className="text-button" onClick={refresh}>Reintentar</button></p>}
   </section>
-  <button type="button" className="forum-topics-fab" aria-label="Crear tema" title="Crear tema" onClick={create}><Pencil size={21}/></button>
+  {menu&&<Modal title={menu.name} close={()=>setMenu(undefined)}><div className="forum-topic-menu"><button type="button" disabled={!!opening} onClick={()=>{void open(menu);setMenu(undefined);}}><MessageCircle size={19}/>Abrir tema<ChevronRight size={16}/></button>{rights?.pin&&<button disabled={actionBusy} onClick={()=>void action('forum.pin',{topicId:menu.id,value:!menu.pinned},()=>setMenu(undefined))}><Pin size={19}/>{menu.pinned?'Desfijar tema':'Fijar tema'}</button>}{canEdit(menu)&&<><button disabled={actionBusy} onClick={()=>{setEditor({topic:menu});setMenu(undefined);}}><Pencil size={19}/>Renombrar tema</button><button disabled={actionBusy} onClick={()=>void action('forum.closed',{topicId:menu.id,value:!menu.closed},()=>setMenu(undefined))}><LockKeyhole size={19}/>{menu.closed?'Reabrir tema':'Cerrar tema'}</button></>}{canDelete(menu)&&<button className="text-danger" onClick={()=>{setDeleting(menu);setDeleteName('');setMenu(undefined);}}><X size={19}/>Eliminar tema y mensajes</button>}<button onClick={()=>{setMenu(undefined);void action('forum.close',{});}}><List size={19}/>Ver todos los temas</button>{rights?.pin&&topics.filter(t=>t.pinned).length>1&&<button onClick={()=>{setMenu(undefined);setReorder(topics.filter(t=>t.pinned));}}><Pin size={19}/>Ordenar temas fijados</button>}</div>{error&&<p role="alert">{error}</p>}{!canEdit(menu)&&<p className="settings-note">Puedes leer este tema. Los cambios requieren permisos de Telegram.</p>}</Modal>}
+  {editor&&<Modal title={editor.topic?'Renombrar tema':'Nuevo tema'} close={()=>{if(!actionBusy)setEditor(undefined);}}><ForumTopicEditor initial={editor.topic} busy={actionBusy} submit={(name,color)=>void action(editor.topic?'forum.rename':'forum.create',{...(editor.topic?{topicId:editor.topic.id}:{iconColor:color}),name},()=>setEditor(undefined))}/>{error&&<p role="alert">{error}</p>}</Modal>}
+  {deleting&&<Modal title="Eliminar tema" close={()=>{if(!actionBusy)setDeleting(undefined);}}><form className="forum-topic-editor" onSubmit={event=>{event.preventDefault();if(deleteName===deleting.name)void action('forum.delete',{topicId:deleting.id},()=>setDeleting(undefined));}}><p>Se eliminarán el tema «{deleting.name}» y sus mensajes para todos. No se puede deshacer.</p><label>Escribe el nombre del tema para confirmar<input value={deleteName} onChange={event=>setDeleteName(event.target.value)} autoComplete="off"/></label><button className="danger-button" disabled={actionBusy||deleteName!==deleting.name}>Eliminar tema y mensajes</button>{error&&<p role="alert">{error}</p>}</form></Modal>}
+  {reorder&&<Modal title="Ordenar temas fijados" close={()=>setReorder(undefined)}><div className="forum-reorder">{reorder.map((topic,index)=><div key={topic.id}><TopicIcon topic={topic}/><strong>{topic.name}</strong>{[-1,1].map(delta=><button type="button" key={delta} className="icon-button" aria-label={`${delta<0?'Subir':'Bajar'} ${topic.name}`} disabled={index+delta<0||index+delta>=reorder.length||actionBusy} onClick={()=>{const next=[...reorder];[next[index],next[index+delta]]=[next[index+delta],next[index]];setReorder(next);}}>{delta<0?<ArrowUp size={17}/>:<ArrowDown size={17}/>}</button>)}</div>)}</div><button className="primary full" disabled={actionBusy} onClick={()=>void action('forum.order',{topicIds:reorder.map(t=>t.id)},()=>setReorder(undefined))}>Guardar orden en Telegram</button>{error&&<p role="alert">{error}</p>}</Modal>}
   </>;
 }

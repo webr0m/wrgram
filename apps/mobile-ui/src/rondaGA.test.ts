@@ -214,7 +214,7 @@ describe('ronda GA · la llamada de la FX', () => {
 
   it('los renglones de la FX no se movieron: su `-1` crudo sigue en el 224', () => {
     expect(filasFX.length - 1, 'treinta y seis decenas de renglones').toBe(360);
-    expect(Buffer.byteLength(fx, 'utf8'), 'los bytes sí subieron con el resolutor').toBe(25598); // GB: la FX re-ancló su bullet y las cuatro cuentas del censo con la ronda encima. // GC: y la GC le sumó el `GC_EN_HEAD` de las cinco cuentas y del censo de `HEAD`. // GD: y el `GD_EN_HEAD` en las cuatro. // GE: y la FX re-ancleó su bullet de orden con el despliegue encima: cincuenta y dos bytes más.
+    expect(Buffer.byteLength(fx, 'utf8'), 'los bytes sí subieron con el resolutor').toBe(25597); // GB: la FX re-ancló su bullet y las cuatro cuentas del censo con la ronda encima. // GC: y la GC le sumó el `GC_EN_HEAD` de las cinco cuentas y del censo de `HEAD`. // GD: y el `GD_EN_HEAD` en las cuatro. // GE: y la FX re-ancleó su bullet de orden con el despliegue encima: cincuenta y dos bytes más.
     expect(filasFX[223], 'la línea que la FZ dejó cruda').toContain('menu.' + BUSCAR_CRUDA + 'crlf(boton))');
     expect(filasFX[222]).toContain('FZ:');
   });
@@ -268,7 +268,7 @@ describe('ronda GA · cero líneas de app', () => {
 
   it('los cuatro pesos de siempre no se movieron', () => {
     expect(peso('apps/api/src/telegram/rpc.ts')).toEqual([534, 46367]);
-    expect(peso('apps/api/src/telegram/web-operations.ts')).toEqual([5506, 370413]);
+    expect(peso('apps/api/src/telegram/web-operations.ts')).toEqual([5523, 372215]);
     expect(peso('apps/edge/src/index.ts')).toEqual([228, 15111]);
     expect(peso('scripts/check-web-parity.mjs')).toEqual([168, 11430]);
   });

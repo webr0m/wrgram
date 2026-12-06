@@ -1,7 +1,7 @@
 import { createReadStream } from 'node:fs'; import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import type { TelegramWebSessionResponse, TelegramWebStatus } from '@wrgram/telegram';
 import { readTelegramWebConfig, type TelegramWebConfig } from './config';
-import { clearSessionCookie, readCookie, sessionCookie, TelegramSessionManager } from './sessions';
+import { clearSessionCookie, hashSessionToken, readCookie, sessionCookie, TelegramSessionManager } from './sessions';
 import { safeTdlibError, TelegramGatewayError, TdlibSession } from './tdlib';
 import { normalizeEmail, normalizePhone, requireCode, requireEmailCode, requirePassword } from './login-credentials'; import { AGE_ALLOWED_METHODS, AGE_REFUSALS, ageGranted, ageStateOf } from './web-access';
 import { uploadView, WEB_UPLOAD_LIMIT } from './web-uploads'; import { registerWebTransferRoutes } from './web-transfer-routes';
@@ -360,7 +360,7 @@ export async function registerTelegramWebRoutes(app: FastifyInstance, gateway: T
     }
   });
 
-  app.post('/v1/telegram/rpc', { config: { rateLimit: { max: 240, timeWindow: '1 minute' } } }, async (request, reply) => {
+  app.post('/v1/telegram/rpc', { config: { rateLimit: { max: 240, timeWindow: '1 minute', keyGenerator: (request: FastifyRequest) => { const token=readCookie(request.headers.cookie); return token&&manager.get(token)?'session:'+hashSessionToken(token):'ip:'+request.ip; } } } }, async (request, reply) => {
     reply.header('Cache-Control', 'no-store');
     if (!requireBrowserWrite(request, reply, config)) return;
     const body = bodyObject(request.body);
@@ -378,7 +378,7 @@ export async function registerTelegramWebRoutes(app: FastifyInstance, gateway: T
       session.publishMedia(value);
       return JSON.parse(rpcBody(id, value));
     } catch (error) {
-      logRpcRejection(request, method, error); return reply.code(error instanceof RpcError || error instanceof TelegramGatewayError ? error.statusCode : 400).send(JSON.parse(rpcErrorBody(id, error)));
+      logRpcRejection(request, method, error); if(error instanceof TelegramGatewayError && error.statusCode===429){const wait=/esperar (\d+)/.exec(error.message);if(wait)reply.header('Retry-After',wait[1]);} return reply.code(error instanceof RpcError || error instanceof TelegramGatewayError ? error.statusCode : 400).send(JSON.parse(rpcErrorBody(id, error)));
     }
   });
 
@@ -475,7 +475,7 @@ export async function registerTelegramWebRoutes(app: FastifyInstance, gateway: T
  */
 function logRpcRejection(request: FastifyRequest, method: string, error: unknown): void {
   const status = error instanceof RpcError || error instanceof TelegramGatewayError ? error.statusCode : 400;
-  if (status === 404 || status >= 500) request.log.warn(rpcRejection(requestBuild(request), method, status, error instanceof TelegramGatewayError ? 'gateway' : error instanceof RpcError ? 'rpc' : 'otro'), 'rpc rechazado');
+  if (status === 400 || status === 404 || status === 429 || status >= 500) request.log.warn(rpcRejection(requestBuild(request), method, status, error instanceof TelegramGatewayError ? 'gateway' : error instanceof RpcError ? 'rpc' : 'otro'), 'rpc rechazado');
 }
 function logMediaRejection(request: FastifyRequest, value: string, error: unknown): void {
   if ((error as { statusCode?: number }).statusCode === 404) request.log.warn(mediaRejection(requestBuild(request), Number(value), (error as { mediaDiagnosis?: MediaDiagnosis }).mediaDiagnosis), 'archivo rechazado por el almacén');

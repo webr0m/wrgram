@@ -62,6 +62,38 @@ export function normalizeForumTopics(value: unknown): ForumTopicInfo[] {
 type Run = <T = unknown>(method: string, params?: Record<string, unknown>) => Promise<T | undefined>;
 export type ForumTopicsResult = { topics: ForumTopicInfo[]; error?: undefined } | { topics?: undefined; error: string };
 
+export type ForumFilter = 'all' | 'unread' | 'pinned' | 'open' | 'closed';
+export type ForumSort = 'telegram' | 'activity' | 'name';
+export interface ForumRights { create: boolean; manage: boolean; pin: boolean; delete: boolean }
+export interface ForumCursor { offsetDate: number; offsetMessage: number; offsetTopic: number }
+export interface ForumPage { topics: ForumTopicInfo[]; next?: ForumCursor; rights?: ForumRights; owned: number[]; total?: number }
+export const TOPIC_COLORS = [0x6fb9f0, 0xffd67e, 0xcb86db, 0x8eee98, 0xff93b2, 0xfb6f5f] as const;
+export function normalizeForumPage(value: unknown): ForumPage {
+  const envelope = object(value), cursor = object(envelope?.next), rights = object(envelope?.rights);
+  const result: ForumPage = { topics: normalizeForumTopics(value), owned: [] };
+  if (cursor && ['offsetDate','offsetMessage','offsetTopic'].every(key => integer(cursor[key]) !== undefined && Number(cursor[key]) >= 0) && Number(cursor.offsetTopic) > 0) result.next = cursor as unknown as ForumCursor;
+  if (rights && ['create','manage','pin','delete'].every(key => typeof rights[key] === 'boolean')) result.rights = rights as unknown as ForumRights;
+  if (Array.isArray(envelope?.owned)) result.owned = envelope.owned.map(integer).filter((id):id is number => id !== undefined && id > 0);
+  const total = integer(envelope?.total); if (total !== undefined && total >= 0) result.total = total;
+  return result;
+}
+export function mergeForumTopics(previous: ForumTopicInfo[], page: ForumTopicInfo[]): ForumTopicInfo[] {
+  const rows = new Map(previous.map(topic => [topic.id, topic]));
+  for (const topic of page) rows.set(topic.id, topic);
+  return [...rows.values()];
+}
+export function visibleForumTopics(topics: ForumTopicInfo[], query: string, filter: ForumFilter, sort: ForumSort): ForumTopicInfo[] {
+  const needle = query.trim().normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase();
+  return topics.filter(topic => {
+    const text = `${topic.name} ${topic.lastText ?? ''} ${topic.lastSender ?? ''}`.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase();
+    return (!needle || text.includes(needle)) && (filter === 'all' || filter === 'unread' && (topic.unread ?? 0) > 0 || filter === 'pinned' && topic.pinned || filter === 'open' && !topic.closed || filter === 'closed' && topic.closed);
+  }).sort((a,b) => Number(!!b.pinned) - Number(!!a.pinned) || (sort === 'name' ? a.name.localeCompare(b.name, 'es', { sensitivity: 'base' }) : sort === 'activity' ? (b.date ?? 0) - (a.date ?? 0) : 0));
+}
+export function nextUnreadForumTopic(topics: ForumTopicInfo[], current: number): ForumTopicInfo | undefined {
+  const index = topics.findIndex(topic => topic.id === current);
+  return [...topics.slice(index + 1), ...topics.slice(0, index + 1)].find(topic => topic.id !== current && (topic.unread ?? 0) > 0);
+}
+
 /** Ignore completion after navigation, refresh, account change or unmount. */
 export function loadForumTopics(run: Run, chatId: string, receive: (result: ForumTopicsResult) => void): () => void {
   let active = true;

@@ -1,4 +1,4 @@
-import type { NativePort } from './bridge'; import { BROWSER_METHODS, browserOperation } from './web-browser'; import { storedAppearance, watchSystemTheme } from './web-appearance'; import { releaseAttachment } from './web-attachments'; import { LOCATION_METHODS, locationParams } from './web-location'; import { PUSH_METHODS, clearPushNote, pushOperation, realBrowser, watchChatOpen } from './web-push'; import { SHARE_METHODS, shareParams, watchShareInbox } from './web-share'; import { assistantFrame, clearAssistant } from './web-assistant'; import { permissionsFor, pluginAccount } from './web-plugins'; import { securityFrame, watchSecurity } from './web-security'; import { buildTag } from './web-build';
+import { WebRpcScheduler, rpcReadKey, retryAfterSeconds } from './web-rpc-scheduler'; import type { NativePort } from './bridge'; import { BROWSER_METHODS, browserOperation } from './web-browser'; import { storedAppearance, watchSystemTheme } from './web-appearance'; import { releaseAttachment } from './web-attachments'; import { LOCATION_METHODS, locationParams } from './web-location'; import { PUSH_METHODS, clearPushNote, pushOperation, realBrowser, watchChatOpen } from './web-push'; import { SHARE_METHODS, shareParams, watchShareInbox } from './web-share'; import { assistantFrame, clearAssistant } from './web-assistant'; import { permissionsFor, pluginAccount } from './web-plugins'; import { securityFrame, watchSecurity } from './web-security'; import { buildTag } from './web-build';
 
 export interface UpdateSource {
   addEventListener(type: 'message', listener: (event: { data: string }) => void): void;
@@ -9,7 +9,7 @@ export interface UpdateSource {
 
 // El puerto no necesita toda la interfaz de `fetch`: le basta con una dirección, un saco de opciones y
 // un cuerpo que sepa volverse json. Declararlo así permite probar las rutas sin fabricar un `Response`.
-export type HttpFetch = (url: string, init?: Record<string, unknown>) => Promise<{ json(): Promise<unknown> }>;
+export type HttpFetch = (url: string, init?: Record<string, unknown>) => Promise<{ status?: number; headers?: { get(name:string):string|null }; json(): Promise<unknown> }>;
 
 export interface HttpPortOptions {
   rpcUrl?: string;
@@ -44,7 +44,7 @@ export function createHttpPort(options: HttpPortOptions = {}): NativePort & { cl
   const Source = options.SourceImpl ?? (typeof EventSource === 'function'
     ? (EventSource as unknown as new (url: string, init: { withCredentials: boolean }) => UpdateSource)
     : undefined);
-  let source: UpdateSource | null = null; let themeWatch: (() => void) | undefined; let securityWatch: (() => void) | undefined; let pushWatch: (() => void) | undefined; let shareWatch: (() => void) | undefined;
+  let epoch = 0; let scheduler = new WebRpcScheduler(); let sessionActive = false; let closed = false; let source: UpdateSource | null = null; let themeWatch: (() => void) | undefined; let securityWatch: (() => void) | undefined; let pushWatch: (() => void) | undefined; let shareWatch: (() => void) | undefined;
   let reconnectTimer: ReturnType<typeof setTimeout> | undefined;
   let reconnectDelay = 2_000;
   // El servicio de avisos del equipo: una sola ventana, la de esta pestaña (`web-push.ts`).
@@ -89,14 +89,14 @@ export function createHttpPort(options: HttpPortOptions = {}): NativePort & { cl
           const session = await postJson(SESSION_URL);
           probe = null;
           if (session.active !== true || session.enabled !== true) { deliver({ id: request.id, error: session.enabled === false ? reason(session) : gatewayMessage(session) }); return; }
-          if (accessOf(session).access?.allowed !== false) ensureStream();
+          sessionActive = true; if (accessOf(session).access?.allowed !== false) ensureStream();
           deliver({ id: request.id, result: true });
           deliver({ event: 'state', state: { consent: true, auth: step(session), ...accessOf(session) } });
           return;
         }
         if (request.method === 'logout') {
-          const response = await postJson(LOGOUT_URL, request.params.onlyPending === true ? { onlyPending: true } : {}); if (response.ok !== true) { deliver({ id: request.id, error: gatewayMessage(response) }); return; }
-          probe = null; clearAssistant(); clearPushNote(); pluginAccount(''); callaDuplex(); // `NativeBridge.java:533`: cerrar sesión tira también la conversación con WR IA, que vive en la memoria del navegador, y la nota con la que el equipo explicó la última negativa de registro.
+          epoch++; scheduler.close(); scheduler = new WebRpcScheduler(); const response = await postJson(LOGOUT_URL, request.params.onlyPending === true ? { onlyPending: true } : {}); if (response.ok !== true) { deliver({ id: request.id, error: gatewayMessage(response) }); return; }
+          sessionActive = false; probe = null; clearAssistant(); clearPushNote(); pluginAccount(''); callaDuplex(); // `NativeBridge.java:533`: cerrar sesión tira también la conversación con WR IA, que vive en la memoria del navegador, y la nota con la que el equipo explicó la última negativa de registro.
           closeStream();
           deliver({ id: request.id, result: true });
           // `selfId` es lo que le dice al puente que la cuenta anterior ya no existe: sin ese cambio
@@ -108,7 +108,7 @@ export function createHttpPort(options: HttpPortOptions = {}): NativePort & { cl
           const session = await sessionProbe();
           if (session.enabled !== true || typeof session.active !== 'boolean') { deliver({ id: request.id, error: session.enabled === false ? reason(session) : gatewayMessage(session) }); return; }
           if (session.active !== true) { deliver({ id: request.id, result: { ...WELCOME, appearance: storedAppearance() } }); return; }
-          if (accessOf(session).access?.allowed !== false) ensureStream();
+          sessionActive = true; if (accessOf(session).access?.allowed !== false) ensureStream();
         }
         // El descarte sí viaja: las bytes están en el miniPC y hay que borrarlas. Aquí solo se suelta el
         // fotograma que quedó en memoria del navegador.
@@ -123,26 +123,26 @@ export function createHttpPort(options: HttpPortOptions = {}): NativePort & { cl
           ensureStream();
         }
         deliver(withAppearance(request.method, await completeBrowserResult(request.method, answer)));
-      } catch {
-        deliver({ id: request.id, error: 'El servidor web no respondió. Comprueba tu conexión.' });
+      } catch (error) {
+        deliver({ id: request.id, error: error instanceof Error && /esperar|pendientes|transporte web/.test(error.message) ? error.message : 'El servidor web no respondió. Comprueba tu conexión.' });
       }
     },
-    close() { closeStream(); callaDuplex(); pushWatch?.(); shareWatch?.(); securityWatch?.(); securityWatch = undefined; }
+    close() { closed = true; sessionActive = false; scheduler.close(); closeStream(); callaDuplex(); pushWatch?.(); shareWatch?.(); securityWatch?.(); securityWatch = undefined; }
   };
   function sessionProbe(): Promise<Record<string, unknown>> {
     if (!probe) probe = fetchJson(SESSION_URL, { method: 'GET' }).catch(error => { probe = null; throw error; });
     return probe;
   }
   async function rpc(id: string, method: string, params: Record<string, unknown>): Promise<Record<string, unknown>> {
-    return await fetchJson(rpcUrl, {
+    const requestedEpoch=epoch; const readKey=rpcReadKey(method, params); return await scheduler.run(readKey ? `${epoch}:${readKey}` : undefined, () => fetchJson(rpcUrl, {
       method: 'POST',
       headers: WEB_HEADERS,
       body: JSON.stringify({ id, method, params }),
-    }).then(answer => rpcAnswer(id, answer));
+    }).then(answer=>rpcAnswer(id,answer))).then(answer => requestedEpoch!==epoch ? {id,error:'La sesión cambió. Vuelve a abrir la conversación.'} : readKey ? {...answer,id} : answer);
   }
   async function fetchJson(url: string, init: Record<string, unknown>): Promise<Record<string, unknown>> {
     const response = await send(url, { ...init, credentials: 'same-origin' });
-    return responseBody(await response.json());
+    const body = responseBody(await response.json()); if (response.status === 429 && !/^Telegram pide esperar/.test(String(body.error ?? body.message ?? ''))) { const seconds = retryAfterSeconds(response.headers?.get('retry-after'), body); scheduler.block(seconds); return { ...body, message: `El servidor pide esperar ${seconds} segundos. No se repitió ninguna operación.` }; } return body;
   }
   async function postJson(url: string, body: Record<string, unknown> = {}): Promise<Record<string, unknown>> {
     return await fetchJson(url, { method: 'POST', headers: WEB_HEADERS, body: JSON.stringify(body) });
@@ -150,14 +150,14 @@ export function createHttpPort(options: HttpPortOptions = {}): NativePort & { cl
   // Una respuesta HTTP terminal deja EventSource en CLOSED. Un corte normal queda en CONNECTING
   // y ya lo reintenta el navegador, sin abrir una segunda conexión.
   function ensureStream() {
-    if (!Source || source || reconnectTimer !== undefined) return;
-    const stream = new Source(streamUrl, { withCredentials: true });
+    if (closed || !sessionActive || !Source || source || reconnectTimer !== undefined) return;
+    const streamEpoch=epoch; const stream = new Source(streamUrl, { withCredentials: true });
     source = stream;
     themeWatch ??= watchSystemTheme(state => port.onmessage?.({ data: JSON.stringify({ event: 'state', state }) }));
     stream.onerror = () => {
       if (source !== stream || stream.readyState !== 2) return;
-      source = null;
-      reconnectTimer = setTimeout(() => { reconnectTimer = undefined; ensureStream(); }, reconnectDelay);
+      source = null; stream.close();
+      reconnectTimer = setTimeout(() => { reconnectTimer = undefined; void fetchJson(SESSION_URL, {method:'GET'}).then(session => { if(closed||streamEpoch!==epoch)return; if(session.active === false){sessionActive=false;probe=null;closeStream();port.onmessage?.({data:JSON.stringify({event:'state',state:{...WELCOME,selfId:'0',ready:false}})});return;} ensureStream(); }, () => { if(!closed)ensureStream(); }); }, reconnectDelay);
       reconnectDelay = Math.min(reconnectDelay * 2, 30_000);
     };
     stream.addEventListener('message', raw => {

@@ -429,7 +429,7 @@ describe('ronda CN-B · las citas de los archivos de la ronda', () => {
     expect(pollCs).toHaveLength(500);
     expect(stateCs).toHaveLength(760);
     expect(registry).toHaveLength(281);
-    expect(java).toHaveLength(5602);
+    expect(java).toHaveLength(5613);
     expect(snapshot).toHaveLength(554);
     expect(preview).toHaveLength(3788);
     expect(batch).toHaveLength(351);

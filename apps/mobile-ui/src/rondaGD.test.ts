@@ -351,7 +351,7 @@ describe('ronda GD · cero líneas de app y los dos documentos', () => {
 
   it('los cuatro pesos de la criba no se movieron', () => {
     expect(peso('apps/api/src/telegram/rpc.ts')).toEqual([534, 46367]);
-    expect(peso('apps/api/src/telegram/web-operations.ts')).toEqual([5506, 370413]);
+    expect(peso('apps/api/src/telegram/web-operations.ts')).toEqual([5523, 372215]);
     expect(peso('apps/edge/src/index.ts')).toEqual([228, 15111]);
     expect(peso('scripts/check-web-parity.mjs')).toEqual([168, 11430]);
   });

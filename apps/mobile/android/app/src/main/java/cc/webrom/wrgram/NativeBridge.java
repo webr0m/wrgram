@@ -2348,8 +2348,8 @@ final class NativeBridge implements TdSession.Listener {
     }
     private void forumTopics(JSONObject params,Answer answer)throws Exception{
         TdApi.Chat chat=forumChat(params);
-        perform(new TdApi.GetForumTopics(chat.id,"",0,0,0,50),answer,result->{
-            try{JSONArray values=new JSONArray();if(result.topics!=null)for(TdApi.ForumTopic topic:result.topics){if(topic==null||topic.info==null||topic.info.isHidden)continue;JSONObject item=object("id",topic.info.forumTopicId,"name",topic.info.name==null||topic.info.name.isBlank()?"Tema general":topic.info.name,"closed",topic.info.isClosed,"general",topic.info.isGeneral,"pinned",topic.isPinned,"unread",topic.unreadCount,"readInbox",Long.toString(topic.lastReadInboxMessageId));if(topic.info.icon!=null){item.put("iconColor",topic.info.icon.color);if(topic.info.icon.customEmojiId!=0)item.put("iconEmoji",Long.toString(topic.info.icon.customEmojiId));}if(topic.lastMessage!=null){item.put("lastText",NativeSnapshot.limit(dto.caption(topic.lastMessage),120));item.put("date",topic.lastMessage.date);item.put("lastSender",topic.lastMessage.isOutgoing?"Tú":session.senderName(topic.lastMessage.senderId));}values.put(item);}answer.ok(values);}catch(Exception ignored){answer.fail("No se pudieron preparar los temas del foro.");}
+        perform(new TdApi.GetForumTopics(chat.id,params.has("query")?BridgePolicy.text(params,"query",100):"",Math.max(0,params.optInt("offsetDate",0)),Math.max(0,params.optLong("offsetMessage",0)),Math.max(0,params.optInt("offsetTopic",0)),Math.max(1,Math.min(100,params.optInt("limit",50)))),answer,result->{
+            try{JSONArray values=new JSONArray();if(result.topics!=null)for(TdApi.ForumTopic topic:result.topics){if(topic==null||topic.info==null||topic.info.isHidden)continue;JSONObject item=object("id",topic.info.forumTopicId,"name",topic.info.name==null||topic.info.name.isBlank()?"Tema general":topic.info.name,"closed",topic.info.isClosed,"general",topic.info.isGeneral,"pinned",topic.isPinned,"unread",topic.unreadCount,"readInbox",Long.toString(topic.lastReadInboxMessageId));if(topic.info.icon!=null){item.put("iconColor",topic.info.icon.color);if(topic.info.icon.customEmojiId!=0)item.put("iconEmoji",Long.toString(topic.info.icon.customEmojiId));}if(topic.lastMessage!=null){item.put("lastText",NativeSnapshot.limit(dto.caption(topic.lastMessage),120));item.put("date",topic.lastMessage.date);item.put("lastSender",topic.lastMessage.isOutgoing?"Tú":session.senderName(topic.lastMessage.senderId));}values.put(item);}answer.ok(params.optBoolean("page",false)?forumPage(chat,result,values,Math.max(1,Math.min(100,params.optInt("limit",50)))):values);}catch(Exception ignored){answer.fail("No se pudieron preparar los temas del foro.");}
         });
     }
     private void openForumTopic(JSONObject params,Answer answer)throws Exception{
@@ -2359,7 +2359,7 @@ final class NativeBridge implements TdSession.Listener {
     }
     private void createForumTopic(JSONObject params,Answer answer)throws Exception{
         TdApi.Chat chat=forumChat(params);String name=BridgePolicy.text(params,"name",128).trim();if(name.isEmpty())throw new IllegalArgumentException("El tema necesita un nombre.");
-        perform(new TdApi.CreateForumTopic(chat.id,name,false,new TdApi.ForumTopicIcon(0x6FB9F0,0)),answer,info->{schedule();answer.ok(object("id",info.forumTopicId,"name",info.name));});
+        perform(new TdApi.CreateForumTopic(chat.id,name,false,new TdApi.ForumTopicIcon(forumColor(params),0)),answer,info->{schedule();answer.ok(object("id",info.forumTopicId,"name",info.name));});
     }
     private void renameForumTopic(JSONObject params,Answer answer)throws Exception{
         TdApi.Chat chat=forumChat(params);int topicId=params.getInt("topicId");String name=BridgePolicy.text(params,"name",128).trim();if(name.isEmpty())throw new IllegalArgumentException("El tema necesita un nombre.");
@@ -5597,5 +5597,16 @@ final class NativeBridge implements TdSession.Listener {
         String handle = MiniAppLaunch.putBot(session, title, url, botId, launchId);
         activity.startActivity(new Intent(activity, MiniAppActivity.class).putExtra("launch", handle));
         answer.ok(true);
+    }
+    private int forumColor(JSONObject params){int color=params.optInt("iconColor",0x6FB9F0);for(int allowed:new int[]{0x6FB9F0,0xFFD67E,0xCB86DB,0x8EEE98,0xFF93B2,0xFB6F5F})if(color==allowed)return color;throw new IllegalArgumentException("El color del tema no es válido.");}
+    private JSONObject forumPage(TdApi.Chat chat,TdApi.ForumTopics result,JSONArray values,int limit)throws Exception{
+        TdApi.Supergroup group=session.supergroup(((TdApi.ChatTypeSupergroup)chat.type).supergroupId);
+        TdApi.ChatMemberStatus status=group==null?null:group.status;
+        boolean owner=status instanceof TdApi.ChatMemberStatusCreator&&((TdApi.ChatMemberStatusCreator)status).isMember;
+        TdApi.ChatAdministratorRights rights=status instanceof TdApi.ChatMemberStatusAdministrator?((TdApi.ChatMemberStatusAdministrator)status).rights:null;
+        JSONArray owned=new JSONArray();if(result.topics!=null)for(TdApi.ForumTopic topic:result.topics)if(topic!=null&&topic.info!=null&&topic.info.isOutgoing)owned.put(topic.info.forumTopicId);
+        JSONObject page=object("topics",values,"total",result.totalCount,"owned",owned,"rights",object("create",owner||(rights!=null&&rights.canManageTopics)||(chat.permissions!=null&&chat.permissions.canCreateTopics),"manage",owner||(rights!=null&&rights.canManageTopics),"pin",owner||(rights!=null&&rights.canManageTopics),"delete",owner||(rights!=null&&rights.canDeleteMessages)));
+        if(result.topics!=null&&result.topics.length>=limit){TdApi.ForumTopic last=result.topics[result.topics.length-1];if(last!=null&&last.info!=null)page.put("next",object("offsetDate",last.lastMessage==null?last.info.creationDate:last.lastMessage.date,"offsetMessage",last.lastMessage==null?0:last.lastMessage.id,"offsetTopic",last.info.forumTopicId));}
+        return page;
     }
 }

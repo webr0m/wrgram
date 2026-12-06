@@ -205,7 +205,7 @@ describe('ronda EG · el estado hasta la pantalla', () => {
 describe('ronda EG · lo que no se finge', () => {
   it('los dos relojes siguen siendo distintos y aquí se dice', () => {
     linea(sesion, 1131, 'request("send:" + chat, 25_000, send, message -> {');
-    linea(mapa, 1197, 'const result = await withTimeout(this.client.invoke(query), 45_000);');
+    linea(mapa, 1197, 'const result = await withTimeout(this.client.invoke(query), 45_000).catch');
     // El vencimiento web sale como 504 con la frase genérica; el wrapper la cambia solo en las cinco de escritura.
     linea(mapa, 1199, "throw new TelegramGatewayError(504, 'Telegram no respondió a tiempo. Comprueba la conexión e inténtalo de nuevo.');");
     expect(veces(despacho, 'statusCode === 504')).toBe(1);

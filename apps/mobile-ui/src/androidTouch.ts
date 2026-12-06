@@ -1,4 +1,4 @@
-const OWNERS = '.chat-row-main,.bubble,.catalog-grid > button';
+const OWNERS = '.chat-row-main,.bubble,.catalog-grid > button,.forum-topic-row';
 const CONTROLS = 'button,a,input,textarea,select,[contenteditable],audio,video,[role="button"],[data-horizontal-scroll]';
 
 function ownerOf(target: EventTarget | null): HTMLElement | null {

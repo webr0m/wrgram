@@ -74,7 +74,7 @@ const GRUPO = ['members', 'messages', 'viewers', 'senders'];
 
 describe('el puente: tres lecturas que fallan hacia adelante y una estadística aplanada', () => {
   it('los dos nombres del despacho caen en los dos renglones de siempre', () => {
-    expect(puente.length - 1, 'NativeBridge.java cambió de renglón').toBe(5601);
+    expect(puente.length - 1, 'NativeBridge.java cambió de renglón').toBe(5612);
     linea(puente, 318, 'private void emojiStatusOptions(Answer a){');
     linea(puente, 887, 'case "groups.stats":{TdApi.Chat statsChat=target(p);');
   });
@@ -194,8 +194,8 @@ describe('el espejo web: el módulo nuevo y los dos brazos que delegan', () => {
 
 describe('el gateway: las cuatro funciones nuevas, por debajo de la última aguja', () => {
   it('pesa lo medido y las agujas de posición de las rondas anteriores siguen en su renglón', () => {
-    expect(operaciones.length - 1).toBe(5506); // FO: ochenta y dos renglones nuevos, todos por debajo de `giftCodeCreator`. FP: los dos brazos caben en los renglones que ya ocupaban y sus dos ayudantes bajan de `communityStatsDto`: 46 renglones y 3.919 bytes. FQ: el canje pregunta dentro de la ficha y su brazo baja dieciocho renglones nuevos (1.696 bytes) por debajo de la última aguja citada.
-    expect(bytes(`${apiDir}web-operations.ts`)).toBe(370_413); // FO: lo mismo en bytes. FP: lo mismo en bytes. FQ: el canje pregunta dentro de la ficha y su brazo baja dieciocho renglones nuevos (1.696 bytes) por debajo de la última aguja citada.FT: el trabajo ajeno de transferencias escribe 240 bytes encima del despacho sin abrir renglón.
+    expect(operaciones.length - 1).toBe(5523); // FO: ochenta y dos renglones nuevos, todos por debajo de `giftCodeCreator`. FP: los dos brazos caben en los renglones que ya ocupaban y sus dos ayudantes bajan de `communityStatsDto`: 46 renglones y 3.919 bytes. FQ: el canje pregunta dentro de la ficha y su brazo baja dieciocho renglones nuevos (1.696 bytes) por debajo de la última aguja citada.
+    expect(bytes(`${apiDir}web-operations.ts`)).toBe(372215); // FO: lo mismo en bytes. FP: lo mismo en bytes. FQ: el canje pregunta dentro de la ficha y su brazo baja dieciocho renglones nuevos (1.696 bytes) por debajo de la última aguja citada.FT: el trabajo ajeno de transferencias escribe 240 bytes encima del despacho sin abrir renglón.
     linea(operaciones, 27, "import { scopeSave, scopesRead } from './web-scopes';");
     linea(operaciones, 2640, 'const target = await forumChat(context, params)'); // FK
     linea(operaciones, 5250, 'async function forumChat(context: WebOperationContext, params: TdValue): Promise<string> {');
@@ -306,8 +306,8 @@ describe('el andamio: por qué esto no se veía roto en desarrollo', () => {
 
 describe('la prueba del gateway, el portón y las fichas', () => {
   it('`web-operations.test.ts` cubre la pareja en nueve pruebas', () => {
-    expect(pruebaOperaciones.length - 1).toBe(5_466); // FO: nueve casos nuevos por debajo del bloque de la FN, que sigue en 5.039-5.157. FP: la FP añade su bloque de nueve casos: 125 renglones; FP: la FP une su import en el renglón de arriba y baja un renglón. FQ: las cuatro pruebas del canje, por debajo del bloque de la FP: 30 renglones y 2.273 bytes.
-    expect(bytes(`${apiDir}web-operations.test.ts`)).toBe(400_059); // FO: lo mismo en bytes. FP: lo mismo en bytes: 12.213. FQ: las cuatro pruebas del canje, por debajo del bloque de la FP: 30 renglones y 2.273 bytes.FT: el trabajo ajeno añade dos bytes a la prueba del despacho.
+    expect(pruebaOperaciones.length - 1).toBe(5481); // FO: nueve casos nuevos por debajo del bloque de la FN, que sigue en 5.039-5.157. FP: la FP añade su bloque de nueve casos: 125 renglones; FP: la FP une su import en el renglón de arriba y baja un renglón. FQ: las cuatro pruebas del canje, por debajo del bloque de la FP: 30 renglones y 2.273 bytes.
+    expect(bytes(`${apiDir}web-operations.test.ts`)).toBe(401476); // FO: lo mismo en bytes. FP: lo mismo en bytes: 12.213. FQ: las cuatro pruebas del canje, por debajo del bloque de la FP: 30 renglones y 2.273 bytes.FT: el trabajo ajeno añade dos bytes a la prueba del despacho.
     linea(pruebaOperaciones, 5171, "describe('ronda FO · los estados emoji que la cuenta puede ponerse y las estadísticas de la comunidad', () => {");
     const bloque = tramo(pruebaOperaciones, 5171, 5_311);
     expect(veces(bloque, '  it('), 'nueve pruebas').toBe(9);
@@ -326,14 +326,14 @@ describe('la prueba del gateway, el portón y las fichas', () => {
 
   it('el cotejo sube lo que sube: tres llamadas nuevas y dos verbos que no se mandaban', () => {
     for (const archivo of ['rondaIV.test.ts', 'rondaV.test.ts', 'rondaVI.test.ts']) {
-      expect(texto(`${apiDir}${archivo}`), `${archivo} dejó de contar los estados emoji`).toContain('824 llamadas en 43 archivos (460 tipos, 283 verbos de 1076)'); // FP: el cotejo sube a 822 llamadas en 43 archivos: cuatro del espejo, dos del brazo, y se cae la `setChatBackground`.
+      expect(texto(`${apiDir}${archivo}`), `${archivo} dejó de contar los estados emoji`).toContain('825 llamadas en 43 archivos (460 tipos, 283 verbos de 1076)'); // FP: el cotejo sube a 822 llamadas en 43 archivos: cuatro del espejo, dos del brazo, y se cae la `setChatBackground`.
     }
-    expect(texto('./rondaII.test.ts'), 'la suma del árbol').toContain("'llamadas `_:` del árbol').toBe(824)"); // FP: la FP suma las seis llamadas del espejo y del brazo y resta la del chat.
+    expect(texto('./rondaII.test.ts'), 'la suma del árbol').toContain("'llamadas `_:` del árbol').toBe(825)"); // FP: la FP suma las seis llamadas del espejo y del brazo y resta la del chat.
     expect(texto('./rondaII.test.ts'), 'el espejo no escribe órdenes, así que no estrena archivo').toContain("'archivos del gateway con llamadas TDLib').toBe(28)"); // FP: la FP estrena `web-backgrounds.ts`, que escribe cuatro.
     expect(texto('./rondaII.test.ts'), 'la lista de la criba').toContain("'la lista de la criba').toBe(43)"); // FP: la criba registra el espejo de los fondos.
     expect(texto('./rondaII.test.ts'), 'los verbos con brazo').toContain('las 283 órdenes de primer nivel');
     expect(texto('./rondaII.test.ts'), 'los tipos').toContain('los 460 tipos existen'); // FP: la FP aporta cinco tipos y saca uno.
-    expect(texto('./rondaFN.test.ts'), 'la FN sigue midiendo el cotejo de su turno').toContain('824 llamadas en 43 archivos (460 tipos, 283 verbos de 1076)'); // FP: el cotejo sube a 822 llamadas en 43 archivos: cuatro del espejo, dos del brazo, y se cae la `setChatBackground`.
+    expect(texto('./rondaFN.test.ts'), 'la FN sigue midiendo el cotejo de su turno').toContain('825 llamadas en 43 archivos (460 tipos, 283 verbos de 1076)'); // FP: el cotejo sube a 822 llamadas en 43 archivos: cuatro del espejo, dos del brazo, y se cae la `setChatBackground`.
   });
 
   it('la ficha de la ronda existe y la torre cede el turno', () => {

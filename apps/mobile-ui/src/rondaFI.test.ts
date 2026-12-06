@@ -73,7 +73,7 @@ describe('el puente: `NativeSnapshot.storyMedia` y su negativa de `NativeBridge.
   it('sin archivo no hay dto, y sin dto el puente se niega con su frase', () => {
     linea(instantanea, 426, 'if(video!=null&&video.video!=null)value=');
     linea(puente, 429, 'JSONObject file=dto.storyMedia(story);if(file==null){answer.fail("Este formato de historia todavía no está disponible.");return;}');
-    expect(puente.length - 1, 'NativeBridge.java cambió de renglón').toBe(5601);
+    expect(puente.length - 1, 'NativeBridge.java cambió de renglón').toBe(5612);
   });
 });
 
@@ -178,8 +178,8 @@ describe('las dos pruebas de `apps/api`: la negativa deja de ser el contrato', (
     linea(pruebaOperaciones, 3624, "it('una historia que no es foto ni vídeo se niega con la frase de Android y no se marca como vista'");
     expect(tramo(pruebaOperaciones, 3624, 3629)).toContain("rejects.toThrow('Este formato de historia todavía no está disponible.')");
     expect(tramo(pruebaOperaciones, 3624, 3629)).toContain("expect(veces(invoke, 'openStory')).toBe(0);");
-    expect(pruebaOperaciones.length - 1).toBe(5_466); // FI cerró en 4.770 renglones y 336.386 bytes; FJ prueba la lista de temas por debajo de la aguja de `:3617`. La FK añade tres pruebas de la guarda. La FL suma cinco de Premium y la FM siete del regalo. La FN escribe nueve pruebas de la pareja por debajo del bloque de la FM. La FO escribe nueve pruebas de la pareja por debajo del bloque de la FN: 142 renglones y 14.132 bytes. FP: la FP añade su bloque de nueve casos: 125 renglones; FP: la FP une su import en el renglón de arriba y baja un renglón. FQ: las cuatro pruebas del canje, por debajo del bloque de la FP: 30 renglones y 2.273 bytes.
-    expect(bytes(`${apiDir}web-operations.test.ts`)).toBe(400_059); // la FK añade la guarda del foro, la FL sus cinco pruebas y la FM sus siete. La FN escribe nueve pruebas de la pareja por debajo del bloque de la FM. La FO escribe nueve pruebas de la pareja por debajo del bloque de la FN: 142 renglones y 14.132 bytes. FP: lo mismo en bytes: 12.213. FQ: las cuatro pruebas del canje, por debajo del bloque de la FP: 30 renglones y 2.273 bytes.FT: el trabajo ajeno añade dos bytes a la prueba del despacho.
+    expect(pruebaOperaciones.length - 1).toBe(5481); // FI cerró en 4.770 renglones y 336.386 bytes; FJ prueba la lista de temas por debajo de la aguja de `:3617`. La FK añade tres pruebas de la guarda. La FL suma cinco de Premium y la FM siete del regalo. La FN escribe nueve pruebas de la pareja por debajo del bloque de la FM. La FO escribe nueve pruebas de la pareja por debajo del bloque de la FN: 142 renglones y 14.132 bytes. FP: la FP añade su bloque de nueve casos: 125 renglones; FP: la FP une su import en el renglón de arriba y baja un renglón. FQ: las cuatro pruebas del canje, por debajo del bloque de la FP: 30 renglones y 2.273 bytes.
+    expect(bytes(`${apiDir}web-operations.test.ts`)).toBe(401476); // la FK añade la guarda del foro, la FL sus cinco pruebas y la FM sus siete. La FN escribe nueve pruebas de la pareja por debajo del bloque de la FM. La FO escribe nueve pruebas de la pareja por debajo del bloque de la FN: 142 renglones y 14.132 bytes. FP: lo mismo en bytes: 12.213. FQ: las cuatro pruebas del canje, por debajo del bloque de la FP: 30 renglones y 2.273 bytes.FT: el trabajo ajeno añade dos bytes a la prueba del despacho.
     for (const at of [956, 3_213, 3_593]) expect(pruebaOperaciones[at - 1], `la aguja posicional de :${at} se movió`).toBeTruthy();
   });
 });

@@ -352,8 +352,8 @@ describe('ronda FW · lo que pesa', () => {
   it('cero líneas de app: los cuatro archivos del gateway y del borde, intactos', () => {
     expect(filas('apps/api/src/telegram/rpc.ts').length - 1, 'renglones de rpc.ts').toBe(534);
     expect(peso('apps/api/src/telegram/rpc.ts'), 'rpc.ts').toBe(46_367);
-    expect(filas('apps/api/src/telegram/web-operations.ts').length - 1, 'renglones del despacho').toBe(5_506);
-    expect(peso('apps/api/src/telegram/web-operations.ts'), 'el despacho').toBe(370_413);
+    expect(filas('apps/api/src/telegram/web-operations.ts').length - 1, 'renglones del despacho').toBe(5_523);
+    expect(peso('apps/api/src/telegram/web-operations.ts'), 'el despacho').toBe(372215);
     expect(filas('apps/edge/src/index.ts').length - 1, 'renglones del borde').toBe(228);
     expect(peso('apps/edge/src/index.ts'), 'el borde').toBe(15_111);
     expect(criba.length - 1, 'renglones del portón').toBe(168);

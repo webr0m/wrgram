@@ -113,7 +113,7 @@ describe('ronda BW · una persona sin nombre deja de ser un relleno para siempre
     // Medido hoy con `wc -l`: la ronda CH-A puso el bloque de los fondos al final del puente y la CH-A2 sumó
     // nueve líneas a la sesión; la CQ añadió al final los dos brazos de notificación. CT volvió a medir ambos
     // archivos después de insertar sus métodos de lectura: 5578 líneas el puente y 1429 la sesión.
-    expect(bridge.split('\n').length - 1).toBe(5601);
+    expect(bridge.split('\n').length - 1).toBe(5612);
     expect(session.split('\n').length - 1).toBe(1429);
     expect(calls.split('\n').length - 1).toBe(300); // Llamadas Android: estado del micrófono, rutas y duración.
     // Las cuatro superficies que pintan un nombre llaman a la misma función.

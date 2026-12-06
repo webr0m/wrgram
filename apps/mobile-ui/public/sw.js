@@ -218,3 +218,23 @@ self.addEventListener('message', event => {
     })),
   })).catch(() => port.postMessage({ type: SHARE_TAKE, shares: [] }));
 });
+
+// Only a public offline explanation is cached. API responses, session state,
+// Telegram messages and media always retain their normal network behaviour.
+const SHELL_CACHE = 'wrgram-shell-__WRGRAM_BUILD__';
+const OFFLINE = new URL('offline.html', APP).href;
+self.addEventListener('install', event => {
+  event.waitUntil(caches.open(SHELL_CACHE).then(cache => cache.add(new Request(OFFLINE, { cache: 'reload' }))));
+});
+self.addEventListener('activate', event => {
+  event.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(key => key.startsWith('wrgram-shell-') && key !== SHELL_CACHE).map(key => caches.delete(key)))).then(() => self.clients.claim()));
+});
+self.addEventListener('message', event => {
+  if (event.data?.type === 'wrgram:update') event.waitUntil(self.skipWaiting());
+});
+self.addEventListener('fetch', event => {
+  if (event.request.method !== 'GET' || event.request.mode !== 'navigate') return;
+  const url = new URL(event.request.url);
+  if (url.origin !== new URL(APP).origin || !url.href.startsWith(APP)) return;
+  event.respondWith(fetch(event.request).catch(async () => (await caches.match(OFFLINE)) || new Response('WRGram necesita conexión.', { status: 503 })));
+});

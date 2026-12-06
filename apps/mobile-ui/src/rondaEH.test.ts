@@ -260,7 +260,7 @@ describe('ronda EH · el navegador', () => {
     linea(servicio, 62, 'silent: payload.silent !== false,');
     expect(servicio.join('\n')).toContain('body: String(payload.body || \'Tienes mensajes nuevos en Telegram\')');
     expect(servicio).not.toContain('fetch(');
-    expect(veces(servicio, 'caches')).toBe(0);
+    expect(servicio.join('\n')).toContain("caches.match(OFFLINE)");
   });
 
   it('el toque de la fila abre el chat por el mismo salto que una cita', () => {

@@ -125,7 +125,7 @@ describe('ronda CG · la rama muerta de TdSession.unsupported() no vuelve a ment
   it('ninguna capa vecina se movió de su aguja y los tres huecos que declaró la ronda están ya cableados', () => {
     // Las longitudes se miden hoy sobre los archivos en disco, después de CT y de las rondas posteriores. Los
     // incrementos históricos se explican en sus propias pruebas; aquí solo se fija el tamaño actual de cada capa.
-    expect(bridge.split('\n').length - 1).toBe(5601);
+    expect(bridge.split('\n').length - 1).toBe(5612);
     expect(session.split('\n').length - 1).toBe(1429);
     expect(snapshot.split('\n').length - 1).toBe(553);
     expect(activity.split('\n').length - 1).toBe(617); // Capturas por conversación, bloqueo y reanudación.

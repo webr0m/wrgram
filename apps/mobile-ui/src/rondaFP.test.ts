@@ -78,7 +78,7 @@ const FILA = ['id', 'name', 'dark', 'stock', 'selected', 'kind', 'css'];
 describe('el puente: la clase que decide qué se pinta y los dos brazos', () => {
   it('los dos archivos de la autoridad no cambiaron de renglón', () => {
     expect(clase.length - 1, 'AccountBackgrounds.java cambió de renglón').toBe(214);
-    expect(puente.length - 1, 'NativeBridge.java cambió de renglón').toBe(5601);
+    expect(puente.length - 1, 'NativeBridge.java cambió de renglón').toBe(5612);
     linea(puente, 757, 'case "backgrounds.list":backgroundsList(p,a);break;');
     linea(puente, 758, 'case "background.set":backgroundSet(p,a);break;');
     linea(puente, 5437, 'private String cloudStore(){return prefs.getString("accountBackgrounds","");}');
@@ -229,8 +229,8 @@ describe('el espejo web: `web-backgrounds.ts`', () => {
 
 describe('el despacho: los dos brazos delegan sin mover su renglón', () => {
   it('pesa lo medido y las agujas de posición de las rondas anteriores siguen en su sitio', () => {
-    expect(operaciones.length - 1).toBe(5506); // FQ: el canje pregunta dentro de la ficha y su brazo baja dieciocho renglones nuevos (1.696 bytes) por debajo de la última aguja citada.
-    expect(bytes(`${apiDir}web-operations.ts`)).toBe(370_413); // FQ: el canje pregunta dentro de la ficha y su brazo baja dieciocho renglones nuevos (1.696 bytes) por debajo de la última aguja citada.FT: el trabajo ajeno de transferencias escribe 240 bytes encima del despacho sin abrir renglón.
+    expect(operaciones.length - 1).toBe(5523); // FQ: el canje pregunta dentro de la ficha y su brazo baja dieciocho renglones nuevos (1.696 bytes) por debajo de la última aguja citada.
+    expect(bytes(`${apiDir}web-operations.ts`)).toBe(372215); // FQ: el canje pregunta dentro de la ficha y su brazo baja dieciocho renglones nuevos (1.696 bytes) por debajo de la última aguja citada.FT: el trabajo ajeno de transferencias escribe 240 bytes encima del despacho sin abrir renglón.
     linea(operaciones, 10, "from './web-backgrounds'");
     linea(operaciones, 197, 'backgrounds?: () => WebBackgroundSlotStore;');
     linea(operaciones, 2640, 'const target = await forumChat(context, params)');
@@ -267,7 +267,7 @@ describe('el despacho: los dos brazos delegan sin mover su renglón', () => {
     expect(linea(operaciones, 5480, "crudo = await context.invoke({ _: 'setDefaultBackground', for_dark_theme: dark, background: { _: 'inputBackgroundRemote', background_id: elegido } });"), ':5496-5497').not.toContain('type:');
     expect(linea(operaciones, 5482, "crudo = await context.invoke({ _: 'setDefaultBackground', for_dark_theme: dark, type: bgFillType(").trim(), ':5501').toContain('bgAngleOf(params.angle)');
     expect(linea(operaciones, 5483, 'else invalid(BG_NOTHING);'), ':5503').toContain('`:5503`');
-    expect(linea(operaciones, 5484, 'const row = backgroundRow(crudo ?? {}, String(crudo?.id ?? \'\'));'), ':5506: marcada con su propio identificador').toContain('`AccountBackgrounds.java:89`');
+    expect(linea(operaciones, 5484, 'const row = backgroundRow(crudo ?? {}, String(crudo?.id ?? \'\'));'), ':5523: marcada con su propio identificador').toContain('`AccountBackgrounds.java:89`');
     expect(linea(operaciones, 5486, 'if (store) await store.put(owner, dark, row);'), ':5507-5508').toContain('`:5507-5508`');
     expect(cuerpo.indexOf('store.put'), 'la fila se guarda antes de contestar').toBeLessThan(cuerpo.lastIndexOf('return row;'));
     expect(cuerpo, 'el `schedule()` de `:5509` no sale del brazo: lo da la tienda, que es donde vive el archivo').not.toContain('schedule');
@@ -277,7 +277,7 @@ describe('el despacho: los dos brazos delegan sin mover su renglón', () => {
 describe('la sesión y el despacho de métodos: la pareja ya estaba declarada', () => {
   it('`tdlib.ts` no cambia de renglón y estrena los cuatro trozos escritos encima', () => {
     expect(mapa.length - 1, 'tdlib.ts cambió de renglón').toBe(2385);
-    expect(bytes(`${apiDir}tdlib.ts`)).toBe(154_110); // R: la FR publica los huecos en el fotograma y oye el aviso: 888 bytes y ni un renglón. FS: el fix ajeno de tópicos y acceso reescribe tres renglones del mapa sin abrir uno y le suma trece bytes. FT: el trabajo ajeno del premium oye `updateOption` y `updateUser` y escribe 829 bytes encima del mapa sin abrir renglón.
+    expect(bytes(`${apiDir}tdlib.ts`)).toBe(155_069); // R: la FR publica los huecos en el fotograma y oye el aviso: 888 bytes y ni un renglón. FS: el fix ajeno de tópicos y acceso reescribe tres renglones del mapa sin abrir uno y le suma trece bytes. FT: el trabajo ajeno del premium oye `updateOption` y `updateUser` y escribe 829 bytes encima del mapa sin abrir renglón.
     linea(mapa, 21, "import { WebBackgroundSlotStore } from './web-backgrounds';");
     linea(mapa, 2111, 'private backgroundStore?: WebBackgroundSlotStore;');
     linea(mapa, 2113, "'backgrounds.json'");
@@ -324,8 +324,8 @@ describe('el andamio: por qué esto no se veía roto en desarrollo', () => {
 
 describe('la prueba del gateway, el portón y las fichas', () => {
   it('`web-operations.test.ts` cubre la pareja en nueve pruebas', () => {
-    expect(pruebaOperaciones.length - 1).toBe(5_466); // FQ: las cuatro pruebas del canje, por debajo del bloque de la FP: 30 renglones y 2.273 bytes.
-    expect(bytes(`${apiDir}web-operations.test.ts`)).toBe(400_059); // FQ: las cuatro pruebas del canje, por debajo del bloque de la FP: 30 renglones y 2.273 bytes.FT: el trabajo ajeno añade dos bytes a la prueba del despacho.
+    expect(pruebaOperaciones.length - 1).toBe(5481); // FQ: las cuatro pruebas del canje, por debajo del bloque de la FP: 30 renglones y 2.273 bytes.
+    expect(bytes(`${apiDir}web-operations.test.ts`)).toBe(401476); // FQ: las cuatro pruebas del canje, por debajo del bloque de la FP: 30 renglones y 2.273 bytes.FT: el trabajo ajeno añade dos bytes a la prueba del despacho.
     linea(pruebaOperaciones, 5313, "describe('ronda FP · los fondos de la cuenta se leen proyectados y se ponen en el modo que toca', () => {");
     const bloque = tramo(pruebaOperaciones, 5313, 5_436);
     expect(veces(bloque, '  it('), 'nueve pruebas').toBe(9);
@@ -353,9 +353,9 @@ describe('la prueba del gateway, el portón y las fichas', () => {
 
   it('el cotejo sube lo que sube: seis llamadas, cuatro tipos y el verbo de la cuenta', () => {
     for (const archivo of ['rondaIV.test.ts', 'rondaV.test.ts', 'rondaVI.test.ts']) {
-      expect(texto(`${apiDir}${archivo}`), `${archivo} dejó de contar los fondos`).toContain('824 llamadas en 43 archivos (460 tipos, 283 verbos de 1076)');
+      expect(texto(`${apiDir}${archivo}`), `${archivo} dejó de contar los fondos`).toContain('825 llamadas en 43 archivos (460 tipos, 283 verbos de 1076)');
     }
-    expect(texto('./rondaII.test.ts'), 'la suma del árbol').toContain("'llamadas `_:` del árbol').toBe(824)");
+    expect(texto('./rondaII.test.ts'), 'la suma del árbol').toContain("'llamadas `_:` del árbol').toBe(825)");
     expect(texto('./rondaII.test.ts'), 'el espejo estrena archivo porque escribe literales').toContain("'archivos del gateway con llamadas TDLib').toBe(28)");
     expect(texto('./rondaII.test.ts'), 'la lista de la criba').toContain("'la lista de la criba').toBe(43)");
     expect(texto('./rondaII.test.ts'), 'los verbos con brazo').toContain('las 283 órdenes de primer nivel');

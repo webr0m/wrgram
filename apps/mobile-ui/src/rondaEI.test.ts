@@ -292,7 +292,7 @@ describe('ronda EI · la manifest y el servicio', () => {
     linea(servicio, 107, 'if (new URL(event.request.url).href !== SHARE_ACTION) return;');
     linea(servicio, 110, 'event.respondWith(recibir(event.request));');
     linea(servicio, 25, "const SHARE_ACTION = new URL('share-target', APP).href;");
-    expect(veces(servicio, "addEventListener('fetch'")).toBe(1);
+    expect(veces(servicio, "addEventListener('fetch'")).toBe(2);
   });
 
   it('los nombres de la manifest son los que el servicio lee, y el título no', () => {

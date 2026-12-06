@@ -95,6 +95,17 @@ async function createCookie(app: Awaited<ReturnType<typeof enabledApp>>['app']):
 }
 
 describe('rutas web de Telegram', () => {
+  it('separa el presupuesto RPC de dos sesiones válidas detrás del mismo túnel',async()=>{
+    const {app}=await enabledApp();
+    try{
+      const one=await createCookie(app),two=await createCookie(app);
+      const rpc=(cookie:string)=>app.inject({method:'POST',url:'/v1/telegram/rpc',headers:{cookie,'x-wrgram-client':'web'},payload:{id:'1',method:'state',params:{}}});
+      for(let index=0;index<240;index++)expect((await rpc(one)).statusCode).toBe(200);
+      expect((await rpc(one)).statusCode).toBe(429);
+      expect((await rpc(two)).statusCode).toBe(200);
+      expect((await rpc('wrgram_tg=invalid')).statusCode).toBe(401);
+    }finally{await app.close();}
+  });
   it('mantiene el modo desactivado sin abrir sesiones', async () => {
     const app = buildApp({ logger: false, telegram: false });
     const status = await app.inject({ method: 'GET', url: '/v1/telegram/status' });

@@ -202,6 +202,26 @@ describe('la sesión de la pantalla de acceso', () => {
 // la vida de la página. Abrir el stream en el arranque —cuando todavía no hay cookie— dejaba al cliente
 // web sin otro canal que el primer frame de `connect`, que llega con el paso `starting` y nunca avanza.
 describe('el stream de avisos vive con la sesión', () => {
+  it('un 401 terminal comprueba la sesión y deja de reconectar si ya caducó',async()=>{
+    vi.useFakeTimers();const before=FakeSource.opened.length;
+    const fetchImpl=vi.fn().mockResolvedValueOnce(answer({enabled:true,active:true,auth:{step:'phone'}})).mockResolvedValue(answer({enabled:true,active:false}));
+    const port=createHttpPort({fetchImpl,SourceImpl:FakeSource}),heard=vi.fn();port.onmessage=heard;
+    try{
+      await port.postMessage(JSON.stringify({id:'1',method:'connect',params:{}}));
+      const stream=FakeSource.opened[before];stream.readyState=2;stream.onerror?.(new Event('error'));
+      await vi.advanceTimersByTimeAsync(120000);
+      expect(FakeSource.opened).toHaveLength(before+1);expect(stream.closed).toBe(true);
+      expect(fetchImpl).toHaveBeenCalledTimes(2);expect(JSON.parse(heard.mock.calls.at(-1)![0].data)).toMatchObject({event:'state',state:{ready:false,auth:'welcome',selfId:'0'}});
+    }finally{port.close();vi.useRealTimers();}
+  });
+  it('coalesce una lectura preservando el id de cada consumidor',async()=>{
+    const fetchImpl=vi.fn().mockResolvedValue(answer({id:'1',result:{media:{id:42}}})),heard=vi.fn();
+    const port=createHttpPort({fetchImpl,SourceImpl:FakeSource});port.onmessage=heard;
+    try{
+      await Promise.all(['1','2'].map(id=>port.postMessage(JSON.stringify({id,method:'customEmoji.get',params:{id:'42'}}))));
+      expect(fetchImpl).toHaveBeenCalledOnce();expect(heard.mock.calls.map(call=>JSON.parse(call[0].data).id)).toEqual(['1','2']);
+    }finally{port.close();}
+  });
   const session = (active: boolean) => vi.fn(async (url: string) => answer(url === '/api/v1/telegram/session'
     ? { enabled: true, active, ...(active ? { auth: { enabled: true, active: true, step: 'phone' } } : {}) }
     : { id: '1', result: { ready: true, auth: 'phone' } }));

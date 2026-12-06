@@ -2539,7 +2539,7 @@ export async function designRequest(method: string, params: Record<string, unkno
     delete ownedChats[String(params.id)];
     return true;
   }
-  if (method === 'forum.topics') return topics;
+  if (method === 'forum.topics') return params.page ? {topics:topics.filter(t=>!params.query||t.name.toLocaleLowerCase().includes(String(params.query).toLocaleLowerCase())),total:topics.length,owned:[],rights:{create:true,manage:true,pin:true,delete:true}} : topics;
   if (method === 'forum.open') { const topic = topics.find(item => item.id === Number(params.topicId)); if (!topic) throw new Error('Tema no disponible en la vista sintética.'); acceptState({ ...state, active: String(params.id), topic: { id: topic.id, name: topic.name, closed: topic.closed, unread:topic.unread,readInbox:topic.unread?'103':'112' }, messages: fixture.messages.map(message => ({ ...message, chatId: String(params.id) })) }); return true; }
   if (method === 'forum.close') { acceptState({ ...state, topic: { id: 0, name: '', closed: false }, messages: [] }); return true; }
   if (method === 'forum.create') return { ...topics[1], id: 9, name: String(params.name || 'Nuevo tema'), general: false };

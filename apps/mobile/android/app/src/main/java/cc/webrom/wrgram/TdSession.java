@@ -75,7 +75,7 @@ final class TdSession {
     private boolean flushScheduled, starting, connected, transportAvailable, ageClosing, backgroundClose;
     private long requestSerial, typingChat, lastTyping, sponsoredGeneration;
     private int typingTopic;
-    int activeTopic;
+    int activeTopic; boolean activeTopicOwned;
     String activeTopicName = "";
     boolean activeTopicClosed;
     long activeTopicRead;
@@ -738,7 +738,7 @@ final class TdSession {
             // Chat.permissions describes regular members; owners and administrators may post
             // in their channels and groups even when members cannot.
             if (type.isChannel) return group != null ? ChatAccessPolicy.canPost(group) : memberPermissions;
-            if (group != null && ChatAccessPolicy.isAdmin(group)) return true;
+            if(activeTopic>0&&activeTopicClosed&&!activeTopicOwned&&!(group!=null&&(group.status instanceof TdApi.ChatMemberStatusCreator||group.status instanceof TdApi.ChatMemberStatusAdministrator&&((TdApi.ChatMemberStatusAdministrator)group.status).rights.canManageTopics)))return false; if (group != null && ChatAccessPolicy.isAdmin(group)) return true;
         }
         return memberPermissions;
     }
@@ -969,7 +969,7 @@ final class TdSession {
         activeTopicDraft=NativeSnapshot.draftText(topic.draftMessage);
         activeTopicDraftEmojis=NativeSnapshot.draftEmojis(topic.draftMessage);
         activeTopicDraftReply=Drafts.replyId(topic.draftMessage);
-        activeTopic=info.forumTopicId;activeTopicName=info.name==null||info.name.isBlank()?"Tema":info.name;activeTopicClosed=info.isClosed;activeTopicRead=lastReadInboxMessageId;
+        activeTopic=info.forumTopicId;activeTopicOwned=info.isOutgoing;activeTopicName=info.name==null||info.name.isBlank()?"Tema":info.name;activeTopicClosed=info.isClosed;activeTopicRead=lastReadInboxMessageId;
         activeTopicNewest=newestMessageId;activeTopicUnread=unreadCount;
         HistoryWindow window=topicWindow(activeChat,activeTopic);
         emit("selected");

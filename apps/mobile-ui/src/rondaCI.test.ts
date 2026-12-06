@@ -416,11 +416,11 @@ describe('ronda CI · las citas de los archivos de la ronda', () => {
     // CH-B cableó en Windows y tres por leer los dos huecos del fondo al entrar. La CT y la presentación por
     // pestañas desplazaron código sin mover las agujas. La DE añade cinco líneas al aviso: la fila del feed con su
     // comentario, que pasa de 123 a 131 con la familia del emoji animado. Medido hoy con `split(/\r?\n/).length`: el puente conserva la vacía final
-    // (5602) y el despacho de Windows queda en 4312.
+    // (5613) y el despacho de Windows queda en 4312.
     expect(service).toHaveLength(4312);
     expect(parity).toHaveLength(1217);
     expect(links).toHaveLength(118);
-    expect(java).toHaveLength(5602);
+    expect(java).toHaveLength(5613);
     expect(panel).toHaveLength(68);
     expect(scope).toHaveLength(135);
   });

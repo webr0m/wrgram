@@ -58,7 +58,7 @@ describe('ronda CA · las estadísticas de una comunidad las dice una sola vez e
     expect(line(app, 1302)).toContain('<GroupStatsPanel chat={statsChat}');
     // Y ningún archivo se movió de su aguja sin que la ronda lo sepa. Las longitudes se miden hoy sobre el texto
     // en disco, incluidos los desplazamientos que acumularon CH-A, CH-A2 y CT.
-    expect(bridge.split('\n').length - 1).toBe(5601);
+    expect(bridge.split('\n').length - 1).toBe(5612);
     expect(policy.split('\n').length - 1).toBe(62);
     expect(app.split('\n').length - 1).toBe(1618);
     expect(read('./contract.ts').split('\n').length - 1).toBe(256);

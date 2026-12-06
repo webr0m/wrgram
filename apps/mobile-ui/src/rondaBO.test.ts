@@ -90,7 +90,7 @@ const DOORS: Door[] = [
       'story.reactions'],
     guards: [
       'const forumView=!desktop&&!!active?.isForum&&!state.topic?.id;',
-      '{forumView&&!search?<ForumTopics',
+      '{!desktop&&active.isForum&&!search&&<ForumTopics',
       "void Promise.all([desktop?Promise.resolve(undefined):run<StoryReactions>('story.reactions'),",
       // La historia de un enlace t.me ya no se niega en Windows: la BZ cableó las cuatro lectoras, así que la
       // pantalla llama a `showStory` en las dos capas. Lo que sigue siendo hueco —y está anotado para la CG— es que

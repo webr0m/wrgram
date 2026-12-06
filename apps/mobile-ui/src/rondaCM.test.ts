@@ -373,8 +373,8 @@ describe('ronda CM · las citas de los archivos de la ronda', () => {
     // setenta y seis al andamio: tres con la línea de despacho y el comentario que dice por qué esas dos pantallas
     // se quedaban sin datos, y setenta y tres con la torre de la contraseña, escrita debajo de la puerta de
     // `desktopGap.ts` para no modelar delante de ella lo que el host de Windows todavía no atiende. Medido hoy:
-    // puente en 5602, despacho en 4312, andamio en 3735 y `App.tsx` en 1606.
-    expect(java).toHaveLength(5602);
+    // puente en 5613, despacho en 4312, andamio en 3735 y `App.tsx` en 1606.
+    expect(java).toHaveLength(5613);
     expect(snapshot).toHaveLength(554);
     expect(service).toHaveLength(4312);
     expect(pollCs).toHaveLength(500);

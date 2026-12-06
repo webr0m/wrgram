@@ -5464,3 +5464,18 @@ describe('ronda FQ · el canje del regalo escribe lo que la pantalla confirmó',
     expect(veces(aplicar, 'applyPremiumGiftCode'), 'la misma criba de `inviteStaleAccount:1188`, que no inventa un segundo error').toBe(0);
   });
 });
+
+describe('Paginación y permisos del foro',()=>{
+  it('la página usa el cursor crudo de Telegram, incluye permisos y conserva la compatibilidad',async()=>{
+    const invoke=vi.fn(async(query:Record<string,any>):Promise<Record<string,any>>=>{
+      if(query._==='getSupergroup')return {is_forum:true,status:{_:'chatMemberStatusAdministrator',rights:{can_manage_topics:true,can_delete_messages:false}}};
+      if(query._==='getForumTopics')return {total_count:3,topics:[{info:{forum_topic_id:8,name:'Mío',is_outgoing:true,creation_date:5}},{info:{forum_topic_id:9,is_hidden:true,creation_date:6},last_message:{id:100,date:10}}]};
+      return {};
+    });
+    const context=fixture({invoke,chatOf:async()=>({type:{_:'chatTypeSupergroup',supergroup_id:'55'},permissions:{can_create_topics:false}})}).context;
+    const page:any=await executeWebOperation(context,'forum.topics',{id:'555',page:true,limit:2,query:'soporte',offsetDate:3,offsetMessage:20,offsetTopic:4});
+    expect(page).toMatchObject({total:3,owned:[8],rights:{create:true,manage:true,pin:true,delete:false},next:{offsetDate:10,offsetMessage:100,offsetTopic:9}});
+    expect(page.topics).toHaveLength(1);expect(sent(invoke,'getForumTopics')).toMatchObject({query:'soporte',offset_date:3,offset_message_id:20,offset_forum_topic_id:4,limit:2});
+    expect(Array.isArray(await executeWebOperation(context,'forum.topics',{id:'555'}))).toBe(true);
+  });
+});
