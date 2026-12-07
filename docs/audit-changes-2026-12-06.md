@@ -4,7 +4,10 @@
 
 Revisión del diff local, transporte de llamadas del gateway/PWA, captura WebRTC,
 cierre de llamadas Android, permisos WebView2 y tests modificados.
-No se hizo commit, push, despliegue ni publicación en Play.
+Al cerrar la auditoría no se había hecho commit, push ni despliegue.
+Posteriormente se autorizaron y completaron el commit, push y despliegue web:
+véase [`deployment-web-calls-2026-12-07.md`](deployment-web-calls-2026-12-07.md).
+No se publicó en Play.
 Las correcciones no están incluidas en los artefactos firmados anteriores.
 
 ## Defectos corregidos
@@ -73,5 +76,6 @@ no sustituyen pruebas de comportamiento.
 No se han verificado llamadas entre cuentas reales, hardware Android, rotación,
 Bluetooth, redes NAT/TURN restrictivas, interoperabilidad oficial ni llamadas
 reales dentro de WebView2. El smoke Windows usa respuestas simuladas, no una
-sesión real. Los APK/AAB y la producción necesitan una nueva validación y
-publicación explícita para incorporar estas correcciones.
+sesión real. Los APK/AAB necesitan una nueva validación y publicación explícita
+para incorporar estas correcciones; la PWA y el gateway ya se actualizaron según
+el registro de despliegue enlazado.

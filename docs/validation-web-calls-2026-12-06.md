@@ -6,8 +6,10 @@
 [`audit-changes-2026-12-06.md`](audit-changes-2026-12-06.md).
 La suite configurada pasa 5.839 tests en 292 archivos; mantiene 83 auditorías
 históricas excluidas y no se afirma haber migrado toda su cobertura.
-Las correcciones posteriores de llamadas, cámara y permisos no se desplegaron
-ni se incorporaron a los APK/AAB firmados de este registro.
+Las correcciones posteriores de llamadas y cámara se desplegaron en la PWA y
+el gateway: véase [`deployment-web-calls-2026-12-07.md`](deployment-web-calls-2026-12-07.md).
+No se incorporaron a los APK/AAB firmados de este registro ni se distribuyó
+un nuevo binario Windows.
 
 El despliegue registrado a continuación es anterior a esas correcciones.
 Las llamadas de voz/vídeo están implementadas en la PWA beta41; `call.open`
@@ -92,5 +94,5 @@ dentro de WebView2 durante una llamada real. La interfaz desktop usa la PWA
 compartida dentro de WebView2 y no abre un navegador externo. Android tampoco
 se ha distribuido por Play.
 
-El trabajo permanece sin commit ni push. Las verificaciones posteriores y las
+El trabajo se incorporó a `main` y se subió al remoto. Las verificaciones posteriores y las
 limitaciones de cobertura quedan registradas en la auditoría local enlazada arriba.
