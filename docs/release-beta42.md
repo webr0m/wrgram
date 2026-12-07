@@ -25,6 +25,21 @@ conserva localmente en `artifacts/android/mapping-1.0.0-beta42.txt`
 `8030c086ff2ad2771cbc6bb9e7ddf304edc85e2c055423ba705aec9cd2cd2537`).
 No se publica en GitHub ni se incorpora al repositorio.
 
+## Publicación completada
+
+- Código de la release: commit `6ef53ef7c8a311d641593abe6c561b9d7dd6f950`,
+  enviado a `origin/main`.
+- [GitHub prerelease v1.0.0-beta42](https://github.com/webr0m/wrgram/releases/tag/v1.0.0-beta42)
+  publicada a las `2026-12-07T02:31:34Z`, con APK, EXE y
+  `SHA256SUMS-beta42.txt`. Los tamaños y digests de GitHub coinciden con los
+  archivos locales. No se sobrescribió la release anterior.
+- PWA y anclaje de versión de la política pública actualizados a beta42:
+  Worker `18d95f48-5d02-4f09-bc00-93c617645fc5`, build
+  `509defe59e673749`, entry `index-B2QeoUSQ.js`.
+  `/app/`, versión y privacidad respondieron HTTP 200 con bytes idénticos al
+  build local; `/api/health` respondió 200 y 363 métodos. No se cambió
+  nuevamente el gateway.
+
 ## Verificación del paquete
 
 - `scripts/android.ps1 -Task release` completo, sin omitir Vitest:
@@ -48,6 +63,9 @@ El propietario autorizó beta42/70 y envío a revisión en **Prueba cerrada -
 Alpha**, sin modificar países ni verificadores. Lectura previa de Play:
 beta40/68 disponible, sin cambios pendientes, máximo paquete mostrado 68.
 Se creó la preparación de release 55 en el segmento existente.
+Nombre `70 (1.0.0-beta42)` y notas `es-419` guardados como borrador:
+Play confirmó «Se guardaron los cambios», un idioma disponible y devolvió
+ambos campos guardados. Todavía no hay un AAB adjunto.
 
 La transferencia automatizada de archivos del navegador está limitada a
 5 MiB; se solicitó al propietario adjuntar el AAB de 83,1 MB directamente
