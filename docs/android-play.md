@@ -1,5 +1,11 @@
 # Android: beta cerrada y Google Play
 
+> **beta42 (código 70), paquetes recompilados tras la auditoría.** Release completo
+> con 5.845 Vitest y 577 JUnit verdes, lintRelease sin errores; firma, AAB/APK y
+> Windows validados. El propietario autorizó el envío a revisión en Alpha.
+> Estado de publicación y hashes en [release-beta42.md](release-beta42.md).
+> Los bloques inferiores son históricos y no describen la suite actual.
+
 > **beta41 (código 69), compilada, firmada y validada localmente — 6 de diciembre de 2026.** Añade llamadas de voz y vídeo en Android con captura Camera2/I420, vista previa, vídeo remoto, silencio, cambio de cámara y liberación de captura al dejar la pantalla. La PWA beta41 y el gateway ya están desplegados. Pasaron 575 pruebas JUnit, 3 instrumentadas en Android 16, 207 Vitest seleccionadas y 11 typechecks; AAB/APK, firma, `bundletool`, alineación de 16 KB y las 20 bibliotecas nativas se validaron. La suite Vitest general sigue roja (187 archivos fallidos, 501 aserciones; no se declara verde y no se modificaron sus pruebas). AAB SHA-256 `7cced29c02c8a4f19e2af52774c006a7e3cc62479510d0df89229aca423a2002`; APK SHA-256 `558a4dd07947a8505a2ac2a48e935c3bca42336f8f247f9b17cd716bf01cbe56`. **No se subió a Play Console ni se hizo una llamada con cuentas reales.** Evidencia: [ficha beta41](../artifacts/android/BETA-1.0.0-beta41.md) y [validación del despliegue web](validation-web-calls-2026-12-06.md).
 
 > **beta36 (código 64), 30 de noviembre de 2026:** AAB y APK firmados, con el mismo certificado de subida que beta35. Incorpora el rediseño Android y corrige pulsación prolongada, cancelación de deslizamientos, cierre de paneles y rotación. Las cinco pruebas instrumentadas de gestos pasaron en el WebView del paquete debug sin cuenta; el bundle distribuido no contiene sus datos sintéticos. Compuertas de release, tipos y validación de los paquetes completadas. El canal confirmado en Play es **Prueba cerrada - Alpha**; la subida y el estado de revisión se registran en [validación de beta36](validation-android-gestures-beta36.md). Producción sigue sin habilitarse. Los bloques inferiores son históricos.
