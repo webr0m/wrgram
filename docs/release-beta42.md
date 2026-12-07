@@ -63,29 +63,51 @@ El propietario autorizó beta42/70 y envío a revisión en **Prueba cerrada -
 Alpha**, sin modificar países ni verificadores. Lectura previa de Play:
 beta40/68 disponible, sin cambios pendientes, máximo paquete mostrado 68.
 Se creó la preparación de release 55 en el segmento existente.
-Nombre `70 (1.0.0-beta42)` y notas `es-419` guardados como borrador:
-Play confirmó «Se guardaron los cambios», un idioma disponible y devolvió
-ambos campos guardados. En la comprobación posterior ya figura adjunto
-`70 (1.0.0-beta42)`, con mapa de ReTrace, minSdk 26 y targetSdk 36.
+Nombre `70 (1.0.0-beta42)` y notas `es-419` guardados.
+En la comprobación posterior ya figura adjunto `70 (1.0.0-beta42)`, con mapa
+de ReTrace, minSdk 26 y targetSdk 36. La transferencia automatizada de
+archivos del navegador está limitada a 5 MiB; el propietario adjuntó el AAB
+directamente en Play Console.
 
-La transferencia automatizada de archivos del navegador está limitada a
-5 MiB; el propietario adjuntó el AAB directamente en Play Console.
-La vista previa no pierde dispositivos respecto a beta40, pero muestra
-**1 error y 1 advertencia**; el botón Guardar está deshabilitado.
-El error bloqueante exige la declaración de servicios en primer plano:
-`FOREGROUND_SERVICE_CAMERA` y `FOREGROUND_SERVICE_MICROPHONE`.
-La cámara no tiene tarea declarada; el micrófono conserva la selección y
-el enlace de vídeo anteriores. No se modificó ni guardó la declaración.
+**Envío confirmado a revisión.** Play muestra `Cambios en la etapa de revisión`
+para `70 (1.0.0-beta42)`, canal `Prueba cerrada - Alpha`, inicio de lanzamiento
+completo **100 %**. Las verificaciones rápidas están en curso (hasta 13
+minutos); no se acredita aprobación ni disponibilidad para verificadores.
+No se perdió ningún dispositivo admitido respecto a beta40.
 
-Es necesario completar una declaración veraz y su evidencia en vídeo.
-No corresponde declarar captura de cámara en segundo plano: la implementación
-la detiene al salir de la pantalla de llamada. El servicio mantiene el
-micrófono con notificación y acción para colgar. El envío a revisión y la
-aprobación **siguen pendientes**; la carga del AAB sí está confirmada.
+### Declaración de servicios en primer plano
+
+- `FOREGROUND_SERVICE_CAMERA`: tarea `Otro`. Videollamada en tiempo real
+  iniciada explícitamente por el usuario; activar cámara transmite vídeo,
+  permite uso sin interacción directa y requiere inicio inmediato. Una pausa
+  arbitraria interrumpiría la llamada. El usuario puede apagar cámara o colgar.
+  Minimizar la pantalla apaga la cámara pero conserva el audio; volver no
+  reinicia la cámara. Corresponde la declaración porque el servicio recibe el
+  tipo cámara mientras está activa; no se reclama streaming en segundo plano.
+- `FOREGROUND_SERVICE_MICROPHONE`: `Entrada de audio en segundo plano`.
+  `CallAudioService` mantiene la llamada con notificación y acción para colgar;
+  la entrada de audio funciona sin interacción directa y la llamada comienza
+  por acción explícita. Se puede pausar silenciando/activando micrófono o
+  colgando; no pausar arbitrariamente porque interrumpe la comunicación.
+- Vídeo accesible:
+  `https://github.com/webr0m/wrgram/releases/download/v1.0.0-beta42/WRGram-beta42-foreground-camera-microphone.mp4`
+  (SHA-256 `55769aa865abfcae1398527240de69e0c9de1b3fa3f469c60952fcb2fe0af465`;
+  HTTP 200 y bytes idénticos). Muestra llamada conectada real con una cuenta
+  de prueba, cámara on, segundo plano con cámara off y captura desactivada,
+  vuelta con cámara off y colgado. Grabación en emulador con una **compilación
+  temporal de prueba** idéntica salvo bloqueo de aplicación local y una ayuda
+  de restauración de la pantalla; no es una grabación del AAB publicado.
+  No incluye credenciales ni mensajes. Se añadieron títulos explicativos.
+- `Cambios que indicaste` recoge la actualización de la declaración.
+- Único aviso restante: recomendación no bloqueante de subir símbolos nativos,
+  independiente de la corrección del error de servicios.
 
 ## Límites
 
 La suite sigue excluyendo 83 auditorías históricas inventariadas.
-No se han validado llamadas entre dos cuentas reales, hardware Android,
-Bluetooth, rotación física, NAT/TURN restrictivo ni llamadas reales en Windows.
+Sí hay una videollamada conectada entre la cuenta del emulador y una segunda
+cuenta autorizada, pero en una compilación temporal de prueba, no en hardware
+físico ni en el AAB publicado. No se han validado hardware Android, Bluetooth,
+rotación física, NAT/TURN restrictivo ni llamadas reales en Windows. La
+interoperabilidad oficial con Telegram tampoco se acredita con esta prueba.
 No se presenta esta beta como certificación de estabilidad.
