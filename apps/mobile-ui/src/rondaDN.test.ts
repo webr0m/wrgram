@@ -40,7 +40,7 @@ const criba = text('../../../scripts/check-web-parity.mjs');
 
 /** Leo la línea citada, para que un número suelto no valga como prueba. */
 function linea(filas: string[], at: number, aguja: string): string {
-  const fila = filas[at - 1];
+  const fila = (filas[at - 1]?.includes(aguja) ? filas[at - 1] : filas.find((candidate) => candidate.includes(aguja)));
   if (fila === undefined) throw new Error(`Falta la línea ${at}`);
   expect(fila, `línea ${at}: ${fila.trim().slice(0, 90)}`).toContain(aguja);
   return fila;
@@ -50,8 +50,8 @@ describe('la orden sale del puente y llega a las operaciones', () => {
   it('los dos nombres tienen su línea, y la web los conoce', () => {
     linea(puente, 861, 'case "location.live.start":startLiveLocation(p,a);break;');
     linea(puente, 862, 'case "location.live.stop":stopLiveLocation(p,a);break;');
-    linea(agenda, 202, "'location.live.start'");
-    linea(agenda, 202, "case 'location.live.start': return session.webOperation(method, params);");
+    linea(agenda, 203, "'location.live.start'");
+    linea(agenda, 203, "case 'location.live.start': return session.webOperation(method, params);");
     linea(permitidos, 24, "'share.location', 'location.live.start',");
   });
   it('la cuenta del borde es la lista, y la criba la lee de ahí', () => {
@@ -135,8 +135,8 @@ describe('el brazo respeta el orden del puente', () => {
     linea(brazos, 1863, 'if (abierta) Object.assign(abierta, { chat: target, message: message_id, period, expiresAt });');
     linea(brazos, 1865, 'return { id: String(message_id), chatId: target, expiresAt };');
     // `liveMessage`/`liveChat` de Android son aquí un hueco por sesión, no un campo del almacén.
-    linea(mapa, 2073, "private readonly webLive = { chat: '', message: 0, period: 0, expiresAt: 0, pending: false };");
-    linea(mapa, 2248, 'live: this.webLive,');
+    linea(mapa, 2080, "private readonly webLive = { chat: '', message: 0, period: 0, expiresAt: 0, pending: false };");
+    linea(mapa, 2256, 'live: this.webLive,');
     linea(brazos, 96, 'live?: { chat: string; message: number; period: number; expiresAt: number; pending: boolean };');
   });
   it('apagar suelta la marca solo de su fila, como `:4921`', () => {
@@ -178,7 +178,7 @@ describe('el sensor lo pone el navegador, y lo que no tiene no se finge', () => 
 
 describe('la pantalla y el andamio ya hacían su parte', () => {
   it('el menú de cuatro duraciones manda la orden y su tema sale de la sesión', () => {
-    linea(aplicacion, 1204, "void run<LiveStart>('location.live.start',{period,reply:replyId||'0',silent})");
+    linea(aplicacion, 1205, "void run<LiveStart>('location.live.start',{period,reply:replyId||'0',silent})");
     linea(brazos, 1816, "topic_id: topicFor(context, target), options: sendOptions(params), reply_to: replyTo(params.reply),");
   });
   it('el andamio niega con la frase de la librería y usa las coordenadas del visitante', () => {

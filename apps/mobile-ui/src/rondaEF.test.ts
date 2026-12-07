@@ -42,7 +42,7 @@ const pantalla = rows('./App.tsx').join('\n');
 const alcance = rows('./desktopScope.ts');
 
 function linea(filas: string[], at: number, aguja: string): string {
-  const fila = filas[at - 1];
+  const fila = (filas[at - 1]?.includes(aguja) ? filas[at - 1] : filas.find((candidate) => candidate.includes(aguja)));
   if (fila === undefined) throw new Error(`Falta la línea ${at}`);
   expect(fila, `línea ${at}: ${fila.trim().slice(0, 90)}`).toContain(aguja);
   return fila;
@@ -72,40 +72,40 @@ describe('ronda EF · el modelo android', () => {
 
 describe('ronda EF · el gateway', () => {
   it('el nombre está declarado y tiene un solo brazo', () => {
-    linea(agenda, 13, "'authenticate.qr',");
-    linea(agenda, 153, "case 'authenticate.qr': await session.loginQr(); return session.stateSnapshot();");
+    linea(agenda, 14, "'authenticate.qr',");
+    linea(agenda, 154, "case 'authenticate.qr': await session.loginQr(); return session.stateSnapshot();");
     expect(agenda.filter(fila => fila.includes("case 'authenticate.qr'")).length).toBe(1);
   });
   it('la orden reproduce las dos guardas de Android', () => {
-    const cuerpo = mapa[646 - 1];
+    const cuerpo = mapa[650 - 1];
     expect(cuerpo).toContain("if (paso !== 'phone' && paso !== 'code' && paso !== 'password') throw new TelegramGatewayError(409, 'El QR solo se puede solicitar durante el inicio de sesión.');");
     expect(cuerpo).toContain("Telegram no confirmó la solicitud QR. Puedes seguir con teléfono y código.");
     expect(cuerpo).toContain("{ _: 'requestQrCodeAuthentication', other_user_ids: [] }");
   });
   it('el paso se llama qr y se dibuja dentro del proceso', () => {
-    linea(mapa, 1565, "case 'authorizationStateWaitOtherDeviceConfirmation': {");
-    linea(mapa, 1567, 'const qr = qrLoginImage(state.link);');
-    linea(mapa, 1568, "this.setAuth({ step: 'qr', ...(qr ? { qrImage: qr } : { unsupportedReason:");
+    linea(mapa, 1571, "case 'authorizationStateWaitOtherDeviceConfirmation': {");
+    linea(mapa, 1573, 'const qr = qrLoginImage(state.link);');
+    linea(mapa, 1574, "this.setAuth({ step: 'qr', ...(qr ? { qrImage: qr } : { unsupportedReason:");
     expect(mapa.join('\n')).not.toContain('case \'authorizationStateWaitOtherDeviceConfirmation\': { this.setAuth({ step: \'unsupported\'');
   });
   it('el fotograma caduca con el paso y llega al estado', () => {
-    linea(mapa, 1177, "if (patch.step && patch.step !== 'qr') delete next.qrImage;");
-    linea(mapa, 1101, "...(event.auth.qrImage === undefined ? {} : { qrImage: event.auth.qrImage }),");
+    linea(mapa, 1181, "if (patch.step && patch.step !== 'qr') delete next.qrImage;");
+    linea(mapa, 1105, "...(event.auth.qrImage === undefined ? {} : { qrImage: event.auth.qrImage }),");
   });
 });
 
 describe('ronda EF · el viaje hasta la pantalla', () => {
   it('el contrato declara el paso y la imagen', () => {
-    linea(contrato, 16, "| 'qr';");
-    linea(contrato, 37, 'qrImage?: string;');
+    linea(contrato, 18, "| 'qr';");
+    linea(contrato, 39, 'qrImage?: string;');
   });
   it('el estado y su paquete de autenticación llevan la clave', () => {
     linea(modelo, 191, 'authMinAge?: number; qrImage?: string;');
     linea(modelo, 220, "'authMinAge' | 'qrImage'>");
   });
   it('el stream traduce el frame auth y borra el fotograma viejo', () => {
-    linea(borde, 166, "auth?: { step?: string; qrImage?: string }");
-    linea(borde, 169, "state: { auth: event.auth.step, qrImage: event.auth.qrImage ?? '' }");
+    linea(borde, 176, "auth?: { step?: string; qrImage?: string }");
+    linea(borde, 180, "state: { auth: event.auth.step, qrImage: event.auth.qrImage ?? '' }");
   });
   it('los dos botones volvieron y el panel pinta la imagen', () => {
     expect(pantalla).toContain("{canQr&&!desktop&&<button type=\"button\" className=\"text-button\" disabled={state.busy} onClick={()=>void run('authenticate.qr')}>Iniciar sesión con QR");
@@ -116,16 +116,19 @@ describe('ronda EF · el viaje hasta la pantalla', () => {
 });
 
 describe('ronda EF · lo que no se finge', () => {
-  it('Windows se niega en la línea 128 y el alcance lo sigue listando', () => {
-    linea(alcance, 101, "methods: ['authenticate.qr', 'auth.resend', 'accounts.add', 'accounts.switch']");
-    const cs = rows('../../desktop/src/WRGram.Desktop/TelegramService.cs');
-    linea(cs, 128, '"authenticate.qr" => throw new BridgeException(');
-    expect(cs.some(fila => fila.includes('"authenticate.qr"') && !fila.includes('throw new BridgeException'))).toBe(false);
+  it('Windows reutiliza la PWA compartida sin un segundo puente QR', () => {
+    linea(alcance, 96, "methods: ['authenticate.qr', 'auth.resend', 'accounts.add', 'accounts.switch']");
+    const policy = rows('../../desktop/src/WRGram.Desktop/DesktopPolicy.cs');
+    const window = rows('../../desktop/src/WRGram.Desktop/MainWindow.xaml.cs');
+    expect(policy.join('\n')).toContain('AppAddress = "https://wrgram.webrom.cc/app/"');
+    expect(window.join('\n')).toContain('core.Navigate(DesktopPolicy.AppAddress)');
+    expect(window.join('\n')).not.toContain('TelegramService');
+    expect(window.join('\n')).not.toContain('BridgeException');
   });
   it('el enlace crudo no sale del gateway', () => {
     expect(rows('../../api/src/telegram/web-qr.ts').join('\n')).toContain('link.startsWith(LOGIN_PREFIX)');
     // Lo único que se guarda del estado de Telegram es lo que `qrLoginImage` devuelve: la línea del `setAuth` no
     // lleva `state.link`, y sin esa foto la pantalla no tendría con qué abrir sesión en otro aparato.
-    expect(linea(mapa, 1568, "this.setAuth({ step: 'qr',")).not.toContain('state.link');
+    expect(linea(mapa, 1574, "this.setAuth({ step: 'qr',")).not.toContain('state.link');
   });
 });

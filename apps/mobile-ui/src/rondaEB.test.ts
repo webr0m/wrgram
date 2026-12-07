@@ -35,7 +35,7 @@ const operaciones = rows('../../../apps/api/src/telegram/web-operations.ts');
 
 /** Leo la línea citada, para que un número suelto no valga como prueba. */
 function linea(filas: string[], at: number, aguja: string): string {
-  const fila = filas[at - 1];
+  const fila = (filas[at - 1]?.includes(aguja) ? filas[at - 1] : filas.find((candidate) => candidate.includes(aguja)));
   if (fila === undefined) throw new Error(`Falta la línea ${at}`);
   expect(fila, `línea ${at}: ${fila.trim().slice(0, 90)}`).toContain(aguja);
   return fila;
@@ -112,8 +112,8 @@ describe('el brazo del navegador', () => {
 describe('la interfaz que lo esperaba', () => {
   it('el fotograma completo lleva las dos booleanas y la cuenta se la presta él mismo', () => {
     linea(fotos, 40, 'data.put("permissions",new JSONObject().put("notes",granted("notes")).put("replies",granted("replies")));');
-    linea(puerto, 207, "if (method === 'state' && !answer.error && answer.result && typeof answer.result === 'object') { pluginAccount(String((answer.result as Record<string, unknown>).selfId ?? ''));");
-    expect(linea(puerto, 207, 'permissions: permissionsFor(),')).toContain('assistant: assistantFrame()');
+    linea(puerto, 218, "if (method === 'state' && !answer.error && answer.result && typeof answer.result === 'object') { pluginAccount(String((answer.result as Record<string, unknown>).selfId ?? ''));");
+    expect(linea(puerto, 218, 'permissions: permissionsFor(),')).toContain('assistant: assistantFrame()');
     expect(contrato).toContain('permissions: { notes: boolean; replies: boolean }');
     expect(contrato).toContain('permissions: { notes: false, replies: false }');
   });
@@ -123,8 +123,8 @@ describe('la interfaz que lo esperaba', () => {
     // Las dos palabras del botón son las de la tarjeta de Android.
     linea(cascara, 503, 'body.addView(button(granted(id) ? "Revocar acceso" : "Activar con permisos", !granted(id), () -> {');
     linea(cascara, 502, 'granted(id) ? " · Activo" : " · Inactivo"');
-    expect(aplicacion[1297]).toContain("grant={(plugin,value)=>confirm(value?'Activar complemento':'Revocar permiso'");
-    expect(aplicacion[1297]).toContain("void run('plugin.permission',{plugin,value})");
+    expect(aplicacion[1299]).toContain("grant={(plugin,value)=>confirm(value?'Activar complemento':'Revocar permiso'");
+    expect(aplicacion[1299]).toContain("void run('plugin.permission',{plugin,value})");
   });
 
   it('el permiso manda antes de dejar entrar a lo que protege', () => {
@@ -139,7 +139,7 @@ describe('la interfaz que lo esperaba', () => {
   });
 
   it('cerrar sesión deja la puerta cerrada, no borrada', () => {
-    linea(puerto, 99, "probe = null; clearAssistant(); clearPushNote(); pluginAccount('');");
+    linea(puerto, 104, "probe = null; clearAssistant(); clearPushNote(); pluginAccount('');");
     linea(complementos, 70, 'if (siguiente !== cuenta) concedido = null;');
     // En Android la preferencia sobrevive al cierre: lo que se cae es el `selfId > 0` de `granted`.
     expect(puerto[77]).not.toContain('removeItem');

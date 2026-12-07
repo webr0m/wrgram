@@ -1,16 +1,16 @@
 import { TelegramGatewayError } from './tdlib'; import { recorta } from './web-text';
 
 /**
- * Las dos vistas de archivo del puente web: el principio de un documento de texto (`NativeBridge.java:5214-5235`)
+ * Las dos vistas de archivo del puente web: el principio de un documento de texto (`NativeBridge.java:5215-5236`)
  * y el índice de un ZIP (`:5237-5257`). Todo lo que deciden sale de `FileViewers.java` y del archivo que la sesión
  * ya tiene en su disco; el visitante manda un id y nada más.
  */
 
-/** Los 256 KB que Android lee y la marca de «hay más detrás» (`NativeBridge.java:5224-5227`). */
+/** Los 256 KB que Android lee y la marca de «hay más detrás» (`NativeBridge.java:5225-5228`). */
 export const DOC_TEXT_BYTES = 256 * 1024;
-/** El techo a partir del cual Android no enseña el índice (`NativeBridge.java:5241`). */
+/** El techo a partir del cual Android no enseña el índice (`NativeBridge.java:5242`). */
 export const DOC_ARCHIVE_LIMIT = 64 * 1024 * 1024;
-/** Entradas del índice antes de cortar (`NativeBridge.java:5249`) y caracteres de su nombre (`:5251`). */
+/** Entradas del índice antes de cortar (`NativeBridge.java:5250`) y caracteres de su nombre (`:5252`). */
 export const DOC_ARCHIVE_ENTRIES = 200;
 export const DOC_NAME_LIMIT = 512;
 /**
@@ -45,7 +45,7 @@ const TEXT_SUFFIX = /^(?:txt|log|md|markdown|csv|tsv|json|xml|html?|yaml|yml|ini
 export function readableText(mime: string, name: string): boolean {
   return mime.startsWith('text/') || mime === 'application/json' || mime === 'application/xml' || TEXT_SUFFIX.test(extension(name));
 }
-/** `FileViewers.extension(file).matches("zip|epub|cbz|jar")` o el mime ZIP de `NativeBridge.java:5242-5243`. */
+/** `FileViewers.extension(file).matches("zip|epub|cbz|jar")` o el mime ZIP de `NativeBridge.java:5243-5244`. */
 export function isArchive(mime: string, name: string, size: number): boolean {
   if (mime === 'application/zip') return true;
   const ext = extension(name);
@@ -53,7 +53,7 @@ export function isArchive(mime: string, name: string, size: number): boolean {
 }
 
 /**
- * Lo que hace `previewDownloadedText` con los bytes (`NativeBridge.java:5227-5231`): UTF-16 si abre con
+ * Lo que hace `previewDownloadedText` con los bytes (`NativeBridge.java:5228-5232`): UTF-16 si abre con
  * `FF FE` o `FE FF` y UTF-8 en cualquier otro caso, y fuera el marcador de orden que quede delante.
  */
 export function decodeText(chunk: Buffer): { text: string; truncated: boolean } {
@@ -131,7 +131,7 @@ function indexOf(buffer: Buffer, signature: number[]): number {
 }
 
 /**
- * El directorio central entrada a entrada (`NativeBridge.java:5249-5251`): nombre, tamaño sin comprimir nunca
+ * El directorio central entrada a entrada (`NativeBridge.java:5250-5252`): nombre, tamaño sin comprimir nunca
  * negativo y la marca de carpeta, que en ZIP es el nombre terminado en barra. Se corta en 200 como Android y se
  * detiene si una cabecera deja de serlo, porque una ventana leída a medias no es un archivo corrupto.
  */
@@ -145,7 +145,7 @@ export function centralEntries(directory: Buffer, cap = DOC_ARCHIVE_ENTRIES): { 
     if (end > directory.length) break;
     const name = directory.subarray(at + 46, end).toString('utf8');
     entries.push({
-      name: recorta(name, DOC_NAME_LIMIT), // `NativeBridge.java:5251` recorta el nombre del archivo dentro del zip con punto
+      name: recorta(name, DOC_NAME_LIMIT), // `NativeBridge.java:5252` recorta el nombre del archivo dentro del zip con punto
       size: Math.max(0, directory.readUInt32LE(at + 24)),
       directory: name.endsWith('/'),
     });
@@ -155,7 +155,7 @@ export function centralEntries(directory: Buffer, cap = DOC_ARCHIVE_ENTRIES): { 
 }
 
 /**
- * `previewDownloadedText` (`NativeBridge.java:5214-5235`). El orden de Android es archivo primero y formato
+ * `previewDownloadedText` (`NativeBridge.java:5215-5236`). El orden de Android es archivo primero y formato
  * después; aquí se comprueba el formato antes de nada por un motivo práctico: exigir la descarga de un archivo
  * que se va a rechazar por no ser texto sería gastar el ancho de banda de la persona para darle la misma
  * negativa dos veces. Para cualquier archivo ya bajado las dos decisiones coinciden.
@@ -172,7 +172,7 @@ export async function documentText(reader: WebDocumentReader, id: number): Promi
   }
 }
 
-/** `previewDownloadedArchive` (`NativeBridge.java:5237-5257`), con las tres negativas de Android en su orden. */
+/** `previewDownloadedArchive` (`NativeBridge.java:5238-5258`), con las tres negativas de Android en su orden. */
 export async function documentArchive(reader: WebDocumentReader, id: number): Promise<{ entries: { name: string; size: number; directory: boolean }[]; total: number }> {
   const info = reader.docInfo(id);
   let size = 0;

@@ -115,7 +115,7 @@ export function locationOpenLink(message: TdValue | undefined, chat: TdValue | u
 }
 
 /**
- * `NativeBridge.stopLiveLocation:4919-4922`. Cuatro situaciones se cierran con la misma frase de
+ * `NativeBridge.stopLiveLocation:4920-4923`. Cuatro situaciones se cierran con la misma frase de
  * `LiveLocationPolicy.NOT_SHARING` —fila que no está, contenido que ya no es una ubicación, mensaje recibido y
  * chat distinto del abierto— y la quinta, el tiempo agotado, se niega aparte. Cadena vacía es «se puede apagar».
  */
@@ -137,11 +137,11 @@ export const LIVE_PERMANENT = 2147483647;
 /** `:32`, medido sobre `TdApi.java:46978`: «1-360; 0 if unknown». */
 export const LIVE_MAX_HEADING = 360;
 
-/** `LiveLocationPolicy.java:48`: la compartida que ya está abierta, dicha antes de mirar el periodo (`NativeBridge.java:4829`). */
+/** `LiveLocationPolicy.java:48`: la compartida que ya está abierta, dicha antes de mirar el periodo (`NativeBridge.java:4830`). */
 export const LIVE_ALREADY = 'Ya estás compartiendo una ubicación en directo. Detenla antes de empezar otra.';
 /** `LiveLocationPolicy.java:52`: el periodo fuera de la cota de la librería. */
 export const LIVE_BAD_PERIOD = 'Elige una duración entre 1 minuto y 24 horas.';
-/** `NativeBridge.java:4830`: dos solicitudes de ubicación abiertas a la vez en el mismo puente. */
+/** `NativeBridge.java:4831`: dos solicitudes de ubicación abiertas a la vez en el mismo puente. */
 export const LIVE_IN_FLIGHT = 'Ya hay una solicitud de ubicación en curso.';
 
 /**

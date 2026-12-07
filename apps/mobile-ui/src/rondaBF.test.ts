@@ -59,7 +59,7 @@ function body(needle: string, from: string): string {
   const at = from.indexOf(needle);
   if (at < 0) throw new Error(`Falta ${needle}`);
   const rest = from.slice(at);
-  const next = rest.indexOf('\n    /// <summary>', 1);
+  const next = rest.indexOf('\n    private', 1);
   return next < 0 ? rest : rest.slice(0, next);
 }
 

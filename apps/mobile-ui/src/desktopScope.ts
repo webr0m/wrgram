@@ -6,10 +6,8 @@
  * de Windows contestara sus peticiones (`send.attachment` desde la AK, `chats.search` desde la O-S-T,
  * `groups.member.*` desde la AZ-BB, `contacts.list` desde la BH). La causa no es una frase descuidada sino la forma:
  * mientras el aviso sea prosa suelta, nada lo comprueba y vuelve a pudrirse en verde. Aquí cada afirmación lleva las
- * claves del puente que la sostienen, así que `rondaBJ.test.ts` las mide contra el despacho real de
- * `TelegramService.cs`: una línea solo es «disponible» si **todas** sus claves tienen brazo que no se niega a sí
- * mismo, y solo es «pendiente» si **ninguna** lo tiene. Lo que el cable no contesta no se afirma, y lo que el cable
- * contesta no se niega.
+ * claves que la sostienen. Windows ahora abre la misma PWA; estas listas describen el alcance del gateway web y no
+ * un transporte MTProto paralelo del host.
  *
  * Todas las claves citadas existen en la lista del puente (`BridgePolicy.java`) y tienen su `case` en
  * `NativeBridge.java`: afirmar sobre una clave que ninguna capa conoce sería una promesa vacía en las dos
@@ -36,15 +34,15 @@ export const DESKTOP_AVAILABLE: readonly ScopeClaim[] = [
   // `messages.setReactions` y `TypeReaction`, que son los nombres que Telegram jubiló. La petición actual es
   // `messages.sendReaction`, y está.
   { label: 'poner y quitar reacciones de emoji y personalizadas', methods: ['message.react', 'message.react.custom'] },
-  { label: 'multimedia recibida y su descarga', methods: ['media.load', 'media.retry', 'media.export', 'downloads.status', 'downloads.queue', 'downloads.pause', 'downloads.item.add', 'downloads.item.pause', 'downloads.item.cancel', 'downloads.item.remove'] },
+  { label: 'multimedia recibida, descarga y apertura en pestaña', methods: ['media.load', 'media.retry', 'media.export', 'media.open', 'downloads.status', 'downloads.queue', 'downloads.pause', 'downloads.item.add', 'downloads.item.pause', 'downloads.item.cancel', 'downloads.item.remove'] },
   { label: 'vista previa de documentos de texto y archivos ZIP', methods: ['media.text', 'media.archive'] },
   { label: 'búsqueda con filtros guardados', methods: ['chats.search', 'messages.search', 'messages.search.more', 'search.filters.list', 'search.filters.save', 'search.filters.delete'] },
   { label: 'agenda leída: ver, buscar, compartir contacto y abrir su chat', methods: ['contacts.list', 'contacts.search', 'contacts.open', 'share.contact', 'profile.contact'] },
   { label: 'agenda escribible: añadir y quitar una persona de la lista', methods: ['contacts.add', 'contacts.remove'] },
-  { label: 'administración de comunidades: miembros, permisos, nombre, foto, enlaces y solicitudes', methods: ['groups.members', 'groups.members.page', 'groups.members.basic', 'groups.add.info', 'groups.member.add', 'groups.member.ban', 'groups.member.unban', 'groups.member.restrict', 'groups.member.promote', 'groups.member.demote', 'groups.permissions.get', 'groups.permissions.set', 'chat.info', 'chat.info.set', 'chat.username', 'chat.username.set', 'chat.photo.pick', 'chat.invite', 'chat.invitelinks', 'chat.invitelink.create', 'chat.invitelink.edit', 'chat.invitelink.revoke', 'chat.requests', 'chat.request.answer', 'groups.stats'] },
+  { label: 'administración de comunidades y estadísticas', methods: ['groups.members', 'groups.members.page', 'groups.members.basic', 'groups.add.info', 'groups.member.add', 'groups.member.ban', 'groups.member.unban', 'groups.member.restrict', 'groups.member.promote', 'groups.member.demote', 'groups.permissions.get', 'groups.permissions.set', 'chat.info', 'chat.info.set', 'chat.username', 'chat.username.set', 'chat.photo.pick', 'chat.invite', 'chat.invitelinks', 'chat.invitelink.create', 'chat.invitelink.edit', 'chat.invitelink.revoke', 'chat.requests', 'chat.request.answer', 'groups.stats'] },
   { label: 'privacidad de la cuenta y remitentes bloqueados', methods: ['privacy.get', 'privacy.set', 'privacy.blocked', 'privacy.unblock', 'profile.block'] },
   { label: 'autodestrucción por chat y predeterminada', methods: ['chat.autoDelete', 'chat.autoDelete.set', 'privacy.autoDelete', 'privacy.autoDelete.set'] },
-  { label: 'perfil propio, foto y sesiones activas', methods: ['account.profile', 'account.name', 'account.bio', 'account.username', 'account.photo.pick', 'account.photo.delete', 'account.sessions', 'account.session.revoke'] },
+  { label: 'perfil propio, cambio de número, foto y sesiones activas', methods: ['account.profile', 'account.name', 'account.bio', 'account.username', 'account.phone.change', 'account.phone.check', 'account.phone.resend', 'account.photo.pick', 'account.photo.delete', 'account.sessions', 'account.session.revoke'] },
   { label: 'fichas de chat y de persona', methods: ['chat.profile', 'profile.peer', 'profile.related', 'profile.sender'] },
   { label: 'historias leídas: bandeja, perfil, abrir y cerrar', methods: ['chat.stories', 'story.open', 'message.story.open', 'story.close'] },
   { label: 'traducir y transcribir', methods: ['message.translate', 'message.transcribe', 'message.transcribe.rate'] },
@@ -65,6 +63,7 @@ export const DESKTOP_AVAILABLE: readonly ScopeClaim[] = [
   // del plan y sus opciones de pago siguen vacíos porque WTelegramClient 4.4.10 no tiene la petición de TDLib que los
   // llena, y el panel de Premium no se ofrece en el escritorio. Por eso la etiqueta habla de la marca y no del plan.
   { label: 'marca de Premium de la cuenta', methods: ['premium.state'] },
+  { label: 'llamadas individuales de voz y vídeo en la PWA', methods: ['call.open'] },
   // La ronda CB cableó el `messages.editMessage` con el bit `stopped` de `inputMediaGeoLive`, que es lo que hace el
   // botón «Dejar de compartir» de la tarjeta. Lo demás de la familia está en «pendiente» aquí abajo.
   { label: 'dejar de compartir una ubicación en directo propia', methods: ['location.live.stop'] },
@@ -94,17 +93,13 @@ export const DESKTOP_PENDING: readonly ScopeClaim[] = [
   { label: 'importar la agenda y sincronizarla con la del teléfono', methods: ['contacts.import', 'contacts.sync.set', 'contacts.sync.now'] },
   { label: 'denuncias, avisos de seguridad y controles de los patrocinados', methods: ['chat.report', 'message.report', 'chat.safety', 'chat.safety.dismiss', 'sponsored.report', 'sponsored.open', 'sponsored.view', 'sponsored.settings', 'sponsored.settings.set'] },
   { label: 'contraseña de dos pasos, su correo y la recuperación', methods: ['password.set', 'password.state', 'password.email.set', 'password.email.check', 'password.email.resend', 'password.email.cancel', 'auth.recover.request', 'auth.recover.reset'] },
-  // Cambiar el número con la sesión abierta (ronda A02) solo tiene brazo en Android; las tres se niegan por su nombre
-  // en `TelegramService.cs`. No es un hueco de tiempo: Telegram reserva ese código a las apps oficiales y este host
-  // no tiene orden que lo mande a un teléfono distinto del de la cuenta.
-  { label: 'cambiar el número de teléfono con la sesión abierta', methods: ['account.phone.change', 'account.phone.check', 'account.phone.resend'] },
   { label: 'acceso por QR, reenvío del código y varias cuentas en el equipo', methods: ['authenticate.qr', 'auth.resend', 'accounts.add', 'accounts.switch'] },
-  { label: 'notificaciones push, llamadas y WR IA', methods: ['notifications.enable', 'notifications.disable', 'call.open', 'calls.list', 'assistant.send', 'assistant.status', 'native.assistant'] },
+  { label: 'notificaciones push, registro de llamadas y WR IA', methods: ['notifications.enable', 'notifications.disable', 'calls.list', 'assistant.send', 'assistant.status', 'native.assistant'] },
   { label: 'Mini Apps, bots y el resto de Telegram Business', methods: ['apps.open', 'apps.list', 'apps.chat', 'apps.profile', 'bot.menu.open', 'bot.father', 'bot.status', 'bot.publish', 'business.hours', 'business.greeting', 'business.away', 'business.location', 'business.links.list', 'business.bot.get', 'business.start'] },
   { label: 'ventajas y límites de Premium, regalos y pagos con Stars', methods: ['premium.features', 'premium.limit', 'gifts.catalog', 'gifts.send', 'gifts.received', 'payments.stars.prepare', 'payments.stars.confirm'] },
   { label: 'bloqueo local de la app, caché y proxies', methods: ['security.lock', 'security.timeout', 'security.lockNow', 'storage.status', 'storage.details', 'storage.settings', 'storage.optimize', 'proxy.list', 'proxy.add', 'proxy.enable'] },
   { label: 'listas de tareas, traducción automática del chat y etiquetas de Guardados', methods: ['checklist.add', 'checklist.send', 'chat.autotranslate', 'chat.translatable', 'saved.tags', 'saved.tag.label', 'saved.topics.pin', 'saved.search'] },
-  { label: 'reproducir en el visor nativo y abrir el archivo en otra app', methods: ['media.play', 'media.open'] },
+  { label: 'reproducir en el visor nativo de Android', methods: ['media.play'] },
   { label: 'ventajas por nivel de impulso y paleta dinámica del sistema', methods: ['chat.boost.features', 'chat.boost.level', 'appearance.systemPalette'] },
   { label: 'resultados inline de los bots', methods: ['bot.inline.query', 'bot.inline.more', 'bot.inline.send', 'bot.inline.choose', 'bot.inline.cancel'] },
   // La ronda CI cableó los tres enlaces de carpeta; lo que queda de la línea son las notas, y esas sí siguen sin

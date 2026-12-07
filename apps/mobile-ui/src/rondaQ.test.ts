@@ -105,9 +105,14 @@ describe('ronda K (M10): un mensaje sin enviar se puede reintentar o quitar', ()
     expect(component).toMatch("'message.retry' : 'message.unsent.delete'");
   });
 
-  it('Windows se queda fuera hasta que tenga transporte', () => {
+  it('la PWA comparte el mismo flujo de retry y delete con el gateway', () => {
     expect(source('./App.tsx')).toMatch('{!desktop&&message.unsent&&<UnsentActions message={message} accountId={state.selfId}/>}');
-    expect(source('../../desktop/src/WRGram.Desktop/TelegramService.cs')).not.toMatch('message.retry');
+    const rpc = source('../../api/src/telegram/rpc.ts');
+    const operations = source('../../api/src/telegram/web-operations.ts');
+    for (const method of ['message.retry', 'message.unsent.delete']) {
+      expect(rpc, method).toContain(`'${method}'`);
+      expect(operations, method).toContain(`case '${method}':`);
+    }
   });
 
   it('el modelo solo actúa sobre un propio sin confirmar', () => {

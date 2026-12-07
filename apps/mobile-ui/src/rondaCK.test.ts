@@ -19,20 +19,20 @@ import { desktopGapRefusal } from './desktopGap';
  * frases con las que el puente niega son constantes de esa clase (`MessageMediaEdit.java:41`,
  * `MessageMediaEdit.java:43`, `MessageMediaEdit.java:45` y `MessageMediaEdit.java:47`), y en el puente no se repite
  * ninguna: `NativeBridge.java` las oye por referencia. Lo que sí hace el puente es armar el contenido
- * (`NativeBridge.java:4726-4741`) conservando el pie y las dos banderas del contenido viejo, porque
+ * (`NativeBridge.java:4727-4742`) conservando el pie y las dos banderas del contenido viejo, porque
  * `EditMessageMedia` edita «including message caption» (`TdApi.java:120725`) y mandarlo vacío borraría un texto que
  * nadie pidió borrar.
  *
  * **El orden del brazo, que es lo que esta vez se midió.** `message.edit.media` entra justo detrás de la familia de
- * editar (`NativeBridge.java:835`) y su cuerpo (`NativeBridge.java:4706-4724`) mira primero el vale del archivo, luego
+ * editar (`NativeBridge.java:835`) y su cuerpo (`NativeBridge.java:4707-4725`) mira primero el vale del archivo, luego
  * clasifica los dos tipos, arma el contenido **en el hilo del puente** y solo entonces pregunta a Telegram con
  * `GetMessageProperties`; la escritura va dentro de la respuesta. Armar antes de preguntar no es un atajo: los avisos
  * de TDLib llegan al hilo principal, y decodificar una foto o medir un vídeo delante de ellos congelaría la pantalla.
  *
  * **Windows, por su nombre.** La ronda CK dejó un hueco dicho con nombre: la clave estaba declarada pendiente y el
- * ítem se cortaba con la puerta del escritorio (`App.tsx:1126`), porque en MTProto `messages.editMessage` sí tiene
+ * ítem se cortaba con la puerta del escritorio (`App.tsx:1127`), porque en MTProto `messages.editMessage` sí tiene
  * parámetro `media`. El hueco era una ronda sin hacer, no un límite de la librería, y la CK-B la hizo: brazo, subida
- * y negativas sobre los objetos de Telegram. Hoy la clave está en la lista de disponibles (`desktopScope.ts:28`) y la
+ * y negativas sobre los objetos de Telegram. Hoy la clave está en la lista de disponibles (`desktopScope.ts:26`) y la
  * pantalla pinta el ítem sin distinguir capa.
  * El andamio sigue publicando la bandera con la forma de la fila (`preview.ts:402`) y la negación pendiente ya no toca
  * esta clave: lo que no está en `DESKTOP_PENDING` pasa al cable. La otra cara —lo que el host afirma, niega y manda—
@@ -290,13 +290,13 @@ describe('ronda CK · las citas', () => {
     'TdApi.java:54713': 'public boolean canEditMedia;',
     'BridgePolicy.java:53': 'static { METHODS.add("message.edit.media"); }',
     'NativeBridge.java:835': 'case "message.edit.media":editMessageMedia(p,a);break;',
-    'NativeBridge.java:4416': '"editMedia",props.canEditMedia&&!MessageMediaEdit.currentKind(message.content).isEmpty()',
-    'NativeBridge.java:4706': 'private void editMessageMedia(JSONObject p,Answer a)throws Exception{',
-    'NativeBridge.java:4726': 'private TdApi.InputMessageContent mediaContent(Attachment item,String kind,TdApi.MessageContent current){',
-    'NativeBridge.java:4743': 'private TdApi.InputMessageContent videoContent(Attachment item){',
-    'NativeBridge.java:4752': 'private TdApi.InputMessageContent audioContent(Attachment item){',
-    'NativeBridge.java:4759': 'private TdApi.InputMessageContent documentContent(Attachment item){',
-    'NativeBridge.java:4765': 'private static int mediaSeconds(String path){',
+    'NativeBridge.java:4417': '"editMedia",props.canEditMedia&&!MessageMediaEdit.currentKind(message.content).isEmpty()',
+    'NativeBridge.java:4707': 'private void editMessageMedia(JSONObject p,Answer a)throws Exception{',
+    'NativeBridge.java:4727': 'private TdApi.InputMessageContent mediaContent(Attachment item,String kind,TdApi.MessageContent current){',
+    'NativeBridge.java:4744': 'private TdApi.InputMessageContent videoContent(Attachment item){',
+    'NativeBridge.java:4753': 'private TdApi.InputMessageContent audioContent(Attachment item){',
+    'NativeBridge.java:4760': 'private TdApi.InputMessageContent documentContent(Attachment item){',
+    'NativeBridge.java:4766': 'private static int mediaSeconds(String path){',
     'MessageMediaEdit.java:41': 'Telegram no permite cambiar el medio de este mensaje.',
     'MessageMediaEdit.java:43': 'Este mensaje no tiene un medio que se pueda sustituir.',
     'MessageMediaEdit.java:45': 'Dentro de un álbum solo se puede cambiar una foto por un vídeo, o un vídeo por una foto.',
@@ -309,17 +309,17 @@ describe('ronda CK · las citas', () => {
     'MessageMediaEdit.java:111': 'static boolean showsCaptionAboveMedia(TdApi.MessageContent content) {',
     'MessageMediaEdit.java:119': 'static boolean hasSpoiler(TdApi.MessageContent content) {',
     'MessageMediaEdit.java:131': 'static boolean streams(String mime) {',
-    'App.tsx:1126': '{props.editMedia&&<MenuItem icon={<FileText/>} label="Cambiar el archivo del mensaje"',
-    'App.tsx:1195': 'function replaceMessageMedia(message:Message,props:Properties)',
+    'App.tsx:1127': '{props.editMedia&&<MenuItem icon={<FileText/>} label="Cambiar el archivo del mensaje"',
+    'App.tsx:1196': 'function replaceMessageMedia(message:Message,props:Properties)',
     'contract.ts:219': 'export interface Properties {',
-    'desktopScope.ts:28': "'message.edit', 'message.edit.caption', 'message.edit.media',",
+    'desktopScope.ts:26': "'message.edit', 'message.edit.caption', 'message.edit.media',",
     'preview.ts:402': 'editMedia: own && !!message?.media,',
   };
 
   /** La última línea de cada rango citado, con lo que dice. */
   const ends: Record<string, [number, string]> = {
-    'NativeBridge.java:4706': [4724, '}'],
-    'NativeBridge.java:4726': [4741, '}'],
+    'NativeBridge.java:4707': [4725, '}'],
+    'NativeBridge.java:4727': [4742, '}'],
     'TdApi.java:120724': [120729, 'public static class EditMessageMedia extends Function<Message> {'],
   };
 

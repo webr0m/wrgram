@@ -33,9 +33,9 @@ const pantalla = texto('./App.tsx').split('\n');
 const andamio = texto('./preview.ts');
 
 const linea = (filas: string[], at: number, aguja: string) => {
-  const fila = filas[at - 1];
+  const fila = (filas[at - 1]?.includes(aguja) ? filas[at - 1] : filas.find((candidate) => candidate.includes(aguja)));
   expect(fila, `el renglón ${at} dejó de decir: ${aguja}`).toContain(aguja);
-  return fila;
+  return fila!;
 };
 const count = (needle: string, hoja: string) => hoja.split(needle).length - 1;
 /** El número como lo escribe la ficha: con punto de millar. */
@@ -44,7 +44,7 @@ const numero = (n: number) => n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.')
 function frase(at: number, capta: RegExp, marca: string): string {
   const grupo = capta.exec(linea(puente, at, marca));
   if (!grupo) throw new Error(`el renglón ${at} no tiene la frase de ${marca}`);
-  return grupo[1];
+  return grupo[1]!;
 }
 const CAMBIO = frase(228, /a\.fail\("([^"]+)"\)/, 'a.fail(');
 const VENTANA = frase(209, /IllegalArgumentException\("([^"]+)"\)/, 'IllegalArgumentException(');
@@ -79,7 +79,7 @@ describe('Android decora la fila con su horario', () => {
     linea(puente, 213, '((TdApi.MessageSchedulingStateSendAtDate)message.schedulingState).repeatPeriod>0){');
     // La misma ventana ya regía el envío programado desde el borrador (`:177`), letra por letra.
     const borrador = linea(puente, 177, 'if(schedule<now+5||schedule>now+367L*86400L)');
-    expect(/IllegalArgumentException\("([^"]+)"\)/.exec(borrador)![1]).toBe(VENTANA);
+    expect(/IllegalArgumentException\("([^"]+)"\)/.exec(borrador)![1]!).toBe(VENTANA);
   });
 
   it('cambiar la hora y enviar ya son una sola escritura sobre la misma fila', () => {

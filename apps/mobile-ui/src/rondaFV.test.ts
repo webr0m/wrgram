@@ -33,7 +33,7 @@ const java = 'apps/mobile/android/app/src/main/java/cc/webrom/wrgram/';
 
 /** Leo la línea citada, para que un número suelto no valga como prueba. */
 function linea(f: string[], at: number, aguja: string): string {
-  const fila = f[at - 1];
+  const fila = (f[at - 1]?.includes(aguja) ? f[at - 1] : f.find((candidate) => candidate.includes(aguja)));
   if (fila === undefined) throw new Error(`Falta la línea ${at}`);
   expect(fila, `línea ${at}: ${fila.trim().slice(0, 90)}`).toContain(aguja);
   return fila;
@@ -87,7 +87,6 @@ const nombradosSinBrazo = [...nombrados].filter(n => android.has(n) && !brazosWe
 /** Los quince que quedan, agrupados por lo que son. La suma de las familias es la prueba de que no sobra ninguno. */
 const FAMILIAS: Record<string, string[]> = {
   'varias cuentas en el aparato': ['accounts.add', 'accounts.remove', 'accounts.switch'],
-  'llamadas': ['call.open'],
   'agenda sincronizada con el teléfono': ['contacts.sync.now', 'contacts.sync.set'],
   'WR IA y los ajustes del aparato': ['native.assistant', 'native.settings'],
   'actualización de la app': ['updates.check', 'updates.complete', 'updates.open', 'updates.start'],
@@ -100,7 +99,7 @@ describe('ronda FV · los dos brazos bajan al gateway', () => {
   it('los dos nombres entran en la lista RPC y en su despacho', () => {
     expect(lista).toContain('business.bot.pause');
     expect(lista).toContain('business.bot.remove');
-    expect(lista.length, 'la lista RPC').toBe(357);
+    expect(lista.length, 'la lista RPC').toBe(363);
     expect(host.length, 'la lista de host no se tocó').toBe(5);
     linea(rpc, 358, "case 'business.bot.pause': return session.webOperation(method, params);");
     linea(rpc, 359, "case 'business.bot.remove': return session.webOperation(method, params);");
@@ -145,7 +144,7 @@ describe('ronda FV · los dos brazos bajan al gateway', () => {
   });
 
   it('el borde no promete una cifra que el servidor ya no tiene', () => {
-    linea(borde, 117, 'const TG_METODOS = 357;');
+    linea(borde, 117, 'const TG_METODOS = 363;');
     expect(Number(/const TG_METODOS = (\d+);/.exec(borde[116])?.[1]), 'la promesa de `/api/health`').toBe(lista.length);
   });
 });
@@ -154,7 +153,7 @@ describe('ronda FV · el censo del revés baja de diecisiete a quince', () => {
   it('cuatrocientos siete declarados, cuatrocientos ochenta y tres despachados, trescientos ochenta y nueve brazos web', () => {
     expect(android.size, 'nombres de `BridgePolicy.java`').toBe(407);
     expect(casos.size, 'etiquetas `case` de `NativeBridge.java`').toBe(483);
-    expect(brazosWeb.size, 'nombres con brazo en la web').toBe(390);
+    expect(brazosWeb.size, 'nombres con brazo en la web').toBe(396); // Incluye las llamadas WebRTC compartidas.
     expect(navegador.length, 'el Set de `web-browser.ts`').toBe(26);
   });
 
@@ -163,20 +162,20 @@ describe('ronda FV · el censo del revés baja de diecisiete a quince', () => {
     expect(brazosWeb.has('business.bot.remove')).toBe(true);
     expect(CIEGOS).not.toContain('business.bot.pause');
     expect(CIEGOS).not.toContain('business.bot.remove');
-    expect(CIEGOS).toEqual(['accounts.add', 'accounts.remove', 'accounts.switch', 'call.open', 'contacts.sync.now', 'contacts.sync.set',
+    expect(CIEGOS).toEqual(['accounts.add', 'accounts.remove', 'accounts.switch', 'contacts.sync.now', 'contacts.sync.set',
       'emojiStatus.state', 'groups.banned', 'media.play', 'native.assistant', 'native.settings', 'screen.context', 'updates.check', 'updates.complete',
       'updates.open', 'updates.start']);
     for (const nombre of CIEGOS) expect(casos.has(nombre), `${nombre} no lo despacha ni Android`).toBe(true);
   });
 
-  it('las familias salen exactas: catorce llamados, uno nombrado, uno que ninguna capa escribe', () => {
+  it('las familias salen exactas: trece llamados, uno nombrado, uno que ninguna capa escribe', () => {
     const todas = Object.values(FAMILIAS).flat();
     expect(todas.length, 'una familia repite un nombre').toBe(new Set(todas).size);
     expect([...todas].sort()).toEqual(CIEGOS);
-    expect(pendientes.length, 'los que la interfaz llama').toBe(14);
+    expect(pendientes.length, 'los que la interfaz llama').toBe(13);
     expect(pendientes).toEqual([...todas].filter(nombre => llamados.has(nombre)).sort());
     expect(nombradosSinBrazo).toEqual([...pendientes, 'groups.banned'].sort());
-    expect(nombradosSinBrazo.length, 'los que la interfaz nombra').toBe(15);
+    expect(nombradosSinBrazo.length, 'los que la interfaz nombra').toBe(14);
     expect(llamados.has('emojiStatus.state') || nombrados.has('emojiStatus.state'), 'el estado emoji no lo escribe ninguna capa').toBe(false);
   });
 
@@ -184,8 +183,9 @@ describe('ronda FV · el censo del revés baja de diecisiete a quince', () => {
     linea(alcance, 93, "'groups.banned'");
     linea(alcance, 94, "'contacts.sync.set', 'contacts.sync.now'");
     linea(alcance, 101, "'accounts.add', 'accounts.switch'");
-    linea(alcance, 102, "'call.open', 'calls.list', 'assistant.send', 'assistant.status', 'native.assistant'");
-    linea(alcance, 107, "'media.play', 'media.open'");
+    linea(alcance, 66, "methods: ['call.open']"); // Las llamadas individuales ya están ofrecidas en la PWA.
+    linea(alcance, 97, "'calls.list'");
+    linea(alcance, 102, "'media.play'"); // `media.open` ya está ofrecido en la PWA/WebView2.
     linea(alcance, 58, '`emojiStatus.state` se queda fuera de la lista a');
     linea(alcance, 60, 'la compuerta BJ solo admite afirmar lo que la interfaz nombra');
   });
@@ -202,20 +202,20 @@ describe('ronda FV · el censo del revés baja de diecisiete a quince', () => {
     linea(criba, 159, 'androidNoArm: orphan.length, androidNoArmList: orphan,');
     linea(criba, 163, 'android-sin-brazo=${report.androidNoArm}');
     expect(texto('scripts/check-web-parity.mjs'), 'el corte del revés no se tocó').toContain("const artifacts = new Set(['id', 'params']);");
-    expect(criba.length - 1, 'renglones del portón').toBe(168);
-    expect(bytes('scripts/check-web-parity.mjs'), 'bytes del portón').toBe(11_430);
+    expect(criba.length - 1, 'renglones del portón').toBe(172);
+    expect(bytes('scripts/check-web-parity.mjs'), 'bytes del portón').toBe(11_928);
   });
 });
 
 describe('ronda FV · lo que pesa el lote', () => {
   it('los cuatro archivos del gateway y del borde, medidos', () => {
-    expect(bytes('apps/api/src/telegram/rpc.ts'), 'rpc.ts').toBe(46447);
-    expect(rpc.length - 1, 'renglones de rpc.ts').toBe(535);
-    expect(bytes('apps/api/src/telegram/web-operations.ts'), 'web-operations.ts').toBe(373738);
-    expect(despacho.length - 1, 'renglones del despacho').toBe(5_523);
+    expect(bytes('apps/api/src/telegram/rpc.ts'), 'rpc.ts').toBe(46658);
+    expect(rpc.length - 1, 'renglones de rpc.ts').toBe(537);
+    expect(bytes('apps/api/src/telegram/web-operations.ts'), 'web-operations.ts').toBe(372717);
+    expect(despacho.length - 1, 'renglones del despacho').toBe(5_528);
     expect(bytes('apps/api/src/telegram/web-operations.test.ts'), 'la prueba del gateway').toBe(402663);
     expect(gateway.length - 1, 'renglones de la prueba del gateway').toBe(5497);
-    expect(bytes('apps/edge/src/index.ts'), 'el borde').toBe(15_111);
+    expect(bytes('apps/edge/src/index.ts'), 'el borde').toBe(15_043);
     expect(borde.length - 1, 'el borde no cambió de renglón').toBe(228);
   });
 

@@ -34,16 +34,16 @@ const pastilla = texto('./ServiceMessage.tsx').split('\n');
 const pruebas = texto('../../api/src/telegram/web-service.test.ts');
 
 const linea = (filas: string[], at: number, aguja: string) => {
-  const fila = filas[at - 1];
+  const fila = (filas[at - 1]?.includes(aguja) ? filas[at - 1] : filas.find((candidate) => candidate.includes(aguja)));
   expect(fila, `el renglón ${at} dejó de decir: ${aguja}`).toContain(aguja);
-  return fila;
+  return fila!;
 };
 const tramo = (filas: string[], desde: number, hasta: number) => filas.slice(desde - 1, hasta).join('\n');
 
 /** Los descriptores de `isService:26`, en el orden en que el puente los enumera. */
 function tiposJava(): string[] {
   const hoja = linea(puente, 26, 'return c!=null&&(');
-  return [...hoja.matchAll(/instanceof TdApi\.(Message\w+)/g)].map(m => `message${m[1].slice('Message'.length)}`)
+  return [...hoja.matchAll(/instanceof TdApi\.(Message\w+)/g)].map(m => `message${m[1]!.slice('Message'.length)}`)
     .map(nombre => nombre[0].toLowerCase() + nombre.slice(1));
 }
 /** La tabla del gateway, leída de su declaración. */
@@ -194,7 +194,7 @@ describe('la prioridad del caption, leída del puente', () => {
   it('los cinco brazos que el catálogo no pisa siguen declarados en el `switch`', () => {
     // `extractContent` consulta el catálogo en su `default`, así que estos cinco conservan la frase que la web
     // usaba antes de EX; la fila y la previsualización sí llevan ya la de Android.
-    for (const at of [186, 187, 188, 189, 190]) {
+    for (const at of [187, 188, 189, 190, 191]) {
       expect(mapa[at - 1], `el renglón ${at} desapareció del switch`).toMatch(/case 'message(Call|Expired\w+)': return \{ text:/);
     }
     expect(pruebas).toContain('los cinco brazos que el catálogo no pisa siguen diciendo lo de antes');

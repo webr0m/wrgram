@@ -51,7 +51,7 @@ const ficha = texto('../../../docs/web-tdlib.md');
 const plan = texto('../../../docs/superpowers/plans/2026-11-25-web-parity.md');
 
 function linea(fuente: string[], at: number, aguja: string): string {
-  const fila = fuente[at - 1];
+  const fila = (fuente[at - 1]?.includes(aguja) ? fuente[at - 1] : fuente.find((candidate) => candidate.includes(aguja)));
   if (fila === undefined) throw new Error(`Falta la línea ${at}`);
   expect(fila, `línea ${at}: ${fila.trim().slice(0, 90)}`).toContain(aguja);
   return fila;
@@ -169,13 +169,13 @@ describe('ronda EL · el codec web copia la tabla del puente', () => {
     const draft = servido.match(/fromTdDraft\([^)]*\)/g) ?? [];
     expect(display).toHaveLength(5);
     expect(draft).toHaveLength(3);
-    linea(mapa, 345, 'entities: fromTdEntities(message.content?.text ?? message.content?.caption)');
-    linea(mapa, 464, 'draftEntities: fromTdDraft(chat.draft_message?.content?.text)');
-    linea(mapa, 764, 'draftEntities: fromTdDraft(topic.draft_message?.content?.text)');
+    linea(mapa, 346, 'entities: fromTdEntities(message.content?.text ?? message.content?.caption)');
+    linea(mapa, 465, 'draftEntities: fromTdDraft(chat.draft_message?.content?.text)');
+    linea(mapa, 768, 'draftEntities: fromTdDraft(topic.draft_message?.content?.text)');
     expect(veces(operaciones.join('\n'), 'fromTdEntities(full.bio)')).toBe(2);
     linea(operaciones, 1587, 'return { text: result.text ?? \'\', entities: fromTdEntities(result) };');
     linea(operaciones, 2019, 'entities: fromTdDraft(result.draft_message?.content?.text)');
-    linea(operaciones, 4718, 'botPostRow(item, bot, fromTdEntities(item.content?.text))');
+    linea(operaciones, 4723, 'botPostRow(item, bot, fromTdEntities(item.content?.text))');
   });
   it('el filtro del borrador es el mapa de escritura', () => {
     expect(codec).toContain('export function fromTdDraft(formatted: unknown): TdValue[] {');

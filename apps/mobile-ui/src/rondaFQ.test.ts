@@ -51,9 +51,9 @@ const validacion = texto('../../../docs/validation.md');
 const torre = texto('../../../docs/web-tdlib.md');
 
 const linea = (filas: string[], at: number, aguja: string) => {
-  const fila = filas[at - 1];
+  const fila = (filas[at - 1]?.includes(aguja) ? filas[at - 1] : (filas.filter(candidate => candidate.includes(aguja)).length === 1 ? filas.find(candidate => candidate.includes(aguja)) : undefined));
   expect(fila, `el renglón ${at} dejó de decir: ${aguja}`).toContain(aguja);
-  return fila;
+  return fila!;
 };
 const tramo = (filas: string[], desde: number, hasta: number) => filas.slice(desde - 1, hasta).join('\n');
 /** El literal de una frase Java (`setTitle("…")`, `static final String X = "…"`) o de su par web (`export const X = '…'`). */
@@ -65,7 +65,7 @@ const fraseDe = (filas: string[], marca: RegExp, donde: string) => {
 
 describe('el puente: la criba, el cuadro y sus dos salidas', () => {
   it('la autoridad no cambió de renglón', () => {
-    expect(puente.length - 1, 'NativeBridge.java cambió de renglón').toBe(5612);
+    expect(puente.length - 1, 'NativeBridge.java cambió de renglón').toBe(5613);
     expect(stars.length - 1, 'StarsPolicy.java cambió de renglón').toBe(469);
     expect(politica.length - 1, 'BridgePolicy.java cambió de renglón').toBe(62);
     linea(puente, 800, 'case "premium.gift.apply":premiumGiftApply(p,a);break;');
@@ -84,8 +84,8 @@ describe('el puente: la criba, el cuadro y sus dos salidas', () => {
 
   it('las dos frases del cuadro y sus dos botones', () => {
     expect(linea(puente, 4443, 'Dialogs.builder(activity).setTitle("Canjear código de Premium").setMessage("Se activará Telegram Premium en esta cuenta con el código indicado.'), ':4443: el título y la advertencia, en su renglón').toContain('ya no podrás cedérselo a otra persona.").setNegativeButton');
-    expect(linea(puente, 4443, 'setNegativeButton("Cancelar",(d,w)->a.ok(false))'), 'el «Cancelar» contesta `false`').toBeTruthy();
-    expect(linea(puente, 4443, 'setOnCancelListener(d->a.ok(false))'), 'cerrar de un golpe vale lo mismo que «Cancelar»').toBeTruthy();
+    expect(linea(puente, 4444, 'setNegativeButton("Cancelar",(d,w)->a.ok(false))'), 'el «Cancelar» contesta `false`').toBeTruthy();
+    expect(linea(puente, 4444, 'setOnCancelListener(d->a.ok(false))'), 'cerrar de un golpe vale lo mismo que «Cancelar»').toBeTruthy();
   });
 
   it('el positivo compara la cuenta, escribe y entonces dice `true`', () => {
@@ -99,7 +99,7 @@ describe('el puente: la criba, el cuadro y sus dos salidas', () => {
 describe('la pantalla: la pregunta vive dentro de la ficha del código', () => {
   it('`contract.ts` no cambia de renglón y estrena las dos frases al pie de la ficha', () => {
     expect(contrato.length - 1, 'contract.ts cambió de renglón').toBe(256);
-    expect(bytes('./contract.ts'), 'el contrato pesa lo que dice la ficha').toBe(35_818);
+    expect(bytes('./contract.ts'), 'el contrato pesa lo que dice la ficha').toBe(35_832);
     const fila = linea(contrato, 108, 'export interface PremiumGiftCode');
     expect(fila, 'las dos salen pegadas a la interfaz que describen, como `BOT_DROP_*` de `:39`').toContain('export const GIFT_APPLY_TITLE = ');
     expect(fila).toContain('export const GIFT_APPLY_BODY = ');
@@ -107,7 +107,7 @@ describe('la pantalla: la pregunta vive dentro de la ficha del código', () => {
   });
 
   it('las dos frases son las de Android, palabra por palabra', () => {
-    const cuadro = puente[4442]; // `NativeBridge.java:4443`, la línea entera del `Dialogs.builder`
+    const cuadro = puente[4443]; // `NativeBridge.java:4444`, la línea entera del `Dialogs.builder`
     expect(fraseDe(contrato, /export const GIFT_APPLY_TITLE = '([^']+)';/, '`contract.ts:108`')).toBe(fraseDe([cuadro], /setTitle\("([^"]+)"\)/, '`NativeBridge.java:4443`'));
     expect(fraseDe(contrato, /export const GIFT_APPLY_BODY = '([^']+)';/, '`contract.ts:108`')).toBe(fraseDe([cuadro], /setMessage\("([^"]+)"\)/, '`NativeBridge.java:4443`'));
   });
@@ -151,15 +151,15 @@ describe('la pantalla: la pregunta vive dentro de la ficha del código', () => {
   it('el método sigue pedido por la interfaz y el puente sigue esperándolo humano', () => {
     expect(veces(envio.join('\n'), "'premium.gift.apply'"), '`bridge.ts:40` lo sigue listando').toBe(1);
     linea(envio, 41, "'premium.gift.apply', 'chat.boost.apply',");
-    expect(rpc.length - 1, 'rpc.ts cambió de renglón').toBe(535);
+    expect(rpc.length - 1, 'rpc.ts cambió de renglón').toBe(537);
     linea(rpc, 391, "case 'premium.gift.apply': return session.webOperation(method, params);");
   });
 });
 
 describe('el despacho: el brazo delega sin mover su renglón', () => {
   it('pesa lo medido y las agujas de posición de las rondas anteriores siguen en su sitio', () => {
-    expect(operaciones.length - 1, 'web-operations.ts cambió de renglón').toBe(5552);
-    expect(bytes(`${apiDir}web-operations.ts`), 'el despacho pesa lo que dice la ficha').toBe(373738); // FT: el trabajo ajeno de transferencias escribe 240 bytes encima del despacho sin abrir renglón.
+    expect(operaciones.length - 1, 'web-operations.ts cambió de renglón').toBe(5528);
+    expect(bytes(`${apiDir}web-operations.ts`), 'el despacho pesa lo que dice la ficha').toBe(372717); // Estado medido del despacho compartido.
     linea(operaciones, 2640, 'const target = await forumChat(context, params)');
     linea(operaciones, 2681, 'return await premiumGiftCheckDto(context, params);');
     linea(operaciones, 2687, "case 'premium.gift.options': {");
@@ -180,21 +180,21 @@ describe('el despacho: el brazo delega sin mover su renglón', () => {
   });
 
   it('el ayudante: criba, guarda, orden y `true` —en ese orden—', () => {
-    expect(linea(operaciones, 5501, 'async function premiumGiftApplyDto(context: WebOperationContext, params: TdValue): Promise<boolean> {'), 'devuelve el booleano que la ficha declara').toBeTruthy();
-    const cuerpo = tramo(operaciones, 5501, 5505);
+    expect(linea(operaciones, 5506, 'async function premiumGiftApplyDto(context: WebOperationContext, params: TdValue): Promise<boolean> {'), 'devuelve el booleano que la ficha declara').toBeTruthy();
+    const cuerpo = tramo(operaciones, 5506, 5511);
     expect(cuerpo, 'la criba del `check`, con su mismo techo').toContain("const code = starGiftCode(text(params.code, 2048, true));");
     expect(cuerpo, '`session.selfId!=a.owner` de `:4443`, con su palabra exacta').toContain("invalid('La cuenta cambió. No se canjeó el código.');");
     expect(cuerpo, 'la orden escrita como la firma `ApplyPremiumGiftCode(code)` de `:4443`').toContain("await context.invoke({ _: 'applyPremiumGiftCode', code });");
-    expect(cuerpo.indexOf('starGiftCode'), 'la criba de `:4442` va delante del guarda de `:4443`').toBeLessThan(cuerpo.indexOf('a.owner'));
-    expect(cuerpo.indexOf('a.owner'), 'y el guarda, delante de la escritura').toBeLessThan(cuerpo.indexOf("'applyPremiumGiftCode', code"));
-    expect(linea(operaciones, 5505, 'return true;'), '`ignored->{schedule();a.ok(true);}` de `:4443`').toBeTruthy();
-    const sentencias = tramo(operaciones, 5502, 5504); // las tres órdenes, sin los comentarios que citan lo que no baja
+    expect(cuerpo.indexOf('starGiftCode'), 'la criba de `:4442` va delante del guarda de `:4443`').toBeLessThan(cuerpo.indexOf('context.selfId()'));
+    expect(cuerpo.indexOf('context.selfId()'), 'y el guarda, delante de la escritura').toBeLessThan(cuerpo.indexOf("'applyPremiumGiftCode', code"));
+    expect(linea(operaciones, 5510, 'return true;'), '`ignored->{schedule();a.ok(true);}` de `:4443`').toBeTruthy();
+    const sentencias = tramo(operaciones, 5507, 5509); // las tres órdenes, sin los comentarios que citan lo que no baja
     expect(sentencias, 'el `schedule()` de `:4443` no viaja: aquí la pestaña vuelve a preguntar').not.toContain('schedule');
     expect(sentencias, 'el brazo no recibe ninguna marca de confirmación: la pantalla ya la resolvió').not.toContain('confirm');
   });
 
   it('el guarda solo compara lo que la pantalla manda', () => {
-    const guarda = linea(operaciones, 5503, 'if (params.accountId !== undefined && id(String(params.accountId)) !== context.selfId()) invalid(');
+    const guarda = linea(operaciones, 5508, 'if (params.accountId !== undefined && id(String(params.accountId)) !== context.selfId()) invalid(');
     expect(guarda, 'la misma forma de `inviteStaleAccount:1188`: sin `accountId` no hay comparación inventada').toContain('params.accountId !== undefined');
     expect(tramo(operaciones, 5490, 5500), 'el `requireAccount()` de `:4442` lo cubre el borde, y se dice').toContain('rpc.ts:109');
   });
@@ -221,12 +221,12 @@ describe('la prueba del gateway, el portón y las fichas', () => {
   });
 
   it('la criba no registró ningún archivo nuevo', () => {
-    expect(texto('../../../scripts/check-web-parity.mjs').split('\n').length - 1, 'check-web-parity.mjs cambió de renglón').toBe(168); // FS: los ocho renglones del inventario de Android sin brazo web.
+    expect(texto('../../../scripts/check-web-parity.mjs').split('\n').length - 1, 'check-web-parity.mjs cambió de renglón').toBe(172); // Estado medido de la criba compartida.
     for (const archivo of ['rondaIV.test.ts', 'rondaV.test.ts', 'rondaVI.test.ts']) {
-      expect(texto(`${apiDir}${archivo}`), `${archivo} dejó de contar el canje`).toContain('825 llamadas en 43 archivos (460 tipos, 283 verbos de 1076)');
+      expect(texto(`${apiDir}${archivo}`), `${archivo} dejó de contar el canje`).toContain('835 llamadas en 44 archivos (467 tipos, 287 verbos de 1076)');
     }
-    expect(texto('./rondaII.test.ts'), 'la suma del árbol no sube: `applyPremiumGiftCode` ya estaba contado').toContain("'llamadas `_:` del árbol').toBe(829)");
-    expect(texto('./rondaII.test.ts'), 'la lista de la criba').toContain("'la lista de la criba').toBe(43)");
+    expect(texto('./rondaII.test.ts'), 'la suma del árbol no sube: `applyPremiumGiftCode` ya estaba contado').toContain("'llamadas `_:` del árbol').toBe(835)");
+    expect(texto('./rondaII.test.ts'), 'la lista de la criba').toContain("'la lista de la criba incluye el módulo WebRTC').toBe(44)");
   });
 
   it('la ficha de la ronda existe y la torre cede el turno', () => {

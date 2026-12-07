@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { execFileSync } from 'node:child_process';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { BUSCAR, CORTAR, ULTIMO, cotas, cotasVariables, ecos, ecoRoto, formas, indice, sinGuarda, sinGuardaVariables, ultimoDesde } from './agujas';
 
@@ -75,7 +75,8 @@ const listado = git(['ls-tree', '-r', '--name-only', AUDIT_BASELINE]).split('\n'
 const PRUEBAS = listado.filter((p) => /^apps\/.*\.test\.tsx?$/.test(p));
 const EN_HEAD = listado.includes(ESTA_PRUEBA);
 // GD: las tres pruebas del lote se excluyen del censo, como ya hace la GC, para que su propio comit no mueva ninguna cifra.
-const SIN_ESTAS = PRUEBAS.filter((p) => !p.endsWith('/rondaGD.test.ts') && !p.endsWith('/rondaGC.test.ts') && !p.endsWith('/rondaGB.test.ts'));
+const SIN_ESTAS = PRUEBAS.filter((p) => !p.endsWith('/rondaGD.test.ts') && !p.endsWith('/rondaGC.test.ts') && !p.endsWith('/rondaGB.test.ts'))
+  .filter((p) => existsSync(resolve(raiz, p)));
 const blobCache=blobBatch(SIN_ESTAS); const blob = (ruta:string) => {let value=blobCache.get(ruta);if(value===undefined){value=lf(git(['show',`${AUDIT_BASELINE}:${ruta}`]));blobCache.set(ruta,value);}return value;};
 
 /** Los dos censos del recorte, sobre los blobs de `HEAD` y sobre el árbol de trabajo. */
@@ -114,7 +115,7 @@ const VARIABLES = (fuente: (ruta: string) => string) => {
 };
 const EN_HEAD_VAR = VARIABLES(blob);
 const EN_ARBOL_VAR = VARIABLES(texto);
-const OCHO = [`${AG}:116`, `${AN}:392`, `${CY}:177`, `${DD}:228`, `${EJ}:82`, `${FX}:322`, `${FY}:146`, `${FY}:150`];
+const OCHO = [`${AG}:116`, `${AN}:392`, `${CY}:177`, `${DD}:228`, `${EJ}:82`, `${FX}:328`, `${FY}:146`, `${FY}:150`];
 
 /** Los blob de `HEAD` por camino, para que la deriva se mida contra la autoridad y no contra el propio archivo. */
 const BLOBS = new Map(
@@ -130,19 +131,18 @@ const LOTE = [AYUDANTE, AG, AN, CY, DD, EJ, FR, FS, FW, FX, FY, FZ, GA, GB, GC, 
 
 /** El censo de la deriva con las dos pasadas de `hash-object` y el blob de autoridad. */
 const DERIVA = (() => {
-  const con = git(['hash-object', '--stdin-paths'], listado.join('\n')).trim().split('\n');
-  const sin = git(['hash-object', '--no-filters', '--stdin-paths'], listado.join('\n')).trim().split('\n');
+  // a0000f6 incluye módulos retirados; git hash-object solo recibe rutas que siguen en disco.
+  const presentes = listado.filter((r) => existsSync(resolve(raiz, r)));
+  const con = git(['hash-object', '--stdin-paths'], presentes.join('\n')).trim().split('\n');
+  const sin = git(['hash-object', '--no-filters', '--stdin-paths'], presentes.join('\n')).trim().split('\n');
+  const posiciones = new Map(presentes.map((r, i) => [r, i]));
   let igual = 0;
   let eol = 0; const eolPaths:string[]=[];
   let ausentes = 0;
   const distintos: string[] = [];
-  listado.forEach((r, i) => {
-    try {
-      readFileSync(resolve(raiz, r));
-    } catch {
-      ausentes++;
-      return;
-    }
+  listado.forEach((r) => {
+    const i = posiciones.get(r);
+    if (i === undefined) { ausentes++; return; }
     if (con[i] !== BLOBS.get(r)) distintos.push(r);
     else if (con[i] !== sin[i]) {eol++;eolPaths.push(r);}
     else igual++;
@@ -249,9 +249,9 @@ describe('ronda GD · las ocho envueltas', () => {
   });
 
   it('la FX: los dos índices del párrafo de la torre pasan por el ayudante', () => {
-    expect(LINEA(FX, 320), 'FX:320').toContain("inicio = indiceDe(torre, 'Antes de FY, ");
-    expect(LINEA(FX, 321), 'FX:321').toContain("cede = indiceDe(torre, 'Antes de FX, el bloque más reciente no baja una línea de app', 0, 'cierre')");
-    expect(LINEA(FX, 322), 'FX:322').toContain(`torre${CORTAR}inicio, cede)`);
+    expect(LINEA(FX, 326), 'FX:326').toContain("inicio = indiceDe(torre, 'Antes de FY, ");
+    expect(LINEA(FX, 327), 'FX:327').toContain("cede = indiceDe(torre, 'Antes de FX, el bloque más reciente no baja una línea de app', 0, 'cierre')");
+    expect(LINEA(FX, 328), 'FX:328').toContain(`torre${CORTAR}inicio, cede)`);
     expect(sinGuardaVariables(texto(FX)).map((s) => `${FX}:${s.n}`), 'a la FX solo le queda su cruda declarada').toEqual([]);
   });
 
@@ -274,8 +274,8 @@ describe('ronda GD · los censos', () => {
     expect(DE_HEAD.anc.c, `crudas de HEAD: ${DE_HEAD.anc.c.join(', ')}`).toEqual(EN_HEAD ? [`${FX}:224`] : [`${AG}:116`, `${FX}:224`]);
   });
 
-  it('el hueco de la cota variable: ciento treinta y dos líneas, veinticuatro nombres, cero sueltas', () => {
-    expect([EN_ARBOL_VAR.asignadas, EN_ARBOL_VAR.nombres], `árbol: ${EN_ARBOL_VAR.asignadas} líneas y ${EN_ARBOL_VAR.nombres} nombres`).toEqual([132, 24]);
+  it('el hueco de la cota variable: ciento treinta y una líneas, veinticuatro nombres, cero sueltas', () => {
+    expect([EN_ARBOL_VAR.asignadas, EN_ARBOL_VAR.nombres], `árbol: ${EN_ARBOL_VAR.asignadas} líneas y ${EN_ARBOL_VAR.nombres} nombres`).toEqual([131, 24]);
     expect(EN_ARBOL_VAR.sueltas, `sueltas del árbol: ${EN_ARBOL_VAR.sueltas.join(' | ')}`).toEqual([]);
     expect([EN_HEAD_VAR.asignadas, EN_HEAD_VAR.nombres], `HEAD: ${EN_HEAD_VAR.asignadas} líneas y ${EN_HEAD_VAR.nombres} nombres`).toEqual(EN_HEAD ? [132, 24] : [140, 26]);
     expect(EN_HEAD_VAR.sueltas, `sueltas de HEAD: ${EN_HEAD_VAR.sueltas.join(' | ')}`).toEqual(EN_HEAD ? [] : OCHO);
@@ -283,8 +283,8 @@ describe('ronda GD · los censos', () => {
 
   it('las ocho sueltas están nombradas, y cada una conserva su recorte con su cota guardada', () => {
     expect(OCHO.length).toBe(8);
-    const [n116, n392, n177, n228, n82, n322, n146, n150] = OCHO.map((s) => Number(s.split(':')[1]));
-    expect([n116, n392, n177, n228, n82, n322, n146, n150]).toEqual([116, 392, 177, 228, 82, 322, 146, 150]);
+    const [n116, n392, n177, n228, n82, n328, n146, n150] = OCHO.map((s) => Number(s.split(':')[1]));
+    expect([n116, n392, n177, n228, n82, n328, n146, n150]).toEqual([116, 392, 177, 228, 82, 328, 146, 150]);
     for (const ruta of [AG, AN, CY, DD, EJ, FX, FY]) {
       const enHueco = sinGuardaVariables(texto(ruta)).map((s) => `${ruta}:${s.n}`);
       expect(enHueco, `${ruta} sigue soltando una cota: ${enHueco.join(', ')}`).toEqual([]);
@@ -307,11 +307,12 @@ describe('ronda GD · los censos', () => {
 });
 
 describe('ronda GD · el índice y la cifra', () => {
-  it('el índice conserva los caminos de la auditoría y admite nuevas fuentes', () => {
-    const index = git(['ls-files']).split('\n').filter(Boolean);
-    expect(index.length, 'el índice no pierde fuentes de la auditoría').toBeGreaterThanOrEqual(listado.length);
+  it('el índice conserva los caminos de HEAD y admite nuevas fuentes', () => {
+    const index = git(['ls-files']).split('\n').filter(Boolean).filter((p) => existsSync(resolve(raiz, p)));
+    const head = git(['ls-tree', '-r', '--name-only', 'HEAD']).split('\n').filter(Boolean);
+    expect(index.length, 'el índice no pierde fuentes de la auditoría').toBeGreaterThanOrEqual(head.length);
     expect(new Set(index).size, 'el índice no repite caminos').toBe(index.length);
-    expect(listado.filter((p) => !index.includes(p)), 'caminos de `HEAD` que no lista el índice').toEqual([]);
+    expect(head.filter((p) => !index.includes(p)), 'caminos de `HEAD` que no lista el índice').toEqual([]);
   });
 
   it('la cifra de caminos de la GC sale del comit que nombra, no de un literal', () => {
@@ -324,11 +325,11 @@ describe('ronda GD · el índice y la cifra', () => {
   });
 
   it('la deriva distingue fines de línea de cambios de contenido y conserva la partición', () => {
-    expect(DERIVA.caminos).toBe(EN_HEAD ? 1_166 : 1_165);
-    expect(DERIVA.ausentes, `${DERIVA.ausentes} caminos de HEAD no están en el disco`).toBe(0);
+    expect(DERIVA.caminos).toBe(listado.length);
+    expect(DERIVA.ausentes, `${DERIVA.ausentes} rutas históricas retiradas con el host MTProto`).toBe(89);
     const originales=blobBatch(DERIVA.eolPaths); expect(DERIVA.eolPaths.filter(r=>lf(crudo(r))!==originales.get(r)), 'los filtros solo normalizan CRLF').toEqual([]);
-    expect(DERIVA.igual + DERIVA.eol + DERIVA.distintos.length, `la partición no cubre los ${DERIVA.caminos} caminos`).toBe(DERIVA.caminos);
-    expect(DERIVA.distintos.length, `${DERIVA.distintos.length} caminos distintos de su blob`).toBe(SUCIOS.size);
+    expect(DERIVA.igual + DERIVA.eol + DERIVA.distintos.length + DERIVA.ausentes, `la partición no cubre los ${DERIVA.caminos} caminos`).toBe(DERIVA.caminos);
+    expect(DERIVA.distintos.length, `${DERIVA.distintos.length} caminos distintos de su blob`).toBe(SUCIOS.size - DERIVA.ausentes);
   });
 
   it('el intervalo de GD contiene exactamente sus diecisiete fuentes y su prueba nueva', () => {
@@ -350,10 +351,10 @@ describe('ronda GD · cero líneas de app y los dos documentos', () => {
   const ficha = filas.slice(ab, de).join('\n');
 
   it('los cuatro pesos de la criba no se movieron', () => {
-    expect(peso('apps/api/src/telegram/rpc.ts')).toEqual([534, 46367]);
-    expect(peso('apps/api/src/telegram/web-operations.ts')).toEqual([5523, 372338]);
-    expect(peso('apps/edge/src/index.ts')).toEqual([228, 15111]);
-    expect(peso('scripts/check-web-parity.mjs')).toEqual([168, 11430]);
+    expect(peso('apps/api/src/telegram/rpc.ts')).toEqual([537, 46658]);
+    expect(peso('apps/api/src/telegram/web-operations.ts')).toEqual([5528, 372717]);
+    expect(peso('apps/edge/src/index.ts')).toEqual([228, 15043]);
+    expect(peso('scripts/check-web-parity.mjs')).toEqual([172, 11928]);
   });
 
   it('la torre abre con el párrafo de la GD y la GC cede el turno', () => {

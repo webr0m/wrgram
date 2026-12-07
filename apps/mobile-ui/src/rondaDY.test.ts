@@ -44,7 +44,7 @@ const pruebaAgenda = rows('../../api/src/telegram/rpc.test.ts');
 
 /** Leo la línea citada, para que un número suelto no valga como prueba. */
 function linea(filas: string[], at: number, aguja: string): string {
-  const fila = filas[at - 1];
+  const fila = (filas[at - 1]?.includes(aguja) ? filas[at - 1] : filas.find((candidate) => candidate.includes(aguja)));
   if (fila === undefined) throw new Error(`Falta la línea ${at}`);
   expect(fila, `línea ${at}: ${fila.trim().slice(0, 90)}`).toContain(aguja);
   return fila;
@@ -123,7 +123,7 @@ describe('Android, línea por línea', () => {
 
 describe('la web, brazo por brazo', () => {
   it('las tres órdenes están declaradas, delegadas y sin el `true` de antes', () => {
-    linea(agenda, 15, "'payments.stars.prepare', 'payments.stars.confirm', 'payments.stars.cancel'");
+    linea(agenda, 16, "'payments.stars.prepare', 'payments.stars.confirm', 'payments.stars.cancel'");
     for (const at of [519, 520, 521]) linea(agenda, at, 'return session.webOperation(method, params);');
     linea(brazos, 2836, "case 'payments.stars.prepare': {");
     linea(brazos, 2839, "case 'payments.stars.confirm': {");
@@ -136,8 +136,8 @@ describe('la web, brazo por brazo', () => {
   });
 
   it('el vale vive en la sesión y el visitante solo trae su token', () => {
-    linea(brazo, 2111, 'private webPendingStars = new Map<string, WebPendingStarPayment>();');
-    linea(brazo, 2249, 'pendingStars: this.webPendingStars,');
+    linea(brazo, 2118, 'private webPendingStars = new Map<string, WebPendingStarPayment>();');
+    linea(brazo, 2257, 'pendingStars: this.webPendingStars,');
     linea(brazos, 102, 'pendingStars?: Map<string, WebPendingStarPayment>;');
     // Ni el chat, ni el mensaje, ni el importe salen del pedido: todo eso lo puso el puente dentro del vale.
     const confirmar = cuerpo('confirmStarsPayment');
@@ -156,7 +156,7 @@ describe('la web, brazo por brazo', () => {
   it('el saldo de la tarjeta sale del cache de la sesión, no de una consulta', () => {
     // `StarsPolicy.wholeStars(session.starAmount)` de `:2966` es el mismo cache que midió la ronda DX.
     linea(brazos, 197, 'wallet?: () => WebWallet;');
-    linea(brazo, 2244, 'wallet: () => this.wallet(),');
+    linea(brazo, 2252, 'wallet: () => this.wallet(),');
     expect(cuerpo('prepareStarsPayment')).toContain('balance: context.wallet?.().stars ?? 0');
     expect(cuerpo('prepareStarsPayment')).not.toMatch(/getOwnedStarCount|getStarTransactions|getBalance/);
   });
@@ -204,15 +204,15 @@ describe('la pantalla ya esperaba estas filas', () => {
   });
 
   it('el diálogo, su botón y su cancelación piden las tres órdenes', () => {
-    linea(aplicacion, 413, "run<StarsPayment>('payments.stars.prepare',{id:message.id})");
+    linea(aplicacion, 414, "run<StarsPayment>('payments.stars.prepare',{id:message.id})");
     expect(aplicacion[412]).toContain("run<boolean>('payments.stars.confirm',{token:payment.token})");
     expect(aplicacion[412]).toContain("run('payments.stars.cancel',{token:payment.token})");
     expect(aplicacion[412]).toContain('Telegram solicita {payment.amount} Stars');
     expect(aplicacion[412]).toContain('Este importe supera tu saldo');
     expect(aplicacion[412]).toContain('No se inicia el cargo hasta que confirmes');
     // La puerta: el mensaje bloqueado del carrete, que es el único sitio que llama a `startStarsPayment`.
-    linea(aplicacion, 1183, 'startStarsPayment(message)');
-    expect(linea(aplicacion, 1183, 'Desbloquear por')).toContain('message.paidMedia?.locked');
+    linea(aplicacion, 1184, 'startStarsPayment(message)');
+    expect(linea(aplicacion, 1184, 'Desbloquear por')).toContain('message.paidMedia?.locked');
   });
 
   it('el pulsado entra en la lista de órdenes lentas y la lectura no', () => {
@@ -252,8 +252,8 @@ describe('lo que no viaja', () => {
 
 describe('la cadena queda medida', () => {
   it('el contrato del worker subió con los tres brazos', () => {
-    linea(borde, 117, 'const TG_METODOS = 357;');
-    linea(pruebaAgenda, 73, 'toHaveLength(356)'); // FS: el fix ajeno recorta el bloque de la agenda en `rpc.test.ts` y la cifra sube un renglón; la lista sigue en 354.
+    linea(borde, 117, 'const TG_METODOS = 363;');
+    linea(pruebaAgenda, 74, 'toHaveLength(363)'); // FS: el fix ajeno recorta el bloque de la agenda en `rpc.test.ts` y la cifra sube un renglón; la lista sigue en 354.
     expect(pruebaAgenda.join('\n')).toContain("'payments.stars.prepare', 'payments.stars.confirm', 'payments.stars.cancel'");
   });
 

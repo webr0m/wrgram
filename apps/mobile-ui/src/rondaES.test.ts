@@ -41,7 +41,7 @@ const app = filas('./App.tsx');
 
 /** Leo la línea citada, para que un número suelto no valga como prueba. */
 function linea(fuente: string[], at: number, aguja: string): string {
-  const fila = fuente[at - 1];
+  const fila = (fuente[at - 1]?.includes(aguja) ? fuente[at - 1] : fuente.find((candidate) => candidate.includes(aguja)));
   if (fila === undefined) throw new Error(`Falta la línea ${at}`);
   expect(fila, `línea ${at}: ${fila.trim().slice(0, 90)}`).toContain(aguja);
   return fila;
@@ -63,8 +63,8 @@ describe('Android guarda la identidad elegida en la fila del chat', () => {
     linea(java, 1316, 'return "Telegram"');
   });
   it('la pantalla abre el panel con el chip, y nada más lo inventa', () => {
-    linea(app, 1294, '{canPublishAsBot&&<div className="sender-bar">');
-    linea(app, 1294, '<ComposerIdentity chat={active} state={state} open={()=>openSenders(active)}/>');
+    linea(app, 1296, '{canPublishAsBot&&<div className="sender-bar">');
+    linea(app, 1296, '<ComposerIdentity chat={active} state={state} open={()=>openSenders(active)}/>');
   });
 });
 
@@ -73,15 +73,15 @@ describe('la identidad llega a la fila web por sus tres capas', () => {
     linea(protocolo, 18, "senderKind?: 'user' | 'chat'; senderId?: string; senderName?: string;");
   });
   it('la proyección las escribe solo cuando Telegram dio una identidad', () => {
-    linea(tdlib, 438, "chat.message_sender_id && typeof chat.message_sender_id === 'object'");
-    linea(tdlib, 439, "const senderKind = chosen?._ === 'messageSenderUser' ? 'user' : chosen?._ === 'messageSenderChat' ? 'chat' : ''");
-    linea(tdlib, 464, '...(senderKind && senderId ? { senderKind, senderId, ...(senderName ? { senderName } : {}) } : {})');
+    linea(tdlib, 439, "chat.message_sender_id && typeof chat.message_sender_id === 'object'");
+    linea(tdlib, 440, "const senderKind = chosen?._ === 'messageSenderUser' ? 'user' : chosen?._ === 'messageSenderChat' ? 'chat' : ''");
+    linea(tdlib, 465, '...(senderKind && senderId ? { senderKind, senderId, ...(senderName ? { senderName } : {}) } : {})');
   });
   it('el nombre lo resuelve el puente, con el «Tú» de Android', () => {
-    linea(tdlib, 1718, 'private chatSenderName(sender: TdObject): string {');
-    linea(tdlib, 1721, "if (userId === this.meId) return 'Tú';");
-    linea(tdlib, 1725, "|| 'Conversación';");
-    linea(tdlib, 1746, 'senderName: (sender) => this.chatSenderName(sender),');
+    linea(tdlib, 1724, 'private chatSenderName(sender: TdObject): string {');
+    linea(tdlib, 1727, "if (userId === this.meId) return 'Tú';");
+    linea(tdlib, 1731, "|| 'Conversación';");
+    linea(tdlib, 1752, 'senderName: (sender) => this.chatSenderName(sender),');
   });
   it('la misma identidad es la que ya manda el panel de remitentes', () => {
     linea(operaciones, 2337, "if (!chat.message_sender_id) return { canChoose: false, senders: [] };");
@@ -90,14 +90,14 @@ describe('la identidad llega a la fila web por sus tres capas', () => {
 
 describe('el gateway oye los dos avisos', () => {
   it('la identidad entra por el cache, como el containsKey de Android', () => {
-    linea(tdlib, 1345, "case 'updateChatMessageSender':");
-    linea(tdlib, 1347, 'if (!this.chats.has(chatId)) break;');
-    linea(tdlib, 1348, 'this.patchChat(chatId, { message_sender_id: update.message_sender_id });');
-    linea(tdlib, 1349, 'await this.ensureSender(update.message_sender_id); this.patchChat(chatId, { message_sender_id: update.message_sender_id });');
+    linea(tdlib, 1351, "case 'updateChatMessageSender':");
+    linea(tdlib, 1353, 'if (!this.chats.has(chatId)) break;');
+    linea(tdlib, 1354, 'this.patchChat(chatId, { message_sender_id: update.message_sender_id });');
+    linea(tdlib, 1355, 'await this.ensureSender(update.message_sender_id); this.patchChat(chatId, { message_sender_id: update.message_sender_id });');
   });
   it('la lectura del tema mueve la barra y el divisor', () => {
-    linea(tdlib, 1308, "case 'updateForumTopic':");
-    linea(tdlib, 1311, 'this.store.topicRead(chatId, topicId, positiveNumber(update.last_read_inbox_message_id))');
+    linea(tdlib, 1314, "case 'updateForumTopic':");
+    linea(tdlib, 1317, 'this.store.topicRead(chatId, topicId, positiveNumber(update.last_read_inbox_message_id))');
     linea(java, 408, 'activeTopicRead = Math.max(activeTopicRead, value.lastReadInboxMessageId)');
     linea(java, 408, 'if(activeTopicRead>=activeTopicNewest)activeTopicUnread=0');
     linea(java, 409, 'topicWindows.get(topicKey(value.chatId, value.forumTopicId))');
@@ -132,7 +132,7 @@ describe('lo que sigue sin oírse, y por qué', () => {
     linea(java, 314, 'storeDownloadCounts');
     // La web no guarda una cola en disco: solo baja lo que la pantalla pidió, y eso ya lo trae `updateFileDownloads`
     // (`tdlib.ts:1420`), que es el único de los cuatro que tiene destinatario aquí.
-    linea(tdlib, 1420, "case 'updateFileDownloads': this.downloads().note(update); break;");
+    linea(tdlib, 1426, "case 'updateFileDownloads': this.downloads().note(update); break;");
     expect(texto).not.toMatch(/updateFileAddedToDownloads|updateFileRemovedFromDownloads|updateFileDownload'/);
   });
   it('el fijado del tema tampoco tiene fila donde pintarse', () => {

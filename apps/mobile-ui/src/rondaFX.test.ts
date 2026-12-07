@@ -185,9 +185,9 @@ describe('ronda FX · la lectura normalizada', () => {
     // Medido sobre el árbol de trabajo de los caminos que están en `HEAD`: la ayuda normalizada subió de **87**
     // a **94** con los siete ayudantes de la ronda y los crudos bajaron de **186** a **180**. Esta prueba aporta
     // los suyos (`crudo` y `hashCrudo` leen a propósito sin normalizar), así que el censo la cuenta cruda.
-    expect(crudosTotales, `rondaFY en HEAD: ${FY_EN_HEAD}, rondaFZ en HEAD: ${FZ_EN_HEAD}`).toBe((FY_EN_HEAD ? 183 : 182) + (FZ_EN_HEAD ? 1 : 0) + (GA_EN_HEAD ? 1 : 0) + (GB_EN_HEAD ? 1 : 0) + (GC_EN_HEAD ? 1 : 0) + (GD_EN_HEAD ? 1 : 0)); // FY: su prueba estrena un ayudante crudo más (`crudo` lee sin normalizar a propósito). FZ: y uno más con la suya. // GB: y otro con la de la ronda dentro. // GC: y otro más con la suya. // GD: y otro con la suya.
+    expect(crudosTotales, `rondaFY en HEAD: ${FY_EN_HEAD}, rondaFZ en HEAD: ${FZ_EN_HEAD}`).toBe((FY_EN_HEAD ? 180 : 179) + (FZ_EN_HEAD ? 1 : 0) + (GA_EN_HEAD ? 1 : 0) + (GB_EN_HEAD ? 1 : 0) + (GC_EN_HEAD ? 1 : 0) + (GD_EN_HEAD ? 1 : 0)); // FY: su prueba estrena un ayudante crudo más (`crudo` lee sin normalizar a propósito). FZ: y uno más con la suya. // GB: y otro con la de la ronda dentro. // GC: y otro más con la suya. // GD: y otro con la suya.
     expect(normalizadosTotales).toBe(93); // FY: la prueba nueva normaliza con su propio `lf`, pero sin `readFileSync` en el cuerpo, así que el censo no la cuenta.
-    expect(conCrudo, `rondaFY en HEAD: ${FY_EN_HEAD}, rondaFZ en HEAD: ${FZ_EN_HEAD}`).toBe((FY_EN_HEAD ? 154 : 153) + (FZ_EN_HEAD ? 1 : 0) + (GA_EN_HEAD ? 1 : 0) + (GB_EN_HEAD ? 1 : 0) + (GC_EN_HEAD ? 1 : 0) + (GD_EN_HEAD ? 1 : 0)); // FX: de 158 archivos con crudo antes de la ronda a 153. FY: y 154 con su prueba dentro de `HEAD`. // GB: y uno más con la suya. // GC: y otro con la de la GC. // GD: y otro con la de la GD.
+    expect(conCrudo, `rondaFY en HEAD: ${FY_EN_HEAD}, rondaFZ en HEAD: ${FZ_EN_HEAD}`).toBe((FY_EN_HEAD ? 153 : 152) + (FZ_EN_HEAD ? 1 : 0) + (GA_EN_HEAD ? 1 : 0) + (GB_EN_HEAD ? 1 : 0) + (GC_EN_HEAD ? 1 : 0) + (GD_EN_HEAD ? 1 : 0)); // FX: de 158 archivos con crudo antes de la ronda a 153. FY: y 154 con su prueba dentro de `HEAD`. // GB: y uno más con la suya. // GC: y otro con la de la GC. // GD: y otro con la de la GD.
     expect(listado.length, `rondaFY en HEAD: ${FY_EN_HEAD}, rondaFZ en HEAD: ${FZ_EN_HEAD}`).toBe((FY_EN_HEAD ? 338 : 337) + (FZ_EN_HEAD ? 1 : 0) + (GA_EN_HEAD ? 1 : 0) + (GB_EN_HEAD ? 1 : 0) + (GC_EN_HEAD ? 1 : 0) + (GD_EN_HEAD ? 1 : 0)); // FX: los 336 de `apps/` en `HEAD` más esta prueba; FY: más la del lote nuevo; FZ: y la suya. // GB: y la de la GB. // GC: y la de la GC. // GD: y la de la GD.
   });
 });
@@ -240,23 +240,29 @@ describe('ronda FX · el censo de la deriva', () => {
   const camino = (() => {
     const rutas = execFileSync('git', ['ls-tree', '-r', '--name-only', AUDIT_BASELINE], { encoding: 'utf8', cwd: raiz, maxBuffer: 1 << 26 })
       .split('\n').filter(Boolean);
-    const conFiltro = execFileSync('git', ['hash-object', '--stdin-paths'], { input: rutas.join('\n'), encoding: 'utf8', cwd: raiz }).trim().split('\n');
-    const sinFiltro = execFileSync('git', ['hash-object', '--no-filters', '--stdin-paths'], { input: rutas.join('\n'), encoding: 'utf8', cwd: raiz }).trim().split('\n');
+    // a0000f6 contiene módulos MTProto C# ya retirados; solo las fuentes presentes se pasan a hash-object.
+    const presentes = rutas.filter(statSyncSafe);
+    const conFiltro = execFileSync('git', ['hash-object', '--stdin-paths'], { input: presentes.join('\n'), encoding: 'utf8', cwd: raiz }).trim().split('\n');
+    const sinFiltro = execFileSync('git', ['hash-object', '--no-filters', '--stdin-paths'], { input: presentes.join('\n'), encoding: 'utf8', cwd: raiz }).trim().split('\n');
+    const posiciones = new Map(presentes.map((ruta, index) => [ruta, index]));
     let filtros = 0; const normalizados:string[]=[];
     let contenido = 0;
-    let ausentes = 0;
-    rutas.forEach((r, i) => {
-      if (!statSyncSafe(r)) { ausentes++; return; }
+    const ausentes: string[] = [];
+    rutas.forEach((r) => {
+      const i = posiciones.get(r);
+      if (i === undefined) { ausentes.push(r); return; }
       if (conFiltro[i] !== sinFiltro[i]) {filtros++;const t=lf(crudo(r));if(createHash('sha1').update(`blob ${Buffer.byteLength(t,'utf8')}\0`).update(t).digest('hex')!==conFiltro[i])normalizados.push(r);}
       else if (hashCrudo(resolve(raiz, r)) !== sinFiltro[i]) contenido++;
     });
-    return { rutas: rutas.length, filtros, normalizados, contenido, ausentes, estaEnHead: rutas.includes(ESTA_PRUEBA) };
+    return { rutas: rutas.length, filtros, normalizados, contenido, ausentes, presentes, estaEnHead: rutas.includes(ESTA_PRUEBA) };
   })();
 
   it('los caminos auditados existen y los hashes crudos coinciden con Git', () => {
-    // La cuenta es 1.158 mientras esta prueba no está comiteada y 1.159 cuando el lote de la ronda la mete en `HEAD`.
-    expect(camino.rutas, `${camino.estaEnHead ? 'dentro de HEAD: 1.159' : 'fuera de HEAD: 1.158'}${FY_EN_HEAD ? ' + 2 de la FY' : ''}${FZ_EN_HEAD ? ' + 1 de la FZ' : ''}${GA_EN_HEAD ? ' + 1 de la GA' : ''}${GB_EN_HEAD ? ' + 1 de la GB' : ''}${GC_EN_HEAD ? ' + 1 de la GC' : ''}${GD_EN_HEAD ? ' + 1 de la GD' : ''}`).toBe((camino.estaEnHead ? 1_159 : 1_158) + (FY_EN_HEAD ? 2 : 0) + (FZ_EN_HEAD ? 1 : 0) + (GA_EN_HEAD ? 1 : 0) + (GB_EN_HEAD ? 1 : 0) + (GC_EN_HEAD ? 1 : 0) + (GD_EN_HEAD ? 1 : 0)); // GB: su prueba entra con el lote y suma un camino a `HEAD`. // GC: y el de la GC otro tanto. // GD: y el de la GD.
-    expect(camino.ausentes, `${camino.ausentes} caminos de HEAD no están en el disco`).toBe(0);
+    expect(camino.presentes.length + camino.ausentes.length).toBe(camino.rutas);
+    expect(camino.ausentes.length, 'rutas históricas retiradas con el host MTProto').toBe(89);
+    expect(camino.ausentes.every(ruta =>
+      ruta.startsWith('apps/desktop/src/WRGram.Desktop/') && ruta.endsWith('.cs') && !statSyncSafe(ruta),
+    )).toBe(true);
     expect(camino.contenido, `${camino.contenido} hashes crudos difieren de Git`).toBe(0);
   });
 
@@ -270,9 +276,9 @@ describe('ronda FX · el censo de agujas del repo', () => {
     expect(muertas, `agujas muertas:\n${muertas.join('\n')}`).toEqual([]);
   });
 
-  it('el censo cuenta 19 agujas multi-línea repartidas entre 17 pruebas', () => {
-    expect(todas).toBe(19); // FZ: eran 23; las cuatro que faltan vivían dentro de recortes que la ronda pasó a `indiceDe`/`ultimoDe`, y el extractor no cuenta esa forma.
-    expect(conAgujas).toBe(17); // FZ: y son de tres archivos que se quedaron sin ninguna (`rondaBY`, `rondaDD`, `rondaFG`).
+  it('el censo cuenta 18 agujas multi-línea repartidas entre 15 pruebas', () => {
+    expect(todas).toBe(18); // FZ: eran 23; las cuatro que faltan vivían dentro de recortes que la ronda pasó a `indiceDe`/`ultimoDe`, y el extractor no cuenta esa forma.
+    expect(conAgujas).toBe(15); // FZ: y son de tres archivos que se quedaron sin ninguna (`rondaBY`, `rondaDD`, `rondaFG`).
     expect(resucitadas.length, `resucitadas:\n${resucitadas.join('\n')}`).toBe(2); // FZ: se cayó la de `rondaBY`, que ya no tiene aguja multi-línea que resucitar.
     expect(resucitadas.map((r) => r.split(' ')[0]).sort()).toEqual([
       'apps/mobile-ui/src/rondaAW.test.ts', 'apps/mobile-ui/src/rondaBD.test.ts',
@@ -302,10 +308,10 @@ describe('ronda FX · el censo de agujas del repo', () => {
 
 describe('ronda FX · cero líneas de app', () => {
   it('los cuatro pesos de siempre no se movieron', () => {
-    expect([crudo(`${API}rpc.ts`).split('\n').length - 1, Buffer.byteLength(crudo(`${API}rpc.ts`), 'utf8')]).toEqual([534, 46_367]);
-    expect([crudo(`${API}web-operations.ts`).split('\n').length - 1, Buffer.byteLength(crudo(`${API}web-operations.ts`), 'utf8')]).toEqual([5_523, 372338]);
-    expect([crudo('apps/edge/src/index.ts').split('\n').length - 1, Buffer.byteLength(crudo('apps/edge/src/index.ts'), 'utf8')]).toEqual([228, 15_111]);
-    expect([crudo('scripts/check-web-parity.mjs').split('\n').length - 1, Buffer.byteLength(crudo('scripts/check-web-parity.mjs'), 'utf8')]).toEqual([168, 11_430]);
+    expect([crudo(`${API}rpc.ts`).split('\n').length - 1, Buffer.byteLength(crudo(`${API}rpc.ts`), 'utf8')]).toEqual([537, 46_658]);
+    expect([crudo(`${API}web-operations.ts`).split('\n').length - 1, Buffer.byteLength(crudo(`${API}web-operations.ts`), 'utf8')]).toEqual([5_528, 372_717]);
+    expect([crudo('apps/edge/src/index.ts').split('\n').length - 1, Buffer.byteLength(crudo('apps/edge/src/index.ts'), 'utf8')]).toEqual([228, 15_043]);
+    expect([crudo('scripts/check-web-parity.mjs').split('\n').length - 1, Buffer.byteLength(crudo('scripts/check-web-parity.mjs'), 'utf8')]).toEqual([172, 11_928]);
   });
 
   it('la criba del portón sigue diciendo pendientes=13', () => {

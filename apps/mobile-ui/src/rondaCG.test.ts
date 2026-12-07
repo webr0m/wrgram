@@ -46,7 +46,7 @@ describe('ronda CG · la rama muerta de TdSession.unsupported() no vuelve a ment
     'NativeBridge.java:1151': 'if(target==null||target.type instanceof TdApi.ChatTypeSecret)',
     'NativeBridge.java:3211': `if (chat == null) {fail.accept(TdSession.${CONSTANT});return;}`,
     'NativeBridge.java:3248': 'if (chat != null) items.put(dto.chat(chat));',
-    'NativeBridge.java:4696': 'if(chat==null)throw new IllegalArgumentException();',
+    'NativeBridge.java:4697': 'if(chat==null)throw new IllegalArgumentException();',
     'MainActivity.java:311': 'TdApi.Chat chat = telegram.chat(id);',
     'MainActivity.java:313': `if (chat == null) { showInfo(TdSession.${CONSTANT}); return; }`,
     'NativeSnapshot.java:89': 'JSONObject chat(TdApi.Chat chat)throws Exception{',
@@ -95,8 +95,8 @@ describe('ronda CG · la rama muerta de TdSession.unsupported() no vuelve a ment
     expect(line(bridge, 1151)).toContain('answer.fail("El chat enlazado no admite resultados inline.")');
     // Reenviar a un chat desconocido se rechaza sin inventar un tipo de chat. La rama entera cabe en una línea, y esa
     // línea es hoy la 4673 (medido: contiene el guarda del chat y el `throw` sin tipo inventado).
-    expect(line(bridge, 4696)).toContain(`TdApi.Chat chat=session.chat(to);${anclas['NativeBridge.java:4696']}`);
-    expect(line(bridge, 4696)).not.toContain('unsupported');
+    expect(line(bridge, 4697)).toContain(`TdApi.Chat chat=session.chat(to);${anclas['NativeBridge.java:4697']}`);
+    expect(line(bridge, 4697)).not.toContain('unsupported');
     // La búsqueda de destinos descarta los chats que TDLib aún no tiene.
     const search = body(bridge, 'private void searchChats');
     expect(count('if (chat != null) items.put(dto.chat(chat));', search)).toBe(1);
@@ -113,19 +113,19 @@ describe('ronda CG · la rama muerta de TdSession.unsupported() no vuelve a ment
     expect(line(read('./contract.ts'), 30)).toContain('supported: boolean;');
     // Y estos son los únicos sitios de la interfaz que deciden la marca.
     expect(line(read('./peerCard.ts'), 76)).toContain('supported: true');
-    expect(line(read('./App.tsx'), 319)).toContain('supported:false');
+    expect(line(read('./App.tsx'), 320)).toContain('supported:false');
     expect(count('supported:false', read('./App.tsx'))).toBe(1);
     expect(count('supported:true', read('./App.tsx'))).toBe(2);
     // Quien consume la marca: la ficha de perfil, el reenvío, la bandeja y los paneles.
     expect(read('./PeerProfile.tsx')).toContain('{chat.supported && <button type="button" onClick={() => openChat(chat)}>');
-    expect(line(read('./App.tsx'), 1074)).toContain('state.chats.filter(chat=>chat.supported)');
+    expect(line(read('./App.tsx'), 1075)).toContain('state.chats.filter(chat=>chat.supported)');
     expect(line(read('./Inbox.tsx'), 152)).toContain('chat.supported === false');
   });
 
   it('ninguna capa vecina se movió de su aguja y los tres huecos que declaró la ronda están ya cableados', () => {
     // Las longitudes se miden hoy sobre los archivos en disco, después de CT y de las rondas posteriores. Los
     // incrementos históricos se explican en sus propias pruebas; aquí solo se fija el tamaño actual de cada capa.
-    expect(bridge.split('\n').length - 1).toBe(5612);
+    expect(bridge.split('\n').length - 1).toBe(5613);
     expect(session.split('\n').length - 1).toBe(1429);
     expect(snapshot.split('\n').length - 1).toBe(553);
     expect(activity.split('\n').length - 1).toBe(617); // Capturas por conversación, bloqueo y reanudación.
@@ -141,9 +141,9 @@ describe('ronda CG · la rama muerta de TdSession.unsupported() no vuelve a ment
     expect(count('new TdApi.SearchCallMessages(', bridge)).toBe(1);
     expect(count('new TdApi.ToggleChatDefaultDisableNotification(', bridge)).toBe(1);
     // El cursor de la llamada viaja en la línea que midió la CL: el `limit` no lo inventa el puente, lo dice `CallLog`.
-    expect(line(bridge, 5413)).toContain('new TdApi.SearchCallMessages();search.offset=offset;search.limit=CallLog.LIMIT');
+    expect(line(bridge, 5414)).toContain('new TdApi.SearchCallMessages();search.offset=offset;search.limit=CallLog.LIMIT');
     // Nadie más lo llama: el registro se pide desde el brazo del puente, no desde la sesión.
     expect(session).not.toContain('new TdApi.SearchCallMessages(');
-    expect(line(bridge, 4718)).toContain('new TdApi.EditMessageMedia(chatId,messageId,null,content)');
+    expect(line(bridge, 4719)).toContain('new TdApi.EditMessageMedia(chatId,messageId,null,content)');
   });
 });

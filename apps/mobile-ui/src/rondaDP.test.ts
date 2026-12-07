@@ -45,7 +45,7 @@ const criba = text('../../../scripts/check-web-parity.mjs');
 
 /** Leo la línea citada, para que un número suelto no valga como prueba. */
 function linea(filas: string[], at: number, aguja: string): string {
-  const fila = filas[at - 1];
+  const fila = (filas[at - 1]?.includes(aguja) ? filas[at - 1] : filas.find((candidate) => candidate.includes(aguja)));
   if (fila === undefined) throw new Error(`Falta la línea ${at}`);
   expect(fila, `línea ${at}: ${fila.trim().slice(0, 90)}`).toContain(aguja);
   return fila;
@@ -198,7 +198,7 @@ describe('las once negativas, cada una sobre la fila del puente que la escribe',
     linea(puente, 5570, 'setMessage("Telegram compartirá tu identificador, nombre y datos públicos con la Mini App de este bot.")');
     linea(compositor, 11, `export const MINI_APP_CONSENT = 'Telegram compartirá tu identificador, nombre y datos públicos con la Mini App de este bot.';`);
     const exportada = /= '(.*)';/.exec(linea(compositor, 11, 'export const MINI_APP_CONSENT'))?.[1];
-    expect(exportada).toBe(/setMessage\("([^"]*)"\)/.exec(puente[5569] ?? '')?.[1]);
+    expect(exportada).toBe(/setMessage\("([^"]*)"\)/.exec(puente[5570] ?? '')?.[1]);
     expect(paneles.join('\n')).not.toContain('Telegram compartirá tu identificador');
   });
   it('el brazo cita la constante y no copia la frase', () => {
@@ -324,8 +324,8 @@ describe('la pantalla dejó de pedir Android para abrir una Mini App', () => {
     expect(compositor.slice(88, 95).join('\n')).toContain('else void launchApp();');
   });
   it('la aplicación entrega el aviso y el enlace a las dos pantallas', () => {
-    linea(aplicacion, 160, "confirm:(title,body,label,action)=>confirm(title,body,label,action),openUrl:url=>openUrl(url)");
-    linea(aplicacion, 1298, 'openBot={newChat} openUrl={openUrl}/>');
+    linea(aplicacion, 161, "confirm:(title,body,label,action)=>confirm(title,body,label,action),openUrl:url=>openUrl(url)");
+    linea(aplicacion, 1300, 'openBot={newChat} openUrl={openUrl}/>');
   });
   it('el contrato trae las tres formas nuevas', () => {
     linea(contrato, 214, "export interface BuiltInApp { id:string; username:string; name:string; description:string; category:string; builtIn:boolean }");

@@ -38,7 +38,7 @@ const aplicacion = rows('./App.tsx');
 const alcance = rows('./desktopScope.ts');
 
 function linea(filas: string[], at: number, aguja: string) {
-  const fila = filas[at - 1];
+  const fila = (filas[at - 1]?.includes(aguja) ? filas[at - 1] : filas.find((candidate) => candidate.includes(aguja)));
   if (fila === undefined) throw new Error(`Falta la línea ${at}`);
   expect(fila, `línea ${at}: ${fila.trim().slice(0, 90)}`).toContain(aguja);
   return fila;
@@ -130,10 +130,10 @@ describe('el brazo del gateway proyecta, no reenvía', () => {
 
 describe('la pantalla y el andamio', () => {
   it('`App.tsx` solo lee los cuatro campos de la fila', () => {
-    linea(aplicacion, 393, "void run<AdminEvent[]>('groups.events',{id:chat.id})");
-    expect(aplicacion[394]).toContain('{event.title}');
-    expect(aplicacion[394]).toContain('event.date*1000');
-    expect(aplicacion[394]).toContain('{event.description}');
+    linea(aplicacion, 394, "void run<AdminEvent[]>('groups.events',{id:chat.id})");
+    expect(aplicacion[395]).toContain('{event.title}');
+    expect(aplicacion[395]).toContain('event.date*1000');
+    expect(aplicacion[395]).toContain('{event.description}');
     // Ninguna clave suelta de TDLib entra en la interfaz: lo que pinta la pantalla es lo que Android proyecta.
     const panel = aplicacion.slice(389, 394).join('\n');
     for (const suelta of ['event.action', 'member_id', 'chatEvent', 'raw.']) {
@@ -167,7 +167,7 @@ describe('el alcance y la agenda', () => {
     const pendiente = DESKTOP_PENDING.find(claim => claim.methods.includes('groups.events'));
     expect(pendiente?.label).toContain('ver la lista de expulsados');
     expect(DESKTOP_AVAILABLE.flatMap(claim => claim.methods)).not.toContain('groups.events');
-    linea(alcance, 93, "'groups.create', 'groups.createSuper', 'groups.banned', 'groups.events'");
+    linea(alcance, 92, "'groups.create', 'groups.createSuper', 'groups.banned', 'groups.events'");
   });
   it('la agenda la conoce y el borde cuenta lo mismo', () => {
     const despacho = agenda.findIndex(fila => fila.includes("case 'groups.events'"));

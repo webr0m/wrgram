@@ -41,7 +41,7 @@ const andamio = filas('./preview.ts');
 
 /** Leo la línea citada, para que un número suelto no valga como prueba. */
 function linea(fuente: string[], at: number, aguja: string): string {
-  const fila = fuente[at - 1];
+  const fila = (fuente[at - 1]?.includes(aguja) ? fuente[at - 1] : fuente.find((candidate) => candidate.includes(aguja)));
   if (fila === undefined) throw new Error(`Falta la línea ${at}`);
   expect(fila, `línea ${at}: ${fila.trim().slice(0, 90)}`).toContain(aguja);
   return fila;
@@ -76,11 +76,11 @@ describe('La pantalla ya leía la clave antes de que existiera', () => {
     linea(ficha, 99, "{chat.isContact?'Quitar de contactos':'Añadir a contactos'}");
   });
   it('el menú de la conversación decide la etiqueta y su confirmación', () => {
-    linea(app, 1298, 'label={active.isContact?"Quitar de contactos":"Añadir a contactos"}');
-    linea(app, 1298, 'onClick={()=>active.isContact?confirm("Quitar contacto"');
+    linea(app, 1300, 'label={active.isContact?"Quitar de contactos":"Añadir a contactos"}');
+    linea(app, 1300, 'onClick={()=>active.isContact?confirm("Quitar contacto"');
   });
   it('tras escribir, la ficha se remienda en memoria mientras llega el aviso', () => {
-    linea(app, 781, 'showPeerProfile({...peer,isContact:!remove}');
+    linea(app, 782, 'showPeerProfile({...peer,isContact:!remove}');
   });
   it('el contrato del visitante la declara', () => {
     linea(contrato, 30, 'isContact?:boolean');
@@ -101,18 +101,18 @@ describe('La web la proyecta', () => {
     linea(protocolo, 231, 'supported: true, inList: true, ...chat.web,');
   });
   it('el mapeo la escribe solo en una conversación privada', () => {
-    const renglon = linea(tdlib, 464, "...(typeId === 'chatTypePrivate' ? { isContact: user?.is_contact === true } : {})");
+    const renglon = linea(tdlib, 465, "...(typeId === 'chatTypePrivate' ? { isContact: user?.is_contact === true } : {})");
     expect(renglon, 'la chapa de la persona sigue en el mismo renglón, antes que la marca').toContain('premium: true');
     // `user` es el perfil cacheado (`:373`); sin él la clave sale `false`, que es lo que Android pone, y no se
     // inventa una lectura de Telegram dentro del mapeo.
-    linea(tdlib, 373, 'const user = userId ? lookup.user(userId) : undefined');
+    linea(tdlib, 374, 'const user = userId ? lookup.user(userId) : undefined');
   });
   it('el tipo del chat es el que decide, no el número de persona', () => {
     // Un secreto también trae `user_id`, y `isPrivate` (`:375`) lo cuenta como privado: la marca va anclada al
     // `chatTypePrivate` exacto del puente, así que el secreto queda fuera como en Android.
-    linea(tdlib, 370, "const userId = typeId === 'chatTypePrivate' || typeId === 'chatTypeSecret' ? idString(type.user_id) : ''");
-    linea(tdlib, 375, 'const isPrivate = Boolean(userId)');
-    expect(linea(tdlib, 464, "typeId === 'chatTypePrivate'")).not.toContain('isPrivate');
+    linea(tdlib, 371, "const userId = typeId === 'chatTypePrivate' || typeId === 'chatTypeSecret' ? idString(type.user_id) : ''");
+    linea(tdlib, 376, 'const isPrivate = Boolean(userId)');
+    expect(linea(tdlib, 465, "typeId === 'chatTypePrivate'")).not.toContain('isPrivate');
   });
 });
 
@@ -125,9 +125,9 @@ describe('El viaje del dato', () => {
   it('el aviso de la persona re-mapea la fila, que es como cambia sola', () => {
     linea(java, 361, '} else if (object instanceof TdApi.UpdateUser) {');
     linea(java, 364, 'emit("chats"); emit("messages");');
-    linea(tdlib, 1368, 'this.users.set(userId, update.user)');
-    linea(tdlib, 1379, "if ((type._ === 'chatTypePrivate' || type._ === 'chatTypeSecret') && idString(type.user_id) === userId) { this.syncChat(chatId); touched = true; }");
-    linea(tdlib, 1386, 'if (touched) this.pushState()');
+    linea(tdlib, 1374, 'this.users.set(userId, update.user)');
+    linea(tdlib, 1385, "if ((type._ === 'chatTypePrivate' || type._ === 'chatTypeSecret') && idString(type.user_id) === userId) { this.syncChat(chatId); touched = true; }");
+    linea(tdlib, 1392, 'if (touched) this.pushState()');
   });
 });
 

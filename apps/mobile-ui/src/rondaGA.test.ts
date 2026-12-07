@@ -163,10 +163,10 @@ describe('ronda GA · el resolutor', () => {
   });
 
   it('normaliza las barras de una cita escrita con `\\`', () => {
-    const cita = 'apps\\desktop\\src\\WRGram.Desktop\\DesktopServiceCalls.cs';
+    const cita = 'apps\\mobile-ui\\src\\bridge.ts';
     const base = dirname(resolve(raiz, `${UI}rondaCWB.test.ts`));
     const [desdeBase, desdeRaiz] = candidatasDe(cita, base, raiz);
-    expect(desdeRaiz, 'la de raíz sale con barras normales').toBe('apps/desktop/src/WRGram.Desktop/DesktopServiceCalls.cs');
+    expect(desdeRaiz, 'la de raíz sale con barras normales').toBe('apps/mobile-ui/src/bridge.ts');
     expect(EXISTE(desdeRaiz), 'y ese archivo está').toBe(true);
     expect(desdeBase.startsWith(UI), 'la de la carpeta cuelga de `apps/mobile-ui/src/`').toBe(true);
     expect(EXISTE(desdeBase), 'esa no existe').toBe(false);
@@ -213,8 +213,8 @@ describe('ronda GA · la llamada de la FX', () => {
   });
 
   it('los renglones de la FX no se movieron: su `-1` crudo sigue en el 224', () => {
-    expect(filasFX.length - 1, 'treinta y seis decenas de renglones').toBe(360);
-    expect(Buffer.byteLength(fx, 'utf8'), 'los bytes sí subieron con el resolutor').toBe(25597); // GB: la FX re-ancló su bullet y las cuatro cuentas del censo con la ronda encima. // GC: y la GC le sumó el `GC_EN_HEAD` de las cinco cuentas y del censo de `HEAD`. // GD: y el `GD_EN_HEAD` en las cuatro. // GE: y la FX re-ancleó su bullet de orden con el despliegue encima: cincuenta y dos bytes más.
+    expect(filasFX.length - 1, 'renglones actuales de la FX').toBe(366);
+    expect(Buffer.byteLength(fx, 'utf8'), 'los bytes sí subieron con el resolutor').toBe(25417); // GB: la FX re-ancló su bullet y las cuatro cuentas del censo con la ronda encima. // GC: y la GC le sumó el `GC_EN_HEAD` de las cinco cuentas y del censo de `HEAD`. // GD: y el `GD_EN_HEAD` en las cuatro. // GE: y la FX re-ancleó su bullet de orden con el despliegue encima: cincuenta y dos bytes más.
     expect(filasFX[223], 'la línea que la FZ dejó cruda').toContain('menu.' + BUSCAR_CRUDA + 'crlf(boton))');
     expect(filasFX[222]).toContain('FZ:');
   });
@@ -226,7 +226,7 @@ describe('ronda GA · las rutas que el resolutor viejo no veía', () => {
   it('siete pruebas citan ciento nueve rutas que solo existen desde la raíz', () => {
     expect([invisible.pruebas, invisible.total], `${invisible.pruebas} pruebas y ${invisible.total} menciones`).toEqual([7, 109]); // GD: la FZ pasó a nombrar la prueba de la ronda en su cuenta de lote. // GB: la FZ pasó a nombrar `apps/api/src/telegram/web-text.test.ts` en su lista de crudas. // GC: y la FZ pasó a nombrar la prueba de la ronda.
     expect(invisible.nombres, 'las siete pruebas').toEqual(LAS_SIETE);
-    expect(invisible.rutas, `${invisible.rutas} caminos distintos`).toBe(56); // GB: la web-text entra en el listado como cita de raíz de la FZ. // GC: y entra el camino nuevo que la FZ nombra en su cuenta de lote. // GD: y entra la prueba de la GD, que la FZ nombra en el suyo.
+    expect(invisible.rutas, `${invisible.rutas} caminos distintos`).toBe(59); // GB: la web-text entra en el listado como cita de raíz de la FZ. // GC: y entra el camino nuevo que la FZ nombra en su cuenta de lote. // GD: y entra la prueba de la GD, que la FZ nombra en el suyo.
   });
 
   it('con el resolutor de la GA, todo lo que entra en el pool cuelga de la raíz', () => {
@@ -237,9 +237,9 @@ describe('ronda GA · las rutas que el resolutor viejo no veía', () => {
 });
 
 describe('ronda GA · el censo de agujas no se movió', () => {
-  it('diecinueve agujas en diecisiete pruebas con los dos resolutores', () => {
-    expect(DOS_MEDIAS.carpeta, JSON.stringify(DOS_MEDIAS.carpeta)).toEqual({ pool: 2375, agujas: 19, conAgujas: 17, muertas: 0, resucitadas: 2 });
-    expect(DOS_MEDIAS.union, JSON.stringify(DOS_MEDIAS.union)).toEqual({ pool: 2484, agujas: 19, conAgujas: 17, muertas: 0, resucitadas: 2 }); // GD: la prueba que la FZ nombra en su lote entra por la raíz y sube el pool union. // GB: una cita de raíz más en la FZ sube el pool union; el de la carpeta no se entera. // GC: y la FZ suma la prueba de la ronda a su propio lote.
+  it('dieciocho agujas en quince pruebas con los dos resolutores', () => {
+    expect(DOS_MEDIAS.carpeta, JSON.stringify(DOS_MEDIAS.carpeta)).toEqual({ pool: 2112, agujas: 18, conAgujas: 15, muertas: 0, resucitadas: 2 });
+    expect(DOS_MEDIAS.union, JSON.stringify(DOS_MEDIAS.union)).toEqual({ pool: 2221, agujas: 18, conAgujas: 15, muertas: 0, resucitadas: 2 }); // GD: la prueba que la FZ nombra en su lote entra por la raíz y sube el pool union. // GB: una cita de raíz más en la FZ sube el pool union; el de la carpeta no se entera. // GC: y la FZ suma la prueba de la ronda a su propio lote.
   });
 
   it('el pool crece ciento nueve entradas y ni una prueba cambia de cuenta', () => {
@@ -267,10 +267,10 @@ describe('ronda GA · cero líneas de app', () => {
   };
 
   it('los cuatro pesos de siempre no se movieron', () => {
-    expect(peso('apps/api/src/telegram/rpc.ts')).toEqual([534, 46367]);
-    expect(peso('apps/api/src/telegram/web-operations.ts')).toEqual([5523, 372338]);
-    expect(peso('apps/edge/src/index.ts')).toEqual([228, 15111]);
-    expect(peso('scripts/check-web-parity.mjs')).toEqual([168, 11430]);
+    expect(peso('apps/api/src/telegram/rpc.ts')).toEqual([537, 46658]);
+    expect(peso('apps/api/src/telegram/web-operations.ts')).toEqual([5528, 372717]);
+    expect(peso('apps/edge/src/index.ts')).toEqual([228, 15043]);
+    expect(peso('scripts/check-web-parity.mjs')).toEqual([172, 11928]);
   });
 
   it('esta prueba no entra en el censo de recortes de la FZ', () => {

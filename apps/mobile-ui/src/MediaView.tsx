@@ -211,7 +211,7 @@ export function MediaView({media,auto=false,eager=false,fallback,passive=false,f
     {ready&&hasFileActions&&fileControls&&<span className="file-actions">
       {format&&(format!=='video'||nativePlayer)&&<button type="button" disabled={fileBusy} onClick={()=>format==='video'?void fileAction('media.play',loadId):setDocumentOpen(true)}>{format==='video'?<Play size={14}/>:<FileText size={14}/>} {format==='video'?'Reproducir':'Vista previa'}</button>}
       {media.exportable!==false&&<>
-        {media.kind!=='sticker'&&(nativePlayer||state.platform==='web')&&<button type="button" disabled={fileBusy} onClick={()=>void fileAction('media.open',loadId)}>{state.platform==='web'?'Abrir en una pestaña':'Abrir con…'}</button>}
+        {media.kind!=='sticker'&&(nativePlayer||state.platform==='web'||state.platform==='desktop')&&<button type="button" disabled={fileBusy} onClick={()=>void fileAction('media.open',loadId)}>{state.platform==='web'||state.platform==='desktop'?'Abrir en una pestaña':'Abrir con…'}</button>}
         <button type="button" disabled={fileBusy} onClick={()=>void fileAction('media.export',viewerReady?viewerId:loadId)}><Download size={14}/> Guardar</button>
       </>}
       {fileError&&<small role="status">{fileError}</small>}

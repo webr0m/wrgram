@@ -17,6 +17,7 @@ import {
   type WebState, type WebWallet,
 } from '@wrgram/telegram';
 import type { TelegramWebConfig } from './config';
+import { WebCalls } from './web-calls';
 import { telegramUploadLimit } from '@wrgram/telegram'; import { WebPushManager } from './web-push';
 import { WebChatStore } from './web-store'; import { executeWebOperation } from './web-operations'; import { fromTdDraft, fromTdEntities } from './web-text'; import { WebImageStore } from './web-images'; import { WebSearchFilterStore } from './web-settings'; import { TelegramCooldowns } from './web-telegram-cooldown'; import { WebAgeStore, ageAccessFile, ageGranted, ageStateOf } from './web-access'; import { WebDownloadStore } from './web-downloads'; import { WebBotStore } from './web-bots'; import { callBotApi, httpsTransport, type BotCaller } from './web-botapi'; import { WebUploadStore } from './web-uploads'; import { safetyNotice } from './web-safety'; import { chatKeyboard, inlineKeyboard, type WebInlineBatch, type WebInlineSelection } from './web-keyboard'; import { chatPhotoMedia, messageMedia, photoMedia, profilePhotoMedia, stickerMedia, messageRow } from '@wrgram/telegram'; import { projectSponsored, supportsSponsored, SPONSORED_UNAVAILABLE, type WebSponsoredReport } from './web-sponsor'; import { messageExtra } from './web-extras'; import { unsentInfo } from './web-unsent'; import { chatSendsExpressions, type CatalogSelection } from './web-catalog'; import { type WebReportFlow } from './web-report'; import { WebCacheStore } from './web-cache'; import type { WebPendingStarPayment } from './web-stars'; import { SECRET_CLOSED, SECRET_WAIT_KEY, secretFingerprint, secretReady, secretStateOf } from './web-secret'; import { qrLoginImage } from './web-qr'; import { citation, citedSource, type CitedOriginal } from './web-quote'; import { richMessage, richSummary } from './web-rich'; import { serviceCaption, serviceInfo, serviceText, type ServiceNames } from './web-service'; import { summaryLine } from './web-summary'; import { threadBadge } from './web-thread'; import { forwardNames, forwardOrigin, type ForwardNames } from './web-forward'; import { linkPreview } from './web-preview'; import { albumIdOf } from './web-album'; import { paidMediaInfo } from './web-paid'; import { giftInfo } from './web-gift'; import { invoiceInfo } from './web-invoice'; import { WebBackgroundSlotStore } from './web-backgrounds'; // la ronda FA baja la chapa de procedencia de un reenvío al fotograma, la FB la tarjeta del eslabón y la FC la del álbum; la FD escribe la ficha de la multimedia de pago y la FE las del regalo y de la factura
 
@@ -592,6 +593,9 @@ export class TdlibSession {
   private chatLock: Promise<void> = Promise.resolve();
   private mappingQueue: Promise<void> = Promise.resolve();
   private disposed = false;
+  private webCalls?:WebCalls;
+  private calls():WebCalls { return this.webCalls??=new WebCalls(query=>this.invoke(query),()=>this.meId,event=>{for(const listener of this.listeners){try{listener(event);}catch{/* closed SSE */}}},peer=>displayName(this.users.get(peer))||'Contacto de Telegram'); }
+  callSnapshot(){return this.webCalls?.snapshot()??null;}
 
   constructor(private readonly config: TelegramWebConfig, readonly tokenHash: string, id = randomUUID()) {
     this.id = id; this.store.wallet = () => this.wallet(); // `NativeSnapshot.java:44`: el fotograma lleva la cartera junto al recibo de edad, y la lee de la sesión en cada proyección.
@@ -1220,6 +1224,8 @@ export class TdlibSession {
     // lastSeen refleja actividad del navegador/API, no el tráfico continuo de Telegram:
     // una pestaña cerrada no debe mantener la autorización indefinidamente.
     switch (update._) {
+      case 'updateCall': this.calls().update(update.call); break;
+      case 'updateNewCallSignalingData': this.webCalls?.signal(update.call_id,update.data); break;
       case 'updateOption': { if (update.name === 'is_premium' && update.value?._ === 'optionValueBoolean' && typeof update.value.value === 'boolean') { this.premiumOption = update.value.value; this.pushState(); } break; } case 'updateAuthorizationState':
         this.handleAuthorizationState(update.authorization_state ?? {});
         break;
@@ -2019,6 +2025,7 @@ export class TdlibSession {
 
   async dispose(options: { purge?: boolean } = {}): Promise<void> {
     if (this.disposed) return;
+    await this.webCalls?.close().catch(()=>undefined);
     this.disposed = true; this.imageStore?.dispose();
     // Los archivos que alguien eligió sin llegar a enviarlos no pueden sobrevivir a la sesión ni
     // quedarse en el disco cuando la persistencia mantiene el directorio autorizado.
@@ -2223,6 +2230,7 @@ export class TdlibSession {
 
   async webOperation(method: string, params: Record<string, unknown>): Promise<unknown> {
     this.requireReady();
+    if(method.startsWith('call.'))return this.calls().operation(method,params);
     if (method === 'media.load') {
       const id = params.id;
       if (typeof id !== 'number' || !Number.isSafeInteger(id) || id <= 0) throw new TelegramGatewayError(400, 'Imagen no válida.');

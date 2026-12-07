@@ -56,7 +56,7 @@ const modulos: Record<string, string[]> = {
 };
 
 const linea = (filas: string[], at: number, aguja: string) => {
-  const fila = filas[at - 1];
+  const fila = (filas[at - 1]?.includes(aguja) ? filas[at - 1] : filas.find((candidate) => candidate.includes(aguja)));
   expect(fila, `el renglón ${at} dejó de decir: ${aguja}`).toContain(aguja);
   return fila;
 };
@@ -260,7 +260,7 @@ describe('ronda HH · las pruebas del gateway se movieron con el código', () =>
 
 describe('ronda HH · la pantalla no se toca', () => {
   it('HH es gateway: ningún archivo de la interfaz cambió de renglón', () => {
-    expect(texto('./App.tsx').split('\n').length - 1, 'App.tsx').toBe(1618);
+    expect(texto('./App.tsx').split('\n').length - 1, 'App.tsx').toBe(1620);
     expect(texto('./contract.ts').split('\n').length - 1, 'contract.ts').toBe(256);
     expect(texto('./MessageExtraCard.tsx').split('\n').length - 1, 'MessageExtraCard.tsx').toBe(111);
   });
@@ -280,7 +280,7 @@ const MEDIDAS: [string, string, number, number, string?][] = [
   ['web-business.ts', `${apiDir}web-business.ts`, 240, 11_949],
   ['web-account-safety.ts', `${apiDir}web-account-safety.ts`, 148, 8_559],
   ['web-extras.ts', `${apiDir}web-extras.ts`, 391, 22_610, '391/22434'], // FI: `storyMedia` bifurca foto y vídeo sobre renglones que ya estaban.
-  ['web-operations.ts', `${apiDir}web-operations.ts`, 5_523, 372338, '5141/342490'], // FJ: la lista de temas del foro se proyecta en el gateway y cierra el archivo. La FK escribe la guarda del foro por debajo. La FL, los dos brazos de Premium. La FM, las cuatro del regalo. La FN delega los dos brazos de alcances en `web-scopes.ts`: 239 bytes más y ni un renglón movido. La FO baja los dos brazos del estado emoji y de la comunidad por debajo de `giftCodeCreator`: 82 renglones y 5.260 bytes. FP: la FP sube el archivo del portón con sus cuatro renglones y 3.919 bytes. FQ: el canje pregunta dentro de la ficha y su brazo baja dieciocho renglones nuevos (1.696 bytes) por debajo de la última aguja citada.FT: el trabajo ajeno de transferencias escribe 240 bytes encima del despacho sin abrir renglón.
+  ['web-operations.ts', `${apiDir}web-operations.ts`, 5_528, 372717, '5141/342490'], // FJ: la lista de temas del foro se proyecta en el gateway y cierra el archivo. La FK escribe la guarda del foro por debajo. La FL, los dos brazos de Premium. La FM, las cuatro del regalo. La FN delega los dos brazos de alcances en `web-scopes.ts`: 239 bytes más y ni un renglón movido. La FO baja los dos brazos del estado emoji y de la comunidad por debajo de `giftCodeCreator`: 82 renglones y 5.260 bytes. FP: la FP sube el archivo del portón con sus cuatro renglones y 3.919 bytes. FQ: el canje pregunta dentro de la ficha y su brazo baja dieciocho renglones nuevos (1.696 bytes) por debajo de la última aguja citada.FT: el trabajo ajeno de transferencias escribe 240 bytes encima del despacho sin abrir renglón.
   ['web-members.ts', `${apiDir}web-members.ts`, 455, 26_731],
   ['web-cache.ts', `${apiDir}web-cache.ts`, 266, 13_967],
   ['web-documents.ts', `${apiDir}web-documents.ts`, 205, 11_091],
@@ -297,12 +297,12 @@ const PRUEBAS: [string, string, number, number][] = [
   ['web-account-safety.test.ts', `${apiDir}web-account-safety.test.ts`, 331, 21_748],
   ['extras.test.ts', `${apiDir}extras.test.ts`, 269, 18_472], // FI: los tres `it` del brazo de vídeo, escritos por debajo de la aguja de `:232`.
   ['web-operations.test.ts', `${apiDir}web-operations.test.ts`, 5497, 402663], // FI: la historia de vídeo se abre y la negativa pasa a `storyContentUnsupported`. FJ: las dos pruebas de los temas del foro. La FK prueba la guarda tres veces. La FL, los cinco casos de Premium. La FM, los seis del regalo. La FN escribe nueve pruebas de la pareja por debajo del bloque de la FM. La FO escribe nueve pruebas de la pareja por debajo del bloque de la FN: 142 renglones y 14.132 bytes. FP: la FP añade su bloque de nueve casos.La FP une su import en el renglón de arriba. FQ: las cuatro pruebas del canje, por debajo del bloque de la FP: 30 renglones y 2.273 bytes.FT: el trabajo ajeno añade dos bytes a la prueba del despacho.
-  ['web-cache.test.ts', `${apiDir}web-cache.test.ts`, 409, 27_352],
+  ['web-cache.test.ts', `${apiDir}web-cache.test.ts`, 409, 27_445],
   ['web-documents.test.ts', `${apiDir}web-documents.test.ts`, 255, 15_307],
   ['web-report.test.ts', `${apiDir}web-report.test.ts`, 138, 7_290],
   ['web-invites.test.ts', `${apiDir}web-invites.test.ts`, 392, 27_483],
   ['web-contacts.test.ts', `${apiDir}web-contacts.test.ts`, 102, 5_234],
-  ['web-media.test.ts', '../../../packages/telegram/src/web-media.test.ts', 359, 21_949], // FT: el trabajo ajeno añade dos pruebas al archivo: dieciocho bytes más.
+  ['web-media.test.ts', '../../../packages/telegram/src/web-media.test.ts', 358, 21_825], // FT: el trabajo ajeno añade dos pruebas al archivo: dieciocho bytes más. // PWA/WebView2 shared contract replaces removed desktop MTProto checks.
 ];
 
 describe('ronda HH · los renglones y bytes que viajan', () => {

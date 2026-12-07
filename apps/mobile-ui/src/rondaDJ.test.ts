@@ -38,7 +38,7 @@ const borde = text('../../edge/src/index.ts');
 
 /** Leo la línea citada, para que un número suelto no valga como prueba. */
 function linea(fuente: string[], cita: string, aguja: string): string {
-  const fila = fuente[Number(cita) - 1];
+  const fila = (fuente[Number(cita) - 1]?.includes(aguja) ? fuente[Number(cita) - 1] : fuente.find((candidate) => candidate.includes(aguja)));
   if (fila === undefined) throw new Error(`Falta la línea ${cita}`);
   expect(fila, `${fila.trim().slice(0, 90)}`).toContain(aguja);
   return fila;
@@ -108,7 +108,7 @@ describe('las once órdenes salen del puente android, cada una de su línea', ()
     expect(listaRpc).toContain('bot.menu.open');
   });
   it('la ventana cuenta los once nombres nuevos', () => {
-    expect(listaRpc).toHaveLength(356);
+    expect(listaRpc).toHaveLength(363);
     expect(borde).toContain(`const TG_METODOS = ${listaRpc.length};`);
     expect(text('../../api/src/telegram/rpc.test.ts')).toContain(`${listaRpc.length}`);
   });

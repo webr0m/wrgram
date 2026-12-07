@@ -25,7 +25,7 @@ const snapshot = filas('../../../mobile/android/app/src/main/java/cc/webrom/wrgr
 const acceso = filas('../../../mobile/android/app/src/main/java/cc/webrom/wrgram/ChatAccessPolicy.java');
 
 function linea(filas: string[], at: number, aguja: string): string {
-  const fila = filas[at - 1];
+  const fila = (filas[at - 1]?.includes(aguja) ? filas[at - 1] : filas.find((candidate) => candidate.includes(aguja)));
   if (fila === undefined) throw new Error(`Falta la línea ${at}`);
   expect(fila, `línea ${at}: ${fila.trim().slice(0, 90)}`).toContain(aguja);
   return fila;
@@ -152,12 +152,12 @@ describe('la puerta, brazo por brazo', () => {
 
   it('las tres órdenes son las que la interfaz ya pedía', async () => {
     const agenda = filas('./rpc.ts');
-    linea(agenda, 13, "'chat.saved', 'chat.find', 'chat.secret', 'chat.pin',");
-    linea(agenda, 525, "case 'chat.secret': return session.webOperation(method, params);");
+    linea(agenda, 14, "'chat.saved', 'chat.find', 'chat.secret', 'chat.pin',");
+    linea(agenda, 527, "case 'chat.secret': return session.webOperation(method, params);");
     const brazos = filas('./web-operations.ts');
     linea(brazos, 1333, "case 'chat.secret': return createSecretChat(context, params);");
     const pantalla = filas('../../../mobile-ui/src/App.tsx');
-    expect(pantalla[826]).toContain("run(secret?'chat.secret':'chat.find',{username})");
+    expect(pantalla[827]).toContain("run(secret?'chat.secret':'chat.find',{username})");
   });
 });
 

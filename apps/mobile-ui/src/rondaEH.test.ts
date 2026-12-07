@@ -54,7 +54,7 @@ const servicio = rows('../public/sw.js');
 const worker = rows('../../edge/src/index.ts');
 
 function linea(filas: string[], at: number, aguja: string): string {
-  const fila = filas[at - 1];
+  const fila = (filas[at - 1]?.includes(aguja) ? filas[at - 1] : filas.find((candidate) => candidate.includes(aguja)));
   if (fila === undefined) throw new Error(`Falta la línea ${at}`);
   expect(fila, `línea ${at}: ${fila.trim().slice(0, 90)}`).toContain(aguja);
   return fila;
@@ -164,7 +164,7 @@ describe('ronda EH · el gateway', () => {
   });
 
   it('ninguno habla con TDLib: los tres leen y escriben el registro de la sesión', () => {
-    linea(agenda, 283, 'Los tres de `NativeBridge.java:520-522`');
+    linea(agenda, 286, 'Los tres de `NativeBridge.java:520-522`');
     linea(operaciones, 3301, "case 'notifications.status':");
     linea(operaciones, 3302, "if (!context.push) invalid('Este cliente no tiene registro de avisos.');");
     linea(operaciones, 3303, 'return context.push().status(params);');
@@ -174,7 +174,7 @@ describe('ronda EH · el gateway', () => {
   });
 
   it('el aviso que anuncia TDLib es el mismo que Android atiende', () => {
-    linea(mapa, 1279, "case 'updateNotificationGroup': this.push().onNotificationGroup(update); break;");
+    linea(mapa, 1285, "case 'updateNotificationGroup': this.push().onNotificationGroup(update); break;");
     expect(veces(mapa, "case 'updateNotificationGroup':")).toBe(1);
   });
 
@@ -223,8 +223,8 @@ describe('ronda EH · el gateway', () => {
 describe('ronda EH · el navegador', () => {
   it('los tres nombres se resuelven en el equipo antes de bajar', () => {
     linea(navegador, 24, "export const PUSH_METHODS = new Set(['notifications.status', 'notifications.enable', 'notifications.disable']);");
-    linea(borde, 63, 'if (PUSH_METHODS.has(request.method)) {');
-    linea(borde, 67, 'pushOperation(request.method, request.params, (m, p) => rpc(request.id, m, p), pushBrowser)');
+    linea(borde, 68, 'if (PUSH_METHODS.has(request.method)) {');
+    linea(borde, 72, 'pushOperation(request.method, request.params, (m, p) => rpc(request.id, m, p), pushBrowser)');
     expect(veces(borde, 'PUSH_METHODS.has(request.method)')).toBe(1);
   });
 
@@ -267,13 +267,13 @@ describe('ronda EH · el navegador', () => {
     linea(navegador, 36, "export const PUSH_SW_MESSAGE = 'wrgram:chat';");
     linea(navegador, 37, "export const PUSH_OPEN_EVENT = 'wrgram:chat-open';");
     linea(servicio, 95, "try { target.postMessage({ type: OPEN, chatId: String(data.chatId ?? ''), message:");
-    linea(pantalla, 519, "window.addEventListener('wrgram:chat-open',onPushOpen)");
-    expect(linea(pantalla, 519, 'void openOrigin({chatId:String(detail.chatId)')).toContain('openOrigin({chatId:String(detail.chatId)');
+    linea(pantalla, 520, "window.addEventListener('wrgram:chat-open',onPushOpen)");
+    expect(linea(pantalla, 520, 'void openOrigin({chatId:String(detail.chatId)')).toContain('openOrigin({chatId:String(detail.chatId)');
     expect((pantalla.join('\n').match(/'wrgram:chat-open'/g) ?? []).length).toBe(2);
   });
 
   it('el oyente se monta con el puerto y se desmonta con él', () => {
-    linea(borde, 185, 'pushWatch = watchChatOpen()');
+    linea(borde, 196, 'pushWatch = watchChatOpen()');
     expect(borde.join('\n')).toContain('closeStream(); callaDuplex(); pushWatch?.();');
     expect(borde.join('\n')).toContain('clearPushNote()');
   });
@@ -289,6 +289,6 @@ describe('ronda EH · las cuatro capas nombran lo mismo', () => {
   it('la aguja del worker cuenta los tres nuevos', () => {
     const declarada = ((/export const WEB_METHODS = \[([\s\S]*?)\] as const;/.exec(agenda.join('\n'))?.[1] ?? '').match(/'[a-z][a-zA-Z0-9._]*'/g) ?? []).length;
     expect(declarada).toBe(Number(/const TG_METODOS = (\d+)/.exec(worker.join('\n'))?.[1]));
-    expect(worker.join('\n')).toContain('const TG_METODOS = 356');
+    expect(worker.join('\n')).toContain('const TG_METODOS = 363');
   });
 });

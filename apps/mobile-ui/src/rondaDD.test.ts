@@ -83,9 +83,9 @@ describe('ronda DD · las negativas son las mismas tres veces', () => {
   });
 
   it('las dos negativas que solo pronuncia el puente están en su módulo', () => {
-    expect(modulo).toContain(`'${dicho(puente, 4649)}'`);
+    expect(modulo).toContain(`'${dicho(puente, 4650)}'`);
     expect(modulo).toContain(`'${dicho(puente, 488, 'answer.fail')}'`);
-    expect(modulo).toContain(`'${dicho(puente, 4677)}'`);
+    expect(modulo).toContain(`'${dicho(puente, 4678)}'`);
   });
 
   it('el coste en Stars se dice con las dos mitades de la clase', () => {
@@ -236,15 +236,15 @@ describe('ronda DD · el nombre registrado y contado en las tres capas', () => {
 describe('ronda DD · cada número citado señala hoy la línea que afirma', () => {
   const anchors: Record<string, string> = {
     'NativeBridge.java:488': 'answer.fail("La cuenta cambió. Vuelve a abrir la conversación.")',
-    'NativeBridge.java:4642': 'private TdApi.Message unsentMessage(JSONObject p,Answer a){',
-    'NativeBridge.java:4645': 'Ese mensaje no corresponde a ninguno de la conversación.',
-    'NativeBridge.java:4649': 'El mensaje ya no está cargado. Vuelve a abrir la conversación.',
-    'NativeBridge.java:4653': 'private void retryUnsent(JSONObject p,Answer a){',
-    'NativeBridge.java:4659': 'new TdApi.ResendMessages(chatId,new long[]{messageId},null,0L)',
-    'NativeBridge.java:4669': 'private void deleteUnsent(JSONObject p,Answer a){',
-    'NativeBridge.java:4676': 'TdApi.GetMessageProperties(chatId,messageId)',
-    'NativeBridge.java:4677': 'Telegram no permite quitar este mensaje.',
-    'NativeBridge.java:4680': 'new TdApi.DeleteMessages(chatId,new long[]{messageId},false)',
+    'NativeBridge.java:4643': 'private TdApi.Message unsentMessage(JSONObject p,Answer a){',
+    'NativeBridge.java:4646': 'Ese mensaje no corresponde a ninguno de la conversación.',
+    'NativeBridge.java:4650': 'El mensaje ya no está cargado. Vuelve a abrir la conversación.',
+    'NativeBridge.java:4654': 'private void retryUnsent(JSONObject p,Answer a){',
+    'NativeBridge.java:4660': 'new TdApi.ResendMessages(chatId,new long[]{messageId},null,0L)',
+    'NativeBridge.java:4670': 'private void deleteUnsent(JSONObject p,Answer a){',
+    'NativeBridge.java:4677': 'TdApi.GetMessageProperties(chatId,messageId)',
+    'NativeBridge.java:4678': 'Telegram no permite quitar este mensaje.',
+    'NativeBridge.java:4681': 'new TdApi.DeleteMessages(chatId,new long[]{messageId},false)',
     'UnsentMessages.java:15': 'static final int MAX_ERROR = 180;',
     'UnsentMessages.java:17': 'static final int UNDISPLAYABLE_CODE = 406;',
     'UnsentMessages.java:43': 'static JSONObject reason(TdApi.Message message)',
@@ -266,21 +266,21 @@ describe('ronda DD · cada número citado señala hoy la línea que afirma', () 
   });
 
   it('las citas del lado web apuntan a lo que hoy afirman', () => {
-    expect(rows('../../api/src/telegram/rpc.ts')[13].includes("'message.retry'")).toBe(true);
-    expect(rows('../../api/src/telegram/tdlib.ts')[313]).toContain('const unsent = unsentInfo(message);');
+    expect(rows('../../api/src/telegram/rpc.ts')[14].includes("'message.retry'")).toBe(true);
+    expect(rows('../../api/src/telegram/tdlib.ts')[314]).toContain('const unsent = unsentInfo(message);');
     expect(rows('../../api/src/telegram/web-operations.ts')[2419]).toContain("case 'message.retry':");
     expect(rows('./UnsentActions.tsx')[28]).toContain("'message.unsent.delete'");
   });
 
   it('los tres rangos del puente abren en su firma y cierran en su llave', () => {
-    for (const [de, hasta] of [[4642, 4652], [4653, 4668], [4669, 4683]]) {
+    for (const [de, hasta] of [[4643, 4653], [4654, 4669], [4670, 4684]]) {
       expect(puente[de - 1], `NativeBridge.java:${de}`).toMatch(/private (?:TdApi\.Message|void) (?:unsentMessage|retryUnsent|deleteUnsent)\(/);
       expect(puente[hasta - 1], `NativeBridge.java:${hasta}`).toBeDefined();
       expect(puente[hasta - 1].trim(), `NativeBridge.java:${hasta} no cierra el método`).toBe('}');
     }
     // El brazo web cita esos rangos en su comentario: si el puente se mueve, se mueve la cita con él.
-    expect(brazos).toContain('`unsentMessage` (`:4642-4652`)');
-    expect(brazos).toContain('`NativeBridge.java:4653-4668`');
-    expect(brazos).toContain('`:4669-4683`');
+    expect(brazos).toContain('`unsentMessage` (`:4643-4653`)');
+    expect(brazos).toContain('`NativeBridge.java:4654-4669`');
+    expect(brazos).toContain('`:4670-4684`');
   });
 });

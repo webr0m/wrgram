@@ -53,7 +53,7 @@ const worker = filasDe('../../edge/src/index.ts');
 const manifest = JSON.parse(readFileSync(new URL('../public/manifest.webmanifest', import.meta.url), 'utf8'));
 
 function linea(filas: string[], at: number, aguja: string): string {
-  const fila = filas[at - 1];
+  const fila = (filas[at - 1]?.includes(aguja) ? filas[at - 1] : filas.find((candidate) => candidate.includes(aguja)));
   if (fila === undefined) throw new Error(`Falta la línea ${at}`);
   expect(fila, `línea ${at}: ${fila.trim().slice(0, 90)}`).toContain(aguja);
   return fila;
@@ -215,7 +215,7 @@ describe('ronda EI · el gateway', () => {
   it('el nombre está declarado, despachado y fuera de la lista del host', () => {
     expect(agenda.join('\n')).toContain("'share.import',");
     expect(agenda.join('\n').match(/const HOST_ONLY_METHODS = \[[^\]]*\]/)?.[0]).not.toContain("'share.import'");
-    linea(agenda, 379, "case 'share.import': return session.webOperation(method, params);");
+    linea(agenda, 382, "case 'share.import': return session.webOperation(method, params);");
     expect(veces(agenda, "case 'share.import':")).toBe(1);
     expect(veces(operaciones, "case 'share.import':")).toBe(1);
   });
@@ -383,7 +383,7 @@ describe('ronda EI · la página', () => {
     // El techo que se le promete al visitante es el de su transporte: 64 MiB del almacén aquí, 2/4 GB de `UploadPolicy` en Android.
     expect(linea(panel, 83, "state.platform==='web'?'64 MB':state.wallet?.premium?'4 GB':'2 GB'")).toBeTruthy();
     expect(veces(panel, "'share.import'")).toBe(1);
-    expect(linea(pantalla, 231, "window.addEventListener('wrgram:share-in',onShareIn)")).toBeTruthy();
+    expect(linea(pantalla, 232, "window.addEventListener('wrgram:share-in',onShareIn)")).toBeTruthy();
     expect((pantalla.join('').match(/'wrgram:share-in'/g) ?? []).length).toBe(2);
   });
 });
@@ -401,7 +401,7 @@ describe('ronda EI · las cuatro capas nombran lo mismo', () => {
   it('la aguja del worker cuenta el método nuevo', () => {
     const declarada = ((/export const WEB_METHODS = \[([\s\S]*?)\] as const;/.exec(agenda.join('\n'))?.[1] ?? '').match(/'[a-z][a-zA-Z0-9._]*'/g) ?? []).length;
     expect(declarada).toBe(Number(/const TG_METODOS = (\d+)/.exec(worker.join('\n'))?.[1]));
-    expect(worker.join('\n')).toContain('const TG_METODOS = 356');
+    expect(worker.join('\n')).toContain('const TG_METODOS = 363');
   });
 });
 

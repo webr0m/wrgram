@@ -70,7 +70,8 @@ describe('rpc del cliente web', () => {
       'stars.subscription.cancel', 'stars.subscription.resume', 'stars.subscription.reuse', 'stars.ads.url', 'payments.stars.prepare', 'payments.stars.confirm', 'payments.stars.cancel',
       // La ronda EI: el importar de un compartir ajeno (`NativeBridge.java:887`), el último nombre de la ronda CO que quedaba sin brazo en el puente.
       'share.import',
-    ])); expect(WEB_METHODS).toHaveLength(357); expect(new Set(WEB_METHODS).size).toBe(WEB_METHODS.length);
+      'call.capabilities', 'call.accept', 'call.state', 'call.signal', 'call.end', 'call.ping',
+    ])); expect(WEB_METHODS).toHaveLength(363); expect(new Set(WEB_METHODS).size).toBe(WEB_METHODS.length);
   });
   it('cada nombre declarado tiene su brazo y cada brazo tiene su nombre', () => {
     const fuente = readFileSync(new URL('./rpc.ts', import.meta.url), 'utf8');

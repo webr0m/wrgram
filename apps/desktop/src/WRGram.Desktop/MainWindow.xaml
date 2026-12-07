@@ -14,8 +14,9 @@
         <Border x:Name="Splash" Background="#0f1012">
             <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" MaxWidth="520">
                 <TextBlock x:Name="BrandText" Text="WRGram" FontSize="36" FontWeight="SemiBold" Foreground="#e4bd6b" HorizontalAlignment="Center" />
-                <TextBlock x:Name="SubtitleText" Text="Edición de escritorio · beta" FontSize="13" Foreground="#9b9aa0" Margin="0,6,0,26" HorizontalAlignment="Center" />
+                <TextBlock x:Name="SubtitleText" Text="Cliente web integrado · Windows" FontSize="13" Foreground="#9b9aa0" Margin="0,6,0,26" HorizontalAlignment="Center" />
                 <TextBlock x:Name="SplashText" Text="Iniciando WebView2…" FontSize="14" Foreground="#d6d4cf" TextWrapping="Wrap" TextAlignment="Center" />
+                <Button x:Name="RetryButton" Content="Reintentar conexión" Click="RetryClick" Visibility="Collapsed" Margin="0,20,0,0" Padding="16,8"/>
             </StackPanel>
         </Border>
     </Grid>

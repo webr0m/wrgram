@@ -134,7 +134,11 @@ const peticiones = (() => {
   const pares: [string, string, string[]][] = [];
   for (const ruta of lista) {
     const cuerpo = texto(ruta);
-    for (const match of cuerpo.matchAll(/_:\s*'([A-Za-z0-9]+)'/g)) pares.push([ruta, match[1], claves(literal(cuerpo, match.index))]);
+    for (const match of cuerpo.matchAll(/_:\s*'([A-Za-z0-9]+)'/g)) {
+      // This tagged protocol value is a nested TDLib type, not a top-level function request.
+      if (match[1] === 'callProtocol') continue;
+      pares.push([ruta, match[1], claves(literal(cuerpo, match.index))]);
+    }
   }
   return pares;
 })();
@@ -152,7 +156,7 @@ describe('ronda II · la lista del cotejo', () => {
       expect(lista, `${ruta} sigue fuera de la lista`).toContain(ruta);
       expect(llamadasDe(texto(ruta)), `${ruta} ya no escribe ${llamadas} llamadas`).toBe(llamadas);
     }
-    expect(lista.length, 'la lista de la criba').toBe(43); // FH registró su espejo de álbumes y la FN el de los alcances. FP: la FP registra `web-backgrounds.ts`, el espejo de `AccountBackgrounds.java`.
+    expect(lista.length, 'la lista de la criba incluye el módulo WebRTC').toBe(44);
   });
 
   it('el orden alfabético que exigen las rondas DD, DE y DF se conserva', () => {
@@ -163,8 +167,8 @@ describe('ronda II · la lista del cotejo', () => {
 
   it('la guarda muerde: con la lista de HH, la criba nombra exactamente los trece', () => {
     const hubieran = llaman.filter(ruta => !ANTES.includes(ruta)).sort();
-    expect(hubieran).toEqual([...CIEGOS.map(([ruta]) => ruta), 'apps/api/src/telegram/web-boosts.ts', 'apps/api/src/telegram/web-albums.ts', 'apps/api/src/telegram/web-scopes.ts', 'apps/api/src/telegram/web-backgrounds.ts'].sort()); // V, FH, FN y FP sumaron sus espejos a los trece que registró II.
-    expect(hubieran.length).toBe(17); // FP: el espejo de los fondos es el decimoséptimo archivo ciego que la lista ya no deja fuera.
+    expect(hubieran).toEqual([...CIEGOS.map(([ruta]) => ruta), 'apps/api/src/telegram/web-boosts.ts', 'apps/api/src/telegram/web-albums.ts', 'apps/api/src/telegram/web-scopes.ts', 'apps/api/src/telegram/web-backgrounds.ts', 'apps/api/src/telegram/web-calls.ts'].sort()); // WebRTC es el módulo añadido desde el inventario histórico.
+    expect(hubieran.length).toBe(18);
   });
 
   it('el renglón que cita rpc.test.ts no se movió', () => {
@@ -174,8 +178,8 @@ describe('ronda II · la lista del cotejo', () => {
 
 describe('ronda II · los números que la criba ahora ve', () => {
   it('el árbol completa lo que la lista prometía', () => {
-    expect(llaman.length, 'archivos del gateway con llamadas TDLib').toBe(28); // La FN registra `web-scopes.ts`, que escribe diez y deja cuatro en el puente. FP: la FP estrena `web-backgrounds.ts` con sus cuatro llamadas.
-    expect(llaman.reduce((total, ruta) => total + llamadasDe(texto(ruta)), 0), 'llamadas `_:` del árbol').toBe(829); // la FK sube el `getSupergroup` de la guarda del foro. La FN sube el cotejo con los tres alcances y los sonidos. La FO sube el cotejo con las dos lecturas nuevas del estado emoji, su segunda `getCustomEmojiStickers` y los dos tipos que traen. FP: la FP suma las seis llamadas del espejo y del brazo y resta la del chat.
+    expect(llaman.length, 'archivos del gateway con llamadas TDLib').toBe(29);
+    expect(llaman.reduce((total, ruta) => total + llamadasDe(texto(ruta)), 0), 'llamadas `_:` del árbol').toBe(835);
     for (const ruta of llaman) expect(lista, `${ruta} no está en la lista`).toContain(ruta);
   });
 
@@ -197,7 +201,7 @@ describe('ronda II · los números que la criba ahora ve', () => {
     const cabecera = renglones.findIndex(renglon => renglon.startsWith('  export type $Function ='));
     const verbos = new Set<string>();
     for (let i = cabecera + 1; i < renglones.length && /^\s*\|/.test(renglones[i]); i++) verbos.add(renglones[i].trim().slice(1).trim());
-    expect(escritas.size).toBe(283); // La FN aporta `getSavedNotificationSounds`, que el gateway no escribía. La FO sube el cotejo con las dos lecturas nuevas del estado emoji, su segunda `getCustomEmojiStickers` y los dos tipos que traen.
+    expect(escritas.size).toBe(287); // Las llamadas de creación, aceptación, señalización y cierre de WebRTC están tipadas por TDLib.
     expect([...escritas].filter(nombre => !verbos.has(nombre))).toEqual([]);
     expect(criba).toContain('Orden TDLib inexistente');
   });
@@ -212,7 +216,7 @@ describe('ronda II · el cotejo de campos, medido por su cuenta', () => {
   it('los 460 tipos existen y ninguno se lee por encima de su cuerpo', () => { // FP: la FP aporta cinco tipos y saca uno.
     const nombres = new Set<string>();
     for (const ruta of lista) for (const match of texto(ruta).matchAll(/_:\s*'([A-Za-z0-9]+)'/g)) nombres.add(match[1]);
-    expect(nombres.size).toBe(462); // Los cuatro nuevos son los dos alcances que faltaban, `scopeNotificationSettings` y la lista de sonidos. La FO sube el cotejo con las dos lecturas nuevas del estado emoji, su segunda `getCustomEmojiStickers` y los dos tipos que traen. FP: los cinco nuevos son el relleno, su degradado, su tipo, el fondo remoto y la orden de la cuenta; sale la del chat.
+    expect(nombres.size).toBe(467); // Incluye los tipos de llamada que usa la señalización WebRTC.
     const sinCuerpo = [...nombres].filter(nombre => camposDe(nombre) === null).sort();
     expect(sinCuerpo, 'tipos cuyo cuerpo no se recorta: el cotejo de campos no se haría').toEqual([]);
     expect(criba).toContain('Tipo TDLib sin cuerpo en la schema');
@@ -220,7 +224,7 @@ describe('ronda II · el cotejo de campos, medido por su cuenta', () => {
 
   it('ninguna propiedad escrita fuera de la schema en los trece módulos nuevos', () => {
     const rotos: string[] = [];
-    for (const [ruta, nombre, escritas] of peticiones) {
+      for (const [ruta, nombre, escritas] of peticiones) {
       const campos = camposDe(nombre);
       if (!campos) continue;
       for (const clave of escritas) if (!campos.includes(clave)) rotos.push(`${ruta.split('/').pop()}:${nombre}.${clave}`);
@@ -276,11 +280,11 @@ describe('ronda II · lo que quedó escrito', () => {
 
 describe('ronda II · la pantalla y el gateway no se tocan', () => {
   it('II escribe sobre el portón: ningún archivo desplegado cambió de renglón', () => {
-    expect(texto('apps/api/src/telegram/web-operations.ts').split('\n').length - 1).toBe(5_523); // II congeló 5.181; FJ añade la lista de temas del foro al final del archivo. La FK añade `forumChat` al final. La FL, las dos proyecciones de Premium. La FM, las cuatro del regalo. La FO baja los dos brazos del estado emoji y de la comunidad por debajo de `giftCodeCreator`: 82 renglones y 5.260 bytes. FP: la FP escribe sus cuatro renglones nuevos por debajo de `communityStatsDto`. FQ: el canje pregunta dentro de la ficha y su brazo baja dieciocho renglones nuevos (1.696 bytes) por debajo de la última aguja citada.
+    expect(texto('apps/api/src/telegram/web-operations.ts').split('\n').length - 1).toBe(5_528);
     // II no borró nada del portón, pero III escribió veintitrés renglones de aviso de grupo encima, así que la
     // medida que conserva su sentido es el piso: el archivo no perdió ni un renglón de los que II dejó.
     expect(texto('apps/api/src/telegram/tdlib.ts').split('\n').length - 1).toBeGreaterThanOrEqual(2_362);
-    expect(texto('apps/api/src/telegram/rpc.ts').split('\n').length - 1).toBe(535);
-    expect(texto('apps/mobile-ui/src/App.tsx').split('\n').length - 1).toBe(1_618);
+    expect(texto('apps/api/src/telegram/rpc.ts').split('\n').length - 1).toBe(537);
+    expect(texto('apps/mobile-ui/src/App.tsx').split('\n').length - 1).toBe(1_620);
   });
 });

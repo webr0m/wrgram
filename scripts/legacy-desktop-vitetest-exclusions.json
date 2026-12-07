@@ -1,0 +1,334 @@
+[
+  {
+    "test": "apps/mobile-ui/src/rondaAA.test.ts",
+    "missing": "DesktopMembership.cs"
+  },
+  {
+    "test": "apps/mobile-ui/src/rondaAB.test.ts",
+    "missing": "DesktopMembership.cs"
+  },
+  {
+    "test": "apps/mobile-ui/src/rondaAC.test.ts",
+    "missing": "DesktopMembership.cs"
+  },
+  {
+    "test": "apps/mobile-ui/src/rondaAD.test.ts",
+    "missing": "DesktopMessageForward.cs"
+  },
+  {
+    "test": "apps/mobile-ui/src/rondaAF.test.ts",
+    "missing": "DesktopMessagePin.cs"
+  },
+  {
+    "test": "apps/mobile-ui/src/rondaAG.test.ts",
+    "missing": "DesktopMessageReact.cs"
+  },
+  {
+    "test": "apps/mobile-ui/src/rondaAH.test.ts",
+    "missing": "DesktopMessageEdit.cs"
+  },
+  {
+    "test": "apps/mobile-ui/src/rondaAI.test.ts",
+    "missing": "DesktopChatFolders.cs"
+  },
+  {
+    "test": "apps/mobile-ui/src/rondaAJ.test.ts",
+    "missing": "DesktopScheduled.cs"
+  },
+  {
+    "test": "apps/mobile-ui/src/rondaAK.test.ts",
+    "missing": "DesktopAttachment.cs"
+  },
+  {
+    "test": "apps/mobile-ui/src/rondaAL.test.ts",
+    "missing": "DesktopAlbum.cs"
+  },
+  {
+    "test": "apps/mobile-ui/src/rondaAM.test.ts",
+    "missing": "DesktopAlbum.cs"
+  },
+  {
+    "test": "apps/mobile-ui/src/rondaAN.test.ts",
+    "missing": "DesktopPoll.cs"
+  },
+  {
+    "test": "apps/mobile-ui/src/rondaAO.test.ts",
+    "missing": "DesktopPoll.cs"
+  },
+  {
+    "test": "apps/mobile-ui/src/rondaAP.test.ts",
+    "missing": "DesktopContact.cs"
+  },
+  {
+    "test": "apps/mobile-ui/src/rondaAQ.test.ts",
+    "missing": "DesktopPrivateChat.cs"
+  },
+  {
+    "test": "apps/mobile-ui/src/rondaAR.test.ts",
+    "missing": "DesktopLocation.cs"
+  },
+  {
+    "test": "apps/mobile-ui/src/rondaAS.test.ts",
+    "missing": "DesktopHistoryDate.cs"
+  },
+  {
+    "test": "apps/mobile-ui/src/rondaAT.test.ts",
+    "missing": "DesktopAccountProfile.cs"
+  },
+  {
+    "test": "apps/mobile-ui/src/rondaAU.test.ts",
+    "missing": "DesktopProfilePhoto.cs"
+  },
+  {
+    "test": "apps/mobile-ui/src/rondaAV.test.ts",
+    "missing": "DesktopSessions.cs"
+  },
+  {
+    "test": "apps/mobile-ui/src/rondaAW.test.ts",
+    "missing": "DesktopCommunityInfo.cs"
+  },
+  {
+    "test": "apps/mobile-ui/src/rondaAX.test.ts",
+    "missing": "DesktopGroupMembers.cs"
+  },
+  {
+    "test": "apps/mobile-ui/src/rondaAY.test.ts",
+    "missing": "DesktopGroupRoster.cs"
+  },
+  {
+    "test": "apps/mobile-ui/src/rondaAZ.test.ts",
+    "missing": "DesktopMemberSanctions.cs"
+  },
+  {
+    "test": "apps/mobile-ui/src/rondaBA.test.ts",
+    "missing": "DesktopPeerProfile.cs"
+  },
+  {
+    "test": "apps/mobile-ui/src/rondaBB.test.ts",
+    "missing": "DesktopMemberAdditions.cs"
+  },
+  {
+    "test": "apps/mobile-ui/src/rondaBC.test.ts",
+    "missing": "DesktopChatUsernames.cs"
+  },
+  {
+    "test": "apps/mobile-ui/src/rondaBD.test.ts",
+    "missing": "DesktopChatPhoto.cs"
+  },
+  {
+    "test": "apps/mobile-ui/src/rondaBE.test.ts",
+    "missing": "DesktopGroupPermissions.cs"
+  },
+  {
+    "test": "apps/mobile-ui/src/rondaBF.test.ts",
+    "missing": "DesktopLinkManager.cs"
+  },
+  {
+    "test": "apps/mobile-ui/src/rondaBG.test.ts",
+    "missing": "DesktopJoinRequests.cs"
+  },
+  {
+    "test": "apps/mobile-ui/src/rondaBH.test.ts",
+    "missing": "DesktopPrivacy.cs"
+  },
+  {
+    "test": "apps/mobile-ui/src/rondaBI.test.ts",
+    "missing": "DesktopBlocked.cs"
+  },
+  {
+    "test": "apps/mobile-ui/src/rondaBJ.test.ts",
+    "missing": "TelegramService.cs"
+  },
+  {
+    "test": "apps/mobile-ui/src/rondaBK.test.ts",
+    "missing": "TelegramService.cs"
+  },
+  {
+    "test": "apps/mobile-ui/src/rondaBL.test.ts",
+    "missing": "DesktopContactWrite.cs"
+  },
+  {
+    "test": "apps/mobile-ui/src/rondaBM.test.ts",
+    "missing": "TelegramService.cs"
+  },
+  {
+    "test": "apps/mobile-ui/src/rondaBN.test.ts",
+    "missing": "DesktopAutoDelete.cs"
+  },
+  {
+    "test": "apps/mobile-ui/src/rondaBO.test.ts",
+    "missing": "TelegramService.cs"
+  },
+  {
+    "test": "apps/mobile-ui/src/rondaBP.test.ts",
+    "missing": "DesktopSenderProfile.cs"
+  },
+  {
+    "test": "apps/mobile-ui/src/rondaBQ.test.ts",
+    "missing": "DesktopLinkManager.cs"
+  },
+  {
+    "test": "apps/mobile-ui/src/rondaBR.test.ts",
+    "missing": "DesktopLinkPreview.cs"
+  },
+  {
+    "test": "apps/mobile-ui/src/rondaBS.test.ts",
+    "missing": "TelegramService.cs"
+  },
+  {
+    "test": "apps/mobile-ui/src/rondaBT.test.ts",
+    "missing": "TelegramService.cs"
+  },
+  {
+    "test": "apps/mobile-ui/src/rondaBU.test.ts",
+    "missing": "DesktopAttachment.cs"
+  },
+  {
+    "test": "apps/mobile-ui/src/rondaBV.test.ts",
+    "missing": "TelegramService.cs"
+  },
+  {
+    "test": "apps/mobile-ui/src/rondaBX.test.ts",
+    "missing": "TelegramService.cs"
+  },
+  {
+    "test": "apps/mobile-ui/src/rondaBY.test.ts",
+    "missing": "DesktopEmojiCatalog.cs"
+  },
+  {
+    "test": "apps/mobile-ui/src/rondaBZ.test.ts",
+    "missing": "DesktopStoriesFlow.cs"
+  },
+  {
+    "test": "apps/mobile-ui/src/rondaCB.test.ts",
+    "missing": "DesktopLiveLocationFlow.cs"
+  },
+  {
+    "test": "apps/mobile-ui/src/rondaCD.test.ts",
+    "missing": "DesktopPremiumState.cs"
+  },
+  {
+    "test": "apps/mobile-ui/src/rondaCE.test.ts",
+    "missing": "DesktopTextEntities.cs"
+  },
+  {
+    "test": "apps/mobile-ui/src/rondaCF.test.ts",
+    "missing": "TelegramService.cs"
+  },
+  {
+    "test": "apps/mobile-ui/src/rondaCH.test.ts",
+    "missing": "DesktopState.cs"
+  },
+  {
+    "test": "apps/mobile-ui/src/rondaCHB.test.ts",
+    "missing": "DesktopBackgrounds.cs"
+  },
+  {
+    "test": "apps/mobile-ui/src/rondaCI.test.ts",
+    "missing": "TelegramService.cs"
+  },
+  {
+    "test": "apps/mobile-ui/src/rondaCJ.test.ts",
+    "missing": "TelegramService.cs"
+  },
+  {
+    "test": "apps/mobile-ui/src/rondaCKB.test.ts",
+    "missing": "TelegramService.cs"
+  },
+  {
+    "test": "apps/mobile-ui/src/rondaCM.test.ts",
+    "missing": "TelegramService.cs"
+  },
+  {
+    "test": "apps/mobile-ui/src/rondaCN.test.ts",
+    "missing": "TelegramService.cs"
+  },
+  {
+    "test": "apps/mobile-ui/src/rondaCNB.test.ts",
+    "missing": "TelegramService.cs"
+  },
+  {
+    "test": "apps/mobile-ui/src/rondaCP.test.ts",
+    "missing": "DesktopAttachment.cs"
+  },
+  {
+    "test": "apps/mobile-ui/src/rondaCR.test.ts",
+    "missing": "DesktopPrivacy.cs"
+  },
+  {
+    "test": "apps/mobile-ui/src/rondaCS.test.ts",
+    "missing": "TelegramService.cs"
+  },
+  {
+    "test": "apps/mobile-ui/src/rondaCT.test.ts",
+    "missing": "TelegramService.cs"
+  },
+  {
+    "test": "apps/mobile-ui/src/rondaCW.test.ts",
+    "missing": "TelegramService.cs"
+  },
+  {
+    "test": "apps/mobile-ui/src/rondaCWB.test.ts",
+    "missing": "TelegramService.cs"
+  },
+  {
+    "test": "apps/mobile-ui/src/rondaCWC.test.ts",
+    "missing": "DesktopServiceCalls.cs"
+  },
+  {
+    "test": "apps/mobile-ui/src/rondaCWD.test.ts",
+    "missing": "TelegramService.cs"
+  },
+  {
+    "test": "apps/mobile-ui/src/rondaDC.test.ts",
+    "missing": "DesktopMembership.cs"
+  },
+  {
+    "test": "apps/mobile-ui/src/rondaDH.test.ts",
+    "missing": "MediaRegistry.cs"
+  },
+  {
+    "test": "apps/mobile-ui/src/rondaDI.test.ts",
+    "missing": "DesktopParity.cs"
+  },
+  {
+    "test": "apps/mobile-ui/src/rondaDU.test.ts",
+    "missing": "TelegramService.cs"
+  },
+  {
+    "test": "apps/mobile-ui/src/rondaDV.test.ts",
+    "missing": "TelegramService.cs"
+  },
+  {
+    "test": "apps/mobile-ui/src/rondaDX.test.ts",
+    "missing": "DesktopState.cs"
+  },
+  {
+    "test": "apps/mobile-ui/src/rondaDY.test.ts",
+    "missing": "TelegramService.cs"
+  },
+  {
+    "test": "apps/mobile-ui/src/rondaDZ.test.ts",
+    "missing": "TelegramService.cs"
+  },
+  {
+    "test": "apps/mobile-ui/src/rondaEC.test.ts",
+    "missing": "TelegramService.cs"
+  },
+  {
+    "test": "apps/mobile-ui/src/rondaK.test.ts",
+    "missing": "TelegramService.cs"
+  },
+  {
+    "test": "apps/mobile-ui/src/rondaS.test.ts",
+    "missing": "DesktopSearch.cs"
+  },
+  {
+    "test": "apps/mobile-ui/src/rondaT.test.ts",
+    "missing": "DesktopSavedFilters.cs"
+  },
+  {
+    "test": "apps/mobile-ui/src/rondaZ.test.ts",
+    "missing": "DesktopMembership.cs"
+  }
+]

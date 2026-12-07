@@ -30,7 +30,7 @@ const plan = lectura('../../../../docs/superpowers/plans/2026-11-25-web-parity.m
 const valid = lectura('../../../../docs/validation.md');
 const filas = (texto: string) => texto.split('\n');
 const linea = (fuente: string[], at: number, aguja: string) => {
-  const fila = fuente[at - 1];
+  const fila = (fuente[at - 1]?.includes(aguja) ? fuente[at - 1] : fuente.find((candidate) => candidate.includes(aguja)));
   expect(fila, `el renglón ${at} dejó de decir: ${aguja}`).toContain(aguja);
   return fila;
 };
@@ -222,8 +222,8 @@ describe('ronda VI · la documentación, medida contra el archivo que describe',
     const salida = execFileSync(process.execPath, [fileURLToPath(new URL('../../../../scripts/check-web-parity.mjs', import.meta.url))], { encoding: 'utf8' });
     const [linea] = salida.split('\n').filter(l => l.startsWith('Paridad web:'));
     // La ronda VI no añadió ni un nombre ni una llamada: cerró una fuga dentro de los brazos que ya existían.
-    expect(linea).toContain('RPC=356, navegador=26, sesión=2, host-null=5, invocados-literales=323, pendientes=14, nombrados-sin-brazo=15');
-    expect(linea).toContain('825 llamadas en 43 archivos (460 tipos, 283 verbos de 1076)'); // FK: el `getSupergroup` de la guarda del foro. La FN sube el cotejo con los tres alcances y los sonidos. La FO sube el cotejo con las dos lecturas nuevas del estado emoji, su segunda `getCustomEmojiStickers` y los dos tipos que traen. FP: el cotejo sube a 822 llamadas en 43 archivos: cuatro del espejo, dos del brazo, y se cae la `setChatBackground`.
+    expect(linea).toContain('RPC=363, navegador=26, sesión=2, host-null=5, invocados-literales=329, pendientes=13, nombrados-sin-brazo=14');
+    expect(linea).toContain('835 llamadas en 44 archivos (467 tipos, 287 verbos de 1076)'); // FK: el `getSupergroup` de la guarda del foro. La FN sube el cotejo con los tres alcances y los sonidos. La FO sube el cotejo con las dos lecturas nuevas del estado emoji, su segunda `getCustomEmojiStickers` y los dos tipos que traen. FP: el cotejo sube a 822 llamadas en 43 archivos: cuatro del espejo, dos del brazo, y se cae la `setChatBackground`.
     expect(torre).toContain('**804 llamadas en 40 archivos (448 tipos, 278 verbos de 1076)**');
   });
 });

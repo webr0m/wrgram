@@ -26,12 +26,12 @@ import { indice as indiceDe } from './agujas';
  * del centinela preguntando `defaultBackgroundKnown` (`TdSession.java:1412`).
  *
  * **El camino del aviso hasta la pantalla.** `changed("appearance")` guarda antes de repintar
- * (`NativeBridge.java:127`), y el guarda recorre los dos modos (`NativeBridge.java:5447-5459`): descarta el
- * modo no oído (`NativeBridge.java:5451`), pide lo escuchado (`NativeBridge.java:5452`), compara con lo ya
- * guardado (`NativeBridge.java:5454`) y solo escribe si algo cambió (`NativeBridge.java:5458`) —un aviso repetido no reescribe las preferencias—. La
- * marca del listado sale del mismo sitio (`NativeBridge.java:5439`) y el puesto desde aquí se escribe en el
- * hueco de su modo (`NativeBridge.java:5507`), así que el aviso y el puesto no pueden discrepar. La
- * lista lee esa misma marca (`NativeBridge.java:5477`). La
+ * (`NativeBridge.java:127`), y el guarda recorre los dos modos (`NativeBridge.java:5448-5460`): descarta el
+ * modo no oído (`NativeBridge.java:5452`), pide lo escuchado (`NativeBridge.java:5453`), compara con lo ya
+ * guardado (`NativeBridge.java:5455`) y solo escribe si algo cambió (`NativeBridge.java:5459`) —un aviso repetido no reescribe las preferencias—. La
+ * marca del listado sale del mismo sitio (`NativeBridge.java:5440`) y el puesto desde aquí se escribe en el
+ * hueco de su modo (`NativeBridge.java:5508`), así que el aviso y el puesto no pueden discrepar. La
+ * lista lee esa misma marca (`NativeBridge.java:5478`). La
  * instantánea publica los dos huecos juntos (`NativeSnapshot.java:545`) con la cuenta delante
  * (`NativeSnapshot.java:539-551`, llamada en `NativeSnapshot.java:39` y en el rebote sin cuenta
  * `NativeBridge.java:133`).
@@ -398,14 +398,14 @@ describe('ronda CH-A2 · las citas', () => {
     'AccountBackgrounds.java:141': 'static JSONObject slots(String stored, String owner) throws Exception {',
     'AccountBackgrounds.java:151': 'private static JSONObject parse(String json) {',
     'NativeBridge.java:127': 'void changed(String kind){',
-    'NativeBridge.java:5439': 'private String chosenBackground(boolean dark){',
-    'NativeBridge.java:5447': 'private void rememberCloudBackgrounds(){',
-    'NativeBridge.java:5451': 'for(boolean dark:new boolean[]{false,true}){if(!session.defaultBackgroundKnown(dark))continue;',
-    'NativeBridge.java:5452': 'TdApi.Background live=session.defaultBackground(dark);',
-    'NativeBridge.java:5454': 'if(row.equals(AccountBackgrounds.slot(stored,dark)))continue;',
-    'NativeBridge.java:5458': 'if(!next.equals(stored))prefs.edit().putString("accountBackgrounds",next).apply();',
-    'NativeBridge.java:5477': 'AccountBackgrounds.rows(result.backgrounds,chosenBackground(dark))',
-    'NativeBridge.java:5507': 'String next=AccountBackgrounds.putSlot(cloudStore(),String.valueOf(session.selfId),set.forDarkTheme,row.toString());',
+    'NativeBridge.java:5440': 'private String chosenBackground(boolean dark){',
+    'NativeBridge.java:5448': 'private void rememberCloudBackgrounds(){',
+    'NativeBridge.java:5452': 'for(boolean dark:new boolean[]{false,true}){if(!session.defaultBackgroundKnown(dark))continue;',
+    'NativeBridge.java:5453': 'TdApi.Background live=session.defaultBackground(dark);',
+    'NativeBridge.java:5455': 'if(row.equals(AccountBackgrounds.slot(stored,dark)))continue;',
+    'NativeBridge.java:5459': 'if(!next.equals(stored))prefs.edit().putString("accountBackgrounds",next).apply();',
+    'NativeBridge.java:5478': 'AccountBackgrounds.rows(result.backgrounds,chosenBackground(dark))',
+    'NativeBridge.java:5508': 'String next=AccountBackgrounds.putSlot(cloudStore(),String.valueOf(session.selfId),set.forDarkTheme,row.toString());',
     'NativeBridge.java:133': 'private JSONObject bridgeState(boolean includeChats,boolean includeMessages)throws Exception{',
     'NativeSnapshot.java:539': 'static JSONObject appearanceDto(SharedPreferences prefs,Context context,String account)throws Exception{',
     'NativeSnapshot.java:545': 'value.put("accountBackgrounds",AccountBackgrounds.slots(',
@@ -430,7 +430,7 @@ describe('ronda CH-A2 · las citas', () => {
     'AccountBackgrounds.java:134': [138, '}'],
     'AccountBackgrounds.java:141': [149, '}'],
     'AccountBackgrounds.java:151': [157, '}'],
-    'NativeBridge.java:5447': [5459, '}'],
+    'NativeBridge.java:5448': [5460, '}'],
     'NativeSnapshot.java:539': [551, '}'],
     'backgrounds.ts:79': [81, '}'],
     'CloudBackgrounds.tsx:96': [98, 'la marca no se entera hasta el siguiente aviso'],

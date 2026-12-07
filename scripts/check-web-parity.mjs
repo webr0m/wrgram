@@ -17,10 +17,13 @@ const sessionRoutes = ['connect', 'logout'];
 const all = new Set([...methods, ...browser, ...sessionRoutes, ...host]);
 const android = new Set([...read('apps/mobile/android/app/src/main/java/cc/webrom/wrgram/BridgePolicy.java').matchAll(/"([a-z][a-zA-Z.]+)"/g)].map(match => match[1]).filter(name => name !== 'method'));
 const errors = [];
+// WebRTC lives in the browser; Android has its own NTgCalls lifecycle, not these internal RPCs.
+const webCallMethods = new Set(['call.capabilities', 'call.accept', 'call.state', 'call.signal', 'call.end', 'call.ping']);
 if (new Set(methods).size !== methods.length) errors.push('Nombres RPC duplicados.');
 if (JSON.stringify([...methods].sort()) !== JSON.stringify([...arms].sort())) errors.push('La lista RPC y sus brazos no coinciden.');
 for (const name of delegated) if (name !== 'media.load' && !operationArms.has(name)) errors.push(`Sin integración TDLib: ${name}`);
-for (const name of all) if (!android.has(name)) errors.push(`Método no declarado por Android: ${name}`);
+for (const name of all) if (!android.has(name) && !webCallMethods.has(name)) errors.push(`Método no declarado por Android: ${name}`);
+for (const name of webCallMethods) if (!methods.includes(name) || !read('apps/api/src/telegram/web-calls.ts').includes(`method==='${name}'`)) errors.push(`Ciclo de llamada web incompleto: ${name}`);
 if (methods.some(name => host.includes(name) || browser.includes(name))) errors.push('Método declarado en más de un transporte.');
 const promised = Number(/const TG_METODOS = (\d+)/.exec(read('apps/edge/src/index.ts'))?.[1]);
 if (promised !== methods.length) errors.push('La salud del Worker promete una cantidad RPC distinta.');
@@ -51,6 +54,7 @@ const auditados = [
   "apps/api/src/telegram/web-business.ts",
   "apps/api/src/telegram/web-cache.ts",
   "apps/api/src/telegram/web-calllog.ts",
+  "apps/api/src/telegram/web-calls.ts",
   "apps/api/src/telegram/web-catalog.ts",
   "apps/api/src/telegram/web-contacts.ts",
   "apps/api/src/telegram/web-documents.ts",
@@ -113,7 +117,7 @@ for (const file of auditados) {
           ?? new RegExp(`export type ${escaped} = \\{([\\s\\S]*?)\\n  \\}`).exec(schema)?.[1];
         if (!body) sinCuerpo.add(name); // Sin recorte no hay lista de campos que cotejar: el silencio aquí era un hueco, ahora es una cifra.
         else {
-          const fields = new Set([...body.matchAll(/^\s*(?:readonly\s+)?([a-z_]+)\??:/gm)].map(match => match[1]));
+          const fields = new Set([...body.matchAll(/^\s*(?:readonly\s+)?([a-z_][a-z0-9_]*)\??:/gm)].map(match => match[1]));
           for (const property of node.properties) {
             if (ts.isSpreadAssignment(property) || !property.name) continue;
             const field = property.name.getText(tree).replace(/^['"]|['"]$/g, '');

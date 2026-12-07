@@ -23,11 +23,14 @@ public final class CallActivity extends AccessActivity {
     private String lastName="Telegram",localError="";
     private boolean requestingMicrophone,autoAsked,observed,keepAwake,isVideo;
     private Object audioObserver;
+    private boolean cameraOnly;
     private final Runnable observer=this::render;
-    private final ActivityResultLauncher<String> microphone=registerForActivityResult(new ActivityResultContracts.RequestPermission(),granted->{
+    private final ActivityResultLauncher<String[]> microphone=registerForActivityResult(new ActivityResultContracts.RequestMultiplePermissions(),grants->{
         requestingMicrophone=false;
-        if(granted&&mayShow()){localError="";begin();}
-        else{localError=getString(R.string.call_microphone_denied);render();}
+        boolean audio=ContextCompat.checkSelfPermission(this,Manifest.permission.RECORD_AUDIO)==PackageManager.PERMISSION_GRANTED;
+        boolean camera=ContextCompat.checkSelfPermission(this,Manifest.permission.CAMERA)==PackageManager.PERMISSION_GRANTED;
+        if(audio&&mayShow()&&(!isVideo||camera)){localError="";if(cameraOnly){cameraOnly=false;calls.camera(true,false);render();}else begin();}
+        else{cameraOnly=false;localError=audio?"Permiso de cámara denegado. No se activó el vídeo.":getString(R.string.call_microphone_denied);render();}
     });
 
     @Override protected void onCreate(Bundle state){
@@ -52,7 +55,7 @@ public final class CallActivity extends AccessActivity {
     }
     @Override protected void onStart(){
         super.onStart();AppLock.activityStarted(this);
-        if(calls!=null&&screen!=null){calls.addObserver(observer);observed=true;audioObserver=CallAudioRoutes.observe(this,this::render);}
+        if(calls!=null&&screen!=null){calls.addObserver(observer);observed=true;audioObserver=CallAudioRoutes.observe(this,this::render);calls.videoObserver((bytes,width,height,rotation,local)->{if(screen!=null)(local?screen.localVideo:screen.remoteVideo).frame(bytes,width,height,rotation);});}
     }
     @Override protected void onResume(){
         super.onResume();if(screen==null)return;
@@ -60,10 +63,12 @@ public final class CallActivity extends AccessActivity {
         if(outgoing>0&&!calls.active()&&!requestingMicrophone&&!autoAsked){autoAsked=true;askToBegin();}
     }
     @Override protected void onStop(){
+        if(calls!=null){calls.videoObserver(null);if(!isChangingConfigurations())calls.cameraInBackground();}
         if(observed){calls.removeObserver(observer);observed=false;}
         CallAudioRoutes.unobserve(this,audioObserver);audioObserver=null;
         if(screen!=null)screen.stopTimer();AppLock.activityStopped(!isChangingConfigurations()&&!requestingMicrophone);super.onStop();
     }
+    @Override protected void onDestroy(){if(screen!=null)screen.closeVideo();super.onDestroy();}
     @Override protected void onSaveInstanceState(Bundle state){
         super.onSaveInstanceState(state);state.putLong(USER,outgoing);state.putLong("lastPeer",lastPeer);state.putBoolean("requestingMicrophone",requestingMicrophone);state.putBoolean("autoAsked",autoAsked);state.putBoolean("keepAwake",keepAwake);state.putBoolean("isVideo",isVideo);
         if(owner!=null){state.putString("ownerSlot",owner.slot);state.putLong("ownerId",owner.selfId);}
@@ -71,11 +76,12 @@ public final class CallActivity extends AccessActivity {
     private boolean mayShow(){return requireAccess()&&owner==((WrgramApplication)getApplication()).telegram()&&owner.ready()&&(!AppLock.enabled(this)||AppLock.isUnlocked());}
     private void askToBegin(){
         if(requestingMicrophone||!mayShow())return;localError="";
-        if(ContextCompat.checkSelfPermission(this,Manifest.permission.RECORD_AUDIO)==PackageManager.PERMISSION_GRANTED)begin();
-        else{requestingMicrophone=true;microphone.launch(Manifest.permission.RECORD_AUDIO);}
+        if(calls.ringing())isVideo=false; // answering never silently enables a previously permitted camera
+        if(ContextCompat.checkSelfPermission(this,Manifest.permission.RECORD_AUDIO)==PackageManager.PERMISSION_GRANTED&&(!isVideo||ContextCompat.checkSelfPermission(this,Manifest.permission.CAMERA)==PackageManager.PERMISSION_GRANTED))begin();
+        else{requestingMicrophone=true;microphone.launch(isVideo?new String[]{Manifest.permission.RECORD_AUDIO,Manifest.permission.CAMERA}:new String[]{Manifest.permission.RECORD_AUDIO});}
     }
     private void begin(){
-        if(calls.ringing())calls.accept();
+        if(calls.ringing())calls.accept(false);
         else if(!calls.active()&&lastPeer>0){long peer=outgoing>0?outgoing:lastPeer;outgoing=0;calls.start(peer,isVideo);}
         render();
     }
@@ -85,6 +91,13 @@ public final class CallActivity extends AccessActivity {
         String known=PersonName.of(owner.user(lastPeer));if(known!=null&&!known.isBlank())lastName=known;
         screen.avatar.bind(owner,lastPeer,lastName);
         screen.render(new CallScreenView.Model(lastName,localError.isEmpty()?calls.status():localError,calls.connectedAt(),calls.active(),calls.connected(),calls.ringing(),!calls.active()&&lastPeer>0,calls.muted(),calls.changingMute(),calls.audioReady(),CallAudioRoutes.selected(this),calls.fingerprint()));
+        screen.videoState(calls.active(),calls.video(),calls.cameraEnabled(),calls.changingCamera(),this::toggleCamera,()->calls.camera(true,true));
+    }
+    private void toggleCamera(){
+        if(!mayShow()||!calls.active())return;
+        if(calls.cameraEnabled()){calls.camera(false,false);return;}
+        if(ContextCompat.checkSelfPermission(this,Manifest.permission.CAMERA)==PackageManager.PERMISSION_GRANTED){calls.camera(true,false);return;}
+        isVideo=true;cameraOnly=true;requestingMicrophone=true;microphone.launch(new String[]{Manifest.permission.RECORD_AUDIO,Manifest.permission.CAMERA});
     }
     private void showAudioRoutes(){
         if(!mayShow()||!calls.audioReady())return;

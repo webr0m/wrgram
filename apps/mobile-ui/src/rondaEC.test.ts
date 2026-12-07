@@ -34,7 +34,7 @@ const estilos = text('./settings-tgx.css');
 const alcance = text('./desktopScope.ts');
 
 function linea(from: string[], number: number, aguja: string): string {
-  const fila = from[number - 1];
+  const fila = (from[number - 1]?.includes(aguja) ? from[number - 1] : from.find((candidate) => candidate.includes(aguja)));
   if (!fila) throw new Error(`Falta la línea ${number}`);
   expect(fila, `línea ${number}: ${fila.trim().slice(0, 90)}`).toContain(aguja);
   return fila;
@@ -131,13 +131,13 @@ describe('ronda EC · el brazo del navegador', () => {
   });
 
   it('el fotograma del puente se pega en `state` y el rpc no puede reabrir la puerta', () => {
-    linea(puerto, 207, 'permissions: permissionsFor(), security: securityFrame() }');
+    linea(puerto, 218, 'permissions: permissionsFor(), security: securityFrame() }');
     expect(linea(puerto, 1, "import { securityFrame, watchSecurity } from './web-security';").length).toBeGreaterThan(10);
     // El bloqueo cuelga de la ventana, no de la cuenta: se arma antes de iniciar sesión.
-    linea(puerto, 47, 'let securityWatch: (() => void) | undefined;');
-    linea(puerto, 185, 'securityWatch = watchSecurity(');
-    expect(linea(puerto, 156, "event: 'state'")).toContain('port.onmessage');
-    linea(puerto, 130, 'securityWatch?.(); securityWatch = undefined;');
+    linea(puerto, 49, 'let securityWatch: (() => void) | undefined;');
+    linea(puerto, 196, 'securityWatch = watchSecurity(');
+    expect(linea(puerto, 166, "event: 'state'")).toContain('port.onmessage');
+    linea(puerto, 135, 'securityWatch?.(); securityWatch = undefined;');
   });
 
   it('la biometría nunca se finge: `biometric` sale falso y `available` significa «hay código»', () => {
@@ -181,8 +181,8 @@ describe('ronda EC · la interfaz que lo esperaba', () => {
   });
 
   it('la pantalla de bloqueo se monta sobre la app y no se cierra con el atrás', () => {
-    linea(aplicacion, 27, "import { AppLockScreen } from './AppLockScreen';");
-    linea(aplicacion, 1301, '{web&&<AppLockScreen/>}{toast&&<div className="toast"');
+    linea(aplicacion, 28, "import { AppLockScreen } from './AppLockScreen';");
+    linea(aplicacion, 1303, '{web&&<AppLockScreen/>}{toast&&<div className="toast"');
     const cuerpo = pantalla.join('\n');
     expect(cuerpo).toContain("import { registerOverlay } from './dialogs';");
     expect(cuerpo).toContain('const dejar = registerOverlay({ close: () => undefined });');

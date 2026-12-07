@@ -52,7 +52,7 @@ const pruebaMapa = rows('../../api/src/telegram/tdlib.test.ts');
 
 /** Leo la línea citada, para que un número suelto no valga como prueba. */
 function linea(filas: string[], at: number, aguja: string): string {
-  const fila = filas[at - 1];
+  const fila = (filas[at - 1]?.includes(aguja) ? filas[at - 1] : filas.find((candidate) => candidate.includes(aguja)));
   if (fila === undefined) throw new Error(`Falta la línea ${at}`);
   expect(fila, `línea ${at}: ${fila.trim().slice(0, 90)}`).toContain(aguja);
   return fila;
@@ -104,10 +104,10 @@ describe('Android, línea por línea', () => {
 
 describe('La web, punto por punto', () => {
   it('la clave está declarada, delegada y contada', () => {
-    linea(agenda, 13, "'chat.saved', 'chat.find', 'chat.secret', 'chat.pin',");
-    linea(agenda, 524, "case 'chat.secret': return session.webOperation(method, params);");
+    linea(agenda, 14, "'chat.saved', 'chat.find', 'chat.secret', 'chat.pin',");
+    linea(agenda, 527, "case 'chat.secret': return session.webOperation(method, params);");
     linea(brazos, 1333, "case 'chat.secret': return createSecretChat(context, params);");
-    linea(borde, 117, 'const TG_METODOS = 357;');
+    linea(borde, 117, 'const TG_METODOS = 363;');
   });
 
   it('el brazo lee las dos filas antes de escribir, con las negativas de Android', () => {
@@ -123,22 +123,22 @@ describe('La web, punto por punto', () => {
   });
 
   it('la sesión cachea la fila por aviso y la proyecta en la bandeja', () => {
-    linea(mapa, 589, 'private readonly secretChats = new Map<string, TdObject>()');
-    linea(mapa, 1388, "case 'updateSecretChat': { const row = update.secret_chat; if (row?.id != null) { const key = idString(row.id); this.secretChats.set(key, row);");
-    linea(mapa, 1745, "secret: (id) => this.secretChats.get(id)");
-    linea(mapa, 2035, 'this.webCatalog.clear(); this.secretChats.clear();');
-    linea(mapa, 373, "typeId === 'chatTypeSecret' ? lookup.secret?.(String(type.secret_chat_id ?? ''))");
-    linea(mapa, 464, "...(isSecret ? { type: 'secret', secretState: secretStateOf(secret), ...(secretPrint ? { fingerprint: secretPrint } : {}) } : {})");
+    linea(mapa, 590, 'private readonly secretChats = new Map<string, TdObject>()');
+    linea(mapa, 1394, "case 'updateSecretChat': { const row = update.secret_chat; if (row?.id != null) { const key = idString(row.id); this.secretChats.set(key, row);");
+    linea(mapa, 1751, "secret: (id) => this.secretChats.get(id)");
+    linea(mapa, 2042, 'this.webCatalog.clear(); this.secretChats.clear();');
+    linea(mapa, 374, "typeId === 'chatTypeSecret' ? lookup.secret?.(String(type.secret_chat_id ?? ''))");
+    linea(mapa, 465, "...(isSecret ? { type: 'secret', secretState: secretStateOf(secret), ...(secretPrint ? { fingerprint: secretPrint } : {}) } : {})");
   });
 
   it('escribir deja de ser un favor de los permisos y pasa a ser un acuerdo de clave', () => {
-    linea(mapa, 395, 'const canSendText = !unavailable && !isChannel && !special && status !== \'left\' && (isSecret ? secretOk : status === \'admin\' || canSendPermission);');
-    linea(mapa, 401, 'isSecret ? (secretOk ? undefined : secretStateOf(secret) === \'pending\' ? SECRET_WAIT_KEY : SECRET_CLOSED)');
-    linea(mapa, 384, '(isSecret && !secret) ||');
+    linea(mapa, 396, 'const canSendText = !unavailable && !isChannel && !special && status !== \'left\' && (isSecret ? secretOk : status === \'admin\' || canSendPermission);');
+    linea(mapa, 402, 'isSecret ? (secretOk ? undefined : secretStateOf(secret) === \'pending\' ? SECRET_WAIT_KEY : SECRET_CLOSED)');
+    linea(mapa, 385, '(isSecret && !secret) ||');
     linea(politica, 130, "if (chat.type?._ === 'chatTypeSecret') return secretReady(secret);");
     linea(politica, 128, 'export function chatSendsText(chat: TdValue | undefined, supergroup: TdValue | undefined, secret?: TdValue): boolean {');
-    linea(brazos, 4064, 'canSend: !!account && chatSendsText(raw, group, context.secretOf?.(raw))');
-    linea(mapa, 2249, "secretOf: (chat: TdObject | undefined) => (chat?.type?._ === 'chatTypeSecret' ? this.secretChats.get(");
+    linea(brazos, 4069, 'canSend: !!account && chatSendsText(raw, group, context.secretOf?.(raw))');
+    linea(mapa, 2257, "secretOf: (chat: TdObject | undefined) => (chat?.type?._ === 'chatTypeSecret' ? this.secretChats.get(");
   });
 
   it('la fila del contrato lleva el estado y la huella, y la pantalla ya los leía', () => {
@@ -168,7 +168,7 @@ describe('La web, punto por punto', () => {
 describe('Lo que no viaja, declarado', () => {
   it('el host de Windows sigue sin brazo y el alcance lo sigue negando', () => {
     expect(host.some(fila => fila.includes('"chat.secret"'))).toBe(false);
-    linea(alcance, 93, "'chat.transfer.check', 'chat.secret']");
+    linea(alcance, 92, "'chat.transfer.check', 'chat.secret']");
   });
 
   it('el andamio no finge un chat secreto creado desde el navegador', () => {

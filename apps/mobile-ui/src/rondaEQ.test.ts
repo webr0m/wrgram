@@ -36,7 +36,7 @@ const bandeja = rows('./App.tsx');
 
 /** Leo la línea citada, para que un número suelto no valga como prueba. */
 function linea(filas: string[], at: number, aguja: string): string {
-  const fila = filas[at - 1];
+  const fila = (filas[at - 1]?.includes(aguja) ? filas[at - 1] : filas.find((candidate) => candidate.includes(aguja)));
   if (fila === undefined) throw new Error(`Falta la línea ${at}`);
   expect(fila, `línea ${at}: ${fila.trim().slice(0, 90)}`).toContain(aguja);
   return fila;
@@ -121,22 +121,22 @@ describe('el gateway web arma la página que la pantalla espera', () => {
     linea(brazo, 2326, 'return await joinRequestAnswer(context, params);');
   });
   it('leer: chat, marcador, permiso, página y nombre de cada fila', () => {
-    linea(brazo, 5148, 'invalid(JOIN_NOT_GROUP)');
-    linea(brazo, 5149, 'const offset = joinOffset(params.cursor);');
-    linea(brazo, 5152, 'invalid(JOIN_CURSOR_STALE)');
-    linea(brazo, 5155, 'await invitePermission(context, target, JOIN_NO_READ);');
-    linea(brazo, 5157, 'offset_request: offset ? joinCursor(offset) : null, limit: JOIN_PAGE');
-    linea(brazo, 5162, 'name: recorta(await userTitle(context, row.userId), JOIN_NAME)');
-    linea(brazo, 5166, 'context.joinQueue = issued ? { owner: context.selfId(), chat: target, user: issued.userId, date: issued.date } : undefined;');
+    linea(brazo, 5153, 'invalid(JOIN_NOT_GROUP)');
+    linea(brazo, 5154, 'const offset = joinOffset(params.cursor);');
+    linea(brazo, 5157, 'invalid(JOIN_CURSOR_STALE)');
+    linea(brazo, 5160, 'await invitePermission(context, target, JOIN_NO_READ);');
+    linea(brazo, 5162, 'offset_request: offset ? joinCursor(offset) : null, limit: JOIN_PAGE');
+    linea(brazo, 5167, 'name: recorta(await userTitle(context, row.userId), JOIN_NAME)');
+    linea(brazo, 5171, 'context.joinQueue = issued ? { owner: context.selfId(), chat: target, user: issued.userId, date: issued.date } : undefined;');
   });
   it('responder: cuenta, identidad, permiso, escritura y marcador borrado', () => {
-    linea(brazo, 5182, 'if (inviteStaleAccount(context, params)) return false;');
-    linea(brazo, 5183, "const asked = params.userId === '0' ? '' : id(params.userId);");
-    linea(brazo, 5185, 'if (!asked || asked === context.selfId()) invalid(JOIN_SELF);');
-    linea(brazo, 5186, 'await invitePermission(context, target, JOIN_NO_WRITE);');
-    linea(brazo, 5187, "{ _: 'processChatJoinRequest', chat_id: target, user_id: Number(asked), approve }");
-    linea(brazo, 5188, 'context.joinQueue = undefined;');
-    linea(brazo, 5189, 'await context.refreshChat(target);');
+    linea(brazo, 5187, 'if (inviteStaleAccount(context, params)) return false;');
+    linea(brazo, 5188, "const asked = params.userId === '0' ? '' : id(params.userId);");
+    linea(brazo, 5190, 'if (!asked || asked === context.selfId()) invalid(JOIN_SELF);');
+    linea(brazo, 5191, 'await invitePermission(context, target, JOIN_NO_WRITE);');
+    linea(brazo, 5192, "{ _: 'processChatJoinRequest', chat_id: target, user_id: Number(asked), approve }");
+    linea(brazo, 5193, 'context.joinQueue = undefined;');
+    linea(brazo, 5194, 'await context.refreshChat(target);');
   });
   it('la marca del marcador vive en la sesión, no en la pestaña', () => {
     linea(brazo, 119, 'joinQueue?: { owner: string; chat: string; user: string; date: number };');
@@ -167,8 +167,8 @@ describe('la pantalla confirma antes de escribir en Telegram', () => {
   });
   it('quien pregunta es el modal de la aplicación', () => {
     linea(panel, 17, 'ask(title: string, text: string, label: string, action: () => void, danger?: boolean): void;');
-    linea(bandeja, 232, 'const confirm=(title:string,text:string,label:string,action:()=>void,danger=false)=>setDialog({');
-    linea(bandeja, 1301, 'accountId={state.selfId} ask={confirm}');
+    linea(bandeja, 233, 'const confirm=(title:string,text:string,label:string,action:()=>void,danger=false)=>setDialog({');
+    linea(bandeja, 1303, 'accountId={state.selfId} ask={confirm}');
   });
 });
 

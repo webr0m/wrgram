@@ -3,8 +3,8 @@ import { readFileSync } from 'node:fs';
 import { indice as indiceDe } from './agujas';
 
 /**
- * `telegram.link` existe en Android como un router con cuadros de diálogo nativos (`NativeBridge.java:891-1010`) y
- * en Windows como un embudo MTProto que solo sabe entrar por invitación (`DesktopInviteLinks.cs`). La web tiene
+ * `telegram.link` existe en Android como un router con cuadros de diálogo nativos (`NativeBridge.java:891-1010`).
+ * Windows aloja la misma PWA, así que no conserva un segundo router C# ni un transporte MTProto paralelo. La web tiene
  * TDLib delante, así que puede seguir a Android casi letra a letra. Esta prueba mide lo que separa un puerto
  * honesto de uno aparente: que las frases negadas sean las mismas, que los brazos sean los mismos, que ninguna
  * escritura se cuele sin la confirmación que en Android da el `Dialogs` y que al navegador no baje nada interno.
@@ -23,7 +23,6 @@ const gateway = text('../../api/src/telegram/web-operations.ts');
 const rpc = text('../../api/src/telegram/rpc.ts');
 const native = text(`${JAVA}NativeBridge.java`);
 const javaLinks = text(`${JAVA}TelegramLinks.java`);
-const inviteLinks = text('../../desktop/src/WRGram.Desktop/DesktopInviteLinks.cs');
 
 function literal(from: string, marker: string): string {
   const start = from.indexOf(marker);
@@ -35,8 +34,6 @@ function literal(from: string, marker: string): string {
 
 /** El literal de Java que está en la línea `marker`, leído de la fuente para que se vea cuándo se separa. */
 const javaLiteral = (marker: string) => literal(native, marker);
-/** El `public const string X = "…"` de `DesktopInviteLinks.cs`. */
-const csharpLiteral = (name: string) => literal(inviteLinks, `public const string ${name} = "`);
 /** El mismo texto escrito como cadena de una comilla, que es como está declarado en `web-links.ts`. */
 const tsLiteral = (value: string) => `'${value}'`;
 
@@ -79,11 +76,10 @@ describe('el enlace de Telegram de la web sigue a Android', () => {
     for (const [clave, marker] of frases) {
       expect(links, clave).toContain(`export const ${clave} = ${tsLiteral(javaLiteral(marker))};`);
     }
-    // Windows ya decía «no es pagable en este host»; la web repite la frase cambiándole el host, y el resultado
-    // sigue siendo una negativa: ningún enlace de cobro llega a escribir nada.
+    // Los enlaces pagados se niegan explícitamente en la PWA: no se finge que el usuario se suscribió.
     expect(telegramLink).toContain('if (linkPaid(info)) invalid(LINK_PAID);');
-    expect(links).toContain(csharpLiteral('Paid').replace(' en Windows ', ' en la web '));
-    expect(links).toContain(csharpLiteral('Unknown'));
+    expect(links).toContain('Esta invitación cobra una suscripción con Telegram Stars y WRGram en la web no pasa por ese cobro.');
+    expect(links).toContain('Telegram devolvió un resultado que WRGram no sabe interpretar. No se dio por hecho que entraste.');
   });
 
   it('los techos vienen de `TelegramLinks.java` y de los `limit` del diálogo', () => {

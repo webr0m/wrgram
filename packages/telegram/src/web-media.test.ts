@@ -142,12 +142,11 @@ describe('ronda DG · mediaKind es la regla de Android, leída de su línea', ()
     ] as const) expect(mediaKind(mime, 'file'), mime).toBe(kind);
   });
 
-  it('Windows clasifica igual: la tabla del registro está en sus líneas', () => {
-    const registry = java('../../../apps/desktop/src/WRGram.Desktop/MediaRegistry.cs');
-    expect(registry[267], 'MediaRegistry.cs:268').toContain('if (mime.StartsWith("image/")) return "image";');
-    expect(registry[268], 'MediaRegistry.cs:269').toContain('if (mime.StartsWith("video/")) return "video";');
-    expect(registry[269], 'MediaRegistry.cs:270').toContain('if (mime.StartsWith("audio/")) return "audio";');
-    expect(registry[270], 'MediaRegistry.cs:271').toContain('return "file";');
+  it('Windows reutiliza la clasificación de la PWA compartida en WebView2', () => {
+    const ventana = java('../../../apps/desktop/src/WRGram.Desktop/MainWindow.xaml.cs').join('\n');
+    const politica = java('../../../apps/desktop/src/WRGram.Desktop/DesktopPolicy.cs').join('\n');
+    expect(ventana).toContain('core.Navigate(DesktopPolicy.AppAddress);');
+    expect(politica).toContain('public const string AppAddress = "https://wrgram.webrom.cc/app/";');
   });
 });
 
@@ -180,7 +179,7 @@ describe('ronda DF · el mensaje que trae un documento', () => {
 
 describe('ronda DF · las dos cotas, medidas en el archivo de Android', () => {
   it('el límite del índice ZIP es independiente del límite de descarga de Telegram', () => {
-    expect(bridge[5240], 'NativeBridge.java:5241 ya no es la raya del ZIP').toContain('64L*1024*1024');
+    expect(bridge[5241], 'NativeBridge.java:5242 ya no es la raya del ZIP').toContain('64L*1024*1024');
     expect(WEB_DOC_LIMIT).toBe(4000 * 1024 * 1024);
   });
 

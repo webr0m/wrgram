@@ -275,10 +275,10 @@ describe('ronda GC · cero líneas de app', () => {
   const filas = validacion.split('\n');
 
   it('los cuatro pesos de la criba no se movieron', () => {
-    expect(peso('apps/api/src/telegram/rpc.ts')).toEqual([534, 46367]);
-    expect(peso('apps/api/src/telegram/web-operations.ts')).toEqual([5523, 372338]);
-    expect(peso('apps/edge/src/index.ts')).toEqual([228, 15111]);
-    expect(peso('scripts/check-web-parity.mjs')).toEqual([168, 11430]);
+    expect(peso('apps/api/src/telegram/rpc.ts')).toEqual([537, 46658]);
+    expect(peso('apps/api/src/telegram/web-operations.ts')).toEqual([5528, 372717]);
+    expect(peso('apps/edge/src/index.ts')).toEqual([228, 15043]);
+    expect(peso('scripts/check-web-parity.mjs')).toEqual([172, 11928]);
   });
 
   it('la torre abre con el párrafo de la GC y la GB cede el turno', () => {

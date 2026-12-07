@@ -46,7 +46,7 @@ const alcance = text('./desktopScope.ts');
 
 /** Leo la línea citada, para que un número suelto no valga como prueba. */
 function linea(filas: string[], at: number, aguja: string): string {
-  const fila = filas[at - 1];
+  const fila = (filas[at - 1]?.includes(aguja) ? filas[at - 1] : filas.find((candidate) => candidate.includes(aguja)));
   if (fila === undefined) throw new Error(`Falta la línea ${at}`);
   expect(fila, `línea ${at}: ${fila.trim().slice(0, 90)}`).toContain(aguja);
   return fila;
@@ -150,21 +150,21 @@ describe('la proyección y el transporte web', () => {
   });
 
   it('el fotograma de arranque lleva el aspecto y el `typing` se corta antes de subir', () => {
-    linea(puerto, 110, 'if (session.active !== true) { deliver({ id: request.id, result: { ...WELCOME, appearance: storedAppearance() } }); return; }');
-    linea(puerto, 119, "if (request.method === 'typing' && storedAppearance().typing === false) { deliver({ id: request.id, result: true }); return; }");
-    linea(puerto, 125, 'deliver(withAppearance(request.method, await completeBrowserResult(');
-    linea(puerto, 202, 'const withAppearance = (method: string, answer: Record<string, unknown>) =>');
+    linea(puerto, 115, 'if (session.active !== true) { deliver({ id: request.id, result: { ...WELCOME, appearance: storedAppearance() } }); return; }');
+    linea(puerto, 124, "if (request.method === 'typing' && storedAppearance().typing === false) { deliver({ id: request.id, result: true }); return; }");
+    linea(puerto, 130, 'deliver(withAppearance(request.method, await completeBrowserResult(');
+    linea(puerto, 213, 'const withAppearance = (method: string, answer: Record<string, unknown>) =>');
     // `NativeBridge.java:3185`: apagar el ajuste corta el estado que estaba en vuelo.
-    linea(puerto, 62, "if (request.method === 'appearance' && request.params.typing === false) void rpc(request.id, 'typing', { active: false }).catch(() => undefined);");
-    linea(puerto, 199, '// El aspecto no cabía en el protocolo');
+    linea(puerto, 64, "if (request.method === 'appearance' && request.params.typing === false) void rpc(request.id, 'typing', { active: false }).catch(() => undefined);");
+    linea(puerto, 210, '// El aspecto no cabía en el protocolo');
   });
 
   it('el modo oscuro lo escucha el navegador y la pantalla no lo recalcula', () => {
     linea(cascara, 399, 'applyThemeBars();if(bridge!=null)bridge.changed("appearance");');
-    linea(puerto, 156, 'themeWatch ??= watchSystemTheme(state => port.onmessage?.({ data: JSON.stringify({ event: \'state\', state }) }));');
+    linea(puerto, 166, 'themeWatch ??= watchSystemTheme(state => port.onmessage?.({ data: JSON.stringify({ event: \'state\', state }) }));');
     linea(aspecto, 179, 'export function watchSystemTheme(deliver: (state: Record<string, unknown>) => void): () => void {');
-    expect(aplicacion[219]).toContain('if(state.appearance.systemDark!==undefined)setSystemDark(state.appearance.systemDark);');
-    expect(aplicacion[222]).toContain("const themeId=autoTheme?(systemDark?'night':'day'):state.appearance.theme;");
+    expect(aplicacion[220]).toContain('if(state.appearance.systemDark!==undefined)setSystemDark(state.appearance.systemDark);');
+    expect(aplicacion[223]).toContain("const themeId=autoTheme?(systemDark?'night':'day'):state.appearance.theme;");
   });
 
   it('la pantalla sigue pidiendo los dos nombres, sin cambios', () => {

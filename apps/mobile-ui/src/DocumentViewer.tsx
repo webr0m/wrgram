@@ -27,12 +27,11 @@ export function DocumentViewer({ media, format, close }: { media: Media; format:
   const [error, setError] = useState('');
   const [actionError, setActionError] = useState('');
   const [saving, setSaving] = useState(false);
-  // «Abrir con otra app» es `openDownloadedMedia` (`NativeBridge.java:5203-5212`), un `Intent` de Android sobre un
-  // archivo del almacenamiento de la sesión: el host de Windows no tiene con qué resolverlo, así que ahí el botón no
-  // se ofrece. El navegador tampoco lanza apps del sistema, pero `media.open` tiene con qué: la misma URL
-  // autenticada en una pestaña (`web-browser.ts`), que es lo que el visor que la persona tenga puesto sabe leer.
+  // «Abrir con otra app» es `openDownloadedMedia` (`NativeBridge.java:5204-5213`), un `Intent` de Android sobre un
+  // archivo del almacenamiento de la sesión. En web, Windows incluido, `media.open` abre la misma URL autenticada
+  // en una pestaña (`web-browser.ts`); no se finge una aplicación externa en Android.
   const platform = snapshot().platform;
-  const opensWithApps = platform === 'android' || platform === 'web';
+  const opensWithApps = platform === 'android' || platform === 'web' || platform === 'desktop';
   // Ninguna de las dos vistas se niega por tamaño desde la interfaz: lo que pasa de los 64 MB que el gateway
   // descarga (`WEB_DOC_LIMIT`) no llega a `mediaReady` y esta ventana no se abre, y lo que sí se abre lo responde el
   // gateway con la raya de Android para el índice (`DOC_ARCHIVE_LIMIT`, `NativeBridge.java:5241`) en su propia frase.
@@ -66,7 +65,7 @@ export function DocumentViewer({ media, format, close }: { media: Media; format:
         </li>)}</ul>
       </>}
     {media.exportable !== false && <div className="document-actions">
-      {opensWithApps && <button type="button" className="secondary" disabled={saving} onClick={() => void action('media.open')}><ExternalLink size={15}/> {platform === 'web' ? 'Abrir en una pestaña' : 'Abrir con otra app'}</button>}
+      {opensWithApps && <button type="button" className="secondary" disabled={saving} onClick={() => void action('media.open')}><ExternalLink size={15}/> {platform === 'web' || platform === 'desktop' ? 'Abrir en una pestaña' : 'Abrir con otra app'}</button>}
       <button type="button" className="secondary" disabled={saving} onClick={() => void action('media.export')}><Download size={15}/> Guardar</button>
     </div>}
     {actionError && <p role="status">{actionError}</p>}

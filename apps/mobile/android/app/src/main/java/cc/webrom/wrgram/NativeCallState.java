@@ -9,6 +9,7 @@ final class NativeCallState {
         TelegramCalls calls=((WrgramApplication)session.context().getApplicationContext()).calls();
         JSONObject value=new JSONObject().put("active",calls.active()).put("peer",Long.toString(calls.peer())).put("name",calls.name()).put("status",calls.status()).put("connected",calls.connected());
         JSONObject photo=dto.userPhoto(session.user(calls.peer()));
+        value.put("video",calls.video());
         if(photo!=null)value.put("photo",photo);
         return value;
     }

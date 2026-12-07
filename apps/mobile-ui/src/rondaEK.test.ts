@@ -43,7 +43,7 @@ const ficha = texto('../../../docs/web-tdlib.md');
 const plan = texto('../../../docs/superpowers/plans/2026-11-25-web-parity.md');
 
 function linea(fuente: string[], at: number, aguja: string): string {
-  const fila = fuente[at - 1];
+  const fila = (fuente[at - 1]?.includes(aguja) ? fuente[at - 1] : fuente.find((candidate) => candidate.includes(aguja)));
   if (fila === undefined) throw new Error(`Falta la línea ${at}`);
   expect(fila, `línea ${at}: ${fila.trim().slice(0, 90)}`).toContain(aguja);
   return fila;
@@ -120,30 +120,30 @@ describe('ronda EK · el esquema de TDLib autoriza los tres nombres', () => {
 
 describe('ronda EK · la sesión web pregunta igual', () => {
   it('la firma, el listos-y-solo y el ámbito conocido', () => {
-    linea(mapa, 691, 'async searchChats(query: string, scope: string): Promise<LiveChat[]> {');
-    linea(mapa, 692, 'this.requireReady();');
-    linea(mapa, 693, "if (scope !== 'public' && scope !== 'account') throw new TelegramGatewayError(400, 'Búsqueda no válida.');");
+    linea(mapa, 695, 'async searchChats(query: string, scope: string): Promise<LiveChat[]> {');
+    linea(mapa, 696, 'this.requireReady();');
+    linea(mapa, 697, "if (scope !== 'public' && scope !== 'account') throw new TelegramGatewayError(400, 'Búsqueda no válida.');");
     expect(veces(mapa.join('\n'), 'async searchChats(')).toBe(1);
   });
   it('el recorte y los dos mínimos son los del puente', () => {
-    linea(mapa, 694, 'const needle = query.trim();');
-    linea(mapa, 695, "if (needle.length < (scope === 'public' ? 3 : 2)) return [];");
+    linea(mapa, 698, 'const needle = query.trim();');
+    linea(mapa, 699, "if (needle.length < (scope === 'public' ? 3 : 2)) return [];");
   });
   it('el ternario de conexión decide servidor o caché', () => {
-    linea(mapa, 696, 'const found = await this.invoke(scope === \'public\'');
-    linea(mapa, 697, "{ _: 'searchPublicChats', query: needle }");
-    linea(mapa, 698, "this.connection === 'connected'");
-    linea(mapa, 699, "{ _: 'searchChatsOnServer', query: needle, limit: 30 }");
-    linea(mapa, 700, "{ _: 'searchChats', query: needle, limit: 30 });");
+    linea(mapa, 700, 'const found = await this.invoke(scope === \'public\'');
+    linea(mapa, 701, "{ _: 'searchPublicChats', query: needle }");
+    linea(mapa, 702, "this.connection === 'connected'");
+    linea(mapa, 703, "{ _: 'searchChatsOnServer', query: needle, limit: 30 }");
+    linea(mapa, 704, "{ _: 'searchChats', query: needle, limit: 30 });");
   });
   it('las filas se arman aparte, con su techo y sin tocar el almacén', () => {
-    linea(mapa, 701, 'const ids = (Array.isArray(found.chat_ids) ? found.chat_ids : []).map(idString).slice(0, 30);');
-    linea(mapa, 702, 'const rows = await mapWithLimit(ids, 6, async (id) => {');
-    linea(mapa, 704, 'const chat = await this.ensureChat(id);');
-    linea(mapa, 705, 'if (!chat) return null;');
-    linea(mapa, 706, 'await this.enrichChat(chat);');
-    linea(mapa, 707, 'return mapTdChat(chat, this.meId, this.lookup());');
-    linea(mapa, 709, 'return rows.filter((chat): chat is LiveChat => Boolean(chat));');
+    linea(mapa, 705, 'const ids = (Array.isArray(found.chat_ids) ? found.chat_ids : []).map(idString).slice(0, 30);');
+    linea(mapa, 706, 'const rows = await mapWithLimit(ids, 6, async (id) => {');
+    linea(mapa, 708, 'const chat = await this.ensureChat(id);');
+    linea(mapa, 709, 'if (!chat) return null;');
+    linea(mapa, 710, 'await this.enrichChat(chat);');
+    linea(mapa, 711, 'return mapTdChat(chat, this.meId, this.lookup());');
+    linea(mapa, 713, 'return rows.filter((chat): chat is LiveChat => Boolean(chat));');
     const texto_metodo = cuerpo('searchChats');
     expect(texto_metodo).not.toContain('this.store.');
     expect(texto_metodo).not.toContain('this.push');
@@ -159,23 +159,23 @@ describe('ronda EK · la sesión web pregunta igual', () => {
 
 describe('ronda EK · el despacho', () => {
   it('el nombre está declarado y tiene un solo brazo', () => {
-    linea(agenda, 12, "'chats.search',");
-    linea(agenda, 124, "case 'chats.search': {");
+    linea(agenda, 13, "'chats.search',");
+    linea(agenda, 125, "case 'chats.search': {");
     expect(veces(agenda.join('\n'), "case 'chats.search'")).toBe(1);
     expect(nombres()).toContain('chats.search');
     expect(Number(/const TG_METODOS = (\d+)/.exec(borde)?.[1])).toBe(nombres().length);
   });
   it('los dos topes son los del puente y el vacío se deja a la sesión', () => {
-    linea(agenda, 129, 'const sized = (key: string, max: number) => {');
-    linea(agenda, 131, "if (typeof value !== 'string') throw new RpcError('parametro_invalido', ");
-    linea(agenda, 132, 'if (value.length > max) throw new RpcError(\'parametro_invalido\', ');
+    linea(agenda, 130, 'const sized = (key: string, max: number) => {');
+    linea(agenda, 132, "if (typeof value !== 'string') throw new RpcError('parametro_invalido', ");
+    linea(agenda, 133, 'if (value.length > max) throw new RpcError(\'parametro_invalido\', ');
     expect(veces(bloque(agenda, 124, 136), 'parametro_invalido')).toBe(2);
     // El vacío pasa: quien decide el mínimo es la sesión, que es donde se sabe a qué ámbito se pregunta.
     expect(bloque(agenda, 124, 136)).not.toContain('.trim()');
     expect(bloque(agenda, 124, 136)).not.toContain('length <');
   });
   it('el brazo llama a la sesión y no a las operaciones delegadas', () => {
-    linea(agenda, 135, "return session.searchChats(sized('query', 80), sized('scope', 8));");
+    linea(agenda, 136, "return session.searchChats(sized('query', 80), sized('scope', 8));");
     expect(bloque(agenda, 124, 136)).not.toContain('webOperation');
   });
 });

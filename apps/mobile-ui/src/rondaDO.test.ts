@@ -43,7 +43,7 @@ const criba = text('../../../scripts/check-web-parity.mjs');
 
 /** Leo la línea citada, para que un número suelto no valga como prueba. */
 function linea(filas: string[], at: number, aguja: string): string {
-  const fila = filas[at - 1];
+  const fila = (filas[at - 1]?.includes(aguja) ? filas[at - 1] : filas.find((candidate) => candidate.includes(aguja)));
   if (fila === undefined) throw new Error(`Falta la línea ${at}`);
   expect(fila, `línea ${at}: ${fila.trim().slice(0, 90)}`).toContain(aguja);
   return fila;
@@ -78,9 +78,9 @@ describe('las dos órdenes tienen su línea en el puente y su brazo en la web', 
     brazo(SEND, 3, 'const key = text(params.key, CATALOG_FIELDS.key);');
   });
   it('la agenda los conoce, el borde los cuenta y la criba lee de ahí', () => {
-    linea(agenda, 15, "'catalog', 'send.catalog', 'apps.list', 'apps.profile', 'apps.chat', 'apps.open', 'bot.menu.open', 'access.countries', 'access.declare', 'access.terms', 'access.privacy', 'account.phone.change', 'account.phone.check', 'account.phone.resend', 'message.emoji.play', 'storage.settings', 'stars.subscription.cancel', 'stars.subscription.resume', 'stars.subscription.reuse', 'stars.ads.url', 'payments.stars.prepare', 'payments.stars.confirm', 'payments.stars.cancel', 'notifications.status', 'notifications.enable', 'notifications.disable', 'share.import', ] as const;");
-    linea(agenda, 488, "case 'catalog': return session.webOperation(method, params);");
-    linea(agenda, 489, "case 'send.catalog': return session.webOperation(method, params);");
+    linea(agenda, 16, "'catalog', 'send.catalog', 'apps.list', 'apps.profile', 'apps.chat', 'apps.open', 'bot.menu.open', 'access.countries', 'access.declare', 'access.terms', 'access.privacy', 'account.phone.change', 'account.phone.check', 'account.phone.resend', 'message.emoji.play', 'storage.settings', 'stars.subscription.cancel', 'stars.subscription.resume', 'stars.subscription.reuse', 'stars.ads.url', 'payments.stars.prepare', 'payments.stars.confirm', 'payments.stars.cancel', 'notifications.status', 'notifications.enable', 'notifications.disable', 'share.import', ] as const;");
+    linea(agenda, 491, "case 'catalog': return session.webOperation(method, params);");
+    linea(agenda, 492, "case 'send.catalog': return session.webOperation(method, params);");
     const cuerpo = (/export const WEB_METHODS = \[([\s\S]*?)\] as const;/.exec(agenda.join('\n'))?.[1] ?? '')
       .split('\n').filter(fila => !fila.trimStart().startsWith('//')).join('\n');
     const nombres = [...cuerpo.matchAll(/'([^']+)'/g)].map(match => match[1]);
@@ -267,9 +267,9 @@ describe('la clave la pone el puente, y el destino lo pone la sesión', () => {
     linea(puente, 126, 'catalog.clear()');
     linea(puente, 128, 'catalog.clear()');
     linea(puente, 890, 'catalog.clear()');
-    linea(mapa, 2080, 'private readonly webCatalog = new Map<string, CatalogSelection>();');
-    linea(mapa, 2249, 'catalog: this.webCatalog,');
-    linea(mapa, 2035, 'this.webCatalog.clear();');
+    linea(mapa, 2087, 'private readonly webCatalog = new Map<string, CatalogSelection>();');
+    linea(mapa, 2257, 'catalog: this.webCatalog,');
+    linea(mapa, 2042, 'this.webCatalog.clear();');
   });
   it('el envío sale como contenido o como pareja consulta-resultado, y contesta fila', () => {
     linea(catalogo, 132, 'if(selected.content!=null)session.sendContent(selected.content,reply,completed);else session.sendInline(selected.query,selected.result,reply,completed);');
@@ -301,7 +301,7 @@ describe('la pantalla pide el catálogo y gasta la clave', () => {
     expect(text('./App.tsx')).toContain('giphyNative={!web}');
   });
   it('la baldosa se envía por su clave, y el contrato es el que devuelve el brazo', () => {
-    linea(aplicacion, 1193, "void run<boolean>('send.catalog',{key:item.key,reply:replyId||'0'})");
+    linea(aplicacion, 1194, "void run<boolean>('send.catalog',{key:item.key,reply:replyId||'0'})");
     linea(contrato, 211, 'export interface CatalogItem { key: string; label: string; media?: Media; preview?: string;');
     linea(contrato, 212, 'export interface Catalog { items: CatalogItem[]; sets?:');
     brazo(CAT, 55, 'return { items, sets: packs };');

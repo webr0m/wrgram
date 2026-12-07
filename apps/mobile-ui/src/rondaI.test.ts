@@ -3,7 +3,6 @@ import { describe, expect, it } from 'vitest';
 
 const ui = (name: string) => readFileSync(new URL(`./${name}`, import.meta.url), 'utf8');
 const java = (name: string) => readFileSync(new URL(`../../mobile/android/app/src/main/java/cc/webrom/wrgram/${name}.java`, import.meta.url), 'utf8');
-const csharp = (name: string) => readFileSync(new URL(`../../desktop/src/WRGram.Desktop/${name}.cs`, import.meta.url), 'utf8');
 
 const block = (source: string, start: string) => {
   const open = source.indexOf(start);
@@ -92,9 +91,15 @@ describe('los paneles avisan cuando Telegram no responde', () => {
   });
 });
 
-describe('Windows guarda la navegación elegida', () => {
-  it('el puente C# persiste la clave navigation', () => {
-    expect(csharp('TelegramService')).toMatch(/args\.TryGetProperty\("navigation",/);
-    expect(csharp('DesktopState')).toMatch(/public string Navigation \{ get; set; \} = "bar";/);
+describe('la navegación elegida se conserva en la PWA de Windows', () => {
+  it('el host abre la misma PWA y el espejo web guarda la preferencia del dispositivo', () => {
+    const policy = readFileSync(new URL('../../desktop/src/WRGram.Desktop/DesktopPolicy.cs', import.meta.url), 'utf8');
+    const window = readFileSync(new URL('../../desktop/src/WRGram.Desktop/MainWindow.xaml.cs', import.meta.url), 'utf8');
+    const appearance = ui('web-appearance.ts');
+    expect(policy).toContain('AppAddress = "https://wrgram.webrom.cc/app/"');
+    expect(window).toContain('core.Navigate(DesktopPolicy.AppAddress)');
+    expect(appearance).toContain("if ('navigation' in params)");
+    expect(appearance).toContain('store()?.setItem(STORE_KEY, JSON.stringify(next))');
+    expect(appearance).toContain('next.navigation = navigation');
   });
 });

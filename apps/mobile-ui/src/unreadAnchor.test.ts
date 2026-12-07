@@ -112,8 +112,8 @@ describe('la interfaz y Android usan las mismas reglas',()=>{
   const app=source('./App.tsx');
   const session=source('../../mobile/android/app/src/main/java/cc/webrom/wrgram/TdSession.java');
   const legacy=source('../../mobile/android/app/src/main/java/cc/webrom/wrgram/MainActivity.java');
-  const desktopState=source('../../desktop/src/WRGram.Desktop/DesktopState.cs');
-  const desktopService=source('../../desktop/src/WRGram.Desktop/TelegramService.cs');
+  const webState=source('../../../packages/telegram/src/web-state.ts');
+  const webSession=source('../../api/src/telegram/tdlib.ts');
 
   it('App importa las decisiones y no vuelve a anclar con scrollIntoView',()=>{
     expect(app).toContain("from './unread'");
@@ -135,10 +135,10 @@ describe('la interfaz y Android usan las mismas reglas',()=>{
     expect(legacy).toContain('if (firstChat) readAnchor = 0;');
   });
 
-  it('el escritorio expone el ancla y también la calcula sin frontera de lectura',()=>{
-    expect(desktopState).toContain('public string Anchor');
-    expect(desktopService).toContain('FirstAfter(messages, entry.ReadInbox)');
-    expect(desktopService).toContain('UnreadFromEnd(messages, entry.Unread)');
-    expect(desktopService).toContain('_state.History.Anchor = "0"');
+  it('la PWA comparte el ancla y el cálculo de TDLib con Android',()=>{
+    expect(webState).toContain('anchor: string');
+    expect(webState).toContain("anchor: input.historyAnchor ?? '0'");
+    expect(webSession).toContain('export function firstUnreadFromEnd(');
+    expect(webSession).toContain('this.store.jumpWindow(chatId, rows, firstUnreadFromEnd(current, left), latest)');
   });
 });

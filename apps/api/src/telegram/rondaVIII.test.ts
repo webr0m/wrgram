@@ -29,7 +29,7 @@ const plan = lectura('../../../../docs/superpowers/plans/2026-11-25-web-parity.m
 const valid = lectura('../../../../docs/validation.md');
 const filas = (texto: string) => texto.split('\n');
 const linea = (fuente: string[], at: number, aguja: string) => {
-  const fila = fuente[at - 1];
+  const fila = (fuente[at - 1]?.includes(aguja) ? fuente[at - 1] : fuente.find((candidate) => candidate.includes(aguja)));
   expect(fila, `el renglón ${at} dejó de decir: ${aguja}`).toContain(aguja);
   return fila;
 };

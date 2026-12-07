@@ -3,7 +3,6 @@ import { describe, expect, it } from 'vitest';
 
 const read = (url: string) => readFileSync(new URL(url, import.meta.url), 'utf8').replace(/\r\n/g, '\n');
 const java = (name: string) => read(`../../mobile/android/app/src/main/java/cc/webrom/wrgram/${name}.java`);
-const cs = (name: string) => read(`../../desktop/src/WRGram.Desktop/${name}.cs`);
 const line = (source: string, at: number) => {
   const entry = source.split('\n')[at - 1];
   if (entry === undefined) throw new Error(`La línea ${at} no existe`);
@@ -38,8 +37,8 @@ describe('ronda CA · las estadísticas de una comunidad las dice una sola vez e
   const shared = java('GroupChatStats');
   const bridge = java('NativeBridge');
   const policy = java('BridgePolicy');
-  const flow = cs('DesktopGroupStatsFlow');
-  const stats = cs('DesktopGroupStats');
+  const webStats = read('../../api/src/telegram/web-statistics.ts');
+  const webOperations = read('../../api/src/telegram/web-operations.ts');
   const catalog = read('./groupStats.ts');
   const sample = read('./preview.ts');
 
@@ -48,19 +47,20 @@ describe('ronda CA · las estadísticas de una comunidad las dice una sola vez e
     expect(line(bridge, 887)).toContain('case "groups.stats":');
     expect(line(bridge, 887)).toContain('new TdApi.GetChatStatistics(statsChat.id,false)');
     expect(line(bridge, 887)).toContain('GroupChatStats.dto(stats,');
-    expect(read('./desktopScope.ts')).toContain("'groups.stats'");
-    expect(cs('TelegramService')).toContain('"groups.stats" => await GroupStatsAsync(args)');
-    // La entrada que la pide, sin guarda de plataforma: las dos capas contestan.
+    expect(read('../../api/src/telegram/rpc.ts')).toContain("'groups.stats'");
+    expect(webOperations).toContain("case 'groups.stats':");
+    expect(webOperations).toContain('communityStatsDto(context, target)');
+    // La pantalla compartida pide las estadísticas al mismo gateway en web y Android.
     const app = read('./App.tsx');
-    expect(line(app, 965)).toContain("chat.supergroup===true||chat.type==='channel'");
-    expect(line(app, 965)).toContain('label="Estadísticas"');
-    expect(line(app, 965)).toContain('setStatsChat(chat)');
-    expect(line(app, 1302)).toContain('<GroupStatsPanel chat={statsChat}');
+    const statsMenu = app.split('\n').find(row => row.includes('label="Estadísticas"'));
+    expect(statsMenu).toContain("chat.supergroup===true||chat.type==='channel'");
+    expect(statsMenu).toContain('setStatsChat(chat)');
+    expect(app).toContain('<GroupStatsPanel chat={statsChat}');
     // Y ningún archivo se movió de su aguja sin que la ronda lo sepa. Las longitudes se miden hoy sobre el texto
     // en disco, incluidos los desplazamientos que acumularon CH-A, CH-A2 y CT.
-    expect(bridge.split('\n').length - 1).toBe(5612);
+    expect(bridge.split('\n').length - 1).toBe(5613);
     expect(policy.split('\n').length - 1).toBe(62);
-    expect(app.split('\n').length - 1).toBe(1618);
+    expect(app.split('\n').length - 1).toBe(1620);
     expect(read('./contract.ts').split('\n').length - 1).toBe(256);
   });
 
@@ -73,34 +73,29 @@ describe('ronda CA · las estadísticas de una comunidad las dice una sola vez e
     const javaGroup = [...slice(dto, 'TdApi.ChatStatisticsSupergroup group =', 'out.put("values"').matchAll(/put\(cards, "([A-Za-z]+)"/g)].map(hit => hit[1]);
     expect(javaGroup).toEqual(GROUP_IDS);
 
-    const channelCs = [...slice(stats, 'Dto(Stats_BroadcastStats stats)', 'Dto(Stats_MegagroupStats')
-      .matchAll(/Card\("([A-Za-z]+)"/g)].map(hit => hit[1]);
-    expect(channelCs).toEqual(CHANNEL_IDS);
-    const groupCs = [...slice(stats, 'Dto(Stats_MegagroupStats stats', 'private static Dictionary<string, object?> Build')
-      .matchAll(/Card\("([A-Za-z]+)"/g)].map(hit => hit[1]);
-    expect(groupCs).toEqual(GROUP_IDS);
+    const statsDto = slice(webStats, 'export async function groupStatsDto(', '\n}');
+    for (const id of CHANNEL_IDS) expect(statsDto, id).toContain(`'${id}'`);
+    for (const id of GROUP_IDS) expect(statsDto, id).toContain(`'${id}'`);
+    expect(statsDto).toContain('statsTop(value.top_senders, nombre)');
 
     // El catálogo español es la misma lista, y es el único sitio donde vive una etiqueta.
     expect(catalog).toContain(`export const CHANNEL_STAT_IDS = ['${CHANNEL_IDS.join("', '")}'];`);
     expect(catalog).toContain(`export const GROUP_STAT_IDS = ['${GROUP_IDS.join("', '")}'];`);
-    // Windows no puede llamarse a sí mismo con otra lista: la clave de MTProto va nombrada junto a su ficha.
-    for (const key of ['followers', 'views_per_post', 'shares_per_post', 'reactions_per_post', 'views_per_story',
-      'shares_per_story', 'reactions_per_story', 'enabled_notifications', 'posters', 'top_posters', 'avg_chars']) {
-      expect(stats).toContain(key);
-    }
+    // Windows no mantiene un segundo DTO MTProto: la PWA reutiliza este contrato compartido.
+    expect(statsDto).toContain("out.kind = 'channel'");
+    expect(statsDto).toContain("out.kind = 'group'");
   });
 
   it('lo que Telegram no contesta se omite, y el periodo anterior solo viaja si la biblioteca lo sabe', () => {
     const put = body(shared, 'private static void put(JSONArray cards');
     expect(put).toContain('if (value == null || !Double.isFinite(value.value)) return;');
     expect(put).toContain('if (Double.isFinite(value.previousValue)) card.put("previous", value.previousValue);');
-    const card = slice(stats, 'public static Dictionary<string, object?>? Card(string id', 'public static Dictionary<string, object?>? PercentCard');
-    expect(card).toContain('if (value == null || !double.IsFinite(value.current)) return null;');
-    expect(card).toContain('if (double.IsFinite(value.previous)) card["previous"] = value.previous;');
-    // El porcentaje no tiene pasado en ninguna de las dos capas: aquí es un ratio y allá un double suelto.
-    const percent = slice(stats, 'public static Dictionary<string, object?>? PercentCard', 'public static void Period');
-    expect(percent).toContain('ratio.part / ratio.total * 100');
-    expect(percent).not.toContain('previous');
+    const card = slice(webStats, 'function statsCard(', 'async function statsTop(');
+    expect(card).toContain("if (typeof actual !== 'number' || !Number.isFinite(actual)) return;");
+    expect(card).toContain("if (typeof anterior === 'number' && Number.isFinite(anterior)) card.previous = anterior;");
+    // El porcentaje no tiene pasado y su valor se omite si no es finito.
+    expect(webStats).toContain("const porcentaje = value.enabled_notifications_percentage;");
+    expect(webStats).toContain("cards.push({ id: 'notifications', value: porcentaje })");
     expect(line(shared, 62)).toContain('cards.put(new JSONObject().put("id", "notifications").put("value"');
     // Y la muestra de diseño repite la regla: siete fichas con su anterior y las notificaciones solas.
     const channelSample = slice(sample, "kind: 'channel'", "kind: 'group'");
@@ -119,9 +114,10 @@ describe('ronda CA · las estadísticas de una comunidad las dice una sola vez e
     const range = body(shared, 'private static void putRange');
     expect(range).toContain('if (period.startDate <= 0 || period.endDate <= 0) return;');
     expect(body(shared, 'private static String day')).toContain('"%04d-%02d-%02d"');
-    const period = body(stats, 'public static void Period');
-    expect(period).toContain('if (period == null || period.min_date == default || period.max_date == default) return;');
-    expect(period).toContain('"yyyy-MM-dd"');
+    const period = body(webStats, 'function statsRange(');
+    expect(period).toContain("typeof from !== 'number' || typeof to !== 'number' || from <= 0 || to <= 0");
+    expect(period).toContain('out.from = statsDay(from)');
+    expect(webStats).toContain('function statsDay(value: number)');
     // Y la pantalla formatea la fecha ella sola, sin preguntar en qué capa se fabricó.
     expect(body(catalog, 'export function statDate')).toContain("`${parts[3]}/${parts[2]}/${parts[1]}`");
   });
@@ -130,12 +126,11 @@ describe('ronda CA · las estadísticas de una comunidad las dice una sola vez e
     expect(line(bridge, 887)).toContain('String statsName=PersonName.of(statsUser)');
     expect(line(bridge, 887)).toContain('return statsName==null?"Usuario de Telegram":statsName;');
     expect(line(bridge, 887)).toContain('session.requestUser(id)');
-    expect(flow).toContain('user => DesktopGroupRoster.Name(user as User)');
-    // Ninguna de las dos capas pregunta el derecho antes de ir a la red: el rechazo lo da Telegram, en el mismo viaje.
+    expect(webOperations).toContain('personName(await userOf(context, userId))');
+    // Ninguna capa pregunta otro derecho antes de la red: Telegram da el rechazo en esta petición.
     expect(line(bridge, 885)).not.toContain('GetChatMember');
-    expect(flow).not.toContain('SelfParticipantAsync');
     expect(body(shared, 'public static String explain')).toContain('if (error.contains("(403)")) return NO_RIGHT;');
-    expect(stats).toContain('_ when Starts(error, "CHAT_ADMIN_REQUIRED") => NoRight');
+    expect(webStats).toContain("if (texto.includes('(403)') || /\\b403\\b/.test(texto)) return STATS_NO_RIGHT;");
   });
 
   it('las frases compartidas son idénticas carácter a carácter y el rechazo sin medida viaja tal cual', () => {
@@ -145,13 +140,12 @@ describe('ronda CA · las estadísticas de una comunidad las dice una sola vez e
     ] as const) {
       expect(catalog).toContain(`${key}: '${literal}',`);
       expect(shared).toContain(`"${literal}"`);
-      expect(stats).toContain(`"${literal}"`);
+      expect(webStats).toContain(literal);
     }
     expect(shared).toContain('"La cuenta cambió. Vuelve a abrir la conversación."');
-    expect(flow).toContain('DesktopGroupStats.ChangedAccount');
+    expect(webOperations).toContain('if (context.selfId() !== owner) invalid(STATS_CHANGED);');
     expect(shared).toContain('return error;'); // Lo que no se midió no se reescribe.
-    expect(flow).toContain('if (refusal == null) throw;');
-    expect(stats).toContain('public const string WrongShape');
+    expect(webStats).toContain('return STATS_BROKEN;');
     // Y el paracaídas de Android tiene su prueba JVM, no solo su frase.
     const junit = read('../../mobile/android/app/src/test/java/cc/webrom/wrgram/GroupChatStatsTest.java');
     expect(junit.split('\n').filter(entry => entry.trim() === '@Test').length).toBe(4);

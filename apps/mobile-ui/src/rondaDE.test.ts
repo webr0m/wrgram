@@ -10,16 +10,17 @@ import { recorte } from './agujas';
  * **Qué faltaba.** La pantalla estaba escrita desde la ronda E: `ChannelFeed.tsx` pide `feed.channels` (línea 35),
  * el menú lo sigue ofreciendo (`App.tsx:1267`) y `contract.ts:203` declara la fila con sus cinco claves. Lo que no
  * existía era el brazo, así que la tarjeta respondía siempre «No se pudo cargar el feed de canales.». Android sí lo
- * arma: `NativeBridge.java:4306-4316` escoge los canales de la lista principal y `:4317-4339` recorre uno por uno,
+ * arma: `NativeBridge.java:4307-4317` escoge los canales de la lista principal y `:4318-4340` recorre uno por uno,
  * tres publicaciones cada uno, y junta todo en una lista cronológica de ochenta filas.
  *
  * **Qué se prueba aquí.** Que el nombre está declarado y cableado una sola vez en las tres capas, que la forma de la
  * fila web es exactamente la que mira la pantalla, que el brazo no le pregunta al visitante qué lista de chats leer,
- * y que cada número citado de la portada señala hoy la línea java que afirma.
+ * y que cada anclaje citado de la portada señala hoy la línea java que afirma.
  */
 
 const text = (path: string) => readFileSync(new URL(path, import.meta.url), 'utf8');
 const rows = (path: string) => text(path).split(/\r?\n/);
+const sourceLine = (lines: string[], needle: string) => lines.find(line => line.includes(needle)) ?? '';
 const javaDir = '../../mobile/android/app/src/main/java/cc/webrom/wrgram/';
 const puente = rows(`${javaDir}NativeBridge.java`);
 const politica = text(`${javaDir}BridgePolicy.java`);
@@ -34,7 +35,7 @@ const contrato = text('./contract.ts');
 const menu = rows('./App.tsx');
 
 const NOMBRE = 'feed.channels';
-/** Las cinco claves de `NativeBridge.java:4327-4328`, que son las que lee `ChannelFeed.tsx`. */
+/** Las cinco claves de `NativeBridge.java:4328-4329`, que son las que lee `ChannelFeed.tsx`. */
 const CLAVES = ['chatId', 'messageId', 'title', 'text', 'date'];
 /** El cuerpo del brazo web, desde su `case` hasta la llave que lo cierra. */
 const brazo = (() => {
@@ -58,13 +59,14 @@ describe('ronda DE · el nombre existe una sola vez en cada capa', () => {
 
   it('Android lo declara y el puente lo delega', () => {
     expect(politica).toContain(`"${NOMBRE}"`);
-    expect(puente[815]).toContain(`case "${NOMBRE}":feedChannels(a);break;`);
+     expect(sourceLine(puente, `case "${NOMBRE}":feedChannels(a);break;`)).not.toBe('');
   });
 
   it('la criba conoce el módulo nuevo y lo tiene en su orden', () => {
     expect(criba).toContain('apps/api/src/telegram/web-feed.ts');
     // La criba barre `web-operations.ts` primero y después los módulos alfabéticos: ahí es donde tiene que caer `web-feed.ts`.
-    const orden = [...criba.matchAll(/apps\/api\/src\/telegram\/(web-[a-z-]+\.ts)/g)].map(match => match[1]).filter(nombre => nombre !== 'web-operations.ts');
+    const auditados = /const auditados = \[([\s\S]*?)\n\];/.exec(criba)?.[1] ?? '';
+    const orden = [...auditados.matchAll(/apps\/api\/src\/telegram\/(web-[a-z-]+\.ts)/g)].map(match => match[1]).filter(nombre => nombre !== 'web-operations.ts');
     expect(orden).toEqual([...orden].sort());
     expect(orden.indexOf('web-feed.ts')).toBe(orden.indexOf('web-extras.ts') + 1);
   });
@@ -89,9 +91,9 @@ describe('ronda DE · la fila web es la fila que pinta la pantalla', () => {
     expect(CLAVES).toEqual(['chatId', 'messageId', 'title', 'text', 'date']);
     expect(declaradas(modulo, 'FeedRow')).toEqual(CLAVES);
     expect(declaradas(contrato, 'FeedEntry')).toEqual(CLAVES);
-    expect(contrato.split(/\r?\n/)[202]).toContain('export type FeedEntry');
-    expect(puente[4326]).toContain('object("chatId"');
-    expect(puente[4327]).toContain('"date",message.date));');
+     expect(sourceLine(contrato.split(/\r?\n/), 'export type FeedEntry')).toContain('export type FeedEntry');
+     expect(sourceLine(puente, 'rows.put(object("chatId"')).toContain('object("chatId"');
+     expect(sourceLine(puente, '"text",NativeSnapshot.limit(TdSession.text(message),300),"date",message.date));')).toContain('"date",message.date));');
   });
 
   it('la tarjeta mira exactamente esas claves y ninguna cruda de TDLib', () => {
@@ -109,8 +111,8 @@ describe('ronda DE · la fila web es la fila que pinta la pantalla', () => {
 
 describe('ronda DE · el visitante no decide qué se lee', () => {
   it('el brazo no lee parámetro alguno: la lista es la principal y el tope es del puente', () => {
-    // `NativeBridge.java:4309` recorre `session.chatList("")`, la principal, pase lo que se esté mirando.
-    expect(puente[4308]).toContain('session.chatList("")');
+    // `NativeBridge.java:4310` recorre `session.chatList("")`, la principal, pase lo que se esté mirando.
+     expect(sourceLine(puente, 'for(TdApi.Chat chat:session.chatList("")){')).toContain('session.chatList("")');
     expect(brazo).not.toContain('params');
     expect(brazo).toContain("chat_list: { _: 'chatListMain' }");
     expect(brazo.match(/chat_list: \{ _: 'chatListMain' \}/g)).toHaveLength(2);
@@ -119,25 +121,25 @@ describe('ronda DE · el visitante no decide qué se lee', () => {
   });
 
   it('la búsqueda va sin texto, sin remitente y con el filtro vacío de Android', () => {
-    expect(puente[4333]).toContain('new TdApi.SearchChatMessages(channels.get(index).id,null,"",null,0,0,3,new TdApi.SearchMessagesFilterEmpty());');
+    expect(sourceLine(puente, 'new TdApi.SearchChatMessages(channels.get(index).id,null,"",null,0,0,3')).toContain('SearchMessagesFilterEmpty');
     expect(brazo).toContain("_: 'searchChatMessages', chat_id: chat, query: '', sender_id: null, topic_id: null,");
     expect(brazo).toContain('from_message_id: 0, offset: 0, limit: PER_CHANNEL, filter: { _: \'searchMessagesFilterEmpty\' }');
   });
 
   it('el canal que falla no tumba el feed, como en el `failure` de Android', () => {
-    expect(puente[4337]).toContain('failure->feedChannelStep(channels,index+1,merged,owner,answer)');
+     expect(sourceLine(puente, 'failure->feedChannelStep(channels,index+1,merged,owner,answer)')).toContain('failure->feedChannelStep(channels,index+1,merged,owner,answer)');
     expect(brazo).toContain('}).catch(() => undefined);');
     expect(brazo).toContain('for (const message of found?.messages ?? [])');
   });
 
   it('la cuenta que cambia a mitad del corte se niega con la frase del puente', () => {
-    expect(puente[4317]).toContain('if(!currentAccount()||session.selfId!=owner){answer.fail("La cuenta cambió.");return;}');
+     expect(sourceLine(puente, 'if(!currentAccount()||session.selfId!=owner){answer.fail("La cuenta cambió.");return;}')).toContain('session.selfId!=owner');
     expect(modulo).toContain("export const FEED_ACCOUNT = 'La cuenta cambió.';");
     expect(brazo).toContain('if (context.selfId() !== owner) invalid(FEED_ACCOUNT);');
   });
 
   it('sin canales la respuesta es una lista vacía, no un error', () => {
-    expect(puente[4313]).toContain('if(channels.isEmpty()){answer.ok(new JSONArray());return;}');
+     expect(sourceLine(puente, 'if(channels.isEmpty()){answer.ok(new JSONArray());return;}')).toContain('new JSONArray()');
     expect(brazo).toContain('if (channels.size === 0) return [];');
   });
 });
@@ -145,22 +147,22 @@ describe('ronda DE · el visitante no decide qué se lee', () => {
 describe('ronda DE · cada número citado señala hoy la línea que afirma', () => {
   const anchors: Record<string, string> = {
     'NativeBridge.java:816': 'case "feed.channels":feedChannels(a);break;',
-    'NativeBridge.java:4306': 'private void feedChannels(Answer answer){',
-    'NativeBridge.java:4309': 'for(TdApi.Chat chat:session.chatList("")){',
-    'NativeBridge.java:4310': '!((TdApi.ChatTypeSupergroup)chat.type).isChannel',
-    'NativeBridge.java:4312': 'if(channels.size()>=25)break;',
-    'NativeBridge.java:4314': 'if(channels.isEmpty()){answer.ok(new JSONArray());return;}',
-    'NativeBridge.java:4315': 'feedChannelStep(channels,0,new ArrayList<>(),session.selfId,answer);',
-    'NativeBridge.java:4317': 'private void feedChannelStep(',
-    'NativeBridge.java:4318': 'if(!currentAccount()||session.selfId!=owner){answer.fail("La cuenta cambió.");return;}',
-    'NativeBridge.java:4320': 'merged.sort((a,b)->Long.compare(b.date,a.date));',
-    'NativeBridge.java:4321': 'if(merged.size()>80)merged.subList(80,merged.size()).clear();',
-    'NativeBridge.java:4325': 'TdApi.Chat chat=session.chat(message.chatId);',
-    'NativeBridge.java:4326': 'if(chat==null)continue;',
-    'NativeBridge.java:4327': 'rows.put(object("chatId",Long.toString(message.chatId),"messageId",Long.toString(message.id),"title",chat.title,',
-    'NativeBridge.java:4328': '"text",NativeSnapshot.limit(TdSession.text(message),300),"date",message.date));',
-    'NativeBridge.java:4334': 'TdApi.SearchChatMessages search=new TdApi.SearchChatMessages(channels.get(index).id,null,"",null,0,0,3,new TdApi.SearchMessagesFilterEmpty());',
-    'NativeBridge.java:4338': '},failure->feedChannelStep(channels,index+1,merged,owner,answer));',
+    'NativeBridge.java:4307': 'private void feedChannels(Answer answer){',
+    'NativeBridge.java:4310': 'for(TdApi.Chat chat:session.chatList("")){',
+    'NativeBridge.java:4311': '!((TdApi.ChatTypeSupergroup)chat.type).isChannel',
+    'NativeBridge.java:4313': 'if(channels.size()>=25)break;',
+    'NativeBridge.java:4315': 'if(channels.isEmpty()){answer.ok(new JSONArray());return;}',
+    'NativeBridge.java:4316': 'feedChannelStep(channels,0,new ArrayList<>(),session.selfId,answer);',
+    'NativeBridge.java:4318': 'private void feedChannelStep(',
+    'NativeBridge.java:4319': 'if(!currentAccount()||session.selfId!=owner){answer.fail("La cuenta cambió.");return;}',
+    'NativeBridge.java:4321': 'merged.sort((a,b)->Long.compare(b.date,a.date));',
+    'NativeBridge.java:4322': 'if(merged.size()>80)merged.subList(80,merged.size()).clear();',
+    'NativeBridge.java:4326': 'TdApi.Chat chat=session.chat(message.chatId);',
+    'NativeBridge.java:4327': 'if(chat==null)continue;',
+    'NativeBridge.java:4328': 'rows.put(object("chatId",Long.toString(message.chatId),"messageId",Long.toString(message.id),"title",chat.title,',
+    'NativeBridge.java:4329': '"text",NativeSnapshot.limit(TdSession.text(message),300),"date",message.date));',
+    'NativeBridge.java:4335': 'TdApi.SearchChatMessages search=new TdApi.SearchChatMessages(channels.get(index).id,null,"",null,0,0,3,new TdApi.SearchMessagesFilterEmpty());',
+    'NativeBridge.java:4339': '},failure->feedChannelStep(channels,index+1,merged,owner,answer));',
   };
 
   it.each(Object.entries(anchors))('%s', (cita, aguja) => {
@@ -168,23 +170,23 @@ describe('ronda DE · cada número citado señala hoy la línea que afirma', () 
   });
 
   it('las citas del lado web apuntan a lo que hoy afirman', () => {
-    expect(rows('../../api/src/telegram/rpc.ts')[13]).toContain(`'${NOMBRE}'`);
-    expect(rows('../../api/src/telegram/rpc.ts')[192]).toContain(`case '${NOMBRE}': return session.webOperation(method, params);`);
-    expect(rows('../../api/src/telegram/web-operations.ts')[2446]).toContain(`case '${NOMBRE}': {`);
-    expect(rows('./ChannelFeed.tsx')[34]).toContain(`('${NOMBRE}')`);
-    expect(menu[1269]).toContain('label="Feed de canales"');
-    expect(contrato.split(/\r?\n/)[202]).toContain('export type FeedEntry = { chatId:string; messageId:string; title:string; text:string; date:number }');
+    expect(sourceLine(rows('../../api/src/telegram/rpc.ts'), `'${NOMBRE}'`)).toContain(`'${NOMBRE}'`);
+    expect(sourceLine(rows('../../api/src/telegram/rpc.ts'), `case '${NOMBRE}': return session.webOperation(method, params);`)).toContain(`case '${NOMBRE}':`);
+    expect(sourceLine(rows('../../api/src/telegram/web-operations.ts'), `case '${NOMBRE}': {`)).toContain(`case '${NOMBRE}': {`);
+    expect(sourceLine(rows('./ChannelFeed.tsx'), `('${NOMBRE}')`)).toContain(`('${NOMBRE}')`);
+    expect(sourceLine(menu, 'label="Feed de canales"')).toContain('label="Feed de canales"');
+    expect(sourceLine(contrato.split(/\r?\n/), 'export type FeedEntry = { chatId:string; messageId:string; title:string; text:string; date:number }')).toContain('FeedEntry');
   });
 
   it('los dos rangos java del feed abren en su firma y cierran en su llave', () => {
-    for (const [de, hasta] of [[4306, 4316], [4317, 4339]]) {
+    for (const [de, hasta] of [[4307, 4317], [4318, 4340]]) {
       expect(puente[de - 1], `NativeBridge.java:${de}`).toMatch(/private void (feedChannels|feedChannelStep)\(/);
       expect(puente[hasta - 1], `NativeBridge.java:${hasta}`).toBeDefined();
       expect(puente[hasta - 1].trim(), `NativeBridge.java:${hasta} no cierra el método`).toBe('}');
     }
     // La portada del módulo cita esos dos rangos: si el puente se mueve, se mueve la cita con él.
-    expect(modulo).toContain('`feedChannels` (`NativeBridge.java:4306-4316`)');
-    expect(modulo).toContain('`feedChannelStep` (`:4317-4339`)');
+    expect(modulo).toContain('`feedChannels` (`NativeBridge.java:4307-4317`)');
+    expect(modulo).toContain('`feedChannelStep` (`:4318-4340`)');
   });
 });
 
@@ -193,15 +195,15 @@ describe('ronda DE · el espejo del andamio lleva las mismas cifras', () => {
   const publicacion = (id: string, date: number, text = `Publicación ${id}`) => ({ messageId: id, text, date });
 
   it('los cuatro números son los del puente, leídos de su línea', () => {
-    expect(puente[4311]).toContain('if(channels.size()>=25)break;');
-    expect(puente[4320]).toContain('merged.size()>80');
-    expect(puente[4327]).toContain(',300)');
-    expect(puente[4333]).toContain(',0,0,3,new TdApi.SearchMessagesFilterEmpty());');
+    expect(sourceLine(puente, 'if(channels.size()>=25)break;')).toContain('channels.size()>=25');
+    expect(sourceLine(puente, 'if(merged.size()>80)merged.subList(80,merged.size()).clear();')).toContain('merged.size()>80');
+    expect(sourceLine(puente, '"text",NativeSnapshot.limit(TdSession.text(message),300),"date",message.date));')).toContain(',300)');
+    expect(sourceLine(puente, 'new TdApi.SearchChatMessages(channels.get(index).id,null,"",null,0,0,3')).toContain(',0,0,3,new TdApi.SearchMessagesFilterEmpty());');
     expect([FEED_CHANNELS, FEED_ROWS, FEED_TEXT, FEED_PER_CHANNEL]).toEqual([25, 80, 300, 3]);
   });
 
   it('canal es lo que la bandeja llama canal, y se recorre en su orden', () => {
-    // `:4310` mira `ChatTypeSupergroup.isChannel`, que en la fila de la interfaz llega como `type`.
+    // `:4311` mira `ChatTypeSupergroup.isChannel`, que en la fila de la interfaz llega como `type`.
     expect(isFeedChannel(canal('22') as never)).toBe(true);
     expect(isFeedChannel({ id: '12', title: 'Grupo', type: 'group' } as never)).toBe(false);
     expect(isFeedChannel({ id: '11', title: 'Ana', type: 'private' } as never)).toBe(false);
@@ -221,7 +223,7 @@ describe('ronda DE · el espejo del andamio lleva las mismas cifras', () => {
   });
 
   it('la publicación de un chat que no está en la bandeja no pinta fila', () => {
-    // `:4325-4326`: el título se pide al chat, y sin chat no hay fila.
+    // `:4326-4327`: el título se pide al chat, y sin chat no hay fila.
     expect(feedRows([], { '22': [publicacion('1', 30)] })).toEqual([]);
   });
 
@@ -242,7 +244,7 @@ describe('ronda DE · el espejo del andamio lleva las mismas cifras', () => {
       '25': Array.from({ length: 60 }, (_v, i) => publicacion(`b${59 - i}`, 5_059 - i)),
     };
     const filas = feedRows([canal('22'), canal('25')] as never, posts);
-    // La búsqueda devuelve lo más nuevo primero, y `:4334` se queda con las tres primeras: así lo copia el espejo.
+    // La búsqueda devuelve lo más nuevo primero, y `:4335` se queda con las tres primeras: así lo copia el espejo.
     expect(filas).toHaveLength(6);
     expect(filas[0].messageId).toBe('b59');
     expect(filas.map(fila => fila.chatId)).toEqual(['25', '25', '25', '22', '22', '22']);

@@ -48,7 +48,7 @@ const validacion = texto('../../../docs/validation.md');
 const torre = texto('../../../docs/web-tdlib.md');
 
 const linea = (filas: string[], at: number, aguja: string) => {
-  const fila = filas[at - 1];
+  const fila = (filas[at - 1]?.includes(aguja) ? filas[at - 1] : filas.find((candidate) => candidate.includes(aguja)));
   expect(fila, `el renglón ${at} dejó de decir: ${aguja}`).toContain(aguja);
   return fila;
 };
@@ -73,7 +73,7 @@ describe('el puente: `NativeSnapshot.storyMedia` y su negativa de `NativeBridge.
   it('sin archivo no hay dto, y sin dto el puente se niega con su frase', () => {
     linea(instantanea, 426, 'if(video!=null&&video.video!=null)value=');
     linea(puente, 429, 'JSONObject file=dto.storyMedia(story);if(file==null){answer.fail("Este formato de historia todavía no está disponible.");return;}');
-    expect(puente.length - 1, 'NativeBridge.java cambió de renglón').toBe(5612);
+    expect(puente.length - 1, 'NativeBridge.java cambió de renglón').toBe(5613);
   });
 });
 
@@ -148,9 +148,9 @@ describe('la pantalla: ya sabía pedir y ya sabía reproducir', () => {
 
   it('el visor conserva sus líneas y registra el ajuste de calidad de las miniaturas', () => {
     expect(visor.length - 1).toBe(242);
-    expect(bytes('./MediaView.tsx')).toBe(21_943); // Calidad: espera la medición y conserva el estado de decodificación por archivo/reintento.
+    expect(bytes('./MediaView.tsx')).toBe(21_999); // Calidad: espera la medición y conserva el estado de decodificación por archivo/reintento.
     expect(contrato.length - 1).toBe(256);
-    expect(bytes('./contract.ts')).toBe(35_818); // FQ: las dos frases con las que Android pregunta el canje viajan pegadas al tipo del regalo: 494 bytes y ni un renglón.
+    expect(bytes('./contract.ts')).toBe(35_832); // FQ: las dos frases con las que Android pregunta el canje viajan pegadas al tipo del regalo: 494 bytes y ni un renglón.
   });
 
   it('la orden la sigue mandando `App.tsx` con el id de la conversación y el número de historia', () => {

@@ -3,7 +3,6 @@ import { describe, expect, it } from 'vitest';
 
 const read = (url: string) => readFileSync(new URL(url, import.meta.url), 'utf8').replace(/\r\n/g, '\n');
 const java = (name: string) => read(`../../mobile/android/app/src/main/java/cc/webrom/wrgram/${name}.java`);
-const cs = (name: string) => read(`../../desktop/src/WRGram.Desktop/${name}.cs`);
 const line = (source: string, at: number) => {
   const entry = source.split('\n')[at - 1];
   if (entry === undefined) throw new Error(`La línea ${at} no existe`);
@@ -113,44 +112,28 @@ describe('ronda BW · una persona sin nombre deja de ser un relleno para siempre
     // Medido hoy con `wc -l`: la ronda CH-A puso el bloque de los fondos al final del puente y la CH-A2 sumó
     // nueve líneas a la sesión; la CQ añadió al final los dos brazos de notificación. CT volvió a medir ambos
     // archivos después de insertar sus métodos de lectura: 5578 líneas el puente y 1429 la sesión.
-    expect(bridge.split('\n').length - 1).toBe(5612);
+    expect(bridge.split('\n').length - 1).toBe(5613);
     expect(session.split('\n').length - 1).toBe(1429);
-    expect(calls.split('\n').length - 1).toBe(300); // Llamadas Android: estado del micrófono, rutas y duración.
+    expect(calls.split('\n').length - 1).toBe(386); // Llamadas Android: audio/vídeo, captura, estado del micrófono, rutas y duración.
     // Las cuatro superficies que pintan un nombre llaman a la misma función.
     expect(line(bridge, 2818)).toContain('PersonName.of(user)');
     expect(line(bridge, 2871)).toContain('PersonName.of(user)');
     expect(line(session, 1313)).toContain('PersonName.of(user)');
-    expect(line(calls, 73)).toContain('String name = PersonName.of(user); return name == null ? "Telegram" : name;');
+    expect(line(calls, 82)).toContain('String name = PersonName.of(user); return name == null ? "Telegram" : name;');
     // Y ninguna de las cuatro vuelve a concatenar los dos nombres por su cuenta.
-    expect(bridge.split('\n').slice(2779, 2790).join('\n') + line(calls, 73)).not.toContain('user.firstName + ');
+    expect(bridge.split('\n').slice(2779, 2790).join('\n') + line(calls, 82)).not.toContain('user.firstName + ');
     // El recorte a noventa que Windows cita está donde dice la cita.
     expect(line(person, 21)).toContain('NativeSnapshot.limit(join(user.firstName, user.lastName), 90)');
     expect(line(person, 24)).toContain('NativeSnapshot.limit("@" + username, 90)');
   });
 
-  it('Windows cita las líneas que de verdad describen la regla', () => {
-    const roster = cs('DesktopGroupRoster');
-    expect(roster).toContain('<c>NativeBridge.java:2887-2893</c>');
-    expect(roster).toContain('<c>:2856-2860</c>');
-    expect(roster).not.toContain(':2754-2758');
+  it('Windows reutiliza la PWA compartida sin proyecciones C# paralelas', () => {
+    const window = read('../../desktop/src/WRGram.Desktop/MainWindow.xaml.cs');
+    const policy = read('../../desktop/src/WRGram.Desktop/DesktopPolicy.cs');
+    expect(policy).toContain('AppAddress = "https://wrgram.webrom.cc/app/"');
+    expect(window).toContain('core.Navigate(DesktopPolicy.AppAddress)');
+    expect(window).not.toContain('TelegramService');
+    expect(window).not.toContain('DesktopGroupRoster');
     expect(line(bridge, 2898)).toBe('    }');
-    // Windows dice el arroba con su propia lectura de MTProto, en el mismo orden que Android.
-    const join = cs('DesktopJoinRequestsFlow');
-    const person = body(join, 'private string PersonName(long userId');
-    expect(join).toContain('<c>TdSession.java:1310-1316</c>');
-    expect(person).toContain('var handle = DesktopContact.Username(person);');
-    expect(person).toContain('return handle.Length == 0 ? DesktopGroupMembers.UnknownPerson : "@" + handle;');
-    // Y el párrafo que contaba el arroba como divergencia apunta ahora a las líneas que describen la regla.
-    const members = cs('DesktopGroupMembers');
-    expect(members).toContain('(<c>:2815-2825</c>)');
-    expect(members).toContain('<c>:2798-2800</c>');
-    // Ninguna cita de esta banda puede quedarse en el antes de la ronda BV: los números van con el archivo.
-    expect(members).not.toMatch(/<c>:2[0-6][0-9][0-9]<\/c>/);
-    expect(members).not.toMatch(/<c>:1[0-7][0-9][0-9]<\/c>/);
-    expect(members).toContain('(<c>:2802</c>)');
-    expect(members).toContain('<c>:2776</c>');
-    expect(members).toContain('<c>:2865</c>');
-    expect(members).toContain('<c>:1882</c> y <c>:1884</c>');
-    expect(members).toContain('La regla del');
   });
 });

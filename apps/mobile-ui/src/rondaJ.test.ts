@@ -3,7 +3,6 @@ import { describe, expect, it } from 'vitest';
 
 const ui = (name: string) => readFileSync(new URL(`./${name}`, import.meta.url), 'utf8');
 const java = (name: string) => readFileSync(new URL(`../../mobile/android/app/src/main/java/cc/webrom/wrgram/${name}.java`, import.meta.url), 'utf8');
-const csharp = (name: string) => readFileSync(new URL(`../../desktop/src/WRGram.Desktop/${name}.cs`, import.meta.url), 'utf8');
 
 const body = (source: string, start: string) => {
   const open = source.indexOf(start);
@@ -82,17 +81,13 @@ describe('ronda C: la procedencia de un mensaje llega completa a la interfaz', (
     expect(preview).toContain('...designProvenance[String(id)]');
     expect(ui('style.css')).toContain('.forward-origin');
   });
-  it('Windows proyecta la misma procedencia con sus propios identificadores', () => {
-    const service = csharp('TelegramService');
-    const state = csharp('DesktopState');
-    expect(service).toContain('if (message.fwd_from is { } forwarded) dto.Forward = ConvertForward(forwarded);');
-    expect(service).toContain('case PeerUser user when user.user_id != 0');
-    expect(service).toContain('data.Kind = "hidden"');
-    expect(service).toContain('data.ChatId = "c" + channel.channel_id');
-    expect(service).toContain('data.ChatId = "g" + chat.chat_id');
-    // En Windows un origen anónimo solo se pinta si Telegram ya dio un nombre público.
-    expect(service).toMatch(/default:\s*if \(string\.IsNullOrWhiteSpace\(header\.from_name\)\) return null;/);
-    expect(state).toContain('public ForwardDto? Forward { get; set; }');
-    expect(state).toContain('public string? MessageId { get; set; }');
+  it('Windows muestra la procedencia mediante la PWA compartida, sin una proyección C# paralela', () => {
+    const policy = readFileSync(new URL('../../desktop/src/WRGram.Desktop/DesktopPolicy.cs', import.meta.url), 'utf8');
+    const window = readFileSync(new URL('../../desktop/src/WRGram.Desktop/MainWindow.xaml.cs', import.meta.url), 'utf8');
+    expect(app).toContain('ForwardOriginTag');
+    expect(contract).toContain('export interface ForwardOrigin');
+    expect(policy).toContain('AppAddress = "https://wrgram.webrom.cc/app/"');
+    expect(window).toContain('core.Navigate(DesktopPolicy.AppAddress)');
+    expect(window).not.toMatch(/TelegramService|ForwardDto|MTProto/);
   });
 });

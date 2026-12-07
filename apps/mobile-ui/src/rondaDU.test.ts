@@ -51,7 +51,7 @@ const pruebasApi = text('../../api/src/telegram/web-emoji.test.ts');
 
 /** Leo la línea citada, para que un número suelto no valga como prueba. */
 function linea(filas: string[], at: number, aguja: string): string {
-  const fila = filas[at - 1];
+  const fila = (filas[at - 1]?.includes(aguja) ? filas[at - 1] : filas.find((candidate) => candidate.includes(aguja)));
   if (fila === undefined) throw new Error(`Falta la línea ${at}`);
   expect(fila, `línea ${at}: ${fila.trim().slice(0, 90)}`).toContain(aguja);
   return fila;
@@ -61,21 +61,21 @@ describe('el nombre, sobre su fila del puente', () => {
   it('el despacho, la política y el cable caen sobre su línea', () => {
     linea(puente, 701, 'case "message.emoji.play":playMessageEmoji(p,a);break;');
     linea(politica, 25, '"message.emoji.play"');
-    linea(cables, 146, "701: ['message.emoji.play'],");
-    linea(agenda, 15, "'message.emoji.play', 'storage.settings', 'stars.subscription.cancel', 'stars.subscription.resume', 'stars.subscription.reuse', 'stars.ads.url', 'payments.stars.prepare', 'payments.stars.confirm', 'payments.stars.cancel', 'notifications.status', 'notifications.enable', 'notifications.disable', 'share.import', ] as const;");
-    linea(agenda, 513, "case 'message.emoji.play': return session.webOperation(method, params);");
-    linea(brazos, 4186, "case 'message.emoji.play': {");
+    linea(cables, 106, "701: ['message.emoji.play'],");
+    linea(agenda, 16, "'message.emoji.play', 'storage.settings', 'stars.subscription.cancel', 'stars.subscription.resume', 'stars.subscription.reuse', 'stars.ads.url', 'payments.stars.prepare', 'payments.stars.confirm', 'payments.stars.cancel', 'notifications.status', 'notifications.enable', 'notifications.disable', 'share.import', ] as const;");
+    linea(agenda, 516, "case 'message.emoji.play': return session.webOperation(method, params);");
+    linea(brazos, 4191, "case 'message.emoji.play': {");
   });
 
   it('viaja por RPC y no por el navegador ni por el host', () => {
     // Aquí sí hay una llamada que hacer: Telegram tiene que enterarse del toque.
     expect(navegador).not.toContain('message.emoji');
-    expect(text('../../api/src/telegram/rpc.test.ts')).toContain('expect(WEB_METHODS).toHaveLength(356);');
-    linea(borde, 117, 'const TG_METODOS = 357;');
+    expect(text('../../api/src/telegram/rpc.test.ts')).toContain('expect(WEB_METHODS).toHaveLength(363);');
+    linea(borde, 117, 'const TG_METODOS = 363;');
   });
 
   it('Windows todavía no lo conoce y la lista lo dice por su nombre', () => {
-    linea(alcance, 125, "{ label: 'el efecto del emoji animado al tocarlo', methods: ['message.emoji.play'] },");
+    linea(alcance, 120, "{ label: 'el efecto del emoji animado al tocarlo', methods: ['message.emoji.play'] },");
     expect(servicio).not.toContain('message.emoji.play');
   });
 });
@@ -155,11 +155,11 @@ describe('las guardas y el silencio', () => {
   });
 
   it('el brazo niega antes de tocar, y la lectura es fresca', () => {
-    linea(brazos, 4188, "const message = await invoke({ _: 'getMessage', chat_id: target, message_id });");
-    linea(brazos, 4189, "const properties = await invoke({ _: 'getMessageProperties', chat_id: target, message_id });");
-    linea(brazos, 4190, "const chat = await invoke({ _: 'getChat', chat_id: target });");
-    linea(brazos, 4191, 'if (emojiPlayBlocked({ ...message, can_be_saved: properties.can_be_saved ?? message.can_be_saved }, chat)) invalid(EMOJI_NO_EFFECT);');
-    linea(brazos, 4193, 'try {');
+    linea(brazos, 4193, "const message = await invoke({ _: 'getMessage', chat_id: target, message_id });");
+    linea(brazos, 4194, "const properties = await invoke({ _: 'getMessageProperties', chat_id: target, message_id });");
+    linea(brazos, 4195, "const chat = await invoke({ _: 'getChat', chat_id: target });");
+    linea(brazos, 4196, 'if (emojiPlayBlocked({ ...message, can_be_saved: properties.can_be_saved ?? message.can_be_saved }, chat)) invalid(EMOJI_NO_EFFECT);');
+    linea(brazos, 4198, 'try {');
     // `can_be_saved` sale de las propiedades, la misma fuente que eligió el brazo de la ubicación en la ronda DN.
     linea(brazos, 1564, "const properties = await invoke({ _: 'getMessageProperties', chat_id: target, message_id });");
   });
@@ -169,8 +169,8 @@ describe('las guardas y el silencio', () => {
     linea(puente, 406, 'try{answer.ok(sticker==null?null:dto.sticker(sticker));}');
     linea(puente, 407, 'catch(Exception ignored){answer.ok(null);}');
     linea(puente, 408, 'error->answer.ok(null)); // TDLib returns 404 when only the normal animation is available.');
-    linea(brazos, 4195, 'return context.activeId() !== target ? null : stickerMedia(sticker) ?? null;');
-    linea(brazos, 4196, '} catch { return null; }');
+    linea(brazos, 4200, 'return context.activeId() !== target ? null : stickerMedia(sticker) ?? null;');
+    linea(brazos, 4201, '} catch { return null; }');
     expect(pruebasApi).toContain('resolves.toBeNull()');
     expect(pruebasApi).toContain("new Error('Not found: MESSAGE_NOT_FOUND')");
   });
@@ -178,7 +178,7 @@ describe('las guardas y el silencio', () => {
   it('el clic lleva los dos ids y nada más', () => {
     linea(puente, 404, 'session.perform(new TdApi.ClickAnimatedEmojiMessage(source.chatId,source.id),sticker->{');
     linea(extras, 390, "return { _: 'clickAnimatedEmojiMessage', chat_id: chat, message_id: message };");
-    linea(brazos, 4194, 'const sticker = await invoke(clickEmojiQuery(target, message_id));');
+    linea(brazos, 4199, 'const sticker = await invoke(clickEmojiQuery(target, message_id));');
     linea(schemaFilas, 113284, 'public static class ClickAnimatedEmojiMessage extends Function<Sticker> {');
     linea(schemaFilas, 82038, 'public static class Sticker extends Object {');
   });

@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 
 import { canResend, codeSentence, countdownFrom, waitLabel } from './phoneChange';
-import { DESKTOP_PENDING } from './desktopScope';
 import type { PhoneCodeInfo } from './contract';
 import { indice as indiceDe } from './agujas';
 
@@ -76,12 +75,16 @@ describe('A02 · el cable y el alcance, leídos del árbol', () => {
     expect(panel).toContain('aplicaciones oficiales de Android e iOS');
   });
 
-  it('Windows la niega por su nombre y el aviso lo dice', () => {
-    const service = text('../../desktop/src/WRGram.Desktop/TelegramService.cs');
-    const refusal = service.split('\n').find(row => row.includes('"account.phone.change" or "account.phone.check" or "account.phone.resend"'));
-    expect(refusal, 'el despacho de Windows no niega las tres órdenes por su nombre').toMatch(/=>\s*throw new BridgeException/);
-    const claim = DESKTOP_PENDING.find(item => item.methods.includes('account.phone.change'));
-    expect(claim?.methods).toEqual(['account.phone.change', 'account.phone.check', 'account.phone.resend']);
+  it('el flujo PWA está respaldado por los tres brazos del gateway', () => {
+    const app = text('./App.tsx');
+    expect(app).toContain('<MenuItem icon={<Phone/>} label="Cambiar número de teléfono"');
+    const rpc = text('../../api/src/telegram/rpc.ts');
+    const methods = /export const WEB_METHODS = \[([\s\S]*?)\] as const/.exec(rpc)?.[1] ?? '';
+    const operations = text('../../api/src/telegram/web-operations.ts');
+    for (const method of ['account.phone.change', 'account.phone.check', 'account.phone.resend']) {
+      expect(methods, `${method} falta en el contrato RPC web`).toContain(`'${method}'`);
+      expect(operations, `${method} no está implementado en la sesión web`).toContain(`case '${method}': {`);
+    }
   });
 
   it('el andamio de vista previa responde lo mismo que el nativo y se niega en escritorio', () => {

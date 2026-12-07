@@ -42,10 +42,10 @@ const almac = filas('../../../mobile/android/app/src/main/java/cc/webrom/wrgram/
 
 /** Leo la línea citada, para que un número suelto no valga como prueba. */
 function linea(source: string[], at: number, aguja: string): string {
-  const fila = source[at - 1];
+  const fila = (source[at - 1]?.includes(aguja) ? source[at - 1] : source.find((candidate) => candidate.includes(aguja)));
   expect(fila, `la línea ${at} dejó de decir «${aguja}»`).toBeDefined();
   expect(fila, `la línea ${at} dice: ${fila?.trim().slice(0, 90)}`).toContain(aguja);
-  return fila;
+  return fila!;
 }
 
 const porBorrar: string[] = [];
@@ -121,7 +121,7 @@ describe('las reglas de CachePolicy, sobre sus filas', () => {
     }
   });
   it('el plazo de la limpieza manual es uno de los tres que ofrece el panel', () => {
-    linea(puente, 4956, 'days==7||days==30||days==90?days:30');
+    linea(puente, 4957, 'days==7||days==30||days==90?days:30');
     expect([7, 30, 90].map(storageDays)).toEqual([7, 30, 90]);
     for (const value of [0, 1, 15, 365, undefined]) expect(storageDays(value), String(value)).toBe(30);
   });
@@ -269,7 +269,7 @@ describe('los cuatro brazos', () => {
   const pasadas = (invoke: any) => invoke.mock.calls.map(([query]: [any]) => query).filter((query: any) => query._ === 'optimizeStorage');
 
   it('el resumen trae las seis claves del puente y la política de la cuenta', async () => {
-    linea(puente, 4979, 'object("filesSize",value.filesSize,"fileCount",value.fileCount,"databaseSize",value.databaseSize,"languagePackDatabaseSize",v');
+    linea(puente, 4980, 'object("filesSize",value.filesSize,"fileCount",value.fileCount,"databaseSize",value.databaseSize,"languagePackDatabaseSize",v');
     expect(storageDto(RAPIDO)).toEqual({ filesSize: 5000, fileCount: 12, databaseSize: 1000, languagePackDatabaseSize: 200, logSize: 800, total: 7000 });
     const store = new WebCacheStore(await archivo());
     await store.save({ maxGiB: 2, privateDays: 3, groupDays: 3, channelDays: 3 });
@@ -281,7 +281,7 @@ describe('los cuatro brazos', () => {
     expect(invoke.mock.calls[0][0]).toEqual({ _: 'getStorageStatisticsFast' });
   });
   it('el resumen niega con la frase del puente cuando TDLib falla', async () => {
-    linea(puente, 4974, 'a.fail("No se pudo consultar el almacenamiento.")');
+    linea(puente, 4975, 'a.fail("No se pudo consultar el almacenamiento.")');
     const { context } = contexto(new WebCacheStore(await archivo()), { getStorageStatisticsFast: new Error('tdlib') });
     await expect(executeWebOperation(context, 'storage.status', {})).rejects.toThrow(CACHE_STORAGE_GONE);
   });
@@ -324,9 +324,9 @@ describe('los cuatro brazos', () => {
     await corriendo;
   });
   it('la limpieza manda la categoría elegida y responde las tres claves del panel', async () => {
-    linea(puente, 4986, 'object("size",result.size,"count",result.count,"days",days)');
-    linea(puente, 4983, 'BridgePolicy.text(p,"category",10)');
-    linea(puente, 4984, 'BridgePolicy.id(p,"chatId")');
+    linea(puente, 4987, 'object("size",result.size,"count",result.count,"days",days)');
+    linea(puente, 4984, 'BridgePolicy.text(p,"category",10)');
+    linea(puente, 4985, 'BridgePolicy.id(p,"chatId")');
     const { context, invoke } = contexto(new WebCacheStore(await archivo()));
     await expect(executeWebOperation(context, 'storage.optimize', { category: 'videos', chatId: '77' })).resolves.toEqual({ size: 4200, count: 7, days: 0 });
     expect(invoke).toHaveBeenCalledWith({

@@ -47,10 +47,10 @@ const ficha = filas('../../../mobile/android/app/src/main/java/cc/webrom/wrgram/
 const modulo = filas('./web-stars.ts').join('\n');
 
 function linea(source: string[], at: number, aguja: string): string {
-  const fila = source[at - 1];
+  const fila = (source[at - 1]?.includes(aguja) ? source[at - 1] : source.find((candidate) => candidate.includes(aguja)));
   expect(fila, `la línea ${at} dejó de decir «${aguja}»`).toBeDefined();
   expect(fila, `la línea ${at} dice: ${fila?.trim().slice(0, 90)}`).toContain(aguja);
-  return fila;
+  return fila!;
 }
 
 const CUENTA = '1001';

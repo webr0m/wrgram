@@ -103,9 +103,9 @@ describe('el sello de la conversación', () => {
     for (const sello of [undefined, '', null]) expect(staleUpload(sello, '100')).toBeUndefined();
   });
   it('la guarda del puente es una sola línea con sus tres motivos', () => {
-    expect(brazo[4710], '`NativeBridge.java:4711`').toContain('item.chat!=message.chatId');
-    expect(brazo[4710]).toContain('MessageMediaEdit.CHANGED');
-    expect(brazo[4710]).toContain('item.account!=session.selfId');
+    expect(brazo[4711], '`NativeBridge.java:4712`').toContain('item.chat!=message.chatId');
+    expect(brazo[4711]).toContain('MessageMediaEdit.CHANGED');
+    expect(brazo[4711]).toContain('item.account!=session.selfId');
   });
 });
 
@@ -125,8 +125,8 @@ describe('las cuatro frases, copiadas del puente', () => {
 
 describe('lo que la web no copia del teléfono', () => {
   it('el puente pregunta el permiso con `getMessageProperties`, y la web también', () => {
-    expect(brazo[4714], 'el `perform` de `:4715`').toContain('TdApi.GetMessageProperties(chatId,messageId)');
-    expect(brazo[4715], 'la llamada a `problem` de `:4716`').toContain('props.canEditMedia');
+    expect(brazo[4715], 'el `perform` de `:4716`').toContain('TdApi.GetMessageProperties(chatId,messageId)');
+    expect(brazo[4716], 'la llamada a `problem` de `:4717`').toContain('props.canEditMedia');
     expect(esquema[54712], 'el campo del esquema de `:54713`').toContain('canEditMedia');
     expect(esquema[120728], 'la función de `:120729`').toContain('class EditMessageMedia');
   });

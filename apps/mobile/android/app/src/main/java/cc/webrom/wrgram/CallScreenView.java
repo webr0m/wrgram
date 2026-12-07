@@ -16,6 +16,9 @@ final class CallScreenView extends LinearLayout {
     record Actions(Runnable back,Runnable accept,Runnable mute,Runnable audio,Runnable end,Runnable verify,Runnable more) {}
     record Model(String name,String status,long connectedAt,boolean active,boolean connected,boolean ringing,boolean canStart,boolean muted,boolean changingMute,boolean audioReady,String route,String emojis) {}
     final CallAvatarView avatar;
+    final CallVideoView remoteVideo, localVideo;
+    private final LinearLayout videoControls;
+    private final Button camera, flip;
     private final Palette palette;
     private final TextView name,status,caption;
     private final Chronometer timer;
@@ -30,6 +33,12 @@ final class CallScreenView extends LinearLayout {
         Button more=button("Opciones",actions.more());style(more,palette.surface,palette.ink);toolbar.addView(more,weighted());addView(toolbar,full());
         gap(28);
         avatar=new CallAvatarView(context,palette);addView(avatar,new LayoutParams(dp(116),dp(116)));
+        remoteVideo=new CallVideoView(context);remoteVideo.setContentDescription("Vídeo del contacto");
+        localVideo=new CallVideoView(context);localVideo.setContentDescription("Vista previa de tu cámara");
+        addView(remoteVideo,new LayoutParams(-1,dp(240)));addView(localVideo,new LayoutParams(dp(144),dp(108)));
+        remoteVideo.setVisibility(GONE);localVideo.setVisibility(GONE);
+        videoControls=row();camera=button("Activar cámara",()->{});flip=button("Girar cámara",()->{});
+        videoControls.addView(camera,weighted());videoControls.addView(flip,weighted());addView(videoControls,full());videoControls.setVisibility(GONE);
         gap(20);name=label("Telegram",28,palette.ink);name.setTypeface(null,Typeface.BOLD);addView(name,full());
         gap(8);status=label("",15,palette.muted);status.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);addView(status,full());
         timer=new Chronometer(context);timer.setTextColor(palette.ink);timer.setTextSize(24);timer.setGravity(Gravity.CENTER);timer.setTypeface(Typeface.MONOSPACE);LayoutParams time=full();time.topMargin=dp(10);addView(timer,time);
@@ -60,6 +69,14 @@ final class CallScreenView extends LinearLayout {
         caption.setText(state.active()?"Puedes minimizar la pantalla y seguir hablando.":"Las llamadas de voz se conectan directamente con Telegram.");
     }
     void stopTimer(){timer.stop();}
+    void videoState(boolean active,boolean video,boolean enabled,boolean changing,Runnable toggle,Runnable rotate){
+        videoControls.setVisibility(active?VISIBLE:GONE);
+        remoteVideo.setVisibility(active&&video?VISIBLE:GONE);localVideo.setVisibility(active&&enabled?VISIBLE:GONE);
+        camera.setText(enabled?"Apagar cámara":"Activar cámara");camera.setEnabled(!changing);flip.setEnabled(enabled&&!changing);
+        camera.setOnClickListener(view->toggle.run());flip.setOnClickListener(view->rotate.run());
+        style(camera,palette.surface,palette.ink);style(flip,palette.surface,palette.ink);
+    }
+    void closeVideo(){remoteVideo.close();localVideo.close();}
     private Button button(String text,Runnable action){
         Button button=new Button(getContext());button.setText(text);button.setTextSize(14);button.setAllCaps(false);button.setMinWidth(0);button.setMinimumWidth(0);button.setMinHeight(dp(56));button.setPadding(dp(10),dp(12),dp(10),dp(12));button.setMaxLines(3);button.setGravity(Gravity.CENTER);button.setOnClickListener(view->action.run());return button;
     }

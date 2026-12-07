@@ -28,22 +28,22 @@ function frase(de: number): string {
  */
 describe('ronda DF · los topes del puente son los del módulo', () => {
   it('las cuatro cifras están en las líneas que las dictan', () => {
-    expect(bridge[5223]).toContain('new byte[256*1024]');
-    expect(bridge[5240]).toContain('file.length()>64L*1024*1024');
-    expect(bridge[5248]).toContain('entries.length()<200');
-    expect(bridge[5250]).toContain('NativeSnapshot.limit(entry.getName(),512)');
+    expect(bridge[5224]).toContain('new byte[256*1024]');
+    expect(bridge[5241]).toContain('file.length()>64L*1024*1024');
+    expect(bridge[5249]).toContain('entries.length()<200');
+    expect(bridge[5251]).toContain('NativeSnapshot.limit(entry.getName(),512)');
     expect(DOC_TEXT_BYTES).toBe(256 * 1024);
     expect(DOC_ARCHIVE_LIMIT).toBe(64 * 1024 * 1024);
     expect(DOC_ARCHIVE_ENTRIES).toBe(200);
     expect(DOC_NAME_LIMIT).toBe(512);
   });
   it('las seis negativas son las seis frases del puente', () => {
-    expect(DOC_NOT_DOWNLOADED).toBe(frase(5217));
-    expect(DOC_NOT_TEXT).toBe(frase(5220));
-    expect(DOC_TEXT_FAILED).toBe(frase(5233));
-    expect(DOC_ARCHIVE_BIG).toBe(frase(5241));
-    expect(DOC_NOT_ZIP).toBe(frase(5243));
-    expect(DOC_INDEX_FAILED).toBe(frase(5255));
+    expect(DOC_NOT_DOWNLOADED).toBe(frase(5218));
+    expect(DOC_NOT_TEXT).toBe(frase(5221));
+    expect(DOC_TEXT_FAILED).toBe(frase(5234));
+    expect(DOC_ARCHIVE_BIG).toBe(frase(5242));
+    expect(DOC_NOT_ZIP).toBe(frase(5244));
+    expect(DOC_INDEX_FAILED).toBe(frase(5256));
   });
   it('la tabla de texto es la de `FileViewers.readableText`, ni una extensión más ni una menos', () => {
     expect(viewers[50]).toContain('extension(file).matches("');
@@ -61,8 +61,8 @@ describe('ronda DF · los topes del puente son los del módulo', () => {
     expect(extension('Carpeta.Archivo.TXT')).toBe('txt');
     expect(extension('sin-punto')).toBe('');
   });
-  it('el filtro ZIP es el de `NativeBridge.java:5242`: cuatro extensiones o el mime exacto', () => {
-    expect(bridge[5241]).toContain('matches("zip|epub|cbz|jar")');
+  it('el filtro ZIP es el de `NativeBridge.java:5243`: cuatro extensiones o el mime exacto', () => {
+    expect(bridge[5242]).toContain('matches("zip|epub|cbz|jar")');
     for (const suffix of ['zip', 'epub', 'cbz', 'jar']) expect(isArchive('application/octet-stream', `paquete.${suffix}`, 10), suffix).toBe(true);
     expect(isArchive('application/zip', 'sin-nombre', 10)).toBe(true);
     expect(isArchive('application/octet-stream', 'archivo.rar', 10)).toBe(false);

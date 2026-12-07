@@ -85,26 +85,26 @@ describe('las tres ramas del puente, cada una de su línea', () => {
 describe('la captura, medida en sus líneas de NativeBridge.java', () => {
   it('los siete números de la política son los mismos de los dos módulos web', () => {
     expect(numeroJava('104', 'voiceStartedAt>=')).toBe(1000 * numeroWeb(grabadora, 'VOICE_MAX_SECONDS'));
-    expect(numeroJava('4949', 'Math.max(1,Math.min(')).toBe(numeroWeb(subidas, 'VOICE_MAX_SECONDS'));
+    expect(numeroJava('4950', 'Math.max(1,Math.min(')).toBe(numeroWeb(subidas, 'VOICE_MAX_SECONDS'));
     expect(numeroJava('104', 'voiceLevels.size()<')).toBe(numeroWeb(grabadora, 'VOICE_LEVELS'));
-    expect(numeroJava('4939', 'postDelayed(voiceSampler,')).toBe(numeroWeb(grabadora, 'SAMPLE_MS'));
-    expect(numeroJava('4943', 'int size=Math.min(')).toBe(numeroWeb(grabadora, 'VOICE_BARS'));
-    expect(numeroJava('4943', 'Math.max(0,Math.min(')).toBe(31);
-    expect(numeroJava('4943', 'int size=Math.min(')).toBe(numeroWeb(subidas, 'VOICE_WAVEFORM_BARS'));
-    expect(numeroJava('4948', 'file.length()<')).toBe(numeroWeb(grabadora, 'VOICE_MIN_BYTES'));
-    expect(numeroJava('4948', 'file.length()<')).toBe(numeroWeb(subidas, 'VOICE_MIN_BYTES'));
+    expect(numeroJava('4940', 'postDelayed(voiceSampler,')).toBe(numeroWeb(grabadora, 'SAMPLE_MS'));
+    expect(numeroJava('4944', 'int size=Math.min(')).toBe(numeroWeb(grabadora, 'VOICE_BARS'));
+    expect(numeroJava('4944', 'Math.max(0,Math.min(')).toBe(31);
+    expect(numeroJava('4944', 'int size=Math.min(')).toBe(numeroWeb(subidas, 'VOICE_WAVEFORM_BARS'));
+    expect(numeroJava('4949', 'file.length()<')).toBe(numeroWeb(grabadora, 'VOICE_MIN_BYTES'));
+    expect(numeroJava('4949', 'file.length()<')).toBe(numeroWeb(subidas, 'VOICE_MIN_BYTES'));
   });
   it('el grabador del navegador reproduce las tres decisiones de formato de Android', () => {
-    linea('4938', 'setOutputFormat(android.media.MediaRecorder.OutputFormat.MPEG_4)');
-    linea('4938', 'setAudioChannels(1)');
-    expect(numeroJava('4938', 'setAudioEncodingBitRate(')).toBe(64000);
+    linea('4939', 'setOutputFormat(android.media.MediaRecorder.OutputFormat.MPEG_4)');
+    linea('4939', 'setAudioChannels(1)');
+    expect(numeroJava('4939', 'setAudioEncodingBitRate(')).toBe(64000);
     expect(grabadora).toContain("'audio/mp4;codecs=mp4a.40.2'");
     expect(grabadora).toContain('channelCount: 1');
     expect(grabadora).toContain('audioBitsPerSecond: 64000');
   });
   it('la onda sale de la misma aritmética: pico por tramo, raíz y treinta y un niveles', () => {
-    linea('4943', 'Math.max(0,Math.min(31,(int)Math.round(Math.sqrt(peak/32767.0)*31)))');
-    linea('4943', 'to=Math.max(from+1,(i+1)*voiceLevels.size()/size)');
+    linea('4944', 'Math.max(0,Math.min(31,(int)Math.round(Math.sqrt(peak/32767.0)*31)))');
+    linea('4944', 'to=Math.max(from+1,(i+1)*voiceLevels.size()/size)');
     expect(grabadora).toContain('Math.max(0, Math.min(31, Math.round(Math.sqrt(peak / 32767) * 31)))');
     expect(grabadora).toContain('const to = Math.max(from + 1, Math.floor((index + 1) * levels.length / size));');
   });
@@ -122,27 +122,27 @@ describe('la captura, medida en sus líneas de NativeBridge.java', () => {
 
 describe('las seis frases de Android, cotejadas línea por línea', () => {
   it.each([
-    ['4926', 'VOICE_BUSY', 'Ya hay una nota de voz en preparación.', grabadora],
-    ['4928', 'VOICE_DENIED', 'Este chat no permite notas de voz.', subidas],
-    ['4932', 'VOICE_DENIED_MIC', 'No se concedió permiso al micrófono. No se grabó ninguna nota.', grabadora],
-    ['4940', 'VOICE_NO_START', 'No se pudo iniciar la grabación de voz.', grabadora],
-    ['4945', 'VOICE_NONE', 'No hay una nota de voz en curso.', grabadora],
-    ['4948', 'VOICE_EMPTY', 'La grabación quedó vacía. Inténtalo de nuevo.', subidas],
+    ['4927', 'VOICE_BUSY', 'Ya hay una nota de voz en preparación.', grabadora],
+    ['4929', 'VOICE_DENIED', 'Este chat no permite notas de voz.', subidas],
+    ['4933', 'VOICE_DENIED_MIC', 'No se concedió permiso al micrófono. No se grabó ninguna nota.', grabadora],
+    ['4941', 'VOICE_NO_START', 'No se pudo iniciar la grabación de voz.', grabadora],
+    ['4946', 'VOICE_NONE', 'No hay una nota de voz en curso.', grabadora],
+    ['4949', 'VOICE_EMPTY', 'La grabación quedó vacía. Inténtalo de nuevo.', subidas],
   ])('%s dice %s', (at, exportable, frase, fuente) => {
     linea(at, `"${frase}"`);
     expect(fuente, exportable).toContain(`export const ${exportable} = '${frase}';`);
   });
   it('el nombre y el contenedor proyectados son los de la fila de `:4950`', () => {
-    linea('4950', 'item.name="Nota de voz.m4a"');
-    linea('4950', 'item.mime="audio/mp4";item.voice=true');
+    linea('4951', 'item.name="Nota de voz.m4a"');
+    linea('4951', 'item.mime="audio/mp4";item.voice=true');
     expect(grabadora).toContain("'audio/mp4': 'Nota de voz.m4a'");
   });
   it('el triple que devuelve la subida es el de `:4951`', () => {
-    linea('4951', 'a.ok(object("token",token,"duration",duration,"size",item.size))');
+    linea('4952', 'a.ok(object("token",token,"duration",duration,"size",item.size))');
     expect(grabadora).toContain('return { token: answer.token, duration, size: answer.size ?? blob.size };');
   });
   it('cancelar sin toma responde `false`, como el `a.ok(false)` de `:4953`', () => {
-    linea('4953', 'if(voiceRecorder==null&&voiceFile==null){a.ok(false);return;}');
+    linea('4954', 'if(voiceRecorder==null&&voiceFile==null){a.ok(false);return;}');
     expect(grabadora).toContain('if (!current) return false;');
   });
 });
@@ -155,7 +155,7 @@ describe('el gateway no se fía de lo que declara la pestaña', () => {
     expect(subidas).not.toContain('audio/webm');
   });
   it('la barra en cero de `:4949` es un byte, no una forma vacía', () => {
-    linea('4949', 'if(waveform.length==0)waveform=new byte[]{0};');
+    linea('4950', 'if(waveform.length==0)waveform=new byte[]{0};');
     expect(subidas).toContain(`export const VOICE_SILENT_WAVEFORM = '${Buffer.from([0]).toString('base64')}';`);
   });
   it('la onda se rechaza antes de tocar TDLib: alfabeto, canónico y cien barras', () => {
@@ -178,13 +178,13 @@ describe('el gateway no se fía de lo que declara la pestaña', () => {
 
 describe('el contenido, en el orden de `sendAttachment`', () => {
   it('la rama java construye su nota con la duración y la forma del adjunto', () => {
-    linea('5069', 'content=new TdApi.InputMessageVoiceNote(new TdApi.InputVoiceNote(new TdApi.InputFileLocal(item.path.getPath()),item.voiceDuration,item.waveform)');
+    linea('5070', 'content=new TdApi.InputMessageVoiceNote(new TdApi.InputVoiceNote(new TdApi.InputFileLocal(item.path.getPath()),item.voiceDuration,item.waveform)');
   });
   it('el brazo web abre la misma clase con los dos campos recortados', () => {
     expect(brazos).toContain("case 'voiceNote': return { _: 'inputMessageVoiceNote', voice_note: { _: 'inputVoiceNote', voice_note: file, duration: clamp(duration, 1, 60), waveform: upload.waveform || VOICE_SILENT_WAVEFORM }");
   });
   it('la guarda de permisos va antes de construir el contenido y lee el chat de la sesión', () => {
-    linea('5069', 'if(permissions!=null&&!permissions.canSendVoiceNotes)');
+    linea('5070', 'if(permissions!=null&&!permissions.canSendVoiceNotes)');
     const envio = brazos.slice(indiceDe(brazos, "case 'send.attachment':"));
     const guarda = envio.indexOf('await noteGuard'), llamar = envio.indexOf('await invoke(');
     expect(guarda).toBeGreaterThan(-1);
@@ -216,12 +216,12 @@ describe('las capas tocadas, cada una en su línea', () => {
 
 describe('las tres divergencias, escritas donde se producen', () => {
   it('el permiso se mira al enviar: `startVoice` no pregunta permisos de chat', () => {
-    linea('4928', 'chat.permissions.canSendVoiceNotes');
+    linea('4929', 'chat.permissions.canSendVoiceNotes');
     expect(grabadora).not.toContain('can_send');
     expect(grabadora).toContain('Android lo mira dos veces');
   });
   it('la toma no se ata a una conversación del servidor: la ata el puente al cambiar de chat', () => {
-    linea('4946', 'session.activeChat!=voiceChat');
+    linea('4947', 'session.activeChat!=voiceChat');
     expect(grabadora).toContain('Android la ata');
     expect(aplicacion).toContain("if(!recording)return;setRecording(false);void run('voice.cancel');");
   });

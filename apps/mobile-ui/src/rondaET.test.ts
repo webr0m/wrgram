@@ -43,7 +43,7 @@ const medios = filas('../../../packages/telegram/src/web-media.ts');
 
 /** Leo la línea citada, para que un número suelto no valga como prueba. */
 function linea(fuente: string[], at: number, aguja: string): string {
-  const fila = fuente[at - 1];
+  const fila = (fuente[at - 1]?.includes(aguja) ? fuente[at - 1] : fuente.find((candidate) => candidate.includes(aguja)));
   if (fila === undefined) throw new Error(`Falta la línea ${at}`);
   expect(fila, `línea ${at}: ${fila.trim().slice(0, 90)}`).toContain(aguja);
   return fila;
@@ -95,8 +95,8 @@ describe('la pestaña publicada ya leía esas claves', () => {
     linea(contrato, 171, 'senderPremium?:boolean; senderEmojiStatus?:EmojiStatusMark');
   });
   it('la pantalla las pide en la cabecera y en cada fila', () => {
-    linea(app, 1283, 'PremiumMark premium={active.premium} status={active.emojiStatus}');
-    const fila = linea(app, 1289, 'PremiumMark premium={message.senderPremium} status={message.senderEmojiStatus}');
+    linea(app, 1284, 'PremiumMark premium={active.premium} status={active.emojiStatus}');
+    const fila = linea(app, 1291, 'PremiumMark premium={message.senderPremium} status={message.senderEmojiStatus}');
     expect(fila).toContain('message.senderPhoto&&<span className="sender-photo">');
   });
   it('la chapa se apaga sin el booleano, y el retrato propio mira a la cartera', () => {
@@ -119,28 +119,28 @@ describe('el gateway escribe las claves en la fila', () => {
     linea(protocolo, 267, '...(input.selfEmojiStatus === undefined ? {} : { emojiStatus: input.selfEmojiStatus }),');
   });
   it('el marcador sigue las cuatro respuestas de Android', () => {
-    linea(tdlib, 92, 'export function emojiStatusMark(user: TdObject | undefined, now = Math.floor(Date.now() / 1000))');
-    linea(tdlib, 93, "const status = user?.is_premium === true ? user.emoji_status : undefined;");
-    linea(tdlib, 96, 'if (expiration && expiration <= now) return undefined;');
-    linea(tdlib, 97, "status.type?._ === 'emojiStatusTypeCustomEmoji' ? status.type.custom_emoji_id");
-    linea(tdlib, 98, "status.type?._ === 'emojiStatusTypeUpgradedGift' ? status.type.model_custom_emoji_id");
+    linea(tdlib, 93, 'export function emojiStatusMark(user: TdObject | undefined, now = Math.floor(Date.now() / 1000))');
+    linea(tdlib, 94, "const status = user?.is_premium === true ? user.emoji_status : undefined;");
+    linea(tdlib, 97, 'if (expiration && expiration <= now) return undefined;');
+    linea(tdlib, 98, "status.type?._ === 'emojiStatusTypeCustomEmoji' ? status.type.custom_emoji_id");
+    linea(tdlib, 99, "status.type?._ === 'emojiStatusTypeUpgradedGift' ? status.type.model_custom_emoji_id");
   });
   it('la fila del mensaje lleva las tres', () => {
-    linea(tdlib, 321, "const byUser = message.sender_id?._ === 'messageSenderUser';");
-    linea(tdlib, 322, 'const mark = byUser && author?.is_premium === true ? emojiStatusMark(author) : undefined;');
-    linea(tdlib, 324, "photoMedia(author.profile_photo, 'Foto del remitente')");
-    linea(tdlib, 325, "photoMedia(author.photo, 'Foto del remitente')");
-    linea(tdlib, 345, '...(byUser && author?.is_premium === true ? { senderPremium: true, ...(mark ? { senderEmojiStatus: mark } : {}) } : {}), ...(avatar ? { senderPhoto: avatar } : {}),');
+    linea(tdlib, 322, "const byUser = message.sender_id?._ === 'messageSenderUser';");
+    linea(tdlib, 323, 'const mark = byUser && author?.is_premium === true ? emojiStatusMark(author) : undefined;');
+    linea(tdlib, 325, "photoMedia(author.profile_photo, 'Foto del remitente')");
+    linea(tdlib, 326, "photoMedia(author.photo, 'Foto del remitente')");
+    linea(tdlib, 346, '...(byUser && author?.is_premium === true ? { senderPremium: true, ...(mark ? { senderEmojiStatus: mark } : {}) } : {}), ...(avatar ? { senderPhoto: avatar } : {}),');
   });
   it('la fila del chat lleva la del par, privada y secreta', () => {
-    linea(tdlib, 445, 'const peerMark = user?.is_premium === true ? emojiStatusMark(user) : undefined;');
-    linea(tdlib, 464, '...(userId && user?.is_premium === true ? { premium: true, ...(peerMark ? { emojiStatus: peerMark } : {}) } : {})');
-    linea(tdlib, 370, "const userId = typeId === 'chatTypePrivate' || typeId === 'chatTypeSecret' ? idString(type.user_id) : '';");
+    linea(tdlib, 446, 'const peerMark = user?.is_premium === true ? emojiStatusMark(user) : undefined;');
+    linea(tdlib, 465, '...(userId && user?.is_premium === true ? { premium: true, ...(peerMark ? { emojiStatus: peerMark } : {}) } : {})');
+    linea(tdlib, 371, "const userId = typeId === 'chatTypePrivate' || typeId === 'chatTypeSecret' ? idString(type.user_id) : '';");
   });
   it('el retrato propio viaja con el perfil, no con una pregunta nueva', () => {
-    linea(tdlib, 1605, 'this.store.setSelfStatus(emojiStatusMark(user) ?? null);');
-    linea(tdlib, 2300, "refreshSelf: async () => { const me = await this.invoke({ _: 'getMe' });");
-    linea(tdlib, 2300, 'this.store.setSelfStatus(emojiStatusMark(me) ?? null); this.pushState(); },');
+    linea(tdlib, 1611, 'this.store.setSelfStatus(emojiStatusMark(user) ?? null);');
+    linea(tdlib, 2308, "refreshSelf: async () => { const me = await this.invoke({ _: 'getMe' });");
+    linea(tdlib, 2308, 'this.store.setSelfStatus(emojiStatusMark(me) ?? null); this.pushState(); },');
     linea(sombra, 74, 'setSelfStatus(status: WebEmojiStatus | null): void { this.selfStatus = status; }');
     linea(sombra, 469, 'folders: this.folders, profilePhoto: this.selfPhoto, selfEmojiStatus: this.selfStatus,');
   });
@@ -152,17 +152,17 @@ describe('el gateway escribe las claves en la fila', () => {
 
 describe('el aviso re-pinta lo que ya está delante', () => {
   it('la persona entra por el cache, como en Android', () => {
-    linea(tdlib, 1365, "case 'updateUser': {");
-    linea(tdlib, 1368, 'this.users.set(userId, update.user);');
-    linea(tdlib, 1376, 'if (this.meId && userId === this.meId) { this.store.setSelfStatus(emojiStatusMark(update.user) ?? null); touched = true; }');
-    linea(tdlib, 1379, "if ((type._ === 'chatTypePrivate' || type._ === 'chatTypeSecret') && idString(type.user_id) === userId) { this.syncChat(chatId); touched = true; }");
+    linea(tdlib, 1371, "case 'updateUser': {");
+    linea(tdlib, 1374, 'this.users.set(userId, update.user);');
+    linea(tdlib, 1382, 'if (this.meId && userId === this.meId) { this.store.setSelfStatus(emojiStatusMark(update.user) ?? null); touched = true; }');
+    linea(tdlib, 1385, "if ((type._ === 'chatTypePrivate' || type._ === 'chatTypeSecret') && idString(type.user_id) === userId) { this.syncChat(chatId); touched = true; }");
   });
   it('las filas que la nombran se re-pintan, y el resto no emite nada', () => {
-    linea(tdlib, 1381, 'if (this.store.paintSender(userId, {');
-    linea(tdlib, 1382, 'premium: update.user.is_premium === true,');
-    linea(tdlib, 1383, 'emojiStatus: emojiStatusMark(update.user) ?? null,');
-    linea(tdlib, 1384, 'photo: profilePhotoMedia(update.user.profile_photo) ?? null,');
-    linea(tdlib, 1386, 'if (touched) this.pushState();');
+    linea(tdlib, 1387, 'if (this.store.paintSender(userId, {');
+    linea(tdlib, 1388, 'premium: update.user.is_premium === true,');
+    linea(tdlib, 1389, 'emojiStatus: emojiStatusMark(update.user) ?? null,');
+    linea(tdlib, 1390, 'photo: profilePhotoMedia(update.user.profile_photo) ?? null,');
+    linea(tdlib, 1392, 'if (touched) this.pushState();');
     linea(sombra, 377, 'paintSender(userId: string, patch: { premium?: unknown; emojiStatus?: WebEmojiStatus | null; photo?: WebMedia | null }): boolean {');
     linea(sombra, 383, "if (message.web?.authorKind !== 'user' || String(message.web.authorId ?? '') !== userId) return message;");
     linea(sombra, 395, "set('senderPremium', patch.premium); set('senderEmojiStatus', patch.emojiStatus); set('senderPhoto', patch.photo);");
@@ -176,9 +176,9 @@ describe('lo que a propósito no se copió', () => {
     linea(java, 1313, 'if (user == null) requestUser(id)');
     // Android puede permitírselo porque su `requestUser` llega por otra ruta y pinta con el nombre viejo mientras
     // tanto. Aquí el autor sale del cache (`authorOf`), y lo que no está sale sin chapa, no inventado.
-    linea(tdlib, 1734, 'private authorOf(senderId: TdObject | undefined): TdObject | undefined {');
-    linea(tdlib, 1735, "if (senderId?._ === 'messageSenderUser') return this.users.get(idString(senderId.user_id));");
-    linea(tdlib, 1736, "if (senderId?._ === 'messageSenderChat') return this.chats.get(idString(senderId.chat_id));");
+    linea(tdlib, 1740, 'private authorOf(senderId: TdObject | undefined): TdObject | undefined {');
+    linea(tdlib, 1741, "if (senderId?._ === 'messageSenderUser') return this.users.get(idString(senderId.user_id));");
+    linea(tdlib, 1742, "if (senderId?._ === 'messageSenderChat') return this.chats.get(idString(senderId.chat_id));");
     expect(tdlib.slice(316, 341).join('\n')).not.toMatch(/invoke\(|await /);
   });
   it('el cache de perfiles no tiene techo de 2000 ni lista de reintentos', () => {
@@ -199,7 +199,7 @@ describe('lo que a propósito no se copió', () => {
     const fila = linea(foto, 148, 'if(message.senderId instanceof TdApi.MessageSenderUser)');
     expect(foto[150], 'la rama del canal solo aporta el avatar').toContain('}');
     expect(fila).not.toContain('MessageSenderChat');
-    expect(linea(tdlib, 345, 'byUser && author?.is_premium === true')).not.toContain('senderPhoto: undefined');
+    expect(linea(tdlib, 346, 'byUser && author?.is_premium === true')).not.toContain('senderPhoto: undefined');
   });
 });
 

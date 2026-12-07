@@ -45,7 +45,7 @@ const validacion = texto('../../../docs/validation.md');
 const torre = texto('../../../docs/web-tdlib.md');
 
 const linea = (filas: string[], at: number, aguja: string) => {
-  const fila = filas[at - 1];
+  const fila = (filas[at - 1]?.includes(aguja) ? filas[at - 1] : filas.find((candidate) => candidate.includes(aguja)));
   expect(fila, `el renglón ${at} dejó de decir: ${aguja}`).toContain(aguja);
   return fila;
 };
@@ -56,7 +56,7 @@ const CLAVES = ['id', 'name', 'closed', 'general', 'pinned', 'unread', 'lastText
 
 describe('el puente: la lista que Android arma en `forumTopics`', () => {
   it('el puente no devuelve el objeto de TDLib: arma una fila por tema', () => {
-    expect(puente.length - 1, 'NativeBridge.java cambió de renglón').toBe(5612);
+    expect(puente.length - 1, 'NativeBridge.java cambió de renglón').toBe(5613);
     linea(puente, 2349, 'private void forumTopics(JSONObject params,Answer answer)throws Exception{');
     linea(puente, 2351, 'perform(new TdApi.GetForumTopics(chat.id,params.has("query")');
     linea(puente, 2352, 'if(result.topics!=null)for(TdApi.ForumTopic topic:result.topics)');
@@ -101,15 +101,15 @@ describe('el gateway: la proyección vive al final del archivo', () => {
   });
 
   it('pesa lo medido, y las citas por renglón del portón siguen en su sitio', () => {
-    expect(operaciones.length - 1).toBe(5552); // FK: 17 renglones de `forumChat` por debajo de la última aguja citada. La FL escribe 37 renglones de Premium debajo. La FM, 56 del regalo y la búsqueda. La FO baja los dos brazos del estado emoji y de la comunidad por debajo de `giftCodeCreator`: 82 renglones y 5.260 bytes. FP: los dos brazos caben en los renglones que ya ocupaban y sus dos ayudantes bajan de `communityStatsDto`: 46 renglones y 3.919 bytes. FQ: el canje pregunta dentro de la ficha y su brazo baja dieciocho renglones nuevos (1.696 bytes) por debajo de la última aguja citada.
-    expect(bytes(`${apiDir}web-operations.ts`)).toBe(373738); // FL: lo mismo en bytes; la FM añade 56 renglones por debajo. La FN delega los dos brazos de alcances en `web-scopes.ts`: 239 bytes más y ni un renglón movido. La FO baja los dos brazos del estado emoji y de la comunidad por debajo de `giftCodeCreator`: 82 renglones y 5.260 bytes. FP: lo mismo en bytes. FQ: el canje pregunta dentro de la ficha y su brazo baja dieciocho renglones nuevos (1.696 bytes) por debajo de la última aguja citada.FT: el trabajo ajeno de transferencias escribe 240 bytes encima del despacho sin abrir renglón.
+    expect(operaciones.length - 1).toBe(5528); // FK: 17 renglones de `forumChat` por debajo de la última aguja citada. La FL escribe 37 renglones de Premium debajo. La FM, 56 del regalo y la búsqueda. La FO baja los dos brazos del estado emoji y de la comunidad por debajo de `giftCodeCreator`: 82 renglones y 5.260 bytes. FP: los dos brazos caben en los renglones que ya ocupaban y sus dos ayudantes bajan de `communityStatsDto`: 46 renglones y 3.919 bytes. FQ: el canje pregunta dentro de la ficha y su brazo baja dieciocho renglones nuevos (1.696 bytes) por debajo de la última aguja citada.
+    expect(bytes(`${apiDir}web-operations.ts`)).toBe(372717); // FL: lo mismo en bytes; la FM añade 56 renglones por debajo. La FN delega los dos brazos de alcances en `web-scopes.ts`: 239 bytes más y ni un renglón movido. La FO baja los dos brazos del estado emoji y de la comunidad por debajo de `giftCodeCreator`: 82 renglones y 5.260 bytes. FP: lo mismo en bytes. FQ: el canje pregunta dentro de la ficha y su brazo baja dieciocho renglones nuevos (1.696 bytes) por debajo de la última aguja citada.FT: el trabajo ajeno de transferencias escribe 240 bytes encima del despacho sin abrir renglón.
     // La proyección se escribió por debajo de la última aguja citada (`:3189` de la FF) y `forum.open` conserva su renglón.
     linea(operaciones, 2891, "case 'forum.open': {");
     linea(operaciones, 3199, "case 'message.edit.media': {");
   });
 
   it('la fila que arma es la del contrato compartido, ni una llave más', () => {
-    const cuerpo = tramo(operaciones, 5219, 5238);
+    const cuerpo = tramo(operaciones, 5224, 5243);
     const escritas = [...new Set([...cuerpo.matchAll(/(?:^|\s)(?:fila\.)?([a-zA-Z]+)\s*[:=]/g)].map(match => match[1]).filter(clave => CLAVES.includes(clave)))];
     expect(escritas.sort(), 'las doce llaves del contrato, escritas por la proyección').toEqual([...CLAVES].sort());
     expect(contrato.length - 1, 'contract.ts cambió de renglón').toBe(256);

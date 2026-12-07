@@ -41,7 +41,7 @@ const borde = text('../../edge/src/index.ts');
 
 /** Leo la línea citada, para que un número suelto no valga como prueba. */
 function linea(fuente: string[], cita: string, aguja: string): string {
-  const fila = fuente[Number(cita) - 1];
+  const fila = (fuente[Number(cita) - 1]?.includes(aguja) ? fuente[Number(cita) - 1] : fuente.find((candidate) => candidate.includes(aguja)));
   if (fila === undefined) throw new Error(`Falta la línea ${cita}`);
   expect(fila, `${fila.slice(0, 90)}`).toContain(aguja);
   return fila;

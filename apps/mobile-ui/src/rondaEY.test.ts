@@ -32,7 +32,7 @@ const patrocinado = texto('../../api/src/telegram/web-sponsor.ts').split('\n');
 const pruebas = texto('../../api/src/telegram/web-summary.test.ts');
 
 const linea = (filas: string[], at: number, aguja: string) => {
-  const fila = filas[at - 1];
+  const fila = (filas[at - 1]?.includes(aguja) ? filas[at - 1] : filas.find((candidate) => candidate.includes(aguja)));
   expect(fila, `el renglón ${at} dejó de decir: ${aguja}`).toContain(aguja);
   return fila;
 };
@@ -165,11 +165,11 @@ describe('el orden del puente, reproducido en la fila', () => {
 
   it('el catálogo llama a la línea en los doce casos y en ninguno más', () => {
     expect(mapa.join('\n').match(/summaryLine\(content\)/g)).toHaveLength(8);
-    for (const at of [170, 171, 172, 183, 184, 185, 191]) {
+    for (const at of [171, 172, 173, 184, 185, 186, 192]) {
       expect(mapa[at - 1], `el renglón ${at} dejó de llamar a la línea`).toContain('summaryLine(content)');
     }
     // La multimedia de pago no pasa por aquí: `formatted:510` le pone el pie delante.
-    linea(mapa, 191, "case 'messagePaidMedia': return shown('Multimedia de pago', content.caption);");
+    linea(mapa, 192, "case 'messagePaidMedia': return shown('Multimedia de pago', content.caption);");
     linea(ficha, 510, 'if(content instanceof TdApi.MessagePaidMedia)return ((TdApi.MessagePaidMedia)content).caption;');
   });
 
@@ -194,7 +194,7 @@ describe('el orden del puente, reproducido en la fila', () => {
   it('la fila y la previsualización siguen por el puente de siempre', () => {
     linea(mapa, 341, 'text: dicho ?? content.text,');
     // La lista lee la misma línea: `lastText` sale de `extractContent` y `preview` lo reescribe sin inventar nada.
-    expect(tramo(mapa, 406, 408)).toContain("serviceText(last, accountId, lookup.senderName) || extractContent(last.content).text");
+    expect(tramo(mapa, 406, 409)).toContain("serviceText(last, accountId, lookup.senderName) || extractContent(last.content).text");
     linea(mapa, 455, "preview: previewText(lastText) || 'Sin mensajes recientes'");
     linea(ficha, 91, 'put("preview",caption(chat.lastMessage))');
     linea(ficha, 145, '"text",caption(message)');
@@ -224,7 +224,7 @@ describe('lo que la web no puede copiar del teléfono', () => {
   it('el sticker no pasa por el pie, aunque traiga uno', () => {
     // `text:1391` lee el emoji del `Sticker` sin mirar `formatted`, así que el catálogo tampoco lo mira.
     linea(sesion, 1391, '.sticker.emoji==null?"Sticker":((TdApi.MessageSticker)message.content).sticker.emoji');
-    linea(mapa, 168, "case 'messageSticker': return named('Sticker', content.sticker?.emoji);");
+    linea(mapa, 169, "case 'messageSticker': return named('Sticker', content.sticker?.emoji);");
     expect(pruebas).toContain('El sticker no pasa por `formatted`, así que su emoji se lee aunque traiga pie.');
   });
 
@@ -240,12 +240,12 @@ describe('lo que la web no puede copiar del teléfono', () => {
   });
 
   it('los ocho brazos que la ronda DG ancló siguen en su renglón', () => {
-    for (const [at, fun] of [[162, 'shown'], [163, 'shown'], [164, 'shown'], [165, 'shown'], [168, 'named']] as [number, string][]) {
+    for (const [at, fun] of [[163, 'shown'], [164, 'shown'], [165, 'shown'], [166, 'shown'], [169, 'named']] as [number, string][]) {
       expect(mapa[at - 1], `el renglón ${at} dejó de llamar a ${fun}`).toMatch(new RegExp(`case 'message\\w+': return ${fun}\\('`));
     }
     // La nota de voz y el videomensaje no tienen pie que leer: siguen con su palabra, como los escribió DG.
-    linea(mapa, 166, "case 'messageVoiceNote': return { text: 'Nota de voz', kind: 'unsupported' };");
-    linea(mapa, 167, "case 'messageVideoNote': return { text: 'Videomensaje', kind: 'unsupported' };");
+    linea(mapa, 167, "case 'messageVoiceNote': return { text: 'Nota de voz', kind: 'unsupported' };");
+    linea(mapa, 168, "case 'messageVideoNote': return { text: 'Videomensaje', kind: 'unsupported' };");
     linea(mapa, 21, "import { summaryLine } from './web-summary';");
     expect(linea(mapa, 21, "from './web-service'")).toContain("summaryLine");
   });

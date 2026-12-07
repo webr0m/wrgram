@@ -17,30 +17,30 @@ function frase(de: number, hasta = de): string {
 
 /**
  * Ronda DE: el módulo que arma el feed de canales, comprobado contra `feedChannels` y su recorrido
- * escalonado. Las cuatro cifras del puente (`:4312`, `:4334`, `:4321`, `:4328`), las cinco claves de la
- * fila (`:4327-4328`), el orden antes que el corte (`:4320`/`:4321`) y las dos guardas de cuenta
- * (`:4318`) se leen de las líneas que los escriben.
+ * escalonado. Las cuatro cifras del puente (`:4313`, `:4335`, `:4322`, `:4329`), las cinco claves de la
+ * fila (`:4328-4329`), el orden antes que el corte (`:4321`/`:4322`) y las dos guardas de cuenta
+ * (`:4319`) se leen de las líneas que los escriben.
  */
 describe('ronda DE · los topes del puente son los del módulo', () => {
   it('las cuatro cifras están en las líneas que la portada dice', () => {
     // `channels.size()>=25`, el último argumento del constructor de búsqueda, `merged.size()>80` y el `limit(...,300)`.
-    expect(bridge[4311]).toContain('channels.size()>=25');
-    expect(bridge[4333]).toContain(',0,0,3,new TdApi.SearchMessagesFilterEmpty());');
-    expect(bridge[4320]).toContain('merged.size()>80');
-    expect(bridge[4327]).toContain('NativeSnapshot.limit(TdSession.text(message),300)');
+    expect(bridge[4312]).toContain('channels.size()>=25');
+    expect(bridge[4334]).toContain(',0,0,3,new TdApi.SearchMessagesFilterEmpty());');
+    expect(bridge[4321]).toContain('merged.size()>80');
+    expect(bridge[4328]).toContain('NativeSnapshot.limit(TdSession.text(message),300)');
     expect([CHANNEL_LIMIT, PER_CHANNEL, ROW_LIMIT, ROW_TEXT]).toEqual([25, 3, 80, 300]);
   });
 
   it('la cota de 200 chats es propia de la web y la portada lo dice', () => {
     // `:4309` recorre la lista ya cargada del dispositivo; aquí hay que pedírsela a Telegram y eso necesita un tope.
-    expect(bridge[4308]).toContain('session.chatList("")');
+    expect(bridge[4309]).toContain('session.chatList("")');
     expect(CHAT_SCAN).toBe(200);
-    expect(modulo).toContain('Android recorre su lista ya cargada (`:4309`)');
+    expect(modulo).toContain('Android recorre su lista ya cargada (`:4310`)');
   });
 
   it('canal es el supergrupo marcado como canal', () => {
-    expect(bridge[4309]).toContain('TdApi.ChatTypeSupergroup');
-    expect(bridge[4309]).toContain('.isChannel');
+    expect(bridge[4310]).toContain('TdApi.ChatTypeSupergroup');
+    expect(bridge[4310]).toContain('.isChannel');
     expect(isChannelChat({ _: 'chat', type: { _: 'chatTypeSupergroup', is_channel: true } })).toBe(true);
   });
 
@@ -75,8 +75,8 @@ describe('ronda DE · la fila', () => {
 
   it('los dos identificadores viajan en texto', () => {
     // `:4327` escribe `Long.toString(...)`, igual que las Stars en `UnsentMessages.java:65`.
-    expect(bridge[4326]).toContain('Long.toString(message.chatId)');
-    expect(bridge[4326]).toContain('Long.toString(message.id)');
+    expect(bridge[4327]).toContain('Long.toString(message.chatId)');
+    expect(bridge[4327]).toContain('Long.toString(message.id)');
     const fila = feedRow(chat, mensaje({ chat_id: 9007199254740991, id: 9007199254740990 }));
     expect(fila.chatId).toBe('9007199254740991');
     expect(fila.messageId).toBe('9007199254740990');
@@ -98,7 +98,7 @@ describe('ronda DE · la fila', () => {
   });
 
   it('el texto se recorta con puntos suspensivos, como `NativeSnapshot.limit`', () => {
-    expect(bridge[4327]).toContain('NativeSnapshot.limit');
+    expect(bridge[4328]).toContain('NativeSnapshot.limit');
     expect(feedRow(chat, mensaje({ content: { _: 'messageText', text: { text: 'x'.repeat(301) } } })).text).toBe(`${'x'.repeat(300)}…`);
     expect(feedRow(chat, mensaje({ content: { _: 'messageText', text: { text: 'x'.repeat(300) } } })).text).toHaveLength(300);
   });
@@ -149,14 +149,14 @@ describe('ronda DE · ordenar va antes que recortar', () => {
 
 describe('ronda DE · la frase de la cuenta y la que no se copia', () => {
   it('el puente corta el recorrido cuando cambia la cuenta', () => {
-    expect(bridge[4317]).toContain('session.selfId!=owner');
-    expect(FEED_ACCOUNT).toBe(frase(4318));
+    expect(bridge[4318]).toContain('session.selfId!=owner');
+    expect(FEED_ACCOUNT).toBe(frase(4319));
   });
 
   it('la frase del `catch` no está copiada, y la portada dice por qué', () => {
     // `:4331` es el `catch` que en Java cubre el `JSONArray.put`; armar una fila no puede fallar aquí.
-    expect(bridge[4330]).toContain('catch(Exception ignored)');
-    expect(frase(4331)).toBe('No se pudo preparar el feed.');
+    expect(bridge[4331]).toContain('catch(Exception ignored)');
+    expect(frase(4332)).toBe('No se pudo preparar el feed.');
     expect(modulo).not.toMatch(/=\s*'No se pudo preparar el feed\.'/);
     expect(modulo).toContain('no está copiada');
   });
@@ -165,13 +165,13 @@ describe('ronda DE · la frase de la cuenta y la que no se copia', () => {
 describe('ronda DE · los rangos citados en la portada cierran donde dicen', () => {
   // La portada escribe el nombre del archivo una sola vez y luego abrevia con `:NNNN-HHHH`, así que los rangos se buscan sueltos.
   const rangos = [...modulo.matchAll(/(?<![\w.-])(\d{4})-(\d{4})(?!\d)/g)].map(bus => [Number(bus[1]), Number(bus[2])]);
-  const metodos = rangos.filter(([de]) => de <= 4317 && de >= 4306);
+  const metodos = rangos.filter(([de]) => de <= 4318 && de >= 4307);
   const sueltos = [...modulo.matchAll(/NativeBridge\.java:(\d+)(?![\d-])/g)].map(bus => Number(bus[1]));
 
   it('la portada cita dos rangos de método, tres de sentencia y tres líneas sueltas', () => {
-    expect(rangos).toEqual([[4306, 4316], [4317, 4339], [4327, 4328], [4320, 4321], [4325, 4328]]);
-    expect(metodos).toEqual([[4306, 4316], [4317, 4339]]);
-    expect(sueltos).toEqual([4312, 4318, 4310]);
+    expect(rangos).toEqual([[4307, 4317], [4318, 4340], [4328, 4329], [4321, 4322], [4326, 4329]]);
+    expect(metodos).toEqual([[4307, 4317], [4318, 4340]]);
+    expect(sueltos).toEqual([4313, 4319, 4311]);
   });
 
   it.each(metodos)('el rango %d-%d abre en una firma y cierra en su llave', (de, hasta) => {
@@ -181,12 +181,12 @@ describe('ronda DE · los rangos citados en la portada cierran donde dicen', () 
 
   it('los tres rangos de sentencia dicen lo que la portada les atribuye', () => {
     // `:4320-4321` es ordenar y luego recortar; `:4325-4328` es la fila entera, de la lectura del chat al `date`.
-    expect(bridge[4326]).toContain('rows.put(object("chatId"');
-    expect(bridge[4327]).toContain('"date",message.date));');
-    expect(bridge[4319]).toContain('merged.sort((a,b)->Long.compare(b.date,a.date));');
-    expect(bridge[4320]).toContain('merged.size()>80');
-    expect(bridge[4324]).toContain('TdApi.Chat chat=session.chat(message.chatId);');
-    expect(bridge[4327].trim().endsWith(');'), 'el rango de la fila cierra en su llamada').toBe(true);
+    expect(bridge[4327]).toContain('rows.put(object("chatId"');
+    expect(bridge[4328]).toContain('"date",message.date));');
+    expect(bridge[4320]).toContain('merged.sort((a,b)->Long.compare(b.date,a.date));');
+    expect(bridge[4321]).toContain('merged.size()>80');
+    expect(bridge[4325]).toContain('TdApi.Chat chat=session.chat(message.chatId);');
+    expect(bridge[4328].trim().endsWith(');'), 'el rango de la fila cierra en su llamada').toBe(true);
   });
 
   it('las líneas sueltas apuntan a lo que la portada les atribuye', () => {

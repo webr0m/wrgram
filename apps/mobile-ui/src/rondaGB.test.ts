@@ -224,7 +224,7 @@ describe('ronda GB · los dos sitios migrados', () => {
     expect(filasEG[230]).toContain('GB:');
     expect(filasEG[1], 'la importación va dentro de la línea de vitest').toContain("import { indiceEn } from './agujas'");
     expect(filasEG[42], 'el despacho sigue siendo un arreglo de renglones').toContain('const despacho = rows(');
-    expect(peso(EG)).toEqual([241, 18750]);
+    expect(peso(EG)).toEqual([241, 18840]);
   });
 
   it('los dos recortes nuevos devuelven exactamente lo que devolvían los crudos', () => {
@@ -278,10 +278,10 @@ describe('ronda GB · el censo', () => {
 
 describe('ronda GB · cero líneas de app', () => {
   it('los cuatro pesos de la criba no se movieron', () => {
-    expect(peso('apps/api/src/telegram/rpc.ts')).toEqual([534, 46367]);
-    expect(peso('apps/api/src/telegram/web-operations.ts')).toEqual([5523, 372338]);
-    expect(peso('apps/edge/src/index.ts')).toEqual([228, 15111]);
-    expect(peso('scripts/check-web-parity.mjs')).toEqual([168, 11430]);
+    expect(peso('apps/api/src/telegram/rpc.ts')).toEqual([537, 46658]);
+    expect(peso('apps/api/src/telegram/web-operations.ts')).toEqual([5528, 372717]);
+    expect(peso('apps/edge/src/index.ts')).toEqual([228, 15043]);
+    expect(peso('scripts/check-web-parity.mjs')).toEqual([172, 11928]);
   });
 
   it('esta prueba no escribe la forma vieja entera y sí usa el ayudante', () => {

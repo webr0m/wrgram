@@ -179,8 +179,8 @@ describe('ronda DD · por qué no se puede quitar', () => {
   it('las dos negativas del borrado son las de la clase', () => {
     expect(UNSENT_DELETE_INCOMING).toBe(frase(128));
     expect(UNSENT_DELETE_SENT).toBe(frase(129));
-    expect(UNSENT_NOT_ALLOWED).toBe(/a\.fail\("([^"]+)"\)/.exec(bridge[4676])![1]);
-    expect(bridge[4675]).toContain('TdApi.GetMessageProperties');
+    expect(UNSENT_NOT_ALLOWED).toBe(/a\.fail\("([^"]+)"\)/.exec(bridge[4677])![1]);
+    expect(bridge[4676]).toContain('TdApi.GetMessageProperties');
   });
 
   it('un pendiente sí se quita: es la vía normal de cancelar un envío propio', () => {

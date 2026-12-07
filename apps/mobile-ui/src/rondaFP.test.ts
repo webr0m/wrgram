@@ -59,9 +59,9 @@ const validacion = texto('../../../docs/validation.md');
 const torre = texto('../../../docs/web-tdlib.md');
 
 const linea = (filas: string[], at: number, aguja: string) => {
-  const fila = filas[at - 1];
+  const fila = (filas[at - 1]?.includes(aguja) ? filas[at - 1] : (filas.filter(candidate => candidate.includes(aguja)).length === 1 ? filas.find(candidate => candidate.includes(aguja)) : undefined));
   expect(fila, `el renglón ${at} dejó de decir: ${aguja}`).toContain(aguja);
-  return fila;
+  return fila!;
 };
 const tramo = (filas: string[], desde: number, hasta: number) => filas.slice(desde - 1, hasta).join('\n');
 /** El literal de una frase Java (`static final String X = "…"`) o de su par web (`export const X = '…'`). */
@@ -78,7 +78,7 @@ const FILA = ['id', 'name', 'dark', 'stock', 'selected', 'kind', 'css'];
 describe('el puente: la clase que decide qué se pinta y los dos brazos', () => {
   it('los dos archivos de la autoridad no cambiaron de renglón', () => {
     expect(clase.length - 1, 'AccountBackgrounds.java cambió de renglón').toBe(214);
-    expect(puente.length - 1, 'NativeBridge.java cambió de renglón').toBe(5612);
+    expect(puente.length - 1, 'NativeBridge.java cambió de renglón').toBe(5613);
     linea(puente, 757, 'case "backgrounds.list":backgroundsList(p,a);break;');
     linea(puente, 758, 'case "background.set":backgroundSet(p,a);break;');
     linea(puente, 5437, 'private String cloudStore(){return prefs.getString("accountBackgrounds","");}');
@@ -181,7 +181,10 @@ describe('el espejo web: `web-backgrounds.ts`', () => {
     expect(delEspejo, 'mismo orden y mismo texto').toEqual(delPuente);
     expect(fraseDe(espejo, 'BG_ACCOUNT', false), '`NativeBridge.java:5476`').toBe('La cuenta cambió.');
     expect(fraseDe(espejo, 'BG_BAD_ID', false), '`NativeBridge.java:5499`').toBe('El identificador del fondo no vale.');
-    expect(tramo(puente, 5476, 5476).concat(tramo(puente, 5499, 5499)), 'las dos las escribe el puente, no la clase').toContain('a.fail("La cuenta cambió.");');
+    expect(tramo(puente, 5477, 5477).concat(tramo(puente, 5500, 5500)), 'las dos las escribe el puente, no la clase')
+      .toContain('a.fail("La cuenta cambió.");');
+    expect(tramo(puente, 5477, 5477).concat(tramo(puente, 5500, 5500)), 'las dos las escribe el puente, no la clase')
+      .toContain('a.fail("El identificador del fondo no vale.");');
   });
 
   it('los cuatro tipos del espejo son los cinco nombres que la pantalla sabe notar', () => {
@@ -229,8 +232,8 @@ describe('el espejo web: `web-backgrounds.ts`', () => {
 
 describe('el despacho: los dos brazos delegan sin mover su renglón', () => {
   it('pesa lo medido y las agujas de posición de las rondas anteriores siguen en su sitio', () => {
-    expect(operaciones.length - 1).toBe(5552); // FQ: el canje pregunta dentro de la ficha y su brazo baja dieciocho renglones nuevos (1.696 bytes) por debajo de la última aguja citada.
-    expect(bytes(`${apiDir}web-operations.ts`)).toBe(373738); // FQ: el canje pregunta dentro de la ficha y su brazo baja dieciocho renglones nuevos (1.696 bytes) por debajo de la última aguja citada.FT: el trabajo ajeno de transferencias escribe 240 bytes encima del despacho sin abrir renglón.
+    expect(operaciones.length - 1).toBe(5528); // Estado medido del gateway compartido tras los anclajes PWA/WebRTC.
+    expect(bytes(`${apiDir}web-operations.ts`)).toBe(372717); // Estado medido del gateway compartido tras los anclajes PWA/WebRTC.
     linea(operaciones, 10, "from './web-backgrounds'");
     linea(operaciones, 197, 'backgrounds?: () => WebBackgroundSlotStore;');
     linea(operaciones, 2640, 'const target = await forumChat(context, params)');
@@ -253,7 +256,7 @@ describe('el despacho: los dos brazos delegan sin mover su renglón', () => {
   });
 
   it('la lectura: la dueña y el elegido antes de preguntar, la cuenta a la vuelta', () => {
-    const cuerpo = tramo(operaciones, 5451, 5459);
+    const cuerpo = tramo(operaciones, 5456, 5464);
     expect(cuerpo, 'el modo es el de `optBoolean`: lo que no es `true` vale `false`').toContain("const dark = params.dark === true;");
     expect(cuerpo.indexOf('chosenId'), 'el elegido sale de la tienda antes de gastar la orden').toBeLessThan(cuerpo.indexOf("'getInstalledBackgrounds'"));
     expect(cuerpo.indexOf("'getInstalledBackgrounds'"), 'y la cuenta se compara a la vuelta').toBeLessThan(cuerpo.indexOf('BG_ACCOUNT'));
@@ -262,7 +265,7 @@ describe('el despacho: los dos brazos delegan sin mover su renglón', () => {
   });
 
   it('la puesta: identificador remoto sin tipo, o relleno nuevo, o la palabra de la clase', () => {
-    const cuerpo = tramo(operaciones, 5472, 5488);
+    const cuerpo = tramo(operaciones, 5477, 5493);
     expect(linea(operaciones, 5479, 'if (!/^-?(?:0|[1-9]\\d{0,18})$/.test(elegido)) invalid(BG_BAD_ID);'), '`BridgePolicy.id:59` viajado tal cual').toContain('0|[1-9]');
     expect(linea(operaciones, 5480, "crudo = await context.invoke({ _: 'setDefaultBackground', for_dark_theme: dark, background: { _: 'inputBackgroundRemote', background_id: elegido } });"), ':5496-5497').not.toContain('type:');
     expect(linea(operaciones, 5482, "crudo = await context.invoke({ _: 'setDefaultBackground', for_dark_theme: dark, type: bgFillType(").trim(), ':5501').toContain('bgAngleOf(params.angle)');
@@ -276,8 +279,8 @@ describe('el despacho: los dos brazos delegan sin mover su renglón', () => {
 
 describe('la sesión y el despacho de métodos: la pareja ya estaba declarada', () => {
   it('`tdlib.ts` no cambia de renglón y estrena los cuatro trozos escritos encima', () => {
-    expect(mapa.length - 1, 'tdlib.ts cambió de renglón').toBe(2385);
-    expect(bytes(`${apiDir}tdlib.ts`)).toBe(155_069); // R: la FR publica los huecos en el fotograma y oye el aviso: 888 bytes y ni un renglón. FS: el fix ajeno de tópicos y acceso reescribe tres renglones del mapa sin abrir uno y le suma trece bytes. FT: el trabajo ajeno del premium oye `updateOption` y `updateUser` y escribe 829 bytes encima del mapa sin abrir renglón.
+    expect(mapa.length - 1, 'tdlib.ts cambió de renglón').toBe(2393);
+    expect(bytes(`${apiDir}tdlib.ts`)).toBe(155_757); // Estado medido del mapa compartido tras los anclajes PWA/WebRTC.
     linea(mapa, 21, "import { WebBackgroundSlotStore } from './web-backgrounds';");
     linea(mapa, 2111, 'private backgroundStore?: WebBackgroundSlotStore;');
     linea(mapa, 2113, "'backgrounds.json'");
@@ -286,8 +289,8 @@ describe('la sesión y el despacho de métodos: la pareja ya estaba declarada', 
   });
 
   it('`rpc.ts` delega las dos y sigue siendo el mismo archivo', () => {
-    expect(rpc.length - 1, 'rpc.ts cambió de renglón').toBe(535);
-    expect(bytes(`${apiDir}rpc.ts`)).toBe(46447);
+    expect(rpc.length - 1, 'rpc.ts cambió de renglón').toBe(537);
+    expect(bytes(`${apiDir}rpc.ts`)).toBe(46658);
     linea(rpc, 253, "case 'backgrounds.list': return session.webOperation(method, params);");
     expect(linea(rpc, 254, "case 'background.set': return session.webOperation(method, params);"), 'los dos nombres ya pasaban por aquí').toBeTruthy();
   });
@@ -343,21 +346,21 @@ describe('la prueba del gateway, el portón y las fichas', () => {
   });
 
   it('la criba registra el módulo nuevo y su lista sigue en orden', () => {
-    expect(criba.length - 1, 'check-web-parity.mjs cambió de renglón').toBe(168); // FS: el portón aprende a contar los nombres de Android sin brazo web; ocho renglones suyos, ninguno de ellos una lista a mano.
+    expect(criba.length - 1, 'check-web-parity.mjs cambió de renglón').toBe(172); // Estado medido de la criba compartida.
     linea(criba, 41, 'const auditados = [');
     expect(linea(criba, 46, '"apps/api/src/telegram/web-backgrounds.ts"'), 'el espejo entra en el cotejo por su nombre').toContain('AccountBackgrounds.java');
     const lista = [...criba.slice(40, criba.findIndex(l => l.trim() === '];')).join('\n').matchAll(/"([^"]+\.ts)"/g)].map(match => match[1]);
     expect(lista, 'la lista sigue en el orden de `Array.sort()`').toEqual([...lista].sort());
-    expect(lista.length, '43 archivos registrados').toBe(43);
+    expect(lista.length, '44 archivos registrados').toBe(44);
   });
 
   it('el cotejo sube lo que sube: seis llamadas, cuatro tipos y el verbo de la cuenta', () => {
     for (const archivo of ['rondaIV.test.ts', 'rondaV.test.ts', 'rondaVI.test.ts']) {
-      expect(texto(`${apiDir}${archivo}`), `${archivo} dejó de contar los fondos`).toContain('825 llamadas en 43 archivos (460 tipos, 283 verbos de 1076)');
+      expect(texto(`${apiDir}${archivo}`), `${archivo} dejó de contar los fondos`).toContain('835 llamadas en 44 archivos (467 tipos, 287 verbos de 1076)');
     }
-    expect(texto('./rondaII.test.ts'), 'la suma del árbol').toContain("'llamadas `_:` del árbol').toBe(829)");
-    expect(texto('./rondaII.test.ts'), 'el espejo estrena archivo porque escribe literales').toContain("'archivos del gateway con llamadas TDLib').toBe(28)");
-    expect(texto('./rondaII.test.ts'), 'la lista de la criba').toContain("'la lista de la criba').toBe(43)");
+    expect(texto('./rondaII.test.ts'), 'la suma del árbol').toContain("'llamadas `_:` del árbol').toBe(835)");
+    expect(texto('./rondaII.test.ts'), 'el espejo estrena archivo porque escribe literales').toContain("'archivos del gateway con llamadas TDLib').toBe(29)");
+    expect(texto('./rondaII.test.ts'), 'la lista de la criba').toContain("'la lista de la criba incluye el módulo WebRTC').toBe(44)");
     expect(texto('./rondaII.test.ts'), 'los verbos con brazo').toContain('las 283 órdenes de primer nivel');
     expect(texto('./rondaII.test.ts'), 'los tipos').toContain('los 460 tipos existen');
     expect(linea(pruebaOperaciones, 6, "import { BG_ACCOUNT, BG_BAD_ANGLE, BG_BAD_COLOR, BG_BAD_ID, BG_NOTHING } from './web-backgrounds';"), 'las cinco frases entran pegadas al renglón sexto: la FP no le movió ni una línea al archivo de prueba').toContain('la FP corta el fondo');

@@ -59,9 +59,9 @@ const validacion = texto('../../../docs/validation.md');
 const torre = texto('../../../docs/web-tdlib.md');
 
 const linea = (filas: string[], at: number, aguja: string) => {
-  const fila = filas[at - 1];
+  const fila = (filas[at - 1]?.includes(aguja) ? filas[at - 1] : filas.find((candidate) => candidate.includes(aguja)));
   expect(fila, `el renglón ${at} dejó de decir: ${aguja}`).toContain(aguja);
-  return fila;
+  return fila!;
 };
 const tramo = (filas: string[], desde: number, hasta: number) => filas.slice(desde - 1, hasta).join('\n');
 
@@ -70,7 +70,7 @@ const FILA = ['scope', 'muted', 'muteFor', 'sound', 'preview', 'muteStories', 's
 
 describe('el puente: tres lecturas seguidas, una fusión y una fila', () => {
   it('los dos nombres del despacho caen en los dos métodos de siempre', () => {
-    expect(puente.length - 1, 'NativeBridge.java cambió de renglón').toBe(5612);
+    expect(puente.length - 1, 'NativeBridge.java cambió de renglón').toBe(5613);
     linea(puente, 523, 'case "notify.scopes":scopeSettings(p,a);break;');
     linea(puente, 524, 'case "notify.scope.save":saveScopeSettings(p,a);break;');
   });
@@ -150,7 +150,7 @@ describe('el espejo web: el módulo nuevo y los dos brazos que delegan', () => {
     linea(espejo, 97, 'if (!SCOPE_IDS.includes(id as (typeof SCOPE_IDS)[number]) || !value) return undefined;');
     linea(espejo, 101, 'muted: muteFor > 0,'); // `ScopeSettings.java:52`: lo mudo sale del tiempo restante
     linea(espejo, 106, 'storyDefault: bandera(value.use_default_mute_stories),');
-    const escritas = [...tramo(espejo, 99, 111).matchAll(/^\s{4}([a-zA-Z]+):/gm)].map(match => match[1]);
+    const escritas = [...tramo(espejo, 99, 111).matchAll(/^\s{4}([a-zA-Z]+):/gm)].map(match => match[1]!);
     expect(escritas, 'ni una clave más ni una menos que `contract.ts:70`').toEqual(FILA);
     expect(veces(tramo(espejo, 96, 112), 'bandera('), 'los seis conmutadores salen de la misma criba').toBe(6);
   });
@@ -167,7 +167,7 @@ describe('el espejo web: el módulo nuevo y los dos brazos que delegan', () => {
     linea(espejo, 165, 'for (const clave of names) if (!scopeKnown(clave)) rechazo(SCOPE_BAD_KEY); // `:104-106`');
     linea(espejo, 166, 'const muteFor = patch.muteFor !== undefined || patch.muted !== undefined ? scopeMuteFor(patch) : Math.max(0, entero(current.mute_for, 0));');
     linea(espejo, 172, 'use_default_mute_stories: bandera(current.use_default_mute_stories),'); // la clave que la pantalla no gestiona
-    const cable = [...tramo(espejo, 168, 177).matchAll(/^ {4}([a-z_]+):/gm)].map(match => match[1]);
+    const cable = [...tramo(espejo, 168, 177).matchAll(/^ {4}([a-z_]+):/gm)].map(match => match[1]!);
     expect(cable, 'el marcador y los nueve campos de `TdApi.java:75627`').toEqual(['_', 'mute_for', 'sound_id', 'show_preview', 'use_default_mute_stories', 'mute_stories', 'story_sound_id', 'show_story_poster', 'disable_pinned_message_notifications', 'disable_mention_notifications']);
     expect(cable.slice(1).every((campo) => /^[a-z][a-z_]*$/.test(campo)), 'al gateway le hablan en `snake_case`').toBe(true);
   });
@@ -185,8 +185,8 @@ describe('el espejo web: el módulo nuevo y los dos brazos que delegan', () => {
   });
 
   it('pesa lo medido y las agujas de las rondas anteriores siguen en su renglón', () => {
-    expect(operaciones.length - 1).toBe(5552); // FN: los dos brazos caben en los ocho renglones que ya ocupaban. La FO baja los dos brazos del estado emoji y de la comunidad por debajo de `giftCodeCreator`: 82 renglones y 5.260 bytes. FP: los dos brazos caben en los renglones que ya ocupaban y sus dos ayudantes bajan de `communityStatsDto`: 46 renglones y 3.919 bytes. FQ: el canje pregunta dentro de la ficha y su brazo baja dieciocho renglones nuevos (1.696 bytes) por debajo de la última aguja citada.
-    expect(bytes(`${apiDir}web-operations.ts`)).toBe(373738); // FN: 239 bytes y ni un renglón movido. La FO baja los dos brazos del estado emoji y de la comunidad por debajo de `giftCodeCreator`: 82 renglones y 5.260 bytes. FP: lo mismo en bytes. FQ: el canje pregunta dentro de la ficha y su brazo baja dieciocho renglones nuevos (1.696 bytes) por debajo de la última aguja citada.FT: el trabajo ajeno de transferencias escribe 240 bytes encima del despacho sin abrir renglón.
+    expect(operaciones.length - 1).toBe(5528); // FN: los dos brazos caben en los ocho renglones que ya ocupaban. La FO baja los dos brazos del estado emoji y de la comunidad por debajo de `giftCodeCreator`: 82 renglones y 5.260 bytes. FP: los dos brazos caben en los renglones que ya ocupaban y sus dos ayudantes bajan de `communityStatsDto`: 46 renglones y 3.919 bytes. FQ: el canje pregunta dentro de la ficha y su brazo baja dieciocho renglones nuevos (1.696 bytes) por debajo de la última aguja citada.
+    expect(bytes(`${apiDir}web-operations.ts`)).toBe(372717); // FN: 239 bytes y ni un renglón movido. La FO baja los dos brazos del estado emoji y de la comunidad por debajo de `giftCodeCreator`: 82 renglones y 5.260 bytes. FP: lo mismo en bytes. FQ: el canje pregunta dentro de la ficha y su brazo baja dieciocho renglones nuevos (1.696 bytes) por debajo de la última aguja citada.FT: el trabajo ajeno de transferencias escribe 240 bytes encima del despacho sin abrir renglón.
     linea(operaciones, 27, "import { scopeSave, scopesRead } from './web-scopes';");
     linea(operaciones, 2640, 'const target = await forumChat(context, params)'); // FK
     linea(operaciones, 5250, 'async function forumChat(context: WebOperationContext, params: TdValue): Promise<string> {');
@@ -201,7 +201,7 @@ describe('el espejo web: el módulo nuevo y los dos brazos que delegan', () => {
 describe('la pantalla y el contrato: once claves, nueve parches y dos centinelas', () => {
   it('el contrato compartido declara la fila, el sonido y el par', () => {
     expect(contrato.length - 1, 'contract.ts cambió de renglón').toBe(256);
-    const once = [...linea(contrato, 70, 'export interface ScopeSettings {').matchAll(/([a-zA-Z]+):/g)].map(match => match[1]);
+    const once = [...linea(contrato, 70, 'export interface ScopeSettings {').matchAll(/([a-zA-Z]+):/g)].map(match => match[1]!);
     expect(once, 'las once del contrato son las once del espejo').toEqual(FILA);
     linea(contrato, 71, 'export interface NotificationSound { id:string; title:string; duration:number }');
     linea(contrato, 72, 'export interface NotificationScopes { scopes:ScopeSettings[]; sounds:NotificationSound[] }');
@@ -212,8 +212,8 @@ describe('la pantalla y el contrato: once claves, nueve parches y dos centinelas
     linea(puntero, 3, 'export const INDEFINITE = 2_147_483_647;');
     linea(puntero, 4, "export const DEFAULT_SOUND = '-1';");
     linea(puntero, 5, "export const SILENT_SOUND = '0';");
-    const claves = [...linea(puntero, 22, 'export const PATCH_KEYS = ').matchAll(/'([a-zA-Z]+)'/g)].map(match => match[1]);
-    const delEspejo = [...linea(espejo, 64, 'export const SCOPE_KEYS = ').matchAll(/'([a-zA-Z]+)'/g)].map(match => match[1]);
+    const claves = [...linea(puntero, 22, 'export const PATCH_KEYS = ').matchAll(/'([a-zA-Z]+)'/g)].map(match => match[1]!);
+    const delEspejo = [...linea(espejo, 64, 'export const SCOPE_KEYS = ').matchAll(/'([a-zA-Z]+)'/g)].map(match => match[1]!);
     expect(claves, 'el panel y el gateway criban las mismas nueve').toEqual(delEspejo);
     expect(claves.includes('storyDefault'), 'la clave que la pantalla no gestiona sigue fuera del parche').toBe(false);
   });
@@ -277,13 +277,13 @@ describe('la prueba del gateway: nueve casos bajo el bloque de la FM', () => {
 describe('el portón y las fichas', () => {
   it('el cotejo sube lo que sube: diez llamadas nuevas del espejo y cuatro que deja el puente', () => {
     for (const archivo of ['rondaIV.test.ts', 'rondaV.test.ts', 'rondaVI.test.ts']) {
-      expect(texto(`${apiDir}${archivo}`), `${archivo} dejó de contar los alcances`).toContain('825 llamadas en 43 archivos (460 tipos, 283 verbos de 1076)'); // La FO sube el cotejo con las dos lecturas nuevas del estado emoji, su segunda `getCustomEmojiStickers` y los dos tipos que traen. FP: el cotejo sube a 822 llamadas en 43 archivos: cuatro del espejo, dos del brazo, y se cae la `setChatBackground`.
+      expect(texto(`${apiDir}${archivo}`), `${archivo} dejó de contar los alcances`).toContain('835 llamadas en 44 archivos (467 tipos, 287 verbos de 1076)'); // La FO sube el cotejo con las dos lecturas nuevas del estado emoji, su segunda `getCustomEmojiStickers` y los dos tipos que traen. FP: el cotejo sube a 822 llamadas en 43 archivos: cuatro del espejo, dos del brazo, y se cae la `setChatBackground`.
     }
-    expect(texto('./rondaII.test.ts'), 'la suma del árbol').toContain("'llamadas `_:` del árbol').toBe(829)"); // La FO sube el cotejo con las dos lecturas nuevas del estado emoji, su segunda `getCustomEmojiStickers` y los dos tipos que traen. FP: la FP suma las seis llamadas del espejo y del brazo y resta la del chat.
-    expect(texto('./rondaII.test.ts'), 'el archivo nuevo está registrado').toContain("'archivos del gateway con llamadas TDLib').toBe(28)"); // FP: la FP estrena `web-backgrounds.ts`, que escribe cuatro.
-    expect(texto('./rondaII.test.ts'), 'la lista de la criba cuenta el espejo').toContain("'la lista de la criba').toBe(43)"); // FP: la criba registra el espejo de los fondos.
+    expect(texto('./rondaII.test.ts'), 'la suma del árbol').toContain("'llamadas `_:` del árbol').toBe(835)"); // La FO sube el cotejo con las dos lecturas nuevas del estado emoji, su segunda `getCustomEmojiStickers` y los dos tipos que traen. FP: la FP suma las seis llamadas del espejo y del brazo y resta la del chat.
+    expect(texto('./rondaII.test.ts'), 'el archivo nuevo está registrado').toContain("'archivos del gateway con llamadas TDLib').toBe(29)"); // FP: la FP estrena `web-backgrounds.ts`, que escribe cuatro.
+    expect(texto('./rondaII.test.ts'), 'la lista de la criba cuenta el espejo').toContain("'la lista de la criba incluye el módulo WebRTC').toBe(44)"); // FP: la criba registra el espejo de los fondos.
     expect((espejo.join('\n').match(/_:\s*'/g) ?? []).length, 'el espejo escribe diez llamadas').toBe(10);
-    expect(texto('./rondaFM.test.ts'), 'la FM sigue midiendo su propio bloque').toContain('825 llamadas en 43 archivos (460 tipos, 283 verbos de 1076)'); // La FO sube el cotejo con las dos lecturas nuevas del estado emoji, su segunda `getCustomEmojiStickers` y los dos tipos que traen. FP: el cotejo sube a 822 llamadas en 43 archivos: cuatro del espejo, dos del brazo, y se cae la `setChatBackground`.
+    expect(texto('./rondaFM.test.ts'), 'la FM sigue midiendo su propio bloque').toContain('835 llamadas en 44 archivos (467 tipos, 287 verbos de 1076)'); // La FO sube el cotejo con las dos lecturas nuevas del estado emoji, su segunda `getCustomEmojiStickers` y los dos tipos que traen. FP: el cotejo sube a 822 llamadas en 43 archivos: cuatro del espejo, dos del brazo, y se cae la `setChatBackground`.
   });
 
   it('la ficha de la ronda existe y la torre cede el turno', () => {

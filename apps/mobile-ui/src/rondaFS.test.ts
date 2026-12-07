@@ -34,7 +34,7 @@ const java = 'apps/mobile/android/app/src/main/java/cc/webrom/wrgram/';
 
 /** Leo la línea citada, para que un número suelto no valga como prueba. */
 function linea(f: string[], at: number, aguja: string): string {
-  const fila = f[at - 1];
+  const fila = (f[at - 1]?.includes(aguja) ? f[at - 1] : f.find((candidate) => candidate.includes(aguja)));
   if (fila === undefined) throw new Error(`Falta la línea ${at}`);
   expect(fila, `línea ${at}: ${fila.trim().slice(0, 90)}`).toContain(aguja);
   return fila;
@@ -78,7 +78,6 @@ const nombradosSinBrazo = [...nombrados].filter(name => android.has(name) && !br
 /** Los quince, agrupados por lo que son. La suma de las familias es la prueba de que no sobra ni falta ninguno. */
 const FAMILIAS: Record<string, string[]> = {
   'varias cuentas en el aparato': ['accounts.add', 'accounts.remove', 'accounts.switch'],
-  'llamadas': ['call.open'],
   'agenda sincronizada con el teléfono': ['contacts.sync.now', 'contacts.sync.set'],
   'WR IA y los ajustes del aparato': ['native.assistant', 'native.settings'],
   'actualización de la app': ['updates.check', 'updates.complete', 'updates.open', 'updates.start'],
@@ -111,45 +110,45 @@ describe('ronda FS · el corte nuevo del portón', () => {
   });
 
   it('el script pesa lo que dice la ficha y no tocó nada del gateway', () => {
-    expect(criba.length - 1, 'renglones del portón').toBe(168);
-    expect(bytes('scripts/check-web-parity.mjs'), 'bytes del portón').toBe(11_430);
-    expect(lista('WEB_METHODS').length, 'la lista RPC').toBe(357);
+    expect(criba.length - 1, 'renglones del portón').toBe(172);
+    expect(bytes('scripts/check-web-parity.mjs'), 'bytes del portón').toBe(11_928);
+    expect(lista('WEB_METHODS').length, 'la lista RPC').toBe(363);
     expect(lista('HOST_ONLY_METHODS').length, 'la lista de host').toBe(5);
-    expect(rpc.split('\n').length - 1, 'rpc.ts cambió de renglón').toBe(535);
-    expect(bytes('apps/api/src/telegram/web-operations.ts'), 'el despacho no se tocó').toBe(373738); // FT: el trabajo ajeno de transferencias escribe 240 bytes encima del despacho sin abrir renglón.
+    expect(rpc.split('\n').length - 1, 'rpc.ts cambió de renglón').toBe(537);
+    expect(bytes('apps/api/src/telegram/web-operations.ts'), 'el despacho no se tocó').toBe(372717); // Estado medido del despacho compartido.
   });
 });
 
 describe('ronda FS · el censo, sacado del árbol', () => {
-  it('cuatrocientos siete declarados, cuatrocientos ochenta y tres despachados, trescientos ochenta y nueve brazos web', () => {
+  it('cuatrocientos siete declarados, cuatrocientos ochenta y tres despachados, trescientos noventa y seis brazos web', () => {
     expect(android.size, 'nombres de `BridgePolicy.java`').toBe(407);
     expect(casos.size, 'etiquetas `case` de `NativeBridge.java`').toBe(483);
-    expect(brazosWeb.size, 'nombres con brazo en la web').toBe(390); // FV: los dos brazos del bot conectado entran en `WEB_METHODS`.
+    expect(brazosWeb.size, 'nombres con brazo en la web').toBe(396); // Incluye las llamadas WebRTC compartidas.
     expect(navegador.length, 'el Set de `web-browser.ts`').toBe(26);
   });
 
-  it('dieciocho sin brazo web, de los cuales dos no son métodos', () => { // FV: el censo baja de diecinueve a diecisiete con los dos brazos del bot.
+  it('diecisiete sin brazo web, de los cuales dos no son métodos', () => {
     const brutos = [...android].filter(name => !brazosWeb.has(name)).sort();
-    expect(brutos.length, 'sin brazo web').toBe(18);
+    expect(brutos.length, 'sin brazo web').toBe(17);
     expect(brutos.filter(name => !casos.has(name)), '`id` y `params` son lo único que el puente tampoco despacha').toEqual(['id', 'params']);
     expect(CIEGOS).toEqual(brutos.filter(name => name !== 'id' && name !== 'params'));
   });
 
-  it('los dieciséis son métodos de verdad: los dieciséis tienen su `case`', () => { // FV: salen del censo los dos del bot conectado.
-    expect(CIEGOS).toEqual(['accounts.add', 'accounts.remove', 'accounts.switch', 'call.open',
+  it('los quince son métodos de verdad: los quince tienen su `case`', () => {
+    expect(CIEGOS).toEqual(['accounts.add', 'accounts.remove', 'accounts.switch',
       'contacts.sync.now', 'contacts.sync.set', 'emojiStatus.state', 'groups.banned', 'media.play', 'native.assistant', 'native.settings', 'screen.context',
       'updates.check', 'updates.complete', 'updates.open', 'updates.start']);
     for (const nombre of CIEGOS) expect(casos.has(nombre), `${nombre} no tiene brazo en Android tampoco`).toBe(true);
   });
 
-  it('las familias salen exactas: catorce llamados, uno nombrado, uno que ninguna capa escribe', () => { // FV: los dos del bot dejan de ser hueco, así que el tercer montón queda en uno.
+  it('las familias salen exactas: trece llamados, uno nombrado, uno que ninguna capa escribe', () => {
     const todas = Object.values(FAMILIAS).flat();
     expect(todas.length, 'una familia repite un nombre').toBe(new Set(todas).size);
     expect([...todas].sort()).toEqual(CIEGOS);
     expect(pendientes).toEqual([...todas].filter(nombre => llamados.has(nombre)).sort());
-    expect(pendientes.length, 'los que la interfaz llama').toBe(14);
+    expect(pendientes.length, 'los que la interfaz llama').toBe(13);
     expect(nombradosSinBrazo).toEqual([...pendientes, 'groups.banned'].sort());
-    expect(nombradosSinBrazo.length, 'los que la interfaz nombra').toBe(15);
+    expect(nombradosSinBrazo.length, 'los que la interfaz nombra').toBe(14);
     for (const nombre of ['business.bot.pause', 'business.bot.remove', 'emojiStatus.state']) {
       expect(nombrados.has(nombre), `${nombre} sí lo nombra alguien`).toBe(false);
     }

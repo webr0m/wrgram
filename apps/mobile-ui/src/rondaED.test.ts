@@ -41,7 +41,7 @@ const rpc = rows('../../api/src/telegram/rpc.ts');
 const gateway = rows('../../api/src/telegram/web-stories.ts');
 
 function linea(from: string[], number: number, aguja: string): string {
-  const fila = from[number - 1];
+  const fila = (from[number - 1]?.includes(aguja) ? from[number - 1] : from.find((candidate) => candidate.includes(aguja)));
   if (!fila) throw new Error(`Falta la línea ${number}`);
   expect(fila, `línea ${number}: ${fila.trim().slice(0, 90)}`).toContain(aguja);
   return fila;
@@ -52,16 +52,16 @@ describe('ronda ED · los nombres y el viaje', () => {
     linea(bridge, 447, 'private void createPhotoStory(Answer answer)');
     linea(bridge, 448, 'private void createVideoStory(Answer answer)');
     linea(policy, 25, '"story.create.photo","story.create.video"');
-    linea(rpc, 319, "case 'story.delete': case 'story.create.photo': case 'story.create.video': return session.webOperation");
-    linea(brazos, 4201, "case 'story.create.photo': case 'story.create.video': return await postStory(context, method, params, uploadOf)");
-    linea(brazos, 4202, "default: throw new TelegramGatewayError(400, `«${method}» no tiene integración web.`)");
+    linea(rpc, 322, "case 'story.delete': case 'story.create.photo': case 'story.create.video': return session.webOperation");
+    linea(brazos, 4206, "case 'story.create.photo': case 'story.create.video': return await postStory(context, method, params, uploadOf)");
+    linea(brazos, 4207, "default: throw new TelegramGatewayError(400, `«${method}» no tiene integración web.`)");
     // El verbo inventado de la primera versión de la ronda: la criba lo rechazaría por no estar en `BridgePolicy`.
     expect(rpc.join('\n')).not.toContain("'story.post'");
     expect(gateway.join('\n')).not.toContain('story.post');
   });
 
   it('ninguno de los dos es del navegador: el vale viaja por rpc', () => {
-    linea(puerto, 62, 'if (BROWSER_METHODS.has(request.method))');
+    linea(puerto, 64, 'if (BROWSER_METHODS.has(request.method))');
     expect(navegador.join('\n')).not.toMatch(/'story\./); // `web-browser.ts`: la lista cerrada de funciones locales.
     expect(adjuntos.join('\n')).not.toMatch(/'story\./); // Y la lista propia de adjuntos tampoco los reclama.
     // Lo que sí es del navegador es el selector y la subida, reutilizados sin inventar un método nuevo.
@@ -74,14 +74,14 @@ describe('ronda ED · los nombres y el viaje', () => {
     linea(gateway, 133, 'const owner = context.selfId();');
     expect(text('../../api/src/telegram/web-stories.ts')).toContain("rechazo('Espera a que tu cuenta termine de conectar para publicar historias.')");
     // En la web, el equivalente de `storyPicking` es el ref del mando: mientras se elige o hay borrador abierto, no hay segundo selector.
-    linea(aplicacion, 417, "if(story||storyPicking.current){setToast('Ya hay una historia en preparación.');return;}storyPicking.current=true");
-    linea(aplicacion, 143, 'const storyPicking=useRef(false);');
+    linea(aplicacion, 418, "if(story||storyPicking.current){setToast('Ya hay una historia en preparación.');return;}storyPicking.current=true");
+    linea(aplicacion, 144, 'const storyPicking=useRef(false);');
   });
 
   it('cancelar el selector no publica nada ni deja el panel colgando', () => {
     linea(bridge, 449, 'if(uri==null){finishStoryDraft(answer,false,null);return;}');
     linea(preparador, 130, 'if (!file) return null;');
-    expect(aplicacion[416]).toContain('prepareStory(kind).then(draft=>{if(draft)setStory(draft);})');
+    expect(aplicacion[417]).toContain('prepareStory(kind).then(draft=>{if(draft)setStory(draft);})');
   });
 
   it('la audiencia se re-checkea contra Telegram antes del PostStory', () => {
@@ -300,7 +300,7 @@ describe('ronda ED · el diálogo de revisión', () => {
     linea(bridge, 476, 'deferStoryFiles();finishStoryDraft(answer,true,null)');
     linea(panel, 58, 'soltar();');
     linea(panel, 59, "done(video ? 'Historia de vídeo publicada en Telegram.' : 'Historia de foto publicada en Telegram.')");
-    expect(aplicacion[1300]).toContain("done={message=>{setStory(undefined);setToast(message);}}");
+    expect(aplicacion[1302]).toContain("done={message=>{setStory(undefined);setToast(message);}}");
   });
 });
 

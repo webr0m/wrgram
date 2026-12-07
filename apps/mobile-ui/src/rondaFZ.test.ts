@@ -332,7 +332,7 @@ describe('ronda FZ · la equivalencia', () => {
       [`${UI}bridge.ts`, 'const USER_DRIVEN = new Set(['],
       ['apps/api/src/telegram/web-operations.ts', "case 'forum.topics':"],
       ['apps/api/src/telegram/rpc.ts', 'async function handleRpc('],
-      ['apps/edge/src/index.ts', 'const TG_METODOS = 357;'],
+      ['apps/edge/src/index.ts', 'const TG_METODOS = 363;'],
     ];
     for (const [ruta, ancla] of anclas) {
       const src = texto(ruta);
@@ -365,10 +365,10 @@ describe('ronda FZ · cero líneas de app', () => {
       const t = crudo(ruta);
       return [t.split('\n').length - 1, Buffer.byteLength(t, 'utf8')];
     };
-    expect(peso('apps/api/src/telegram/rpc.ts')).toEqual([534, 46367]);
-    expect(peso('apps/api/src/telegram/web-operations.ts')).toEqual([5523, 372338]);
-    expect(peso('apps/edge/src/index.ts')).toEqual([228, 15111]);
-    expect(peso('scripts/check-web-parity.mjs')).toEqual([168, 11430]);
+    expect(peso('apps/api/src/telegram/rpc.ts')).toEqual([537, 46658]);
+    expect(peso('apps/api/src/telegram/web-operations.ts')).toEqual([5528, 372717]);
+    expect(peso('apps/edge/src/index.ts')).toEqual([228, 15043]);
+    expect(peso('scripts/check-web-parity.mjs')).toEqual([172, 11928]);
   });
 
   it('ningún archivo de producto entra en el lote', () => {

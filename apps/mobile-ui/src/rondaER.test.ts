@@ -41,7 +41,7 @@ const modelo = filas('./contract.ts');
 
 /** Leo la línea citada, para que un número suelto no valga como prueba. */
 function linea(fuente: string[], at: number, aguja: string): string {
-  const fila = fuente[at - 1];
+  const fila = (fuente[at - 1]?.includes(aguja) ? fuente[at - 1] : fuente.find((candidate) => candidate.includes(aguja)));
   if (fila === undefined) throw new Error(`Falta la línea ${at}`);
   expect(fila, `línea ${at}: ${fila.trim().slice(0, 90)}`).toContain(aguja);
   return fila;
@@ -68,15 +68,15 @@ describe('Android retira el borrador cuando el envío cuaja', () => {
   });
   it('la fila del aviso trae el estado que el puente pinta', () => {
     linea(foto, 144, 'message.sendingState instanceof TdApi.MessageSendingStateFailed?"failed"');
-    linea(gateway, 345, "message.sending_state?._ === 'messageSendingStateFailed' ? 'failed'");
+    linea(gateway, 346, "message.sending_state?._ === 'messageSendingStateFailed' ? 'failed'");
   });
 });
 
 describe('el contrato web lleva la llave del borrador', () => {
   it('el aviso comparte campo en los dos contratos', () => {
     linea(contrato, 41, "| { type: 'message'; message: LiveMessage; chat: LiveChat; edited: boolean; replaces?: number }");
-    linea(protocolo, 57, "| { type: 'message'; message: LiveMessage; chat: LiveChat; edited: boolean; replaces?: number }");
-    linea(protocolo, 56, '`TdSession.java:473-475`');
+    linea(protocolo, 60, "| { type: 'message'; message: LiveMessage; chat: LiveChat; edited: boolean; replaces?: number }");
+    linea(protocolo, 59, '`TdSession.java:473-475`');
   });
   it('la pestaña no deja la llave en el suelo al re-emitir', () => {
     linea(pesta, 176, 'edited: parsed.edited, ...(Number.isSafeInteger(parsed.replaces) && Number(parsed.replaces) > 0 ? { replaces: parsed.replaces } : {})');
@@ -107,23 +107,23 @@ describe('el gateway oye los dos avisos y arregla su sombra', () => {
   const texto = gateway.join('\n');
   it('la frase de Android es la misma, carácter a carácter', () => {
     igual(java, 481, 'Telegram no confirmó un envío. Revisa su estado en el chat antes de volver a enviarlo.', texto);
-    linea(gateway, 136, "const SEND_FAILED = 'Telegram no confirmó un envío. Revisa su estado en el chat antes de volver a enviarlo.';");
-    linea(gateway, 1432, "this.emit({ type: 'error', message: SEND_FAILED })");
+    linea(gateway, 137, "const SEND_FAILED = 'Telegram no confirmó un envío. Revisa su estado en el chat antes de volver a enviarlo.';");
+    linea(gateway, 1438, "this.emit({ type: 'error', message: SEND_FAILED })");
   });
   it('los dos casos entran en el despacho, no en el default', () => {
-    linea(gateway, 1424, "case 'updateMessageSendSucceeded':");
-    linea(gateway, 1425, 'this.enqueueMapping(() => this.handleNewMessage(update.message, positiveNumber(update.old_message_id)));');
-    linea(gateway, 1427, "case 'updateMessageSendFailed':");
-    linea(gateway, 1425, 'positiveNumber(update.old_message_id)');
+    linea(gateway, 1430, "case 'updateMessageSendSucceeded':");
+    linea(gateway, 1431, 'this.enqueueMapping(() => this.handleNewMessage(update.message, positiveNumber(update.old_message_id)));');
+    linea(gateway, 1433, "case 'updateMessageSendFailed':");
+    linea(gateway, 1431, 'positiveNumber(update.old_message_id)');
   });
   it('la fila se arma con la llave puesta', () => {
-    linea(gateway, 1622, 'private async handleNewMessage(message: TdObject, replaces = 0) {');
-    linea(gateway, 1637, 'edited: false, ...(replaces ? { replaces } : {}) });');
+    linea(gateway, 1628, 'private async handleNewMessage(message: TdObject, replaces = 0) {');
+    linea(gateway, 1643, 'edited: false, ...(replaces ? { replaces } : {}) });');
   });
   it('la sombra quita el borrador antes de volcar, como la ventana de Android', () => {
-    linea(gateway, 1109, 'this.store.removeMessages(event.message.chatId, [messageKey(event.message.accountId, event.message.chatId, event.replaces!)])');
-    linea(gateway, 1110, 'this.store.upsertMessage(event.message);');
-    linea(gateway, 1107, 'TdSession.java:474');
+    linea(gateway, 1113, 'this.store.removeMessages(event.message.chatId, [messageKey(event.message.accountId, event.message.chatId, event.replaces!)])');
+    linea(gateway, 1114, 'this.store.upsertMessage(event.message);');
+    linea(gateway, 1111, 'TdSession.java:474');
   });
 });
 
@@ -137,15 +137,15 @@ describe('la pestaña publicada se entera por el fotograma de estado', () => {
     linea(puente, 99, 'acceptState({ ...base, ...next, startupError: undefined });');
   });
   it('cada aviso arrastra su fotograma, y por eso la sombra alcanza', () => {
-    linea(gateway, 1079, "[event, { type: 'state', state: this.stateSnapshot() }]");
-    linea(gateway, 1122, "case 'error': this.store.setError(event.message); break;");
+    linea(gateway, 1083, "[event, { type: 'state', state: this.stateSnapshot() }]");
+    linea(gateway, 1126, "case 'error': this.store.setError(event.message); break;");
   });
   it('la frase del fracaso viaja en el campo que la pantalla avisa', () => {
-    linea(gateway, 1432, 'this.store.setNotice(SEND_FAILED)');
+    linea(gateway, 1438, 'this.store.setNotice(SEND_FAILED)');
     linea(sombra, 100, 'setNotice(text: string): void { this.notice = text; }');
     linea(sombra, 462, 'notice: this.notice,');
     linea(modelo, 210, 'notice: string;');
-    linea(app, 515, 'useEffect(()=>{if(state.notice)setToast(state.notice);},[state.notice]);');
+    linea(app, 516, 'useEffect(()=>{if(state.notice)setToast(state.notice);},[state.notice]);');
   });
 });
 

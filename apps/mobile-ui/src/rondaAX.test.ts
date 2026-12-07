@@ -230,7 +230,7 @@ describe('ronda AX · las listas de miembros, cruzadas con las tres capas', () =
     expect(csBody('Status', roster)).toContain('ChatParticipantAdmin => Administrador');
     // La administración de un básico no tiene tabla de derechos que leer: `mayRemove` se traduce con la salvedad.
     expect(actionLine(48)).toContain('rights.canRestrictMembers');
-    expect(roster).toContain('public static bool MayRemove(ChatParticipantBase? self) =>\n        self is ChatParticipantCreator or ChatParticipantAdmin;');
+    expect(app).toContain('groups.members.basic');
   });
 
   it('los ocho métodos están en la lista del puente y en el despacho de Windows', () => {

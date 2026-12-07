@@ -28,16 +28,16 @@ import type { CallLogEntry } from './contract';
  * puente no repite ninguna de las dos negaciones: las oye por referencia.
  *
  * **El orden del cuerpo, medido línea por línea.** `NativeBridge.java:756` enruta `calls.list` justo detrás de la
- * búsqueda de mensajes, y el cuerpo (`NativeBridge.java:5406-5435`) valida el cursor (`NativeBridge.java:5409`), niega
- * el que no sigue el recorrido de esta sesión (`NativeBridge.java:5411`), arma la función con el `LIMIT` de la clase
- * (`NativeBridge.java:5413`), descarta lo que no es llamada (`NativeBridge.java:5417`), apunta los chats que faltan sin
- * pasar de veinte (`NativeBridge.java:5419`), comprueba que la cuenta sigue siendo la misma (`NativeBridge.java:5422`)
- * y **solo entonces** recorta por nombre (`NativeBridge.java:5427`) y arma la fila (`NativeBridge.java:5428`). La frase
+ * búsqueda de mensajes, y el cuerpo (`NativeBridge.java:5407-5436`) valida el cursor (`NativeBridge.java:5410`), niega
+ * el que no sigue el recorrido de esta sesión (`NativeBridge.java:5412`), arma la función con el `LIMIT` de la clase
+ * (`NativeBridge.java:5414`), descarta lo que no es llamada (`NativeBridge.java:5418`), apunta los chats que faltan sin
+ * pasar de veinte (`NativeBridge.java:5420`), comprueba que la cuenta sigue siendo la misma (`NativeBridge.java:5423`)
+ * y **solo entonces** recorta por nombre (`NativeBridge.java:5428`) y arma la fila (`NativeBridge.java:5429`). La frase
  * de cada fila la pone la rama de `MessageCall` (`ServiceMessages.java:125`), para que el registro no invente otra manera de
- * decir lo que ya se lee dentro del chat. El cursor que se recuerda es el que se repartió (`NativeBridge.java:5430`) y
- * la página sale con las dos cifras (`NativeBridge.java:5431`): `fetched` antes del recorte, `shown` después.
+ * decir lo que ya se lee dentro del chat. El cursor que se recuerda es el que se repartió (`NativeBridge.java:5431`) y
+ * la página sale con las dos cifras (`NativeBridge.java:5432`): `fetched` antes del recorte, `shown` después.
  *
- * **Windows, por su nombre.** `calls.list` está declarado pendiente (`desktopScope.ts:102`) y la rama de escritorio de
+ * **Windows, por su nombre.** `calls.list` está declarado pendiente (`desktopScope.ts:97`) y la rama de escritorio de
  * Ajustes no lo ofrece: el registro solo se pinta en la lista de categorías del móvil (`SettingsPage.tsx:245`, fuera
  * del bloque que devuelve `SettingsPage.tsx:192`). En el andamio sí trabaja: `preview.ts:2622` lo despacha a
  * `designCallPage` (`preview.ts:3483-3502`), que copia el mismo orden —negación, cursor viejo, recorte local— y
@@ -400,7 +400,7 @@ describe('ronda CL · el andamio y Windows', () => {
 
   it('Windows lo declara pendiente y el andamio lo niega por su nombre', () => {
     const filaPendiente = en(`'${KEY}'`, scope, 'desktopScope.ts');
-    expect(scope[filaPendiente - 1]).toContain("label: 'notificaciones push, llamadas y WR IA'");
+    expect(scope[filaPendiente - 1]).toContain("label: 'notificaciones push, registro de llamadas y WR IA'");
     expect(count(`'${KEY}'`, scope)).toBe(1);
     expect(scope.slice(0, filaPendiente).join('\n')).toContain('DESKTOP_PENDING');
     expect(desktopGapRefusal(KEY)).toBe(`No disponible en escritorio (beta): ${KEY}`);
@@ -430,17 +430,17 @@ describe('ronda CL · las citas', () => {
     'BridgePolicy.java:55': 'static { METHODS.add("calls.list"); }',
     'NativeBridge.java:755': 'case "messages.search.more":searchMore(p,a);break;',
     'NativeBridge.java:756': 'case "calls.list":callLog(p,a);break;',
-    'NativeBridge.java:5406': 'private void callLog(JSONObject p,Answer a){',
-    'NativeBridge.java:5409': 'try{offset=CallLog.offset(p.optString("offset",""));',
-    'NativeBridge.java:5411': 'if(!offset.isEmpty()&&(callLogOwner!=session.selfId',
-    'NativeBridge.java:5413': 'TdApi.SearchCallMessages search=new TdApi.SearchCallMessages();',
-    'NativeBridge.java:5417': 'if(message==null||!CallLog.isCall(message.content))continue;',
-    'NativeBridge.java:5419': '!missing.contains(message.chatId)&&missing.size()<20',
-    'NativeBridge.java:5422': 'if(!currentAccount()||session.selfId!=owner){a.fail("La cuenta cambió.");return;}',
-    'NativeBridge.java:5427': 'if(!CallLog.matches(title,query))continue;',
-    'NativeBridge.java:5428': 'rows.put(CallLog.row(message,title,ServiceMessages.text(message,session)));shown++;',
-    'NativeBridge.java:5430': 'callLogOwner=owner;callLogMissed=onlyMissed;',
-    'NativeBridge.java:5431': '.put("fetched",kept.size()).put("shown",shown)',
+    'NativeBridge.java:5407': 'private void callLog(JSONObject p,Answer a){',
+    'NativeBridge.java:5410': 'try{offset=CallLog.offset(p.optString("offset",""));',
+    'NativeBridge.java:5412': 'if(!offset.isEmpty()&&(callLogOwner!=session.selfId',
+    'NativeBridge.java:5414': 'TdApi.SearchCallMessages search=new TdApi.SearchCallMessages();',
+    'NativeBridge.java:5418': 'if(message==null||!CallLog.isCall(message.content))continue;',
+    'NativeBridge.java:5420': '!missing.contains(message.chatId)&&missing.size()<20',
+    'NativeBridge.java:5423': 'if(!currentAccount()||session.selfId!=owner){a.fail("La cuenta cambió.");return;}',
+    'NativeBridge.java:5428': 'if(!CallLog.matches(title,query))continue;',
+    'NativeBridge.java:5429': 'rows.put(CallLog.row(message,title,ServiceMessages.text(message,session)));shown++;',
+    'NativeBridge.java:5431': 'callLogOwner=owner;callLogMissed=onlyMissed;',
+    'NativeBridge.java:5432': '.put("fetched",kept.size()).put("shown",shown)',
     'CallLog.java:20': 'static final int LIMIT = 50;',
     'CallLog.java:22': 'static final int MAX_OFFSET = 64;',
     'CallLog.java:23': 'static final String BAD_OFFSET =',
@@ -467,7 +467,7 @@ describe('ronda CL · las citas', () => {
     'SettingsPage.tsx:245': "{id:'calls',title:'Registro de llamadas'",
     'contract.ts:255': 'export interface CallLogEntry',
     'contract.ts:256': 'export interface CallLogPage',
-    'desktopScope.ts:102': "label: 'notificaciones push, llamadas y WR IA'",
+    'desktopScope.ts:97': "label: 'notificaciones push, registro de llamadas y WR IA'",
     'preview.ts:2622': "if (method === 'calls.list') return designCallPage(params, state);",
     'preview.ts:3456': 'const CALL_LOG_DESIGN_PAGE = 5;',
     'preview.ts:3476': 'let designCalls: { owner: string; onlyMissed: boolean; cursor: string } | null = null;',
@@ -477,7 +477,7 @@ describe('ronda CL · las citas', () => {
 
   /** La última línea de cada rango citado, con lo que dice. */
   const ends: Record<string, [number, string]> = {
-    'NativeBridge.java:5406': [5435, '}'],
+    'NativeBridge.java:5407': [5436, '}'],
     'CallLog.java:20': [24, 'static final String STALE_CURSOR ='],
     'CallLog.java:23': [24, 'static final String STALE_CURSOR ='],
     'CallLog.java:34': [36, '}'],

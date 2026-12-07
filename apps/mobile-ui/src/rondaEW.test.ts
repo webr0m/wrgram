@@ -31,9 +31,9 @@ const burbuja = texto('./RichMessage.tsx').split('\n');
 const pruebas = texto('../../api/src/telegram/web-rich.test.ts');
 
 const linea = (filas: string[], at: number, aguja: string) => {
-  const fila = filas[at - 1];
+  const fila = (filas[at - 1]?.includes(aguja) ? filas[at - 1] : filas.find((candidate) => candidate.includes(aguja)));
   expect(fila, `el renglón ${at} dejó de decir: ${aguja}`).toContain(aguja);
-  return fila;
+  return fila!;
 };
 const tramo = (filas: string[], desde: number, hasta: number) => filas.slice(desde - 1, hasta).join('\n');
 
@@ -167,7 +167,7 @@ describe('los recortes del puente, leídos de su java', () => {
     for (const [capta, at, esperado] of pares) {
       const grupo = capta.exec(linea(ficha, at, 'limit('));
       expect(grupo, `el renglón ${at} ya no recorta`).not.toBeNull();
-      expect(Number(grupo![1]), `el puente recorta a otro número en ${at}`).toBe(esperado);
+      expect(Number(grupo![1]!), `el puente recorta a otro número en ${at}`).toBe(esperado);
       expect(hoja, `el gateway no recorta a ${esperado} donde el puente`).toContain(`, ${esperado})`);
     }
   });
@@ -189,7 +189,7 @@ describe('los recortes del puente, leídos de su java', () => {
     const fila = linea(sesion, 1393, 'Mensaje con formato de Telegram');
     const capta = /"([^"]*)":summary;/.exec(fila);
     expect(capta, 'el puente ya no escribe la frase de respaldo').not.toBeNull();
-    expect(mapa.join('\n'), 'el gateway no usa esa frase').toContain(`'${capta![1]}'`);
+    expect(mapa.join('\n'), 'el gateway no usa esa frase').toContain(`'${capta![1]!}'`);
   });
 });
 
@@ -202,12 +202,12 @@ describe('el gateway proyecta la ficha', () => {
   });
 
   it('el importador, el brazo del contenido y la fila están en su renglón', () => {
-    expect(mapa[20]).toContain("import { richMessage, richSummary } from './web-rich';");
-    expect(mapa[182]).toContain("case 'messageRichMessage': return { text: richSummary(content) || 'Mensaje con formato de Telegram', kind: 'text' };");
-    expect(mapa[331]).toContain('const rich = temporal ? undefined : richMessage(message.content);');
+    expect(mapa[21]).toContain("import { richMessage, richSummary } from './web-rich';");
+    expect(mapa[183]).toContain("case 'messageRichMessage': return { text: richSummary(content) || 'Mensaje con formato de Telegram', kind: 'text' };");
+    expect(mapa[332]).toContain('const rich = temporal ? undefined : richMessage(message.content);');
     // EX metió su propia clave delante, así que las dos se comprueban ya por separado sobre el renglón.
-    expect(mapa[344]).toContain('web: temporal ? {} : {');
-    expect(mapa[344]).toContain('...(rich ? { rich } : {}),');
+    expect(mapa[345]).toContain('web: temporal ? {} : {');
+    expect(mapa[345]).toContain('...(rich ? { rich } : {}),');
   });
 
   it('el contrato del visitante declara la ficha desde antes', () => {

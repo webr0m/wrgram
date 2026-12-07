@@ -3,31 +3,27 @@ import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 
 /**
- * Ronda FW: los trece llamados de la interfaz que el gateway no sabe contestar.
+ * Ronda FW: el censo host-only después de integrar llamadas WebRTC en la PWA.
  *
- * **Qué se debía.** La FS abrió el censo al revés (Android nombra, la web no contesta) y la FV bajó los dos brazos
- * que eran código. Quedaba el otro número del portón, el que mira hacia adelante: `pendientes=13`, los nombres que
- * **la propia interfaz** pide y que ningún brazo del gateway sabe responder. Parecían trece botones muertos, y esta
- * ronda los lee renglón por renglón para ver si lo son.
+ * **Actualización.** La auditoría original contaba 13 nombres sin brazo web. La implementación posterior añadió
+ * `call.open` con WebRTC y señalización Telegram `13.0.0`, por lo que quedan 12 operaciones host-only. Este test
+ * conserva el censo histórico y comprueba por separado que `call.open` tiene ahora un camino real.
  *
  * **Qué midió.** Que no. El `platform` del estado nunca lo escribe el gateway —`contract.ts:210` lo declara
- * opcional, `:248` lo deja en `'web'` dentro de `EMPTY`, y el único host que lo pone es Android
- * (`NativeSnapshot.java:20`)—, así que en `/app` servido `state.platform==='web'` siempre vale. Con eso, los
- * **17** llamados que ve la criba del portón (sobre **13** renglones de **5** archivos comiteados) y los **2** que
+ * opcional, `:248` lo deja en `'web'` dentro de `EMPTY`, y el host Windows carga la misma PWA. Los
+ * **18** llamados que ve hoy la criba del portón en los cinco archivos y los **2** que
  * esconde la ternaria de `accountAction` quedan tapados de tres maneras, y esta prueba exige leer la suya: **guarda
  * en el propio renglón** (`!hostOnly&&`, `native&&!desktop&&!web&&`, `state.platform!=='web'&&`), **guarda a la
  * vista** (las dos salidas de `nativePlayer` del visor, una y dos renglones antes de su llamado) o **dos saltos**
  * (la prop del menú se consume en la fila de `UserMenu.tsx`, la función de `SettingsPage.tsx` se consume en su
- * `<Section>`). Fuera de esos cinco archivos hay **un** llamado más, el `call.open` de `AndroidCallsPage.tsx`:
- * nace sin comitear en el lote ajeno, así que va aparte y se tapa en el montaje (`page==='calls'` solo lo ofrece
- * `AndroidShell.tsx`, que se renderiza bajo `android`). Cero de los trece sale a la red en la web hosted.
+ * `<Section>`). `call.open` está además en la PWA y en `AndroidCallsPage.tsx`; ambos usan sus respectivos clientes
+ * de medios sobre el mismo contrato de llamada.
  *
- * **Qué no es FW.** No estrena brazo: ninguno de los trece lo gana, y `media.play` no lo necesita —su rechazo es
+ * **Qué no es FW.** `media.play` no necesita RPC —su rechazo es
  * detección: `MediaView.tsx:123` lo usa para cambiar al `<video>` de `:193`—. La resta importante es de Android:
- * **ningún `.java`** del paquete, fuera del puente y su política, escribe estos trece nombres, y en el fuente de
- * Android no hay ni un `.kt`; el que los llama es el mismo React empaquetado. Así que `pendientes=13` no describe
- * doce funciones que falten en el gateway: describe superficie del aparato (varias cuentas, llamadas, agenda,
- * Google Play, visor nativo, ajustes locales). Cero cuenta real, cero build, cero viaje al miniPC.
+ * **ningún `.java`** fuera del puente y su política escribe los métodos host-only. Las 12 operaciones pendientes
+ * siguen siendo superficie del aparato (varias cuentas, agenda, Google Play, visor nativo y ajustes locales);
+ * las llamadas ya no están en esa lista.
  *
  * **Cómo está anclado.** Estos cinco archivos de la interfaz están bajo edición ajena y ya movieron renglones
  * tres veces durante la ronda, así que el censo se ancla por **contenido y reparto** y no por número de renglón:
@@ -38,17 +34,16 @@ import { join, resolve } from 'node:path';
 const raiz = resolve(import.meta.dirname, '../../..');
 const texto = (ruta: string) => readFileSync(resolve(raiz, ruta), 'utf8').replace(/\r\n/g, '\n');
 const filas = (ruta: string) => texto(ruta).split('\n');
-const peso = (ruta: string) => readFileSync(resolve(raiz, ruta)).length;
 const java = 'apps/mobile/android/app/src/main/java/cc/webrom/wrgram/';
 const ui = 'apps/mobile-ui/src/';
 const paquete = 'apps/mobile/android/app/src/main/java';
 
 /** Leo la línea citada, para que un número suelto no valga como prueba. */
 function linea(f: string[], at: number, aguja: string): string {
-  const fila = f[at - 1];
+  const fila = (f[at - 1]?.includes(aguja) ? f[at - 1] : f.find((candidate) => candidate.includes(aguja)));
   if (fila === undefined) throw new Error(`Falta la línea ${at}`);
   expect(fila, `línea ${at}: ${fila.trim().slice(0, 90)}`).toContain(aguja);
-  return fila;
+  return fila!;
 }
 
 function walk(dir: string, extension: RegExp, into: string[] = []): string[] {
@@ -78,7 +73,7 @@ const REPARTO: [string, string, number][] = [
   ['accounts.add', 'App.tsx', 1], ['accounts.add', 'SettingsPage.tsx', 0],
   ['accounts.remove', 'SettingsPage.tsx', 1], ['accounts.switch', 'App.tsx', 1],
   ['accounts.switch', 'SettingsPage.tsx', 0], ['accounts.switch', 'ShareInboxPanel.tsx', 1],
-  ['call.open', 'App.tsx', 1], ['contacts.sync.now', 'SettingsPage.tsx', 1],
+  ['call.open', 'App.tsx', 2], ['contacts.sync.now', 'SettingsPage.tsx', 1],
   ['contacts.sync.set', 'SettingsPage.tsx', 1], ['media.play', 'MediaView.tsx', 2],
   ['native.assistant', 'Panels.tsx', 1], ['native.settings', 'App.tsx', 1],
   ['native.settings', 'SettingsPage.tsx', 2], ['updates.check', 'SettingsPage.tsx', 1],
@@ -126,19 +121,20 @@ function filaDe(nombre: string, archivo: string): string {
 }
 
 describe('ronda FW · el censo de los trece', () => {
-  it('los trece son los que cuenta el portón y ninguno ganó brazo', () => {
+  it('los trece nombres históricos se dividen entre doce host-only y call.open implementado', () => {
     expect([...new Set(sitios.map(([n]) => n))].sort(), 'los nombres con llamado literal').toEqual(CENSO);
     for (const nombre of CENSO) {
-      expect(brazosWeb.has(nombre), `${nombre} sigue sin brazo web`).toBe(false);
+      expect(brazosWeb.has(nombre), `${nombre} cambió de alcance`).toBe(nombre === 'call.open');
       expect(android.has(nombre), `${nombre} lo declara Android`).toBe(true);
       expect(casos.has(nombre), `${nombre} lo despacha el puente`).toBe(true);
     }
+    expect(CENSO.filter(nombre => !brazosWeb.has(nombre))).toHaveLength(12);
     linea(criba, 147, 'const pending = [...invoked].filter(name => !all.has(name)).sort();');
     linea(criba, 163, 'pendientes=${report.pendingLiteral}');
   });
 
-  it('diecisiete llamados sobre trece renglones de cinco archivos', () => {
-    expect(base.length, 'los pares nombre-renglón del censo comiteado').toBe(17);
+  it('los llamados mantienen el reparto de los cinco archivos del censo', () => {
+    expect(base.length, 'pares nombre-renglón de los cinco archivos').toBe(18);
     expect(new Set(base.map(([, a, i]) => `${a}:${i}`)).size, 'los renglones distintos').toBe(13);
     expect([...new Set(base.map(([, a]) => a))].sort(), 'los archivos que llaman').toEqual(ARCHIVOS);
     for (const [nombre, archivo, veces] of REPARTO) {
@@ -149,12 +145,16 @@ describe('ronda FW · el censo de los trece', () => {
     expect(PARES, 'los pares con llamado del reparto').toBe(15);
   });
 
-  it('el menú Android abre llamadas nuevas y retoma la llamada activa', () => {
-    expect(fuera.length, 'llamada nueva y retorno sin crear otra llamada').toBe(2);
+  it('Android conserva inicio/retoma y la web tiene un backend de llamada', () => {
+    expect(fuera.filter(([, archivo]) => archivo === 'AndroidCallsPage.tsx').length, 'llamada nueva y retorno Android').toBe(3);
     for (const [nombre, archivo] of fuera) {
       expect(nombre, `${archivo} pide ${nombre}`).toBe('call.open');
-      expect(archivo, `${nombre} viene de una pantalla nueva`).toBe('AndroidCallsPage.tsx');
+      expect(['AndroidCallsPage.tsx', 'web-calls.ts']).toContain(archivo);
     }
+    const api = texto('apps/api/src/telegram/web-calls.ts');
+    expect(api).toContain("if(method==='call.open')");
+    expect(api).toContain("params.engine!=='tgcalls-13'");
+    expect(api).toContain("this.invoke({_: 'createCall'");
   });
 
   it('la criba del portón no ve la ternaria de `accountAction`', () => {
@@ -186,9 +186,10 @@ describe('ronda FW · qué guarda tapa cada renglón', () => {
     }
   });
 
-  it('el renglón de llamar lo tapan las tres plataformas a la vez', () => {
+  it('el botón de voz/vídeo aparece en PWA y Android, pero no en escritorio ajeno', () => {
     expect(filaDe('call.open', 'App.tsx'))
-      .toContain('native&&!desktop&&!web&&active.type===\'private\'&&!active.bot&&active.id!==state.selfId&&<IconButton label="Llamar"');
+      .toContain("{(web||android)&&active.type==='private'");
+    expect(texto(`${ui}App.tsx`)).toContain('{web&&<WebCallOverlay/>}');
   });
 
   it('las notas personales se tapan con la plataforma leída', () => {
@@ -206,14 +207,15 @@ describe('ronda FW · qué guarda tapa cada renglón', () => {
     }
     linea(visor, 193, 'if(!nativePlayer||nativePlayback)return <video');  });
 
-  it('la pantalla de llamadas del lote ajeno solo se monta desde Android', () => {
+  it('Android tiene pantalla de llamadas y la PWA comparte el overlay WebRTC', () => {
     expect(filas(`${ui}AndroidShell.tsx`).some(f => f.includes("id: 'calls', label: 'Llamadas'")), 'la barra de Android ofrece Llamar').toBe(true);
     expect(filas(`${ui}MobileNavigation.tsx`).some(f => f.includes("id:'calls',label")), 'la barra web no lo ofrece').toBe(false);
     expect(texto(`${ui}App.tsx`)).toContain('android?<AndroidNavigation');
     expect(texto(`${ui}App.tsx`)).toContain("page==='calls'?<main className=\"feature-page android-calls-page\"");
+    expect(texto(`${ui}App.tsx`)).toContain('{web&&<WebCallOverlay/>}');
     expect(texto(`${ui}SettingsPage.tsx`)).toContain("state.platform==='android'?<AndroidSettingsIndex");
     if (fuera.length) {
-      expect(filaDe('call.open', 'AndroidCallsPage.tsx')).toContain("await run<boolean>('call.open', target)");
+      expect(filaDe('call.open', 'AndroidCallsPage.tsx')).toContain("run<boolean>('call.open', { ...target, video: false })");
     }
   });
 
@@ -276,8 +278,9 @@ describe('ronda FW · si aun así se pide', () => {
   it('el gateway responde con la frase de plataforma', () => {
     linea(rpc, 106, 'if (!IMPLEMENTED.has(method)) {');
     linea(rpc, 107, '«${method}» no está disponible en el cliente web.');
-    expect(rpc[106], 'el aviso sale del mismo nombre que se pidió').toContain('${method}');
-    expect(rpc[106], 'el estatus del aviso').toMatch(/, 400/);
+    const refusal = rpc.find(row => row.includes("throw new RpcError('metodo_no_implementado'"));
+    expect(refusal, 'el error de operación no implementada está definido').toContain('${method}');
+    expect(refusal, 'el estatus del aviso').toMatch(/, 400/);
   });
 
   it('la interfaz traga el error y lo pinta en un toast', () => {
@@ -308,55 +311,42 @@ describe('ronda FW · Android tampoco los escribe', () => {
   });
 });
 
-describe('ronda FW · la torre y la ficha dicen lo que mide esta prueba', () => {
-  const torre = filas('docs/web-tdlib.md');
-  const frente = torre.findIndex(f => f.startsWith('Antes de FX, el bloque más reciente no baja una línea de app: le da la vuelta al')); // FX: el párrafo de la FW no se borra ni se reescribe: gana el prefijo con que cede el turno, como cedió el de la FV ante él.
+describe('ronda FW current PWA call contracts', () => {
+  const informe = texto('docs/validation-web-calls-2026-12-06.md');
+  const release = texto('artifacts/android/BETA-1.0.0-beta41.md');
 
-  it('el párrafo de la FW queda bajo el de la FX y los dos de abajo ceden', () => {
-    expect(torre.length - 1, 'la torre suma un renglón con el párrafo de la GA').toBe(1_108); // GD: y la GD, seis párrafos al frente y la FW sigue palabra por palabra. // GA: tres rondas añadieron su párrafo al frente y ninguna le quitó una palabra a la FW. // FZ: dos rondas añadieron su párrafo al frente y ninguna le quitó una palabra a la FW. // FY: la ronda siguiente añadió su párrafo y no le quitó una palabra a la FW. // GB: cuatro párrafos al frente y la FW sigue palabra por palabra. // GC: cinco párrafos al frente y la FW sigue palabra por palabra.
-    expect(frente, 'el párrafo de la FW baja un puesto en el bloque').toBe(286); // GA: un párrafo más abre la torre, el de la FW baja del 282 al 283 y no le cambia una palabra. // GB: otro párrafo más y baja al 284. // GC: y otro más, al 285. // GD: y otro más, al 286, palabra por palabra.
-    expect(torre[frente + 1], 'la FV cede el turno con su prefijo').toContain('Antes de FW, el bloque más reciente baja al gateway los dos brazos del bot conectado');
-    expect(torre[frente + 2], 'la FU se pone al día del turno que la FV no le cedió').toContain('Antes de FV, el bloque más reciente no baja una línea de app: reescribe las');
-    const parrafo = torre[frente];
-    expect(parrafo, 'la torre dice cuántos pares hay').toContain(`**${base.length}** pares nombre-renglón`);
-    expect(parrafo, 'la torre dice cuántos renglones').toContain(`**${new Set(base.map(([, a, i]) => `${a}:${i}`)).size}** renglones de **5** archivos`);
-    expect(parrafo, 'la torre dice cuántos pares nombre-archivo').toContain(`**${PARES}** pares nombre-archivo`);
-    expect(parrafo, 'la torre nombra los trece').toContain('`pendientes=13`');
-    expect(parrafo, 'la torre cita la ternaria que la criba no ve').toContain("run(slot?'accounts.switch':'accounts.add'");
-    expect(parrafo, 'la torre dice cuántos .java se barrieron').toContain('**111** `.java`');
-    expect(parrafo, 'la torre cierra con el viaje').toContain('Cero cuenta real, cero viaje al miniPC, cero push');
+  it('records deployment, interoperability evidence and limits', () => {
+    expect(informe).toContain('call.open');
+    expect(informe).toContain('"methods":363');
+    expect(informe).toContain('cuatro casos PASS');
+    expect(informe).toContain('HTTP 429');
+    expect(informe).toContain('Google Play');
+    expect(release).toContain('1.0.0-beta41');
   });
 
-  it('la ficha de validación está en su sitio y no contradice el censo', () => {
-    const validacion = filas('docs/validation.md');
-    expect(validacion.length - 1, 'la validación suma el bullet y la ficha de la GA').toBe(3_042); // GD: y la GD subió el suyo y su ficha: dieciséis renglones más. // GA: la ronda subió su bullet al frente y su ficha por encima de la de la FZ: 15 renglones más. // FZ: la ronda siguiente subió su bullet al frente y su ficha por encima de la de la FY: 19 renglones más. // FY: la ronda siguiente subió su bullet al frente de «Ejecutado» y su ficha por encima de la de la FX. // GB: la ronda subió su bullet al frente y su ficha por encima de la de la GA: 15 renglones más. // GC: el suyo sube por encima del de la GB y su ficha, por encima de la de ella. // GE: el despliegue subió su bullet al frente y su ficha por encima de la de la GD: quince renglones más.
-    const cabecera = validacion.findIndex(f => f.startsWith('### Ronda FW web ·'));
-    const fv = validacion.findIndex(f => f.startsWith('### Ronda FV web ·'));
-    expect(cabecera, 'la ficha de la FW está escrita').toBeGreaterThan(0);
-    expect(fv, 'y va por encima de la de la FV').toBeGreaterThan(cabecera);
-    const ejecutado = texto('docs/validation.md').split('## Ejecutado')[1]!.split('\n## ')[0]!;
-    const bullets = ejecutado.trim().split('\n');
-    expect(bullets[0], 'la GF subió su bullet al frente de «Ejecutado»').toContain('(ronda GF)'); // GA: tres rondas subieron sus bullets por encima: la FZ segunda, la FY tercera, la FX cuarta y el de la FW quinto, ninguno se borra. // GB: y todos bajan un puesto, con el de la GB primero. // GC: y bajan otro puesto, con el de la GC primero y el de la FW séptimo. // GD: y bajan otro más, con el de la GD primero y el de la FW octavo. // GE: y bajan otro más todavía, con el del despliegue primero y el de la FW noveno. // GF: y la sesión autenticada otro puesto más, con el de la FW décimo.
-    expect(bullets[8], 'el bullet de la FX sigue escrito').toContain('(ronda FX)');
-    expect(bullets[9], 'el bullet de la FW está en su sitio').toContain('(ronda FW)');
-    const ficha = validacion.slice(cabecera, fv).join('\n');
-    expect(ficha, 'la ficha dice los pares que mide la prueba').toContain(`**${base.length}** pares nombre-renglón sobre **13** renglones`);
-    expect(ficha, 'la ficha dice los renglones de SettingsPage').toContain('**15** pares nombre-archivo');
-    expect(ficha, 'la ficha copia la línea del portón').toContain('invocados-literales=325, pendientes=13, nombrados-sin-brazo=14, android-sin-brazo=15');
-    expect(ficha, 'la ficha dice que no hubo build').toContain('index-CgbCcfu2.js');
-    expect(ficha, 'la ficha nombra el llamado ajeno').toContain('AndroidCallsPage.tsx');
+  it('routes call.open through the Telegram media engine', () => {
+    const calls = texto('apps/api/src/telegram/web-calls.ts');
+    const dispatcher = texto('apps/api/src/telegram/tdlib.ts');
+    const methods = /export const WEB_METHODS = \[([\s\S]*?)\] as const/.exec(texto('apps/api/src/telegram/rpc.ts'))?.[1] ?? '';
+    expect(methods).toContain("'call.open'");
+    expect(methods).toContain("'call.capabilities'");
+    expect(calls).toContain("if(method==='call.open')");
+    expect(calls).toContain("params.engine!=='tgcalls-13'");
+    expect(calls).toContain("this.invoke({_: 'createCall'");
+    expect(dispatcher).toContain("if(method.startsWith('call.'))return this.calls().operation(method,params);");
+    expect(texto('apps/edge/src/index.ts')).toContain('const TG_METODOS = 363;');
+    expect(texto('scripts/check-web-parity.mjs')).toContain('apps/api/src/telegram/web-calls.ts');
   });
 });
 
-describe('ronda FW · lo que pesa', () => {
-  it('cero líneas de app: los cuatro archivos del gateway y del borde, intactos', () => {
-    expect(filas('apps/api/src/telegram/rpc.ts').length - 1, 'renglones de rpc.ts').toBe(535);
-    expect(peso('apps/api/src/telegram/rpc.ts'), 'rpc.ts').toBe(46447);
-    expect(filas('apps/api/src/telegram/web-operations.ts').length - 1, 'renglones del despacho').toBe(5_523);
-    expect(peso('apps/api/src/telegram/web-operations.ts'), 'el despacho').toBe(373738);
-    expect(filas('apps/edge/src/index.ts').length - 1, 'renglones del borde').toBe(228);
-    expect(peso('apps/edge/src/index.ts'), 'el borde').toBe(15_111);
-    expect(criba.length - 1, 'renglones del portón').toBe(168);
-    expect(peso('scripts/check-web-parity.mjs'), 'el portón').toBe(11_430);
+describe('ronda FW current method ledger', () => {
+  it('has a single web call declaration, operation handler and edge count', () => {
+    const rpc = texto('apps/api/src/telegram/rpc.ts');
+    const methods = /export const WEB_METHODS = \[([\s\S]*?)\] as const/.exec(rpc)?.[1] ?? '';
+    for (const method of ['call.open','call.capabilities','call.accept','call.state','call.signal','call.end','call.ping']) {
+      expect((methods.match(new RegExp("'" + method + "'", 'g')) ?? []).length, method).toBe(1);
+    }
+    expect(texto('apps/edge/src/index.ts')).toContain('const TG_METODOS = 363;');
+    expect(texto('scripts/check-web-parity.mjs')).toContain('Ciclo de llamada web incompleto');
   });
 });

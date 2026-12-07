@@ -7,6 +7,8 @@ export interface UpdateSource {
   onerror?: ((event: Event) => void) | null;
 }
 
+import {BrowserCalls} from './web-calls';
+
 // El puerto no necesita toda la interfaz de `fetch`: le basta con una dirección, un saco de opciones y
 // un cuerpo que sepa volverse json. Declararlo así permite probar las rutas sin fabricar un `Response`.
 export type HttpFetch = (url: string, init?: Record<string, unknown>) => Promise<{ status?: number; headers?: { get(name:string):string|null }; json(): Promise<unknown> }>;
@@ -60,6 +62,9 @@ export function createHttpPort(options: HttpPortOptions = {}): NativePort & { cl
       // Crear y cerrar sesión son rutas, no verbos del rpc: el puente http los resuelve aquí porque
       // `connect` y `logout` viajan siempre sin sesión activa, y el rpc la exige antes de mirar el método.
       try { if (BROWSER_METHODS.has(request.method)) { try { const done = await browserOperation(request.method, request.params, state => deliver({ event: 'state', state })); deliver({ id: request.id, result: done }); if (request.method === 'appearance' && request.params.typing === false) void rpc(request.id, 'typing', { active: false }).catch(() => undefined); } catch (error) { deliver({ id: request.id, error: error instanceof Error ? error.message : 'El navegador no pudo completar la operación.' }); } return; }
+        if(request.method==='call.open'){
+          try{deliver({id:request.id,result:await calls.open(request.params)});}catch(error){deliver({id:request.id,error:error instanceof Error?error.message:'No se pudo iniciar la llamada.'});}return;
+        }
         if (PUSH_METHODS.has(request.method)) {
           // Los tres de `NativeBridge.java:520-522` (ronda EH): el permiso y la suscripción son del equipo, la marca y
           // el retrato son del gateway. No se mandan crudos: `pushOperation` los enriquece, y si el navegador se niega
@@ -97,7 +102,7 @@ export function createHttpPort(options: HttpPortOptions = {}): NativePort & { cl
         if (request.method === 'logout') {
           epoch++; scheduler.close(); scheduler = new WebRpcScheduler(); const response = await postJson(LOGOUT_URL, request.params.onlyPending === true ? { onlyPending: true } : {}); if (response.ok !== true) { deliver({ id: request.id, error: gatewayMessage(response) }); return; }
           sessionActive = false; probe = null; clearAssistant(); clearPushNote(); pluginAccount(''); callaDuplex(); // `NativeBridge.java:533`: cerrar sesión tira también la conversación con WR IA, que vive en la memoria del navegador, y la nota con la que el equipo explicó la última negativa de registro.
-          closeStream();
+          calls.reset();closeStream();
           deliver({ id: request.id, result: true });
           // `selfId` es lo que le dice al puente que la cuenta anterior ya no existe: sin ese cambio
           // mergea el frame sobre los chats del que se acaba de cerrar y se quedan en pantalla.
@@ -127,8 +132,13 @@ export function createHttpPort(options: HttpPortOptions = {}): NativePort & { cl
         deliver({ id: request.id, error: error instanceof Error && /esperar|pendientes|transporte web/.test(error.message) ? error.message : 'El servidor web no respondió. Comprueba tu conexión.' });
       }
     },
-    close() { closed = true; sessionActive = false; scheduler.close(); closeStream(); callaDuplex(); pushWatch?.(); shareWatch?.(); securityWatch?.(); securityWatch = undefined; }
+    close() { calls.close();closed = true; sessionActive = false; scheduler.close(); closeStream(); callaDuplex(); pushWatch?.(); shareWatch?.(); securityWatch?.(); securityWatch = undefined; }
   };
+  let callSequence=800000000000;
+  const calls=new BrowserCalls(async(method,params)=>{
+    const answer=await rpc(String(++callSequence),method,params);
+    if(typeof answer.error==='string')throw new Error(answer.error);return answer.result;
+  });
   function sessionProbe(): Promise<Record<string, unknown>> {
     if (!probe) probe = fetchJson(SESSION_URL, { method: 'GET' }).catch(error => { probe = null; throw error; });
     return probe;
@@ -164,6 +174,7 @@ export function createHttpPort(options: HttpPortOptions = {}): NativePort & { cl
       if (source !== stream) return;
       reconnectDelay = 2_000;
       const event = JSON.parse(raw.data) as { type?: string; snapshot?: boolean; state?: unknown; auth?: { step?: string; qrImage?: string } };
+      if(event.type==='call'||event.type==='callSignal')calls.event(event as Record<string,unknown>);
       if (event.type === 'state') port.onmessage?.({ data: JSON.stringify({ event: 'state', ...(event.snapshot === true ? { snapshot: true } : {}), state: withHuecos(event.state) }) });
       if (event.type === 'auth' && typeof event.auth?.step === 'string') {
         port.onmessage?.({ data: JSON.stringify({ event: 'state', state: { auth: event.auth.step, qrImage: event.auth.qrImage ?? '' } }) }); // El `qrImage` vacío borra el fotograma viejo: `bridge` mezcla el parche sobre el estado anterior.

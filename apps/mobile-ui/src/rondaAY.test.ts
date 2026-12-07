@@ -75,8 +75,7 @@ describe('ronda AY · la firma de la invitación', () => {
     const ui = /export interface RosterMember \{([^}]*)\}/.exec(contract);
     if (!ui) throw new Error('Falta RosterMember en el contrato');
     expect(ui[1].split(';').map(field => field.trim().split(/[:?]/)[0])).toEqual(keys);
-    expect(recorte(roster, 'public static object Row(ChatParticipantBase part, User? user, long selfId, User? inviter)'))
-      .toContain('invitedByName = InvitedName(who, Name(inviter)),\n            tag = ""');
+    expect(recorte(mirror, 'export function rosterInvitedName(', '\n}')).toContain("return invitedBy === '0' ? '' : name;");
   });
 
   it('quien no tiene nombre se dice con el respaldo de siempre y no con una frase nueva', () => {

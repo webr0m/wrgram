@@ -18,13 +18,13 @@ const md = (n: number) => puente[n - 1];
 
 describe('las dos guardas de la entrada', () => {
   it('la frase de las menciones es letra por letra del puente', () => {
-    const citada = md(4290).match(/"([^"]+)"/g)?.at(-1)?.replace(/"/g, '') ?? '';
-    expect(citada, ':4290 sigue escribiendo su frase').not.toBe('');
+    const citada = md(4291).match(/"([^"]+)"/g)?.at(-1)?.replace(/"/g, '') ?? '';
+    expect(citada, ':4291 sigue escribiendo su frase').not.toBe('');
     expect(MENTIONS_OUTSIDE_CHAT).toBe(citada);
   });
 
   it('el atajo vacío es la página cerrada, no un viaje de menos', () => {
-    const linea = md(4291);
+    const linea = md(4292);
     expect(linea).toContain('query.trim().isEmpty()&&filter.isEmpty()');
     expect(linea).toContain('new JSONObject().put("messages",new JSONArray())');
     expect(linea).toContain('put("nextOffset","")');
@@ -33,8 +33,8 @@ describe('las dos guardas de la entrada', () => {
   });
 
   it('la página del puente son cincuenta filas', () => {
-    expect(md(4292)).toContain('search.limit=50');
-    expect(md(4292)).toContain('search.chatList=null');
+    expect(md(4293)).toContain('search.limit=50');
+    expect(md(4293)).toContain('search.chatList=null');
     expect(SEARCH_PAGE).toBe(50);
   });
 
@@ -50,9 +50,9 @@ describe('el tope de las conversaciones que faltan', () => {
   const msg = (chatId: string) => ({ _: 'message', chat_id: chatId });
 
   it('`missingChats` copia las tres condiciones de `:4298`', () => {
-    expect(md(4298)).toContain('session.chat(message.chatId)==null');
-    expect(md(4298)).toContain('!missing.contains(message.chatId)');
-    expect(md(4298)).toContain('missing.size()<20');
+    expect(md(4299)).toContain('session.chat(message.chatId)==null');
+    expect(md(4299)).toContain('!missing.contains(message.chatId)');
+    expect(md(4299)).toContain('missing.size()<20');
     expect(SEARCH_CHAT_LIMIT).toBe(20);
     const todoConocido = missingChats([msg('1'), msg('2')], () => true);
     expect(todoConocido, 'lo que ya está en el cache no cuenta').toEqual([]);
@@ -90,7 +90,7 @@ describe('el tope de las conversaciones que faltan', () => {
       known: () => false,
       of: async chatId => (chatId === '1' ? undefined : { _: 'chat', id: chatId, title: 'Dos' }),
     });
-    expect(md(4305)).toContain('failure->loadSearchChats(ids,index+1,done)');
+    expect(md(4306)).toContain('failure->loadSearchChats(ids,index+1,done)');
     expect(titles.get('1'), 'el puente sigue aunque un `loadChat` falle').toBe('');
     expect(titles.get('2')).toBe('Dos');
   });
@@ -114,8 +114,8 @@ describe('la fila del resultado', () => {
 
 describe('lo que la web no copia del puente', () => {
   it('la cuenta no cambia a mitad de la tanda, y por eso no se finge la frase', () => {
-    expect(md(4295)).toContain('session.selfId!=owner');
-    expect(md(4295)).toContain('"La cuenta cambió."');
+    expect(md(4296)).toContain('session.selfId!=owner');
+    expect(md(4296)).toContain('"La cuenta cambió."');
     const modulo = java('./web-search.ts').filter(fila => !/^\s*(\/\/|\/?\*)/.test(fila)).join('\n');
     expect(modulo, 'aquí no hay guarda de cuenta').not.toContain('La cuenta cambió');
     expect(java('./web-search.ts').join('\n')).toContain('la sesión web muere con su cuenta');

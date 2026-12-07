@@ -1,169 +1,71 @@
-using System;
-using System.IO;
 using System.Text.Json;
-using System.Windows.Threading;
+using System.Windows;
 using Microsoft.Web.WebView2.Core;
 
 namespace WRGram.Desktop;
 
-/// <summary>
-/// Puente mínimo entre el escritorio (.NET/WPF) y la PWA embebida en WebView2.
-/// La lógica de Telegram (chats, llamadas, sesiones, medios) vive al 100 % en la
-/// capa web. Este puente solo expone lo que el navegador no puede hacer por sí
-/// mismo: notificaciones de Windows, selección y guardado de archivos, y
-/// ejecución de JavaScript dentro del WebView2.
-/// </summary>
-public sealed class DesktopBridge
+/// <summary>Small, origin-checked Windows bridge. Never handles Telegram RPC or file bytes.</summary>
+public sealed class DesktopBridge : IDisposable
 {
     private readonly CoreWebView2 _web;
-    private readonly Dispatcher _dispatcher;
-    private readonly JsonSerializerOptions _json = new(JsonSerializerDefaults.Web)
-    {
-        PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
-        PropertyNameCaseInsensitive = true,
-    };
+    private readonly Window _window;
+    private bool _disposed;
 
-    /// Evento disparado cuando la página web envía un mensaje al puente.
-    public event Action<string>? MessageFromWeb;
-
-    public DesktopBridge(CoreWebView2 web, Dispatcher dispatcher)
+    public DesktopBridge(CoreWebView2 web, Window window)
     {
         _web = web;
-        _dispatcher = dispatcher;
-        web.WebMessageReceived += OnWebMessageReceived;
+        _window = window;
+        _web.WebMessageReceived += OnMessage;
     }
 
-    private void OnWebMessageReceived(object? sender, CoreWebView2WebMessageReceivedEventArgs e)
+    public static string LoadScript()
     {
+        using var stream = typeof(DesktopBridge).Assembly.GetManifestResourceStream("desktop-shell.js")
+            ?? throw new InvalidOperationException("Falta el puente de Windows.");
+        using var reader = new System.IO.StreamReader(stream);
+        return reader.ReadToEnd();
+    }
+
+    private void OnMessage(object? sender, CoreWebView2WebMessageReceivedEventArgs e)
+    {
+        if (_disposed || !DesktopPolicy.IsApp(e.Source) || !DesktopPolicy.IsApp(_web.Source)) return;
         try
         {
             var raw = e.TryGetWebMessageAsString();
-            MessageFromWeb?.Invoke(raw);
+            if (!DesktopPolicy.TryReadRequest(raw, out var id, out var method)) return;
+            object result;
+            switch (method)
+            {
+                case "info":
+                    result = new
+                    {
+                        platform = "windows", transport = "web",
+                        version = typeof(DesktopBridge).Assembly.GetName().Version?.ToString(),
+                    };
+                    break;
+                case "window.minimize":
+                    _window.WindowState = WindowState.Minimized;
+                    result = true;
+                    break;
+                case "window.restore":
+                    _window.WindowState = WindowState.Normal;
+                    _window.Activate();
+                    result = true;
+                    break;
+                default: return;
+            }
+            _web.PostWebMessageAsString(JsonSerializer.Serialize(new { channel = DesktopPolicy.Channel, id, result }));
         }
-        catch { /* Mensaje no válido, se ignora. */ }
-    }
-
-    /// <summary>
-    /// Ejecuta JavaScript dentro del WebView2 (ej. iniciar una llamada desde el escritorio).
-    /// </summary>
-    public Task ExecuteScriptAsync(string script)
-    {
-        return _web.ExecuteScriptAsync(script).AsTask();
-    }
-
-    /// <summary>
-    /// Envía un mensaje desde .NET hacia la página web embebida.
-    /// </summary>
-    public void Post(string payload)
-    {
-        _dispatcher.BeginInvoke(() =>
+        catch (Exception ex) when (ex is ArgumentException or InvalidOperationException or System.Runtime.InteropServices.COMException)
         {
-            try
-            {
-                _web.PostWebMessageAsString(payload);
-            }
-            catch
-            {
-                // La página puede estar navegando; el siguiente estado reenvía.
-            }
-        });
+            // The document or the window may have closed. The JS timeout settles the pending request.
+        }
     }
 
-    /// <summary>
-    /// Muestra una notificación nativa de Windows.
-    /// </summary>
-    public void ShowNotification(string title, string body)
+    public void Dispose()
     {
-        _dispatcher.BeginInvoke(() =>
-        {
-            try
-            {
-                using var notification = new System.Windows.Forms.NotifyIcon
-                {
-                    BalloonTipTitle = title,
-                    BalloonTipText = body,
-                    BalloonTipIcon = System.Windows.Forms.ToolTipIcon.Info,
-                    Visible = true,
-                };
-                notification.ShowBalloonTip(3000);
-            }
-            catch
-            {
-                /* Notificaciones no críticas. */
-            }
-        });
-    }
-
-    /// <summary>
-    /// Abre un diálogo de selección de archivos y devuelve la ruta elegida al web.
-    /// </summary>
-    public void PickFile(string accept, string id)
-    {
-        _dispatcher.BeginInvoke(() =>
-        {
-            try
-            {
-                using var dialog = new System.Windows.Forms.OpenFileDialog
-                {
-                    Multiselect = false,
-                    Filter = string.IsNullOrWhiteSpace(accept) ? "Todos los archivos (*.*)|*.*" : accept,
-                };
-                if (dialog.ShowDialog() == System.Windows.Forms.DialogResult.OK)
-                {
-                    Post(JsonSerializer.Serialize(new
-                    {
-                        type = "file-picked",
-                        id,
-                        path = dialog.FileName,
-                        name = Path.GetFileName(dialog.FileName),
-                    }, _json));
-                }
-            }
-            catch
-            {
-                Post(JsonSerializer.Serialize(new { type = "file-picked", id, error = "No se pudo abrir el selector." }, _json));
-            }
-        });
-    }
-
-    /// <summary>
-    /// Abre un diálogo para guardar un archivo y devuelve la ruta elegida al web.
-    /// </summary>
-    public void SaveFile(string name, string blobBase64, string id)
-    {
-        _dispatcher.BeginInvoke(() =>
-        {
-            try
-            {
-                using var dialog = new System.Windows.Forms.SaveFileDialog
-                {
-                    FileName = name,
-                    Filter = "Todos los archivos (*.*)|*.*",
-                };
-                if (dialog.ShowDialog() == System.Windows.Forms.DialogResult.OK)
-                {
-                    try
-                    {
-                        var bytes = Convert.FromBase64String(blobBase64);
-                        File.WriteAllBytes(dialog.FileName, bytes);
-                        Post(JsonSerializer.Serialize(new
-                        {
-                            type = "file-saved",
-                            id,
-                            path = dialog.FileName,
-                            name = Path.GetFileName(dialog.FileName),
-                        }, _json));
-                    }
-                    catch
-                    {
-                        Post(JsonSerializer.Serialize(new { type = "file-saved", id, error = "No se pudo guardar el archivo." }, _json));
-                    }
-                }
-            }
-            catch
-            {
-                Post(JsonSerializer.Serialize(new { type = "file-saved", id, error = "No se pudo abrir el selector." }, _json));
-            }
-        });
+        if (_disposed) return;
+        _disposed = true;
+        _web.WebMessageReceived -= OnMessage;
     }
 }

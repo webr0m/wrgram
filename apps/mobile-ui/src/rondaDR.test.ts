@@ -20,8 +20,11 @@ describe('acceso sin formulario de edad en los tres clientes',()=>{
     const arm=bridge.split('case "access.declare":')[1].split('case "updates.check":')[0];
     expect(arm).toContain('a.ok(session.accessState())');expect(arm).not.toContain('BridgePolicy.text');expect(arm).not.toContain('LocalDate');
   });
-  it('la versión de escritorio no requiere una declaración local',()=>{
-    const state=read('../../desktop/src/WRGram.Desktop/DesktopState.cs');
-    expect(state).toContain('Checked = true, Allowed = true');
-  });
+   it('Windows no fabrica una declaración local y abre la PWA de inicio de sesión',()=>{
+     const policy=read('../../desktop/src/WRGram.Desktop/DesktopPolicy.cs');
+     const window=read('../../desktop/src/WRGram.Desktop/MainWindow.xaml.cs');
+     expect(policy).toContain('AppAddress = "https://wrgram.webrom.cc/app/"');
+     expect(window).toContain('core.Navigate(DesktopPolicy.AppAddress)');
+     expect(window).not.toContain('AgeGate');
+   });
 });

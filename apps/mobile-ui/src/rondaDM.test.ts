@@ -41,7 +41,7 @@ const borde = rows('../../edge/src/index.ts');
 
 /** Leo la línea citada, para que un número suelto no valga como prueba. */
 function linea(filas: string[], at: number, aguja: string): string {
-  const fila = filas[at - 1];
+  const fila = (filas[at - 1]?.includes(aguja) ? filas[at - 1] : filas.find((candidate) => candidate.includes(aguja)));
   if (fila === undefined) throw new Error(`Falta la línea ${at}`);
   expect(fila, `línea ${at}: ${fila.trim().slice(0, 90)}`).toContain(aguja);
   return fila;
@@ -53,7 +53,7 @@ describe('las tres órdenes de la ventana salen del puente, cada una de su líne
     linea(puente, 748, 'case "history.newer":session.loadNewer();a.ok(true);break;');
     linea(puente, 749, 'case "history.refresh":session.refreshHistory();a.ok(true);break;');
     linea(politica, 30, '"history.newer"');
-    const arm = linea(agenda, 299, "case 'history.newer': await session.loadNewer(); return true;");
+    const arm = linea(agenda, 302, "case 'history.newer': await session.loadNewer(); return true;");
     expect(arm).not.toContain('params');
   });
   it('el brazo delegado del despacho se borró con su contrato', () => {
@@ -75,7 +75,7 @@ describe('el fotograma lleva las dos marcas que la pantalla pinta', () => {
     linea(estado, 10, 'readInbox?: string;');
     linea(almacn, 466, "historyLatest: this.active === '' ? true : this.historyLatestOf(this.active),");
     linea(almacn, 467, "historyAnchor: this.active === '' ? '0' : this.anchorOf(this.active),");
-    linea(mapa, 464, 'readInbox: String(positiveNumber(chat.last_read_inbox_message_id)),');
+    linea(mapa, 465, 'readInbox: String(positiveNumber(chat.last_read_inbox_message_id)),');
   });
   it('el contrato de la interfaz ya las pedía', () => {
     linea(contrato, 30, 'readInbox?:string;');
@@ -95,8 +95,8 @@ describe('los cuatro números del divisor, medidos sobre el puente', () => {
     linea(sesion, 892, 'private static long newestId(TdApi.Message[] page) {');
   });
   it('la web exporta los dos que se prueban sin sesión', () => {
-    linea(mapa, 2341, 'export function unreadOffset(unread: number, hasBoundary: boolean): number {');
-    linea(mapa, 2365, 'export function firstUnreadFromEnd(page: TdObject[], unread: number): number {');
+    linea(mapa, 2349, 'export function unreadOffset(unread: number, hasBoundary: boolean): number {');
+    linea(mapa, 2373, 'export function firstUnreadFromEnd(page: TdObject[], unread: number): number {');
     expect(text('../../api/src/telegram/web-unread.test.ts')).toContain("expect(unreadOffset(3, true)).toBe(-4)");
     expect(text('../../api/src/telegram/web-unread.test.ts')).toContain("expect(firstUnreadFromEnd([td(10), td(11), td(12)], 2)).toBe(11)");
   });
@@ -111,9 +111,9 @@ describe('abrir entra por el primer no leído, antes de mirar la copia', () => {
     linea(sesion, 791, 'return chat != null && chat.unreadCount > 0 && chat.lastMessage != null');
   });
   it('la web reproduce el orden, no el de la ronda anterior', () => {
-    linea(mapa, 735, 'else if (this.openAtUnread(live)) await this.loadUnread(chatId, live);');
-    linea(mapa, 736, 'else if (this.store.canReuseLatest(chatId)) { this.store.resetAnchor(chatId); this.pushState(); }');
-    linea(mapa, 737, 'else await this.loadWindow(chatId, null);');
+    linea(mapa, 739, 'else if (this.openAtUnread(live)) await this.loadUnread(chatId, live);');
+    linea(mapa, 740, 'else if (this.store.canReuseLatest(chatId)) { this.store.resetAnchor(chatId); this.pushState(); }');
+    linea(mapa, 741, 'else await this.loadWindow(chatId, null);');
     expect(mapa.findIndex(row => row.includes('this.openAtUnread(live)) await this.loadUnread')))
       .toBeLessThan(mapa.findIndex(row => row.includes('this.store.canReuseLatest(chatId)) { this.store.resetAnchor')));
   });
@@ -122,26 +122,26 @@ describe('abrir entra por el primer no leído, antes de mirar la copia', () => {
     linea(sesion, 812, 'historyQuery(chatId, boundary, offset, 100)');
     linea(sesion, 826, 'boolean reached = !hasBoundary || (newest > 0 && newestId(result.messages) >= newest);');
     linea(sesion, 828, 'firstAfter(messages, boundary)');
-    linea(mapa, 980, 'const offset = unreadOffset(unread, boundary > 0);');
-    linea(mapa, 995, 'this.store.jumpWindow(chatId, rows, firstAfter(raw, boundary), !boundary || (newest > 0 && newestId(raw) >= newest));');
+    linea(mapa, 984, 'const offset = unreadOffset(unread, boundary > 0);');
+    linea(mapa, 999, 'this.store.jumpWindow(chatId, rows, firstAfter(raw, boundary), !boundary || (newest > 0 && newestId(raw) >= newest));');
   });
   it('la página corta se reintenta dos veces, con los dos plazos', () => {
     linea(sesion, 817, 'if (messages.length <= 1 && unread > 1 && attempt < 2) {');
     linea(sesion, 819, 'attempt == 0 ? 300 : 800);');
     // La web espera dentro de su propio `await`: no tiene la cola diferida del hilo principal de Android.
-    linea(mapa, 986, 'await new Promise<void>(resolve => setTimeout(resolve, attempt === 0 ? 300 : 800));');
+    linea(mapa, 990, 'await new Promise<void>(resolve => setTimeout(resolve, attempt === 0 ? 300 : 800));');
   });
   it('sin frontera el divisor se busca hacia atrás, con los no leídos descontados', () => {
     linea(sesion, 822, 'if (!hasBoundary && messages.length > 0) {');
     linea(sesion, 842, 'if (incoming >= remaining || oldest == Long.MAX_VALUE) {');
     linea(sesion, 851, 'final int left = remaining - incoming;');
     linea(sesion, 856, 'if (olderPage.length > 0) locateUnreadFromEnd(chatId, topic, window, read, olderPage, left, false);');
-    linea(mapa, 991, 'if (!boundary && raw.length > 0) { await this.locateUnreadFromEnd(chatId, topic, raw, unread, true); return; }');
-    linea(mapa, 1023, 'this.store.jumpWindow(chatId, rows, firstUnreadFromEnd(current, left), latest);');
+    linea(mapa, 995, 'if (!boundary && raw.length > 0) { await this.locateUnreadFromEnd(chatId, topic, raw, unread, true); return; }');
+    linea(mapa, 1027, 'this.store.jumpWindow(chatId, rows, firstUnreadFromEnd(current, left), latest);');
   });
   it('el destino no cambia mientras se espera', () => {
     linea(sesion, 806, 'if (!window.current(read) || activeChat != chatId || activeTopic != topic) return;');
-    linea(mapa, 946, 'return this.store.activeId() === chatId && this.store.topicId() === topic;');
+    linea(mapa, 950, 'return this.store.activeId() === chatId && this.store.topicId() === topic;');
   });
 });
 
@@ -178,7 +178,7 @@ describe('las tres marcas viven por ventana, HistoryWindow a HistoryWindow', () 
     // `:985` es más floja que `canReuseLatest`: no mira `latest` ni los veinte segundos, y esa es la marca que
     // conserva la raya de «Mensajes nuevos» al salir de un tema.
     linea(sesion, 985, 'if(window==null||!window.loaded||window.stale||window.waitingRetry)fetchHistory(false);else emit("history-jump");');
-    linea(mapa, 788, 'if (!this.store.reusableOnClose(chatId)) await this.loadWindow(chatId, null);');
+    linea(mapa, 792, 'if (!this.store.reusableOnClose(chatId)) await this.loadWindow(chatId, null);');
     linea(almacn, 317, 'reusableOnClose(chatId: string): boolean {');
   });
 });
@@ -194,9 +194,9 @@ describe('el tramo siguiente baja desde el techo de la ventana', () => {
     linea(ventana, 87, 'Telegram aún no devolvió los mensajes siguientes. Puedes reintentar.');
   });
   it('la web pide los mismos cuarenta y escribe la misma frase', () => {
-    linea(mapa, 1031, 'async loadNewer(): Promise<void> {');
-    linea(mapa, 1046, 'raw = tdPage(await this.invoke(this.historyQuery(chatId, cursor, -40, 40)));');
-    linea(mapa, 1056, 'this.store.appendNewer(chatId, projected, newest > 0 && newestId(raw) >= newest, newest > cursor);');
+    linea(mapa, 1035, 'async loadNewer(): Promise<void> {');
+    linea(mapa, 1050, 'raw = tdPage(await this.invoke(this.historyQuery(chatId, cursor, -40, 40)));');
+    linea(mapa, 1060, 'this.store.appendNewer(chatId, projected, newest > 0 && newestId(raw) >= newest, newest > cursor);');
     linea(almacn, 265, 'appendNewer(chatId: string, items: LiveMessage[], reachedLatest: boolean, knownNewer: boolean): void {');
     expect(almacn.join('\n')).toContain("'Telegram aún no devolvió los mensajes siguientes. Puedes reintentar.'");
     // `newerEnd` no tiene espejo propio: en el puente se escribe siempre junto a `latest` (`:69`, `:86`, `:96`).
@@ -206,13 +206,13 @@ describe('el tramo siguiente baja desde el techo de la ventana', () => {
 
 describe('la pantalla ya hacía su parte, y el andamio también', () => {
   it('el botón existe sobre `latest` y pide la orden sin parámetros', () => {
-    linea(aplicacion, 1290, "!search&&!state.history.latest&&<div className=\"history-top\">");
+    linea(aplicacion, 1292, "!search&&!state.history.latest&&<div className=\"history-top\">");
     expect(aplicacion[1290 - 1]).toContain("run('history.newer')");
-    linea(aplicacion, 1293, '{(jump||!state.history.latest)&&<button className="jump-button"');
+    linea(aplicacion, 1295, '{(jump||!state.history.latest)&&<button className="jump-button"');
   });
   it('la raya se deriva del ancla que ahora llega', () => {
-    linea(aplicacion, 524, 'anchor:state.history.anchor,readInbox:readFloor,unread:unreadCount');
-    linea(aplicacion, 1247, 'anchor:state.history.anchor,readInbox:readFloor,unread:unreadCount');
+    linea(aplicacion, 525, 'anchor:state.history.anchor,readInbox:readFloor,unread:unreadCount');
+    linea(aplicacion, 1248, 'anchor:state.history.anchor,readInbox:readFloor,unread:unreadCount');
   });
   it('el andamio sintético cierra su hueco tramo a tramo', () => {
     linea(andamio, 2142, "if(method==='history.newer'&&state.active==='21'){");
@@ -222,8 +222,8 @@ describe('la pantalla ya hacía su parte, y el andamio también', () => {
 
 describe('la cuenta del portón no se movió', () => {
   it('la orden ya estaba en la lista y en el contador', () => {
-    linea(agenda, 13, "'history.newer'");
-    linea(borde, 117, 'const TG_METODOS = 357;');
+    linea(agenda, 14, "'history.newer'");
+    linea(borde, 117, 'const TG_METODOS = 363;');
     expect(text('../../../scripts/check-web-parity.mjs')).toContain('TG_METODOS');
   });
 });

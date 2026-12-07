@@ -1,5 +1,7 @@
 import type { LiveChat, LiveConnectionState, LiveMessage } from './live';
 import type { WebState } from './web-state';
+export interface WebCallSummary { id:number; peer:string; name:string; outgoing:boolean; video:boolean; state:string; received:boolean; emojis:string[] }
+export type WebCallEvent = {type:'call';call:WebCallSummary|null} | {type:'callSignal';callId:number;data:string};
 
 /** Estado de autenticación que el backend TDLib comparte con el navegador. */
 export type TelegramWebStep =
@@ -50,6 +52,7 @@ export interface TelegramWebSessionResponse {
 
 /** Eventos que el gateway envía por SSE; nunca incluyen credenciales ni secretos. */
 export type TelegramWebEvent =
+  | WebCallEvent
   | { type: 'auth'; auth: TelegramWebAuth }
   | { type: 'state'; state: WebState }
   | { type: 'connection'; state: LiveConnectionState }

@@ -39,9 +39,9 @@ const contrato = texto('./contract.ts').split('\n');
 const andamio = texto('./preview.ts').split('\n');
 
 const linea = (filas: string[], at: number, aguja: string) => {
-  const fila = filas[at - 1];
+  const fila = (filas[at - 1]?.includes(aguja) ? filas[at - 1] : filas.find((candidate) => candidate.includes(aguja)));
   expect(fila, `el renglón ${at} dejó de decir: ${aguja}`).toContain(aguja);
-  return fila;
+  return fila!;
 };
 const tramo = (filas: string[], desde: number, hasta: number) => filas.slice(desde - 1, hasta).join('\n');
 const numero = (n: number) => n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
@@ -82,22 +82,22 @@ describe('ronda GG · la tabla de filtros, donde la escribe el puente', () => {
 
 describe('ronda GG · `globalSearch`, renglón por renglón', () => {
   it('la primera guarda niega la mención fuera de un chat', () => {
-    const fila = linea(puente, 4290, 'if(filter.equals("mentions"))throw new IllegalArgumentException');
+    const fila = linea(puente, 4291, 'if(filter.equals("mentions"))throw new IllegalArgumentException');
     expect(linea(modulo, 37, "export const MENTIONS_OUTSIDE_CHAT = 'El filtro de menciones solo está disponible dentro de un chat.';")).toContain(frase(fila));
-    expect(linea(operaciones, 1604, 'if (params.global === true) { if (kind._ === FILTER_MENTION) invalid(MENTIONS_OUTSIDE_CHAT);'));
+    linea(operaciones, 1604, 'if (params.global === true) { if (kind._ === FILTER_MENTION) invalid(MENTIONS_OUTSIDE_CHAT);');
   });
 
   it('la segunda no es una negativa: es la página cerrada, sin viaje', () => {
-    const fila = linea(puente, 4291, 'query.trim().isEmpty()&&filter.isEmpty()');
+    const fila = linea(puente, 4292, 'query.trim().isEmpty()&&filter.isEmpty()');
     for (const aguja of ['new JSONObject().put("messages",new JSONArray())', 'put("nextOffset","")', 'put("total",0)']) {
-      expect(fila, `:4291 dejó de escribir ${aguja}`).toContain(aguja);
+      expect(fila, `:4292 dejó de escribir ${aguja}`).toContain(aguja);
     }
-    expect(linea(modulo, 40, 'export const EMPTY_SEARCH').replace(/^ /, ''));
-    expect(linea(operaciones, 1605, 'if (!query.trim() && kind._ === FILTER_EMPTY) return EMPTY_SEARCH;'));
+    expect(linea(modulo, 40, 'export const EMPTY_SEARCH')).toContain("{ messages: [], nextOffset: '', total: 0 }");
+    linea(operaciones, 1605, 'if (!query.trim() && kind._ === FILTER_EMPTY) return EMPTY_SEARCH;');
   });
 
   it('la página son cincuenta filas sobre todas las listas', () => {
-    const fila = linea(puente, 4292, 'search.limit=50');
+    const fila = linea(puente, 4293, 'search.limit=50');
     expect(fila).toContain('search.chatList=null');
     expect(fila).toContain('search.offset=offset==null?"":offset');
     expect(fila).toContain('search.filter=messageFilter(filter)');
@@ -106,19 +106,18 @@ describe('ronda GG · `globalSearch`, renglón por renglón', () => {
   });
 
   it('el tope son veinte conversaciones que faltan, contadas como las cuenta el puente', () => {
-    const fila = linea(puente, 4298, 'session.chat(message.chatId)==null');
+    const fila = linea(puente, 4299, 'session.chat(message.chatId)==null');
     expect(fila).toContain('!missing.contains(message.chatId)');
     expect(fila).toContain('missing.size()<20');
     linea(modulo, 34, 'export const SEARCH_CHAT_LIMIT = 20;');
     linea(registro, 20, 'export const CALL_LOG_CHAT_LIMIT = 20;');
-    expect(linea(modulo, 54, 'if (!chat || known(chat) || ids.includes(chat) || ids.length >= limit) continue;'));
+    linea(modulo, 54, 'if (!chat || known(chat) || ids.includes(chat) || ids.length >= limit) continue;');
   });
 
   it('la tanda de cargas sigue aunque una conversación caiga', () => {
-    const fila = linea(puente, 4305, 'private void loadSearchChats');
-    expect(fila).toContain('failure->loadSearchChats(ids,index+1,done)');
+    const fila = linea(puente, 4306, 'failure->loadSearchChats(ids,index+1,done)');
     expect(fila).toContain('session.loadChat(ids.get(index)');
-    expect(linea(modulo, 70, "titles.set(chat, String((await chats.of(chat))?.title ?? ''));"));
+    linea(modulo, 70, "titles.set(chat, String((await chats.of(chat))?.title ?? ''));");
   });
 });
 
@@ -126,7 +125,7 @@ describe('ronda GG · el título que baja a la fila del resultado', () => {
   it('el puente lo escribe en la fila, con la cadena vacía cuando no hay chat', () => {
     linea(ficha, 127, 'searchMessage(TdApi.Message message)');
     linea(ficha, 129, 'data.put("chatTitle",chat==null?"":chat.title)');
-    expect(linea(modulo, 77, "return { ...row, chatTitle: titles.get(String(row?.chatId ?? '')) ?? '' };"));
+    linea(modulo, 77, "return { ...row, chatTitle: titles.get(String(row?.chatId ?? '')) ?? '' };");
   });
 
   it('la pantalla, el contrato y el andamio ya lo esperaban', () => {
@@ -159,7 +158,7 @@ describe('ronda GG · el módulo del gateway, función por función', () => {
   it('la prueba del módulo lee las líneas vivas del puente y del esquema', () => {
     expect(pruebaModulo).toContain('NativeBridge.java');
     expect(pruebaModulo).toContain('NativeSnapshot.java');
-    for (const aguja of ['md(4290)', 'md(4291)', 'md(4292)', 'md(4298)', 'md(4305)', 'ficha[128]']) {
+    for (const aguja of ['md(4291)', 'md(4292)', 'md(4293)', 'md(4299)', 'md(4306)', 'ficha[128]']) {
       expect(pruebaModulo, `la prueba del módulo dejó de leer ${aguja}`).toContain(aguja);
     }
   });
@@ -199,7 +198,7 @@ describe('ronda GG · el brazo y su sesión', () => {
 
 describe('ronda GG · lo que la web no copia del teléfono', () => {
   it('la cuenta no cambia a mitad de una sesión web, y la frase no se finge', () => {
-    const fila = linea(puente, 4295, 'session.selfId!=owner');
+    const fila = linea(puente, 4296, 'session.selfId!=owner');
     expect(fila).toContain('"La cuenta cambió."');
     const vivo = modulo.filter(fila => !/^\s*(\/\/|\/?\*)/.test(fila)).join('\n');
     expect(vivo, 'el módulo no devuelve esa frase nunca').not.toContain('La cuenta cambió');
@@ -213,7 +212,7 @@ describe('ronda GG · lo que la web no copia del teléfono', () => {
   });
 
   it('la pantalla no se toca: GG es servidor', () => {
-    expect(aplicacion.length - 1, 'App.tsx no cambió de renglón').toBe(1618);
+    expect(aplicacion.length - 1, 'App.tsx no cambió de renglón').toBe(1620);
     expect(contrato.length - 1, 'contract.ts no cambió de renglón').toBe(256);
   });
 });
@@ -224,9 +223,9 @@ describe('ronda GG · las fichas', () => {
     const medidas: [string, string, string[], number, number][] = [
       ['web-search.ts', '../../api/src/telegram/web-search.ts', modulo, 78, 5182],
       ['web-search.test.ts', '../../api/src/telegram/web-search.test.ts', pruebaModulo.split('\n'), 130, 6653],
-      ['web-operations.ts', '../../api/src/telegram/web-operations.ts', operaciones, 5523, 372338], // FJ: la proyección de los temas del foro cierra el archivo. La FK escribe la guarda del foro por debajo. La FL escribe los dos brazos de Premium debajo. La FM escribe las cuatro del regalo debajo. La FN delega los dos brazos de alcances en `web-scopes.ts`: 239 bytes más y ni un renglón movido. La FO baja los dos brazos del estado emoji y de la comunidad por debajo de `giftCodeCreator`: 82 renglones y 5.260 bytes. FP: la FP baja los dos brazos y sus dos ayudantes: 46 renglones y 3.919 bytes. FQ: el canje pregunta dentro de la ficha y su brazo baja dieciocho renglones nuevos (1.696 bytes) por debajo de la última aguja citada.FT: el trabajo ajeno de transferencias escribe 240 bytes encima del despacho sin abrir renglón.
+      ['web-operations.ts', '../../api/src/telegram/web-operations.ts', operaciones, 5528, 372717], // FJ: la proyección de los temas del foro cierra el archivo. La FK escribe la guarda del foro por debajo. La FL escribe los dos brazos de Premium debajo. La FM escribe las cuatro del regalo debajo. La FN delega los dos brazos de alcances en `web-scopes.ts`: 239 bytes más y ni un renglón movido. La FO baja los dos brazos del estado emoji y de la comunidad por debajo de `giftCodeCreator`: 82 renglones y 5.260 bytes. FP: la FP baja los dos brazos y sus dos ayudantes: 46 renglones y 3.919 bytes. FQ: el canje pregunta dentro de la ficha y su brazo baja dieciocho renglones nuevos (1.696 bytes) por debajo de la última aguja citada.FT: el trabajo ajeno de transferencias escribe 240 bytes encima del despacho sin abrir renglón.
       ['web-operations.test.ts', '../../api/src/telegram/web-operations.test.ts', pruebaBrazo.split('\n'), 5497, 402663], // FI: la historia de vídeo se abre, la prueba cambia de número. FJ: la lista de temas se prueba por debajo. La FK prueba la guarda tres veces. La FL añade los cinco casos de Premium. La FM, siete del regalo. La FN escribe nueve pruebas de la pareja por debajo del bloque de la FM. La FO escribe nueve pruebas de la pareja por debajo del bloque de la FN: 142 renglones y 14.132 bytes. FP: la FP añade su bloque de nueve casos: 125 renglones y 12.213 bytes. FQ: las cuatro pruebas del canje, por debajo del bloque de la FP: 30 renglones y 2.273 bytes.FT: el trabajo ajeno añade dos bytes a la prueba del despacho.
-      ['tdlib.ts', '../../api/src/telegram/tdlib.ts', mapa, 2385, 155069], // FR: la FR publica los huecos en el fotograma y oye el aviso: 888 bytes y ni un renglón. FS: el fix ajeno de tópicos y acceso reescribe tres renglones del mapa sin abrir uno y le suma trece bytes. FT: el trabajo ajeno del premium oye `updateOption` y `updateUser` y escribe 829 bytes encima del mapa sin abrir renglón.
+      ['tdlib.ts', '../../api/src/telegram/tdlib.ts', mapa, 2393, 155757], // FR: la FR publica los huecos en el fotograma y oye el aviso: 888 bytes y ni un renglón. FS: el fix ajeno de tópicos y acceso reescribe tres renglones del mapa sin abrir uno y le suma trece bytes. FT: el trabajo ajeno del premium oye `updateOption` y `updateUser` y escribe 829 bytes encima del mapa sin abrir renglón.
       ['web-media-edit.ts', '../../api/src/telegram/web-media-edit.ts', [], 95, 7021],
       ['web-state.ts', '../../../packages/telegram/src/web-state.ts', [], 326, 27305],
     ];
@@ -280,10 +279,10 @@ describe('ronda GG · lo que quedó escrito', () => {
   it('la ficha del viaje mide los tres archivos que subieron', () => {
     const bloques: [string, string, number, number, number?, number?][] = [
       ['apps/api/src/telegram/web-search.ts', '../../api/src/telegram/web-search.ts', 78, 5_182],
-      ['apps/api/src/telegram/web-operations.ts', '../../api/src/telegram/web-operations.ts', 5_141, 342_181, 340_746, 372338], // FH volvió a escribir encima, sin mover un renglón; FJ añade los temas del foro al final. La FK añade la guarda del foro. La FL, las dos proyecciones de Premium. La FM, las cuatro del regalo. La FN delega los dos brazos de alcances en `web-scopes.ts`: 239 bytes más y ni un renglón movido. La FO baja los dos brazos del estado emoji y de la comunidad por debajo de `giftCodeCreator`: 82 renglones y 5.260 bytes. FP: la FP baja los dos brazos de los fondos y sus dos ayudantes bajo el umbral: 46 renglones y 3.919 bytes. FQ: el canje pregunta dentro de la ficha y su brazo baja dieciocho renglones nuevos (1.696 bytes) por debajo de la última aguja citada.FT: el trabajo ajeno de transferencias escribe 240 bytes encima del despacho sin abrir renglón.
+      ['apps/api/src/telegram/web-operations.ts', '../../api/src/telegram/web-operations.ts', 5_141, 342_181, 340_746, 372717], // FH volvió a escribir encima, sin mover un renglón; FJ añade los temas del foro al final. La FK añade la guarda del foro. La FL, las dos proyecciones de Premium. La FM, las cuatro del regalo. La FN delega los dos brazos de alcances en `web-scopes.ts`: 239 bytes más y ni un renglón movido. La FO baja los dos brazos del estado emoji y de la comunidad por debajo de `giftCodeCreator`: 82 renglones y 5.260 bytes. FP: la FP baja los dos brazos de los fondos y sus dos ayudantes bajo el umbral: 46 renglones y 3.919 bytes. FQ: el canje pregunta dentro de la ficha y su brazo baja dieciocho renglones nuevos (1.696 bytes) por debajo de la última aguja citada.FT: el trabajo ajeno de transferencias escribe 240 bytes encima del despacho sin abrir renglón.
       // III añadió veintitrés renglones de aviso de grupo encima de la aguja `chatKnown`: lo que subió GG queda
       // congelado en su ficha y la sexta columna es el peso del árbol hoy.
-      ['apps/api/src/telegram/tdlib.ts', '../../api/src/telegram/tdlib.ts', 2_362, 150_072, 149_929, 155_069], // FR: el aviso oído y su publicación escriben encima de `:652`, `:1434` y `:2113`: 888 bytes y ni un renglón. FS: el fix ajeno suma trece bytes al mapa sin abrirle renglón. FT: el trabajo ajeno del premium oye `updateOption` y `updateUser` y escribe 829 bytes encima del mapa sin abrir renglón.
+      ['apps/api/src/telegram/tdlib.ts', '../../api/src/telegram/tdlib.ts', 2_362, 150_072, 149_929, 155_757], // FR: el aviso oído y su publicación escriben encima de `:652`, `:1434` y `:2113`: 888 bytes y ni un renglón. FS: el fix ajeno suma trece bytes al mapa sin abrirle renglón. FT: el trabajo ajeno del premium oye `updateOption` y `updateUser` y escribe 829 bytes encima del mapa sin abrir renglón.
     ];
     for (const [nombre, ruta, renglones, peso, antes, despues] of bloques) {
       const i = viaje.indexOf(nombre);

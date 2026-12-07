@@ -240,17 +240,17 @@ describe('ronda CZ · la cuenta de la ronda', () => {
       // `WEB_METHODS` gana una fila (ronda CZ: 115 · DA: 116 · DB: 117; DI creció dentro de la misma fila y no corrió
       // nada; DL añadió `retry` y `error.clear`, dos más, y el bloque bajó a 133). Si una ronda nueva parte la lista,
       // no es un fallo de portón: hay que volver a contar y traer el bloque.
-      'rpc.ts:146': "case 'auth.register':",
-      'rpc.ts:147': "case 'auth.recover.request':",
-      'rpc.ts:148': "case 'auth.recover.reset':",
-      'rpc.ts:149': "case 'auth.resend':",
-      'tdlib.ts:1967': "_: 'registerUser'",
-      'tdlib.ts:1976': "_: 'requestAuthenticationPasswordRecovery'",
-      'tdlib.ts:1984': "_: 'recoverAuthenticationPassword'",
-      'tdlib.ts:1993': "_: 'resendAuthenticationCode'",
-      'App.tsx:1607': "void run('auth.recover.request')",
-      'App.tsx:1608': "run('auth.recover.reset',{code:recoverCode,password:newPassword,hint})",
-      'App.tsx:1609': "state.auth==='registration'?<form",
+      'rpc.ts:147': "case 'auth.register':",
+      'rpc.ts:148': "case 'auth.recover.request':",
+      'rpc.ts:149': "case 'auth.recover.reset':",
+      'rpc.ts:150': "case 'auth.resend':",
+      'tdlib.ts:1973': "_: 'registerUser'",
+      'tdlib.ts:1982': "_: 'requestAuthenticationPasswordRecovery'",
+      'tdlib.ts:1990': "_: 'recoverAuthenticationPassword'",
+      'tdlib.ts:1999': "_: 'resendAuthenticationCode'",
+      'App.tsx:1609': "void run('auth.recover.request')",
+      'App.tsx:1610': "run('auth.recover.reset',{code:recoverCode,password:newPassword,hint})",
+      'App.tsx:1611': "state.auth==='registration'?<form",
     };
     const lineaDe = (file: string, at: number): string => {
       const fuente = file === 'TdSession.java' || file === 'NativeSnapshot.java' || file === 'NativeBridge.java'

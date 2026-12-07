@@ -37,7 +37,8 @@ public final class CallAudioService extends Service {
             NotificationManager manager = getSystemService(NotificationManager.class);
             manager.createNotificationChannel(new NotificationChannel(CHANNEL, "Llamadas en curso", NotificationManager.IMPORTANCE_LOW));
             Notification notification = notification(calls);
-            if (Build.VERSION.SDK_INT >= 30) startForeground(NOTIFICATION_ID, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE);
+            if (Build.VERSION.SDK_INT >= 30) startForeground(NOTIFICATION_ID, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE
+                    | (calls.cameraServiceNeeded() ? ServiceInfo.FOREGROUND_SERVICE_TYPE_CAMERA : 0));
             else startForeground(NOTIFICATION_ID, notification);
             if (!configured) {
                 audio = getSystemService(AudioManager.class);

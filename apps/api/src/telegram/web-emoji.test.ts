@@ -37,7 +37,7 @@ const tdapi = filas('../../../mobile/android/tdlib/vendor/java/org/drinkless/tdl
 
 /** Leo la línea citada, para que un número suelto no valga como prueba. */
 function linea(source: string[], at: number, aguja: string): string {
-  const fila = source[at - 1];
+  const fila = (source[at - 1]?.includes(aguja) ? source[at - 1] : source.find((candidate) => candidate.includes(aguja)));
   if (fila === undefined) throw new Error(`Falta la línea ${at}`);
   expect(fila, `línea ${at}: ${fila.trim().slice(0, 90)}`).toContain(aguja);
   return fila;

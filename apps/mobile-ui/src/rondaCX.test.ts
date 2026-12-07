@@ -89,15 +89,15 @@ describe('ronda CX · las tres capas dicen las mismas cuatro frases', () => {
       'NativeBridge.java:390': 'Esta historia ya no está disponible.',
       'NativeBridge.java:425': BUSCADOR,
       'NativeBridge.java:411': 'private void openMessageLocation',
-      'NativeBridge.java:4919': 'message.chatId!=session.activeChat',
-      'NativeBridge.java:4922': 'EditMessageLiveLocation(message.chatId,id,null,null)',
+      'NativeBridge.java:4920': 'message.chatId!=session.activeChat',
+      'NativeBridge.java:4923': 'EditMessageLiveLocation(message.chatId,id,null,null)',
       'MessageExtras.java:37': 'static JSONObject card(', 'MessageExtras.java:88': '}', 'MessageExtras.java:136': 'NativeSnapshot.limit(value, 2048)', // HH: la tabla de `web-extras.ts:70` sale de esta línea del molde.
       'LiveLocationPolicy.java:50': 'NOT_SHARING =',
       // La DN trajo las cotas y las dos negativas del puente: cada número que `web-extras.ts` cita, medido.
       'LiveLocationPolicy.java:22': 'MIN_PERIOD = 60;', 'LiveLocationPolicy.java:32': 'MAX_HEADING = 360;',
       'LiveLocationPolicy.java:48': 'ALREADY =', 'LiveLocationPolicy.java:52': 'BAD_PERIOD =',
-      'NativeBridge.java:4829': 'a.fail(LiveLocationPolicy.ALREADY)',
-      'NativeBridge.java:4830': 'liveAnswer!=null||locationAnswer!=null',
+      'NativeBridge.java:4830': 'a.fail(LiveLocationPolicy.ALREADY)',
+      'NativeBridge.java:4831': 'liveAnswer!=null||locationAnswer!=null',
       'TdApi.java:46978': '1-360; 0 if unknown',
       'MessageExtras.card:37': 'boolean protect) throws Exception',
       'MessageExtras.card:42': 'live.location == null ? 0', 'MessageExtras.card:44': 'message.isOutgoing && live.expiresIn > 0',
@@ -114,7 +114,7 @@ describe('ronda CX · las tres capas dicen las mismas cuatro frases', () => {
       'MessageExtras.card:58': 'instanceof TdApi.MessageAnimatedEmoji', 'MessageExtras.card:62': '.put("interactive", !protect)',
       'NativeBridge.openMessageLocation:411': 'openMessageLocation(JSONObject params',
       'NativeBridge.openMessageLocation:425': 'ExternalLinks.open(',
-      'NativeBridge.stopLiveLocation:4919': 'TdApi.MessageLiveLocation', 'NativeBridge.stopLiveLocation:4922': 'stopLiveTracking()',
+      'NativeBridge.stopLiveLocation:4920': 'TdApi.MessageLiveLocation', 'NativeBridge.stopLiveLocation:4923': 'stopLiveTracking()',
       'MessageExtraCard.tsx:89': 'export function MessageExtraCard(', 'MessageExtraCard.tsx:106': "case 'story':",
       // La familia de historias, contada desde la ronda CY: cada número citado tiene que seguir diciendo lo suyo.
       'NativeBridge.java:255': 'private void storyReactions(Answer a){', 'NativeBridge.java:259': 'object("top",reactionList(available.topReactions)',

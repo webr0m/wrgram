@@ -11,6 +11,7 @@
     <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_CAMERA" />
     <uses-permission android:name="android.permission.CAMERA" />
     <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="32" />
     <uses-permission android:name="android.permission.READ_MEDIA_IMAGES" />
@@ -38,7 +39,7 @@
         <activity android:name=".PlayerActivity" android:exported="false" android:theme="@style/AppTheme" android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden" />
         <activity android:name=".NotificationOpenActivity" android:exported="false" />
         <activity android:name=".CallActivity" android:exported="false" android:launchMode="singleTop" />
-        <service android:name=".CallAudioService" android:exported="false" android:foregroundServiceType="microphone" />
+        <service android:name=".CallAudioService" android:exported="false" android:foregroundServiceType="microphone|camera" />
         <meta-data android:name="firebase_messaging_auto_init_enabled" android:value="false" />
         <meta-data android:name="firebase_analytics_collection_deactivated" android:value="true" />
         <provider

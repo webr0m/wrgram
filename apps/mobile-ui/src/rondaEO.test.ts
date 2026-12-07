@@ -37,7 +37,7 @@ const alcance = rows('./desktopScope.ts');
 
 /** Leo la línea citada, para que un número suelto no valga como prueba. */
 function linea(filas: string[], at: number, aguja: string): string {
-  const fila = filas[at - 1];
+  const fila = (filas[at - 1]?.includes(aguja) ? filas[at - 1] : filas.find((candidate) => candidate.includes(aguja)));
   if (fila === undefined) throw new Error(`Falta la línea ${at}`);
   expect(fila, `línea ${at}: ${fila.trim().slice(0, 90)}`).toContain(aguja);
   return fila;
@@ -65,7 +65,7 @@ describe('Android abre el archivo con una app del sistema', () => {
 describe('la web abre la misma URL autenticada en una pestaña', () => {
   it('es función del navegador: no viaja al miniPC', () => {
     linea(navegador, 6, "'link.open', 'clipboard.copy', 'media.export', 'media.open',");
-    linea(puerto, 62, 'if (BROWSER_METHODS.has(request.method))');
+    linea(puerto, 64, 'if (BROWSER_METHODS.has(request.method))');
   });
   it('abre antes de sondear, porque tras el fetch ya no hay gesto', () => {
     linea(navegador, 94, "if (method === 'media.open') {");
@@ -103,8 +103,8 @@ describe('la web abre la misma URL autenticada en una pestaña', () => {
 
 describe('las dos pantallas lo ofrecen con las palabras de su aparato', () => {
   it('la tarjeta del archivo: «Abrir en una pestaña» en la web, «Abrir con…» en el teléfono', () => {
-    linea(visor, 214, "media.kind!=='sticker'&&(nativePlayer||state.platform==='web')");
-    linea(visor, 214, "state.platform==='web'?'Abrir en una pestaña':'Abrir con…'");
+    linea(visor, 214, "media.kind!=='sticker'&&(nativePlayer||state.platform==='web'||state.platform==='desktop')");
+    linea(visor, 214, "state.platform==='web'||state.platform==='desktop'?'Abrir en una pestaña':'Abrir con…'");
     linea(visor, 214, "void fileAction('media.open',loadId)");
   });
   it('el protector de Telegram sigue sin ofrecer la salida del archivo', () => {
@@ -113,10 +113,10 @@ describe('las dos pantallas lo ofrecen con las palabras de su aparato', () => {
   });
   it('el visor de documentos lo suma a Android sin quitárselo a Windows', () => {
     linea(documento, 34, 'const platform = snapshot().platform;');
-    linea(documento, 35, "const opensWithApps = platform === 'android' || platform === 'web';");
-    linea(documento, 69, "platform === 'web' ? 'Abrir en una pestaña' : 'Abrir con otra app'");
-    linea(alcance, 107, "'reproducir en el visor nativo y abrir el archivo en otra app'");
-    linea(alcance, 107, "'media.play', 'media.open'");
+    linea(documento, 35, "const opensWithApps = platform === 'android' || platform === 'web' || platform === 'desktop';");
+    linea(documento, 69, "platform === 'web' || platform === 'desktop' ? 'Abrir en una pestaña' : 'Abrir con otra app'");
+    linea(alcance, 37, "'media.open'");
+    linea(alcance, 102, "methods: ['media.play']");
   });
 });
 

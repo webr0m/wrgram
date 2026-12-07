@@ -197,24 +197,24 @@ describe('ronda III · la documentación, medida contra el archivo que describe'
 
   it('los renglones del mapa que nombra la ficha son los que la ficha dice', () => {
     // La ficha cita los renglones donde `mapTdChat` mira el grupo; cada aguja es el campo nombrado junto a ella.
-    for (const [n, aguja] of [[372, 'lookup.supergroup(supergroupId)'], [374, 'lookup.basicGroup(basicGroupId)'], [378, 'is_channel'],
-      [382, 'supergroup?.status ?? basicGroup?.status'], [387, 'basicGroup.is_active'], [389, 'is_forum'], [390, 'is_direct_messages_group'], [391, 'supergroup.status?.permissions']] as const) {
+    for (const [n, aguja] of [[373, 'lookup.supergroup(supergroupId)'], [375, 'lookup.basicGroup(basicGroupId)'], [379, 'is_channel'],
+      [383, 'supergroup?.status ?? basicGroup?.status'], [388, 'basicGroup.is_active'], [390, 'is_forum'], [391, 'is_direct_messages_group'], [392, 'supergroup.status?.permissions']] as const) {
       expect(renglon(n)).toContain(aguja);
     }
-    expect(torre).toContain('el supergrupo en `:372` y el básico en `:374`');
-    expect(torre).toContain('el grupo básico también se lee en `:387`');
+    expect(torre).toContain('el supergrupo en `:373` y el básico en `:375`');
+    expect(torre).toContain('el grupo básico también se lee en `:388`');
   });
 
   it('el brazo y el repintado que describe la ficha siguen en su renglón', () => {
-    expect(renglon(1390)).toContain("case 'updateBasicGroup'");
-    expect(renglon(1392)).toContain("repaintGroupRows('basic'");
-    expect(renglon(1394)).toContain("case 'updateSupergroup'");
-    expect(renglon(1396)).toContain("repaintGroupRows('super'");
-    expect(renglon(1464)).toContain('private repaintGroupRows');
-    expect(renglon(1407)).toContain("case 'updateDeleteMessages'");
-    expect(renglon(194)).toContain("'Contenido no compatible todavía.'");
-    expect(torre).toContain('`repaintGroupRows` (`tdlib.ts:1464-1473`)');
-    expect(torre).toContain('el `Contenido no compatible todavía.` de `tdlib.ts:194`');
+    expect(renglon(1396)).toContain("case 'updateBasicGroup'");
+    expect(renglon(1398)).toContain("repaintGroupRows('basic'");
+    expect(renglon(1400)).toContain("case 'updateSupergroup'");
+    expect(renglon(1402)).toContain("repaintGroupRows('super'");
+    expect(renglon(1470)).toContain('private repaintGroupRows');
+    expect(renglon(1413)).toContain("case 'updateDeleteMessages'");
+    expect(renglon(195)).toContain("'Contenido no compatible todavía.'");
+    expect(torre).toContain('`repaintGroupRows` (`tdlib.ts:1470-1479`)');
+    expect(torre).toContain('el `Contenido no compatible todavía.` de `tdlib.ts:195`');
     // Los dos avisos que la ficha dice que no tienen brazo: medidos en el archivo, no de memoria.
     // FR: uno de los dos ya lo tiene. El del fondo por defecto de la cuenta baja en `tdlib.ts:1434`, así que la
     // aguja deja de medir su ausencia y mide su presencia; la otra sigue midiendo lo que midió la III.

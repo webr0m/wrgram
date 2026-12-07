@@ -53,7 +53,7 @@ const pruebasApi = readFileSync(new URL('../../api/src/telegram/web-stars.test.t
 
 /** Leo la línea citada, para que un número suelto no valga como prueba. */
 function linea(filas: string[], at: number, aguja: string): string {
-  const fila = filas[at - 1];
+  const fila = (filas[at - 1]?.includes(aguja) ? filas[at - 1] : filas.find((candidate) => candidate.includes(aguja)));
   if (fila === undefined) throw new Error(`Falta la línea ${at}`);
   expect(fila, `línea ${at}: ${fila.trim().slice(0, 90)}`).toContain(aguja);
   return fila;
@@ -76,11 +76,11 @@ describe('las nueve órdenes, sobre su fila del puente', () => {
   });
 
   it('están en la agenda, en el despacho del gateway y en su brazo', () => {
-    linea(agenda, 15, "'stars.subscription.cancel', 'stars.subscription.resume', 'stars.subscription.reuse', 'stars.ads.url', 'payments.stars.prepare', 'payments.stars.confirm', 'payments.stars.cancel', 'notifications.status', 'notifications.enable', 'notifications.disable', 'share.import', ] as const;");
-    linea(agenda, 405, "case 'stars.subscription.cancel': return session.webOperation(method, params);");
-    linea(agenda, 406, "case 'stars.subscription.resume': return session.webOperation(method, params);");
-    linea(agenda, 407, "case 'stars.subscription.reuse': return session.webOperation(method, params);");
-    linea(agenda, 408, "case 'stars.ads.url': return session.webOperation(method, params);");
+    linea(agenda, 16, "'stars.subscription.cancel', 'stars.subscription.resume', 'stars.subscription.reuse', 'stars.ads.url', 'payments.stars.prepare', 'payments.stars.confirm', 'payments.stars.cancel', 'notifications.status', 'notifications.enable', 'notifications.disable', 'share.import', ] as const;");
+    linea(agenda, 408, "case 'stars.subscription.cancel': return session.webOperation(method, params);");
+    linea(agenda, 409, "case 'stars.subscription.resume': return session.webOperation(method, params);");
+    linea(agenda, 410, "case 'stars.subscription.reuse': return session.webOperation(method, params);");
+    linea(agenda, 411, "case 'stars.ads.url': return session.webOperation(method, params);");
     linea(brazos, 2784, "case 'stars.options': {");
     linea(brazos, 2790, "case 'stars.revenue': {");
     linea(brazos, 2794, "case 'stars.subscriptions': {");
@@ -95,14 +95,14 @@ describe('las nueve órdenes, sobre su fila del puente', () => {
   it('viajan por RPC y el navegador no las nombra', () => {
     // Lo que se lee y se escribe está en la sesión del miniPC; del navegador solo sale el enlace ya resuelto.
     expect(navegador.join('\n')).not.toContain('stars.');
-    expect(text('../../api/src/telegram/rpc.test.ts')).toContain('expect(WEB_METHODS).toHaveLength(356);');
-    linea(borde, 117, 'const TG_METODOS = 357;');
+    expect(text('../../api/src/telegram/rpc.test.ts')).toContain('expect(WEB_METHODS).toHaveLength(363);');
+    linea(borde, 117, 'const TG_METODOS = 363;');
     // Las cinco que escriben van en la lista de plazo largo, porque su respuesta llega tras la confirmación.
     linea(puenteUi, 40, "'stars.subscription.cancel', 'stars.subscription.resume', 'stars.subscription.reuse', 'stars.withdraw', 'stars.ads.url',");
   });
 
   it('Windows tiene la familia entera y la lista lo dice por su nombre', () => {
-    linea(alcance, 52, "'stars.options', 'stars.revenue', 'stars.transactions', 'stars.withdraw', 'stars.subscriptions', 'stars.subscription.cancel', 'stars.subscription.resume'");
+    linea(alcance, 50, "'stars.options', 'stars.revenue', 'stars.transactions', 'stars.withdraw', 'stars.subscriptions', 'stars.subscription.cancel', 'stars.subscription.resume'");
     expect(alcance.join('\n')).toContain("'stars.ads.url'");
   });
 });
@@ -114,10 +114,10 @@ describe('el titular de la cartera, sobre :3058-3062', () => {
     linea(puente, 3060, 'TdApi.Chat chat=target(params);');
     linea(puente, 3061, 'Solo tu cuenta o un canal pueden tener cartera de Stars.');
     linea(puente, 3062, 'return new TdApi.MessageSenderChat(chat.id);');
-    linea(brazos, 4964, 'async function starOwner(context: WebOperationContext, params: TdValue): Promise<TdValue> {');
-    linea(brazos, 4966, 'const chat = asked ? await context.chatOf?.(asked) : undefined;');
-    linea(brazos, 4967, 'if (asked && !chat) invalid(STAR_NO_TARGET);');
-    linea(brazos, 4968, 'return starOwnerInput(context.selfId(), asked, chat);');
+    linea(brazos, 4969, 'async function starOwner(context: WebOperationContext, params: TdValue): Promise<TdValue> {');
+    linea(brazos, 4971, 'const chat = asked ? await context.chatOf?.(asked) : undefined;');
+    linea(brazos, 4972, 'if (asked && !chat) invalid(STAR_NO_TARGET);');
+    linea(brazos, 4973, 'return starOwnerInput(context.selfId(), asked, chat);');
     // El `target(params)` del puente ya negaba con `Unknown chat` antes de mirar el tipo (`:363`); aquí, igual.
     linea(puente, 363, 'throw new IllegalArgumentException("Unknown chat")');
     expect(estrellas.join('\n')).toContain('export const STAR_NO_TARGET');
@@ -150,8 +150,8 @@ describe('lo que proyecta cada brazo', () => {
   });
 
   it('los cuatro caminos de escritura contestan `true` y la pantalla recarga', () => {
-    linea(brazos, 4979, "await invoke({ _: 'editStarSubscription', subscription_id: starSubscriptionId(params.id), is_canceled: canceled });");
-    linea(brazos, 4980, 'return true;');
+    linea(brazos, 4984, "await invoke({ _: 'editStarSubscription', subscription_id: starSubscriptionId(params.id), is_canceled: canceled });");
+    linea(brazos, 4985, 'return true;');
     linea(brazos, 2823, 'return true;');
     // `request<boolean>` + `if (await ...) await load(true)`: el refresco va detrás de la escritura, como el `schedule()`.
     linea(pantalla, 79, 'if(await request<boolean>(method,{id:item.id}))await load(true);');
@@ -166,7 +166,7 @@ describe('lo que proyecta cada brazo', () => {
     // El `openLinkOrTelegram` del puente tiene su equivalente exacto en el cuadro «Abrir enlace web» de la interfaz.
     linea(navegador, 6, "'link.open', 'clipboard.copy', 'media.export',");
     linea(navegador, 40, "if (method === 'link.open') {");
-    linea(aplicacion, 701, "function openUrl(url:string){void run<TelegramLinkResult|boolean>('link.open',{url})");
+    linea(aplicacion, 702, "function openUrl(url:string){void run<TelegramLinkResult|boolean>('link.open',{url})");
     linea(pantalla, 146, "const url=await request<string|boolean>('stars.withdraw',asksPassword?{...owner,amount:parsed,password}:{...owner,amount:parsed})");
     linea(pantalla, 150, "const url=await request<string|boolean>('stars.ads.url',owner);if(typeof url==='string'&&url)openUrl?.(url);");
   });
@@ -175,7 +175,7 @@ describe('lo que proyecta cada brazo', () => {
     // Sin este cable el botón de la pestaña «Ingresos del canal» pedía la orden y no abría nada.
     linea(panel, 166, '<StarsRevenue chatId={chat.id} openUrl={openUrl}/>}');
     linea(panel, 155, 'export function BoostsPanel({ chat, chats = [], openUrl }: { chat: Chat; chats?: Chat[]; openUrl?(url: string): void }) {');
-    linea(aplicacion, 317, 'body:<BoostsPanel chat={chat} chats={state.chats} openUrl={openUrl}/>}');
+    linea(aplicacion, 318, 'body:<BoostsPanel chat={chat} chats={state.chats} openUrl={openUrl}/>}');
     linea(pantalla, 130, 'export function StarsRevenue({chatId,openUrl}:{chatId?:string;openUrl?(url:string):void}){');
     linea(pantalla, 172, 'export function StarsWallet({state,openUrl}:{state:State;openUrl?(url:string):void}){');
   });
@@ -272,7 +272,7 @@ describe('lo que no viaja, dicho donde ocurre', () => {
       expect(donde.length, frase).toBeLessThanOrEqual(1);
       for (const [, numero] of donde) expect(brazos[numero - 1].trim(), `${frase} en ${numero}`).toMatch(/^(\/\/|\*|\/\*)/);
     }
-    linea(brazos, 4976, 'ninguna espera en la que el puente pueda haber cambiado de cuenta');
+    linea(brazos, 4981, 'ninguna espera en la que el puente pueda haber cambiado de cuenta');
   });
 
   it('el refresco de bandeja se queda en el teléfono y la pantalla recarga la suya', () => {

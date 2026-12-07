@@ -354,12 +354,13 @@ describe('ronda DG · la tarjeta reproduce lo que el puente proyecta', () => {
 describe('ronda DG · nada de dispositivo se finge', () => {
   it('el visor nativo y el `Intent` de Android siguen donde tienen brazo', () => {
     expect(tarjeta).toContain("const nativePlayer=native&&state.platform!=='desktop'&&state.platform!=='web';");
-    expect(tarjeta).toContain("{media.kind!=='sticker'&&(nativePlayer||state.platform==='web')&&<button type=\"button\" disabled={fileBusy} onClick={()=>void fileAction('media.open',loadId)}");
-    expect(tarjeta).toContain("state.platform==='web'?'Abrir en una pestaña':'Abrir con…'");
+    expect(tarjeta).toContain("{media.kind!=='sticker'&&(nativePlayer||state.platform==='web'||state.platform==='desktop')&&<button type=\"button\" disabled={fileBusy} onClick={()=>void fileAction('media.open',loadId)}");
+    expect(tarjeta).toContain("state.platform==='web'||state.platform==='desktop'?'Abrir en una pestaña':'Abrir con…'");
     expect(tarjeta).toContain("(format!=='video'||nativePlayer)");
-    expect(alcance).toContain("methods: ['media.play', 'media.open']");
+    expect(alcance).toContain("'media.open'");
+    expect(alcance).toContain("methods: ['media.play']");
     for (const nombre of ['media.play', 'media.open']) expect(politica, nombre).toContain(`"${nombre}"`);
-    expect(lineaJava(puente, '5203'), 'NativeBridge.java:5203').toContain('private void openDownloadedMedia(int id,Answer answer){');
+    expect(lineaJava(puente, '5204'), 'NativeBridge.java:5204').toContain('private void openDownloadedMedia(int id,Answer answer){');
   });
 
   // La ronda EO devolvió `media.open` a la web, pero no le devolvió la capacidad de Android: el brazo del

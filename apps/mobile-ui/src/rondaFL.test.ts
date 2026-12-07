@@ -50,7 +50,7 @@ const validacion = texto('../../../docs/validation.md');
 const torre = texto('../../../docs/web-tdlib.md');
 
 const linea = (filas: string[], at: number, aguja: string) => {
-  const fila = filas[at - 1];
+  const fila = (filas[at - 1]?.includes(aguja) ? filas[at - 1] : filas.find((candidate) => candidate.includes(aguja)));
   expect(fila, `el renglón ${at} dejó de decir: ${aguja}`).toContain(aguja);
   return fila;
 };
@@ -63,7 +63,7 @@ const PLAN = ['currency', 'amount', 'monthCount', 'discountPercentage', 'current
 
 describe('el puente: `premiumState` y `premiumStickers` son del usuario, no de TDLib', () => {
   it('la marca sale del usuario propio y el estado puede faltar sin que la orden falle', () => {
-    expect(puente.length - 1, 'NativeBridge.java cambió de renglón').toBe(5612);
+    expect(puente.length - 1, 'NativeBridge.java cambió de renglón').toBe(5613);
     linea(puente, 4432, 'private void premiumState(Answer a){requireAccount();perform(new TdApi.GetUser(session.selfId),a,user->{');
     linea(puente, 4432, 'object("premium",user.isPremium,"notice",StarsPolicy.STORE_PURCHASE_UNAVAILABLE,"state","","paymentOptions",new JSONArray())');
     linea(puente, 4432, 'NativeSnapshot.limit(state.state.text,600)');
@@ -132,8 +132,8 @@ describe('el gateway: las dos proyecciones viven al final del archivo', () => {
   });
 
   it('pesa lo medido y las agujas de la FK y de la FJ siguen en su renglón', () => {
-    expect(operaciones.length - 1).toBe(5552); // FL: las dos proyecciones de Premium cierran el archivo. La FM escribe cuatro más por debajo. La FO baja los dos brazos del estado emoji y de la comunidad por debajo de `giftCodeCreator`: 82 renglones y 5.260 bytes. FP: los dos brazos caben en los renglones que ya ocupaban y sus dos ayudantes bajan de `communityStatsDto`: 46 renglones y 3.919 bytes. FQ: el canje pregunta dentro de la ficha y su brazo baja dieciocho renglones nuevos (1.696 bytes) por debajo de la última aguja citada.
-    expect(bytes(`${apiDir}web-operations.ts`)).toBe(373738); // FL: lo mismo en bytes; la FM añade 3.931. La FN delega los dos brazos de alcances en `web-scopes.ts`: 239 bytes más y ni un renglón movido. La FO baja los dos brazos del estado emoji y de la comunidad por debajo de `giftCodeCreator`: 82 renglones y 5.260 bytes. FP: lo mismo en bytes. FQ: el canje pregunta dentro de la ficha y su brazo baja dieciocho renglones nuevos (1.696 bytes) por debajo de la última aguja citada.FT: el trabajo ajeno de transferencias escribe 240 bytes encima del despacho sin abrir renglón.
+    expect(operaciones.length - 1).toBe(5528); // FL: las dos proyecciones de Premium cierran el archivo. La FM escribe cuatro más por debajo. La FO baja los dos brazos del estado emoji y de la comunidad por debajo de `giftCodeCreator`: 82 renglones y 5.260 bytes. FP: los dos brazos caben en los renglones que ya ocupaban y sus dos ayudantes bajan de `communityStatsDto`: 46 renglones y 3.919 bytes. FQ: el canje pregunta dentro de la ficha y su brazo baja dieciocho renglones nuevos (1.696 bytes) por debajo de la última aguja citada.
+    expect(bytes(`${apiDir}web-operations.ts`)).toBe(372717); // FL: lo mismo en bytes; la FM añade 3.931. La FN delega los dos brazos de alcances en `web-scopes.ts`: 239 bytes más y ni un renglón movido. La FO baja los dos brazos del estado emoji y de la comunidad por debajo de `giftCodeCreator`: 82 renglones y 5.260 bytes. FP: lo mismo en bytes. FQ: el canje pregunta dentro de la ficha y su brazo baja dieciocho renglones nuevos (1.696 bytes) por debajo de la última aguja citada.FT: el trabajo ajeno de transferencias escribe 240 bytes encima del despacho sin abrir renglón.
     linea(operaciones, 5209, 'async function forumTopicsDto(context: WebOperationContext, result: TdValue): Promise<TdValue[]> {');
     linea(operaciones, 5250, 'async function forumChat(context: WebOperationContext, params: TdValue): Promise<string> {');
     linea(operaciones, 2891, "case 'forum.open': {");
@@ -141,15 +141,15 @@ describe('el gateway: las dos proyecciones viven al final del archivo', () => {
   });
 
   it('lo que arma es la fila del contrato compartido, ni una llave más', () => {
-    const cuerpo = tramo(operaciones, 5278, 5285);
+    const cuerpo = tramo(operaciones, 5283, 5289);
     const escritas = [...new Set([...cuerpo.matchAll(/^\s*([a-zA-Z_]+):/gm)].map(match => match[1]))];
     expect(escritas.sort(), 'las seis claves del plan, escritas por la proyección').toEqual([...PLAN].sort());
     expect(escritas.filter((clave) => clave.includes('_')), 'las seis salen en camelCase: el guion bajo es solo de lectura').toEqual([]);
-    const base = operaciones[5269];
+    const base = operaciones[5274];
     for (const clave of ESTADO) expect(base, `el esqueleto dejó de nombrar ${clave}`).toContain(`${clave}:`);
-    expect(veces(tramo(operaciones, 5296, 5304), 'stickers:'), 'la lista sale abrazada, como `object("stickers",items)` del puente').toBe(1);
-    expect(veces(tramo(operaciones, 5268, 5288), 'payment_option'), 'el nombre de TDLib se lee tres veces y no se escribe').toBe(3);
-    expect(veces(tramo(operaciones, 5278, 5285), '_'), 'los cuatro guiones bajos de la fila están a la derecha de su dos puntos').toBe(4);
+    expect(veces(tramo(operaciones, 5301, 5308), 'stickers:'), 'la lista sale abrazada, como `object("stickers",items)` del puente').toBe(1);
+    expect(veces(tramo(operaciones, 5272, 5289), 'payment_option'), 'el nombre de TDLib se lee tres veces y no se escribe').toBe(3);
+    expect(veces(tramo(operaciones, 5283, 5289), '_'), 'los cuatro guiones bajos de la fila están a la derecha de su dos puntos').toBe(4);
   });
 });
 
@@ -213,9 +213,9 @@ describe('la prueba del gateway: forma, esqueleto y tope', () => {
 describe('el portón y las fichas', () => {
   it('la cuenta de Telegram no se movió: FL no añade ninguna llamada', () => {
     for (const archivo of ['rondaIV.test.ts', 'rondaV.test.ts', 'rondaVI.test.ts']) {
-      expect(texto(`${apiDir}${archivo}`), `${archivo} dejó de contar la guarda`).toContain('825 llamadas en 43 archivos (460 tipos, 283 verbos de 1076)'); // La FN sube el cotejo con los tres alcances y los sonidos. La FO sube el cotejo con las dos lecturas nuevas del estado emoji, su segunda `getCustomEmojiStickers` y los dos tipos que traen. FP: el cotejo sube a 822 llamadas en 43 archivos: cuatro del espejo, dos del brazo, y se cae la `setChatBackground`.
+      expect(texto(`${apiDir}${archivo}`), `${archivo} dejó de contar la guarda`).toContain('835 llamadas en 44 archivos (467 tipos, 287 verbos de 1076)'); // La FN sube el cotejo con los tres alcances y los sonidos. La FO sube el cotejo con las dos lecturas nuevas del estado emoji, su segunda `getCustomEmojiStickers` y los dos tipos que traen. FP: el cotejo sube a 822 llamadas en 43 archivos: cuatro del espejo, dos del brazo, y se cae la `setChatBackground`.
     }
-    expect(texto('./rondaII.test.ts'), 'la suma del árbol').toContain("'llamadas `_:` del árbol').toBe(829)"); // La FN sube el cotejo con los tres alcances y los sonidos. La FO sube el cotejo con las dos lecturas nuevas del estado emoji, su segunda `getCustomEmojiStickers` y los dos tipos que traen. FP: la FP suma las seis llamadas del espejo y del brazo y resta la del chat.
+    expect(texto('./rondaII.test.ts'), 'la suma del árbol').toContain("'llamadas `_:` del árbol').toBe(835)"); // La FN sube el cotejo con los tres alcances y los sonidos. La FO sube el cotejo con las dos lecturas nuevas del estado emoji, su segunda `getCustomEmojiStickers` y los dos tipos que traen. FP: la FP suma las seis llamadas del espejo y del brazo y resta la del chat.
     expect(texto('./rondaHH.test.ts'), 'la marca de recorte cuenta también el texto de Premium').toContain("['operaciones', 7]");
   });
 

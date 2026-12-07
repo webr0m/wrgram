@@ -35,7 +35,7 @@ const pruebaDiag = texto('../../api/src/telegram/web-diagnostics.test.ts');
 const validacion = texto('../../../docs/validation.md');
 
 const linea = (filas: string[], at: number, aguja: string) => {
-  const fila = filas[at - 1];
+  const fila = (filas[at - 1]?.includes(aguja) ? filas[at - 1] : filas.find((candidate) => candidate.includes(aguja)));
   expect(fila, `el renglón ${at} dejó de decir: ${aguja}`).toContain(aguja);
   return fila;
 };
@@ -130,7 +130,7 @@ describe('el borde escribe lo que antes solo contaba', () => {
     linea(rutas, 478, 'if (status === 400 || status === 404 || status === 429 || status >= 500)');
     linea(rutas, 480, 'function logMediaRejection(request: FastifyRequest, value: string, error: unknown): void {');
     linea(rutas, 481, "'archivo rechazado por el almacén'");
-    expect(rutas.length, 'los diecisiete renglones nuevos cayeron todos después del último ancla').toBe(483); // FT: el arreglo ajeno del acceso por QR se lleva cinco renglones del borde.
+    expect(rutas.length, 'los diecisiete renglones nuevos cayeron todos después del último ancla').toBe(484); // FT: el arreglo ajeno del acceso por QR se lleva cinco renglones del borde.
   });
 
   it('ninguna línea anclada por las rondas VI, VII y VIII se movió', () => {

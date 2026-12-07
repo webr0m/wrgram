@@ -1,114 +1,104 @@
-# WRGram para escritorio (.NET)
+# WRGram para Windows: contenedor PWA
 
-Edición de escritorio experimental para Windows 10/11. Reutiliza la interfaz React de `apps/mobile-ui` dentro de WebView2 y conecta a Telegram con WTelegramClient (MTProto puro en .NET, sin procesos auxiliares).
+El escritorio usa WPF y WebView2 para abrir **https://wrgram.webrom.cc/app/**
+dentro de la misma aplicación. Chats, autenticación y multimedia usan el
+cliente web y su gateway TDLib; el ejecutable ya no ejecuta WTelegramClient
+ni transporta las credenciales de aplicación de Telegram.
 
-Estado: **beta de escritorio** · versión `0.1.0-desktop3` ([DesktopState.cs:651](../apps/desktop/src/WRGram.Desktop/DesktopState.cs#L651)) · no publicada. Última publicación medida el 24/11/2026 a las 15:06: `artifacts/desktop/win-x64/WRGram.Desktop.exe`, **74.437.910 bytes**, SHA-256 `c5262366071cdda1…cbf3210`, con la interfaz de `apps/mobile-ui/dist` reconstruida en ese mismo minuto (los chunks `ExpressionPicker-BG35XcSW.js`, `Panels-BAEWPkEH.js` y `PdfPreview-DODC_aMN.js` fechados 15:06).
+La interfaz se actualiza con la PWA publicada, no con una copia local de
+`apps/mobile-ui/dist`. Los cambios nativos del contenedor siguen necesitando
+otro ejecutable. **La paridad es con la web disponible, no con todas las
+funciones de Telegram oficial ni con las funciones exclusivas de Android.**
 
-## Requisitos
+## Requisitos y uso
 
-| Uso | Necesitas |
-| --- | --- |
-| Ejecutar | Windows 10/11 x64 y [WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/) (viene con Windows 11 y Edge actualizado). El `.exe` publicado es autocontenido: no hace falta instalar .NET |
-| Compilar | .NET 8 SDK, Node.js 22 o superior y las dependencias del repositorio (`npm`/`pnpm`) |
-
-La solución detecta el SDK local en `.tools\dotnet8\dotnet.exe`; si no existe, usa `dotnet` del `PATH`.
-
-## Compilar y ejecutar
-
-Doble clic en `WRGram-Desktop.cmd`, o desde PowerShell:
-
-```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File scripts\desktop.ps1 -Task run
-```
-
-El script compila la interfaz React (`@wrgram/mobile-ui`), compila `apps/desktop/src/WRGram.Desktop` en Release y abre la aplicación.
-
-Otras tareas:
+- Windows 10/11 x64 y WebView2 Runtime actualizado.
+- Conexión al sitio y al gateway. El primer acceso requiere Internet.
+- Para compilar: .NET 8 SDK. Se prefiere `.tools/dotnet8/dotnet.exe` si existe.
+- Para pruebas JS y el cliente compilado de prueba: Node y las dependencias del workspace.
 
 ```powershell
-scripts\desktop.ps1 -Task check      # solo compila interfaz y aplicación
-scripts\desktop.ps1 -Task publish    # genera artifacts\desktop\win-x64\WRGram.Desktop.exe
-scripts\desktop.ps1 -Task configure  # guarda api_id/api_hash en %APPDATA%\WRGram\telegram.json
-scripts\desktop.ps1 -Task data       # abre la carpeta de datos
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts/desktop.ps1 -Task check
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts/desktop.ps1 -Task run
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts/desktop.ps1 -Task publish
 ```
 
-## Publicar un único ejecutable
+`check` compila Release y ejecuta las pruebas de política y puente nativo.
+`publish` añade la generación local de un ejecutable autocontenido:
+
+`artifacts/desktop/pwa-win-x64/WRGram.Desktop.exe`
+
+**No publica en Internet.** El ejecutable anterior en `artifacts/desktop/win-x64`
+no se reemplaza. `WRGram-Desktop.cmd` sigue sirviendo como lanzador.
+
+## Prueba real del motor WebView2, sin cuenta
 
 ```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File scripts\desktop.ps1 -Task publish
+# Primero generar el cliente usado por la prueba:
+npm.cmd exec --yes --package=pnpm@12.18.0 -- pnpm build
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts/desktop.ps1 -Task smoke
 ```
 
-Genera `artifacts\desktop\win-x64\WRGram.Desktop.exe` (unos 70 MB): es un ejecutable **autocontenido** de .NET 8 para win-x64, con la interfaz React y las credenciales de aplicación incrustadas. No necesita una carpeta `ui` ni instalar .NET; solo requiere WebView2 Runtime. En el primer arranque extrae la interfaz a `%LOCALAPPDATA%\WRGram\ui`.
+Abre la ventana WPF real con un perfil temporal aislado y el bundle compilado.
+Un gateway simulado intercepta las peticiones solo de ese WebView. Verifica
+QR sintético, sesión HttpOnly, recarga, puente Windows, políticas HTTP,
+recuperación tras 503 y ventanas internas sin privilegios.
 
-## Credenciales de Telegram
+No autentica cuentas ni hace llamadas. La opción explícita
+`WRGRAM_SMOKE_LIVE=1` prueba contra producción y puede fallar por límites
+de sesiones/HTTP 429; no debe repetirse para eludirlos.
 
-WTelegramClient necesita un `api_id` y un `api_hash` de **aplicación**, creados en <https://my.telegram.org> (no son tu teléfono ni tu contraseña). No se escriben en el código fuente. Las compilaciones de escritorio incluyen los de `.private\desktop-telegram.json`, que el script genera desde `.env` sin imprimir sus valores.
+## Integraciones y seguridad
 
-Prioridad al arrancar:
+- La PWA instala su puerto HTTP `WRGramNative`; .NET no lo sustituye.
+- El puente separado `window.wrgramDesktop` solo ofrece `info()`,
+  `minimize()` y `restore()`, con respuestas, errores, tiempo límite y limpieza.
+- El host valida esquema HTTPS, dominio, puerto, ruta y canal del mensaje.
+  No expone ejecución de scripts, objetos .NET, rutas del disco ni archivos
+  completos en base64.
+- Cámara, micrófono, ubicación, notificaciones y lectura del portapapeles
+  requieren consentimiento. No se conceden automáticamente; Windows y la
+  política del sitio también pueden denegarlos.
+- El selector `<input type=file>` usa la integración del motor. Las descargas
+  admitidas usan un diálogo Guardar como y el gestor de descargas, sin
+  cargar documentos completos en RAM mediante el puente.
+- Los enlaces y documentos se abren en ventanas internas propiedad de la
+  aplicación, sin puente nativo ni host objects. No se lanza un navegador externo.
+- Las notificaciones dependen del soporte y permisos de WebView2/Web Push.
+  No se promete entrega con la aplicación cerrada.
+- Una caída de navegación/HTTP 503 ofrece reintento; no borra sesiones.
 
-1. Variables de entorno `WRGRAM_TELEGRAM_API_ID` y `WRGRAM_TELEGRAM_API_HASH`, o `TELEGRAM_API_ID` y `TELEGRAM_API_HASH`.
-2. Archivo `%APPDATA%\WRGram\telegram.json` con `{"apiId":123456,"apiHash":"..."}`. La tarea `configure` lo crea con permisos solo para tu usuario y no muestra los valores.
-3. Credenciales incrustadas en la compilación (solo si no hay ninguna de las anteriores).
+## Sesión y migración
 
-Las credenciales de aplicación identifican al cliente, no a tu cuenta: sin tu teléfono y el código de Telegram no permiten entrar. Aun así, quedan dentro del `.exe` y pueden extraerse; distribúyelo solo de forma privada, no como descarga abierta. La aplicación nunca imprime sus valores.
+El perfil actual se guarda en `%LOCALAPPDATA%\WRGram\WebView2-PWA`.
+La cookie identifica una sesión que TDLib mantiene en el servidor, como en
+el resto del cliente web. El servidor procesa el historial; esto **no**
+es el modelo de conexión local directa del antiguo escritorio MTProto.
 
-El inicio de sesión (teléfono, código, contraseña de dos pasos o registro) se escribe **solo en la ventana de WRGram** y viaja directo a Telegram. No se guarda la contraseña.
+La sesión antigua de `%APPDATA%\WRGram` y el perfil anterior
+`%LOCALAPPDATA%\WRGram\WebView2` no se borran ni se copian automáticamente.
+Se necesita vincular la cuenta una vez en la PWA. `-Task data` abre el
+perfil nuevo; `-Task configure` explica que ya no hace falta api_id/api_hash.
+No compartas estas carpetas ni introduzcas códigos o contraseñas en el chat.
 
-## Datos locales
+## Límites conocidos
 
-| Ruta | Contenido |
-| --- | --- |
-| `%APPDATA%\WRGram\session.dat` | Sesión MTProto de WTelegramClient |
-| `%APPDATA%\WRGram\settings.json` | Apariencia y consentimiento |
-| `%APPDATA%\WRGram\telegram.json` | Credenciales de aplicación (opcional) |
-| `%APPDATA%\WRGram\media\` | Medios descargados |
-| `%LOCALAPPDATA%\WRGram\ui\` | Interfaz extraída del ejecutable al arrancar |
-| `%LOCALAPPDATA%\WRGram\WebView2\` | Perfil y caché del motor WebView2 |
+**Las llamadas web ya están implementadas de extremo a extremo en beta41.**
+La PWA usa WebRTC y señalización Telegram `13.0.0`, con aceptación,
+micrófono/cámara, silencio, colgado y liberación de captura. Windows abre la
+misma PWA en WebView2; no lanza un navegador externo. La interoperabilidad
+local pasó con Edge y NTgCalls en voz y vídeo, en ambos sentidos, con medios
+sintéticos. Esto no sustituye una llamada entre cuentas reales ni prueba
+cámara/micrófono físicos, WebView2 en una llamada real, Bluetooth, NAT
+restrictivo o TURN en redes de producción. La web entrega material de llamada
+al gateway WRGram, y recibir llamadas requiere que la aplicación esté abierta.
 
-La tarea `data` y el menú de la cuenta abren esa carpeta. Cerrar sesión desde la aplicación elimina la sesión y los datos asociados de la vista, no el archivo de credenciales.
+La prueba de acceso real de la auditoría recibió HTTP 429 y no se repitió para
+eludir el límite. El smoke público posterior llegó a la pantalla de inicio de
+sesión, pero no autenticó una cuenta. No se certifican login completo, cámara
+física, micrófono físico, notificaciones del sistema ni una transferencia real
+de varios GB en esta entrega.
 
-`session.dat` **no se guarda en claro**: lo cifra WTelegramClient, como declara su propio README. Comprobado sobre el archivo real (28 696 bytes, 63 % de bytes no imprimibles y **cero** coincidencias de las marcas `WRGram`, `Windows`, `Telegram`, `phone`, `dc` o `session`, que aparecerían si el modelo MTProto se serializara en texto). Lo que WRGram **no** añade es una protección propia —ni DPAPI ni contraseña del usuario—: la aplicación vuelve a descifrar el archivo sola, así que quien controle tu sesión de Windows puede abrirla con el propio ejecutable. En Android la clave vive además bajo Android Keystore; aquí no. No dejes el equipo con la sesión iniciada ni copies la carpeta `%APPDATA%\WRGram`, y usa Cerrar sesión antes de prestar el equipo.
-
-## Qué funciona en esta beta
-
-- Inicio de sesión real: número, código, contraseña de dos pasos y registro con términos.
-- Lista de conversaciones con carpetas existentes, no leídos, fijados, silenciados y archivados.
-- Historial paginado, apertura de chat, mensajes guardados, marcar como leído, silenciar y borradores. Al abrir una conversación con mensajes sin leer se ancla en el primer no leído (ya no se salta al final ni se marca como leído al abrir); la flecha inferior y `history.newer` cargan los mensajes siguientes hasta el final, y solo entonces la interfaz envía `chat.read`.
-- Envío de texto con formato (negrita, cursiva, subrayado, tachado, spoiler, código, cita y enlaces), respuestas, envío silencioso y programado.
-- Indicador de escritura, copiar texto, propiedades del mensaje y exportación de medios.
-- Fotos y documentos con descarga bajo demanda y miniaturas; apertura de enlaces externos en el navegador.
-- Apariencia (tema, tipografía, tamaño, fondo), diagnóstico de medios y carpeta de datos.
-- Persistencia local de sesión, apariencia y consentimiento.
-
-## Qué no está disponible
-
-La interfaz de escritorio oculta los controles que no tienen implementación real. Además, cualquier método no soportado responde con un error explícito `No disponible en escritorio (beta): …` en lugar de simular una acción.
-
-- Acceso por QR, reenvío de código y recuperación de contraseña 2FA.
-- Varias cuentas simultáneas.
-- Envío de fotos, vídeos, stickers, voz, encuestas, contactos o ubicación.
-- Carpetas: solo se muestran las existentes; no se crean ni editan.
-- Notificaciones, contactos sincronizados, historias, llamadas, secretos, temas de foro, administración y Mini Apps.
-- Actualizaciones automáticas, instalador firmado y ejecución en segundo plano.
-
-## Verificación realizada
-
-- Compilación de la interfaz React y de la aplicación .NET en Release: 0 errores y 0 advertencias.
-- Publicación autocontenida de archivo único: `WRGram.Desktop.exe` (~70 MB) con la interfaz y las credenciales de aplicación incrustadas; se comprobó que ambos recursos están presentes y que las credenciales se leen correctamente, sin mostrarlas.
-- Arranque real del `.exe` publicado en Windows con WebView2: se comprobó por captura que la ventana carga la interfaz, extrae la UI y muestra la pantalla de bienvenida/consentimiento sin errores de puente.
-- El inicio de sesión y la navegación de conversaciones **no se pudieron probar con una cuenta real** en esta entrega: requieren tu teléfono/código o una sesión de Telegram existente. No se afirma que funcionen sin esa prueba.
-
-## Estructura
-
-```
-apps/desktop/src/WRGram.Desktop/
-  MainWindow.xaml(.cs)   host WPF + WebView2, shim del puente y servidor de medios
-  DesktopBridge.cs       mensajes JSON entre la UI y C#
-  TelegramService.cs     WTelegramClient: sesión, chats, historial, envío y medios
-  DesktopState.cs        estado serializado que consume React
-  DesktopStore.cs        rutas, credenciales y persistencia
-  MediaRegistry.cs       descarga y registro estable de medios
-apps/mobile-ui/          interfaz compartida con Android
-scripts/desktop.ps1      compilación, ejecución, publicación y configuración
-WRGram-Desktop.cmd       lanzador de un clic
-```
+Las pruebas históricas que inspeccionan los fuentes MTProto eliminados
+siguen necesitando migración; no deben confundirse con las nuevas pruebas
+del contenedor. Detalle en [la auditoría](desktop-pwa-audit-2026-12-06.md).

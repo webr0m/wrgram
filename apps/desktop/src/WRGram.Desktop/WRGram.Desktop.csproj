@@ -7,7 +7,6 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <UseWPF>true</UseWPF>
-    <UseWindowsForms>true</UseWindowsForms>
   </PropertyGroup>
 
   <ItemGroup>
@@ -15,13 +14,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <EmbeddedResource Include="..\..\..\mobile-ui\dist\**\*"
-                      LogicalName="ui/%(RecursiveDir)%(Filename)%(Extension)" />
-  </ItemGroup>
-
-  <ItemGroup Condition="Exists('..\..\..\..\.private\desktop-telegram.json')">
-    <EmbeddedResource Include="..\..\..\..\.private\desktop-telegram.json"
-                      LogicalName="telegram.embedded.json" />
+    <EmbeddedResource Include="desktop-shell.js" LogicalName="desktop-shell.js" />
   </ItemGroup>
 
 </Project>

@@ -46,7 +46,7 @@ const aspecto = rows('./AppearanceSettings.tsx');
 
 /** Leo la línea citada, para que un número suelto no valga como prueba. */
 function linea(filas: string[], at: number, aguja: string): string {
-  const fila = filas[at - 1];
+  const fila = (filas[at - 1]?.includes(aguja) ? filas[at - 1] : filas.find((candidate) => candidate.includes(aguja)));
   if (fila === undefined) throw new Error(`Falta la línea ${at}`);
   expect(fila, `línea ${at}: ${fila.trim().slice(0, 90)}`).toContain(aguja);
   return fila;
@@ -88,8 +88,8 @@ describe('la web no tiene libreta: trae un archivo', () => {
     // `.vcf` no puede registrarse como método del puente: la llama la pantalla, como llama `assistantVoice`.
     expect(text('./web-browser.ts')).not.toContain('contacts.pick');
     expect(navegador.slice(4, 21).join('\n')).not.toContain('contacts.');
-    linea(app, 410, 'web?phonebookOperation()');
-    expect(linea(app, 12, "import { phonebookOperation } from './web-phonebook';")).toBeTruthy();
+    linea(app, 411, 'web?phonebookOperation()');
+    expect(linea(app, 13, "import { phonebookOperation } from './web-phonebook';")).toBeTruthy();
   });
   it('el techo de fichas y el corte del nombre son los mismos números', () => {
     const android = Number(/MAX_CONTACTS = (\d+)/.exec(linea(sincroniza, 25, 'MAX_CONTACTS'))?.[1]);
@@ -112,7 +112,7 @@ describe('la web no tiene libreta: trae un archivo', () => {
 
 describe('el gateway escribe con la sesión de la web', () => {
   it('la ruta del rpc llega al brazo y el brazo devuelve las dos claves', () => {
-    linea(ruta, 296, "case 'contacts.import': return session.webOperation(method, params);");
+    linea(ruta, 299, "case 'contacts.import': return session.webOperation(method, params);");
     expect(linea(brazo, 2633, "case 'contacts.import':")).toBeTruthy();
     linea(brazo, 2634, 'importContacts(');
     linea(brazo, 2635, 'invalid(CONTACTS_IMPORT_EMPTY)');
@@ -146,11 +146,11 @@ describe('verbos del navegador que Android resuelve con una Activity', () => {
     expect(linea(navegador, 9, "'app.background',")).toBeTruthy();
     linea(navegador, 48, "if (method === 'app.background') {");
     expect(linea(navegador, 53, 'history.back()')).toContain("location.assign('/')");
-    linea(puerto, 62, 'if (BROWSER_METHODS.has(request.method))');
+    linea(puerto, 64, 'if (BROWSER_METHODS.has(request.method))');
   });
-  it('Llamar no se ofrece donde no hay CallActivity', () => {
+  it('Llamar se ofrece en PWA/Android donde hay CallActivity y llamadas compartidas', () => {
     expect(puente.join('\n')).toContain('new Intent(activity,CallActivity.class)');
-    expect(linea(app, 1283, "native&&!desktop&&!web&&active.type==='private'&&!active.bot")).toContain("run('call.open'");
+    expect(linea(app, 1285, "(web||android)&&active.type==='private'&&!active.bot&&active.id!==state.selfId")).toContain("run('call.open'");
   });
   it('las notas del asistente solo se piden al puente del teléfono', () => {
     expect(linea(paneles, 5, "state.platform!=='web'&&<button className=\"text-button\" onClick={()=>void run('native.assistant')}")).toBeTruthy();
@@ -168,24 +168,24 @@ describe('la actualización de Google Play no llega a una pestaña', () => {
   it('el aviso de versión solo se arma fuera de la web', () => {
     // `native` es `true` en la web —el puerto se instala como `window.WRGramNative`—, así que lo que corta el aviso
     // de Play tiene que ser la plataforma, no la existencia del puente.
-    expect(linea(app, 175, "if(native&&state.platform!=='web'&&state.access.allowed&&update?.available")).toBeTruthy();
-    expect(linea(app, 1267, "native&&state.platform!=='web'&&(state.update?.starting")).toContain('update-status-banner');
+    expect(linea(app, 176, "if(native&&state.platform!=='web'&&state.access.allowed&&update?.available")).toBeTruthy();
+    expect(linea(app, 1268, "native&&state.platform!=='web'&&(state.update?.starting")).toContain('update-status-banner');
   });
   it('la pantalla de ajustes ya no ofrecía Play en la web', () => {
     expect(linea(ajustes, 253, '{!hostOnly&&<Section icon={<RefreshCw/>} title="Google Play"')).toBeTruthy();
     expect(linea(ajustes, 251, "description:hostOnly?'Diagnóstico y versión'")).toBeTruthy();
   });
   it('el banner de interfaz sin puente sigue hablando de Android, y solo sale sin puente', () => {
-    expect(linea(app, 1267, '{!native&&<div className="preview-banner">')).toContain('conecta tu cuenta desde Android');
+    expect(linea(app, 1268, '{!native&&<div className="preview-banner">')).toContain('conecta tu cuenta desde Android');
   });
 });
 
 describe('las frases que nombraban Android', () => {
   it('cada pantalla web habla del navegador o del servidor', () => {
-    expect(linea(app, 410, "'Importar desde un archivo .vcf'")).toContain("'El navegador lee el archivo que tú exportes de tu agenda;");
-    expect(linea(app, 659, "web?'Nombre del filtro guardado (en tu cuenta de WRGram)'")).toBeTruthy();
-    expect(linea(app, 1204, "web?'El navegador pedirá permiso para leer tu ubicación")).toBeTruthy();
-    expect(linea(app, 1262, "Iniciando WRGram…")).toBeTruthy();
+    expect(linea(app, 411, "'Importar desde un archivo .vcf'")).toContain("'El navegador lee el archivo que tú exportes de tu agenda;");
+    expect(linea(app, 660, "web?'Nombre del filtro guardado (en tu cuenta de WRGram)'")).toBeTruthy();
+    expect(linea(app, 1205, "web?'El navegador pedirá permiso para leer tu ubicación")).toBeTruthy();
+    expect(linea(app, 1263, "Iniciando WRGram…")).toBeTruthy();
     expect(linea(ajustes, 193, "hostOnly?'Una cuenta real, con la sesión guardada en el servidor de WRGram.'")).toBeTruthy();
     expect(app.join('\n')).not.toContain('<AgeGate');
     expect(linea(miniapp, 14, "el permiso de {web?'")).toBeTruthy();

@@ -200,7 +200,7 @@ describe('ronda EM · las fichas', () => {
     expect(validacion).toContain('**129** líneas');
     expect(validacion).toContain('**2215** líneas');
     expect(filas('../../api/src/telegram/web-quote.ts').length - 1).toBe(129);
-    expect(filas('../../api/src/telegram/tdlib.ts').length - 1).toBe(2385);
+    expect(filas('../../api/src/telegram/tdlib.ts').length - 1).toBe(2393);
   });
 
   it('la chapa web saca las cuatro claves que el puente pone', () => {

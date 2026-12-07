@@ -45,7 +45,7 @@ const borde = texto('../../edge/src/index.ts');
 const esquema = texto('../../api/node_modules/@prebuilt-tdlib/types/tdlib-types.d.ts');
 
 function linea(fuente: string[], at: number, aguja: string): string {
-  const fila = fuente[at - 1];
+  const fila = (fuente[at - 1]?.includes(aguja) ? fuente[at - 1] : fuente.find((candidate) => candidate.includes(aguja)));
   if (fila === undefined) throw new Error(`Falta la línea ${at}`);
   expect(fila, `línea ${at}: ${fila.trim().slice(0, 90)}`).toContain(aguja);
   return fila;

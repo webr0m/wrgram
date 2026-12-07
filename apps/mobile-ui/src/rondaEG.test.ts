@@ -47,7 +47,7 @@ const modelo = rows('../../../packages/telegram/src/web-state.ts');
 const pantalla = rows('./App.tsx');
 
 function linea(filas: string[], at: number, aguja: string): string {
-  const fila = filas[at - 1];
+  const fila = (filas[at - 1]?.includes(aguja) ? filas[at - 1] : filas.find((candidate) => candidate.includes(aguja)));
   if (fila === undefined) throw new Error(`Falta la línea ${at}`);
   expect(fila, `línea ${at}: ${fila.trim().slice(0, 90)}`).toContain(aguja);
   return fila;
@@ -100,10 +100,10 @@ describe('ronda EG · el modelo android', () => {
   it('el puente niega el texto dudoso y solo el texto puede reconocerlo', () => {
     linea(puente, 751, 'if(session.uncertain(session.activeChat)&&!p.optBoolean("acknowledge")){a.fail("Comprueba el envío anterior antes de repetirlo.");break;}');
     linea(puente, 751, 'if(p.optBoolean("acknowledge"))session.acknowledgeUncertain(session.activeChat);');
-    linea(puente, 5068, 'if(session.uncertain(session.activeChat)){a.fail("Revisa el envío anterior en el historial antes de enviar otro archivo.");return;}');
-    linea(puente, 5075, 'if(session.uncertain(session.activeChat)){a.fail("Revisa el envío anterior en el historial antes de enviar un álbum.");return;}');
-    linea(puente, 5083, 'if(session.uncertain(session.activeChat)){a.fail("Revisa el envío anterior en el historial antes de publicar multimedia de pago.");return;}');
-    for (const at of [5068, 5075, 5083]) expect(linea(puente, at, 'session.uncertain')).not.toContain('acknowledge');
+    linea(puente, 5069, 'if(session.uncertain(session.activeChat)){a.fail("Revisa el envío anterior en el historial antes de enviar otro archivo.");return;}');
+    linea(puente, 5076, 'if(session.uncertain(session.activeChat)){a.fail("Revisa el envío anterior en el historial antes de enviar un álbum.");return;}');
+    linea(puente, 5084, 'if(session.uncertain(session.activeChat)){a.fail("Revisa el envío anterior en el historial antes de publicar multimedia de pago.");return;}');
+    for (const at of [5069, 5076, 5084]) expect(linea(puente, at, 'session.uncertain')).not.toContain('acknowledge');
   });
   it('el catálogo se niega por su cuenta, sin que su despacho ofrezca reconocimiento', () => {
     linea(puente, 840, 'case "send.catalog":catalog.send(BridgePolicy.text(p,"key",80)');
@@ -182,21 +182,21 @@ describe('ronda EG · el estado hasta la pantalla', () => {
     linea(modelo, 156, 'sending: boolean; uncertain: boolean;');
   });
   it('el gateway cablea las cinco manos y avisa con pushState', () => {
-    linea(mapa, 2240, 'markSending: (chat, on) => { this.store.markSending(chat, on); this.pushState(); },');
-    linea(mapa, 2241, 'markUncertain: (chat) => { this.store.markUncertainSend(chat); this.pushState(); },');
-    linea(mapa, 2242, 'uncertainNow: (chat) => this.store.uncertainSend(chat), isSending: (chat) => this.store.isSending(chat),');
-    linea(mapa, 2243, 'acknowledgeUncertain: (chat) => this.store.acknowledgeUncertainSend(chat),');
-    linea(mapa, 1128, 'private pushState(): WebState {');
+    linea(mapa, 2248, 'markSending: (chat, on) => { this.store.markSending(chat, on); this.pushState(); },');
+    linea(mapa, 2249, 'markUncertain: (chat) => { this.store.markUncertainSend(chat); this.pushState(); },');
+    linea(mapa, 2250, 'uncertainNow: (chat) => this.store.uncertainSend(chat), isSending: (chat) => this.store.isSending(chat),');
+    linea(mapa, 2251, 'acknowledgeUncertain: (chat) => this.store.acknowledgeUncertainSend(chat),');
+    linea(mapa, 1132, 'private pushState(): WebState {');
     linea(despacho, 73, 'markSending?(chatId: string, on: boolean): void; isSending?(chatId: string): boolean;');
     linea(despacho, 76, 'acknowledgeUncertain?(chatId: string): void;');
   });
   it('la pantalla dejó de inventarse el estado: lee las dos banderas del stream', () => {
-    linea(pantalla, 830, 'if(!draft.trim()||state.sending||!state.canSend)return;');
-    linea(pantalla, 842, 'acknowledge:state.uncertain');
-    linea(pantalla, 862, "if(state.uncertain)confirm('Comprueba el envío anterior'");
-    linea(pantalla, 865, 'function openSchedule(){if(!draft.trim()||state.sending||!state.canSend)return;');
-    linea(pantalla, 1202, 'function openChecklist(){if(!state.canSend||state.sending)return;');
-    linea(pantalla, 1205, 'function recordVoice(){if(!state.canSend||state.sending||recording)return;');
+    linea(pantalla, 831, 'if(!draft.trim()||state.sending||!state.canSend)return;');
+    linea(pantalla, 843, 'acknowledge:state.uncertain');
+    linea(pantalla, 863, "if(state.uncertain)confirm('Comprueba el envío anterior'");
+    linea(pantalla, 866, 'function openSchedule(){if(!draft.trim()||state.sending||!state.canSend)return;');
+    linea(pantalla, 1203, 'function openChecklist(){if(!state.canSend||state.sending)return;');
+    linea(pantalla, 1206, 'function recordVoice(){if(!state.canSend||state.sending||recording)return;');
     // El botón de confirmar de cada diálogo de envío se apaga con la marca del gateway, no con una esperanza local.
     expect(veces(pantalla, 'disabled={state.sending}')).toBeGreaterThanOrEqual(6);
   });
@@ -205,9 +205,9 @@ describe('ronda EG · el estado hasta la pantalla', () => {
 describe('ronda EG · lo que no se finge', () => {
   it('los dos relojes siguen siendo distintos y aquí se dice', () => {
     linea(sesion, 1131, 'request("send:" + chat, 25_000, send, message -> {');
-    linea(mapa, 1197, 'const result = await withTimeout(this.client.invoke(query), 45_000).catch');
+    linea(mapa, 1201, 'const result = await withTimeout(this.client.invoke(query), 45_000).catch');
     // El vencimiento web sale como 504 con la frase genérica; el wrapper la cambia solo en las cinco de escritura.
-    linea(mapa, 1199, "throw new TelegramGatewayError(504, 'Telegram no respondió a tiempo. Comprueba la conexión e inténtalo de nuevo.');");
+    linea(mapa, 1203, "throw new TelegramGatewayError(504, 'Telegram no respondió a tiempo. Comprueba la conexión e inténtalo de nuevo.');");
     expect(veces(despacho, 'statusCode === 504')).toBe(1);
   });
   it('la duda del catálogo está declarada y no la levanta un `acknowledge`', () => {

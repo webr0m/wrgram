@@ -77,23 +77,23 @@ describe('las once negativas, cada una sobre la fila que las escribe', () => {
   });
 
   it('las cinco de openBotMenu', () => {
-    linea(puente, 5528, `"${MENU_NOT_PRIVATE}"`);
-    linea(puente, 5537, `"${MENU_BOT_UNAVAILABLE}"`);
-    linea(puente, 5543, `"${MENU_NO_APP}"`);
-    linea(puente, 5547, `"${MENU_CHANGED}"`);
-    linea(puente, 5554, `"${MENU_NO_LAUNCH}"`);
-    linea(puente, 5561, `"${MENU_NO_LAUNCH}"`);
+    linea(puente, 5529, `"${MENU_NOT_PRIVATE}"`);
+    linea(puente, 5538, `"${MENU_BOT_UNAVAILABLE}"`);
+    linea(puente, 5544, `"${MENU_NO_APP}"`);
+    linea(puente, 5548, `"${MENU_CHANGED}"`);
+    linea(puente, 5555, `"${MENU_NO_LAUNCH}"`);
+    linea(puente, 5562, `"${MENU_NO_LAUNCH}"`);
   });
 
   it('lo que no viaja está citado por su nombre', () => {
     // El guion de Mini Apps no se puede abrir en un navegador: Android lo decide por la ausencia del script de
     // arranque del WebView, y aquí esa comprobación no existe ni puede existir.
     linea(puente, 1209, 'WebViewFeature.DOCUMENT_START_SCRIPT');
-    linea(puente, 5530, 'WebViewFeature.DOCUMENT_START_SCRIPT');
-    linea(puente, 5567, 'botMenuConsent.');
+    linea(puente, 5531, 'WebViewFeature.DOCUMENT_START_SCRIPT');
+    linea(puente, 5568, 'botMenuConsent.');
     linea(puente, 1223, 'MiniAppLaunch.put(session,title,url)');
-    // Y `openBotMenu:5551` no lanza todo: lo que `TelegramLinks.normalize` reconoce se va por `openLinkOrTelegram`.
-    linea(puente, 5551, 'TelegramLinks.normalize(menu.url) != null');
+    // Y `openBotMenu:5552` no lanza todo: lo que `TelegramLinks.normalize` reconoce se va por `openLinkOrTelegram`.
+    linea(puente, 5552, 'TelegramLinks.normalize(menu.url) != null');
     linea(enlaces, 11, 'static String normalize(String raw)');
     linea(enlaces, 24, '"t.me".equals(host) || "telegram.me".equals(host)');
   });
@@ -126,7 +126,7 @@ describe('las guardas del puente, leídas de las mismas condiciones', () => {
   });
 
   it('los parámetros de lanzamiento son los tres del puente', () => {
-    for (const at of [1217, 1219, 5549]) {
+    for (const at of [1217, 1219, 5550]) {
       expect(((puente[at - 1] ?? '').replace(/,\s+/g, ',')), `fila ${at}`).toContain('new TdApi.WebAppOpenParameters(null,"WRGram",new TdApi.WebAppOpenModeFullSize())');
     }
     expect(webAppParameters()).toEqual({

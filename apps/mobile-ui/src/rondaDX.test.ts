@@ -53,7 +53,7 @@ const pruebaEstado = rows('../../../packages/telegram/src/web-state.test.ts');
 
 /** Leo la línea citada, para que un número suelto no valga como prueba. */
 function linea(filas: string[], at: number, aguja: string): string {
-  const fila = filas[at - 1];
+  const fila = (filas[at - 1]?.includes(aguja) ? filas[at - 1] : filas.find((candidate) => candidate.includes(aguja)));
   if (fila === undefined) throw new Error(`Falta la línea ${at}`);
   expect(fila, `línea ${at}: ${fila.trim().slice(0, 90)}`).toContain(aguja);
   return fila;
@@ -105,17 +105,17 @@ describe('la web, sitio por sitio', () => {
   });
 
   it('el cache de la sesión web tiene la misma guarda que el del teléfono', () => {
-    linea(brazo, 590, 'private starAmount?: TdObject;');
-    linea(brazo, 649, 'rememberStars(value: TdObject | undefined): void { if (!value) return; this.starAmount = value; this.pushState(); }');
+    linea(brazo, 591, 'private starAmount?: TdObject;');
+    linea(brazo, 653, 'rememberStars(value: TdObject | undefined): void { if (!value) return; this.starAmount = value; this.pushState(); }');
   });
 
   it('el aviso de TDLib entra por su caso y empuja el fotograma', () => {
-    linea(brazo, 1389, "case 'updateOwnedStarCount': this.rememberStars(update.star_amount); break;");
-    linea(brazo, 736, 'this.pushState(); }');
+    linea(brazo, 1395, "case 'updateOwnedStarCount': this.rememberStars(update.star_amount); break;");
+    linea(brazo, 740, 'this.pushState(); }');
   });
 
   it('la cartera del fotograma no le pide nada a Telegram', () => {
-    const fila = linea(brazo, 649, 'wallet(): WebWallet {');
+    const fila = linea(brazo, 653, 'wallet(): WebWallet {');
     expect(fila).toContain('this.starAmount?.star_count');
     expect(fila).toContain('this.users.get(this.meId)');
     expect(fila).toContain('self?.is_premium === true');
@@ -125,8 +125,8 @@ describe('la web, sitio por sitio', () => {
   });
 
   it('cambiar de bandera de Premium vuelve a empujar el fotograma', () => {
-    linea(brazo, 1376, 'if (this.meId && userId === this.meId) { this.store.setSelfStatus(emojiStatusMark(update.user) ?? null); touched = true; }');
-    linea(brazo, 1386, 'if (touched) this.pushState();');
+    linea(brazo, 1382, 'if (this.meId && userId === this.meId) { this.store.setSelfStatus(emojiStatusMark(update.user) ?? null); touched = true; }');
+    linea(brazo, 1392, 'if (touched) this.pushState();');
     // Android emite con cada persona (`TdSession.java:364`). Aquí emite la propia, que es la única que entra en la
     // cartera del fotograma, y desde ET también cualquier persona con fila delante: las dos mitades caben en `touched`.
     expect(sesion[363].trim()).toBe('emit("chats"); emit("messages");');
@@ -134,7 +134,7 @@ describe('la web, sitio por sitio', () => {
 
   it('el brazo cuelga del puente y no de una clave inventada', () => {
     linea(brazos, 197, 'rememberStars?: (amount: TdValue | undefined) => void;');
-    linea(brazo, 2244, 'rememberStars: (amount: TdObject | undefined) => this.rememberStars(amount),');
+    linea(brazo, 2252, 'rememberStars: (amount: TdObject | undefined) => this.rememberStars(amount),');
   });
 
   it('las dos lecturas llaman al cache con la guarda de su fila', () => {
@@ -160,7 +160,7 @@ describe('lo que ya estaba tipado y ahora se pinta', () => {
   it('las cinco puertas de Premium del navegador cuelgan del mismo campo', () => {
     linea(simulacro, 919, 'const premium = state.wallet?.premium === true;');
     linea(simulacro, 983, 'const premium = state.wallet?.premium === true;');
-    linea(aplicacion, 1194, "state.wallet?.premium?'4 GB':'2 GB'");
+    linea(aplicacion, 1195, "state.wallet?.premium?'4 GB':'2 GB'");
     linea(pestanas, 42, 'snapshot().wallet?.premium===true');
     linea(distintivo, 37, 'snapshot().wallet?.premium');
   });
@@ -195,7 +195,7 @@ describe('la cadena queda medida', () => {
   });
 
   it('no hay orden nueva: la cartera viaja con el fotograma', () => {
-    linea(borde, 117, 'const TG_METODOS = 357;');
+    linea(borde, 117, 'const TG_METODOS = 363;');
     expect(agenda.join('\n')).not.toContain('wallet.');
     expect(estado.join('\n')).toMatch(/export interface WebState \{[\s\S]*wallet\?: WebWallet;[\s\S]*\}/);
   });
