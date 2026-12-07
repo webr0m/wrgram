@@ -65,12 +65,23 @@ beta40/68 disponible, sin cambios pendientes, máximo paquete mostrado 68.
 Se creó la preparación de release 55 en el segmento existente.
 Nombre `70 (1.0.0-beta42)` y notas `es-419` guardados como borrador:
 Play confirmó «Se guardaron los cambios», un idioma disponible y devolvió
-ambos campos guardados. Todavía no hay un AAB adjunto.
+ambos campos guardados. En la comprobación posterior ya figura adjunto
+`70 (1.0.0-beta42)`, con mapa de ReTrace, minSdk 26 y targetSdk 36.
 
 La transferencia automatizada de archivos del navegador está limitada a
-5 MiB; se solicitó al propietario adjuntar el AAB de 83,1 MB directamente
-en la pestaña de Play Console. La carga, el envío y la aprobación deben
-confirmarse por separado; este registro no los da por realizados.
+5 MiB; el propietario adjuntó el AAB directamente en Play Console.
+La vista previa no pierde dispositivos respecto a beta40, pero muestra
+**1 error y 1 advertencia**; el botón Guardar está deshabilitado.
+El error bloqueante exige la declaración de servicios en primer plano:
+`FOREGROUND_SERVICE_CAMERA` y `FOREGROUND_SERVICE_MICROPHONE`.
+La cámara no tiene tarea declarada; el micrófono conserva la selección y
+el enlace de vídeo anteriores. No se modificó ni guardó la declaración.
+
+Es necesario completar una declaración veraz y su evidencia en vídeo.
+No corresponde declarar captura de cámara en segundo plano: la implementación
+la detiene al salir de la pantalla de llamada. El servicio mantiene el
+micrófono con notificación y acción para colgar. El envío a revisión y la
+aprobación **siguen pendientes**; la carga del AAB sí está confirmada.
 
 ## Límites
 
