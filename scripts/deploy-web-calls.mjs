@@ -100,10 +100,15 @@ try{
  foreach($p in $files.PSObject.Properties){$f=Join-Path $root $p.Name;New-Item -ItemType Directory -Path (Split-Path $f) -Force|Out-Null;Copy-Item -LiteralPath (Join-Path $stage $p.Name) -Destination $f;if((Get-FileHash -LiteralPath $f -Algorithm SHA256).Hash.ToLower() -ne $p.Value.after){throw ('Installed hash mismatch: '+$p.Name)}}
  Push-Location $root
  try {
-  $typecheck=Join-Path $stage 'typecheck.json'
-  '{"extends":"../apps/api/tsconfig.json","exclude":["../apps/api/src/**/*.test.ts"]}' | Set-Content -LiteralPath $typecheck -Encoding UTF8
-  & (Join-Path $root 'node_modules\\.bin\\tsc.cmd') -p $typecheck --pretty false
-  if($LASTEXITCODE -ne 0){throw 'Remote production TypeScript check failed'}
+  # Keep the temporary config next to the API config so explicit TDLib type packages
+  # resolve through apps/api/node_modules, just as in the normal production check.
+  $typecheck=Join-Path $root 'apps/api/tsconfig${release}.json'
+  if(Test-Path -LiteralPath $typecheck){throw 'Deployment typecheck config already exists'}
+  '{"extends":"./tsconfig.json","exclude":["src/**/*.test.ts"]}' | Set-Content -LiteralPath $typecheck -Encoding UTF8
+  try {
+   & (Join-Path $root 'node_modules\\.bin\\tsc.cmd') -p $typecheck --pretty false
+   if($LASTEXITCODE -ne 0){throw 'Remote production TypeScript check failed'}
+  } finally { Remove-Item -LiteralPath $typecheck -Force }
  } finally { Pop-Location }
  Restart-Api
  Set-Content -LiteralPath (Join-Path $stage 'release.txt') -Value '${release}' -Encoding ASCII
