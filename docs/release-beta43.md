@@ -34,8 +34,21 @@ Windows `1.0.0-beta43`, autocontenido `win-x64`, requiere WebView2 Runtime.
 
 ## Distribución
 
-Publicación de APK y EXE en GitHub en preparación. Los artefactos beta42
-anteriores no se sustituyen. El AAB y el mapa R8 se conservan solo localmente.
+- Código publicado: commit `479341a61c1e0fb941fc0cb5cf3293647aa59e3c`,
+  enviado a `origin/main`; el tag apunta a ese mismo commit.
+- [GitHub prerelease v1.0.0-beta43](https://github.com/webr0m/wrgram/releases/tag/v1.0.0-beta43)
+  publicada a las `2026-12-08T14:21:11Z`.
+- Los tres assets están completos; tamaños y digests SHA-256 de GitHub coinciden
+  con los archivos locales. Enlaces públicos HTTP 200 y archivo de checksums
+  idéntico al local.
+- Los artefactos beta42 anteriores no se sustituyen. El AAB y el mapa R8 se
+  conservan solo localmente.
+
+| Archivo | Bytes | SHA-256 |
+|---|---:|---|
+| `WRGram-1.0.0-beta43.apk` | 182.494.456 | `2f9ed8ec0d1dc95cb94666332cbd7d9dab527360ff54fad5f6a90545366d7224` |
+| `WRGram.Desktop-1.0.0-beta43-win-x64.exe` | 72.045.836 | `915b07d7d1fed91debb4fde2a855e5acba907e0e5f879fe498080e95499ddffa` |
+| `SHA256SUMS-beta43.txt` | 196 | `37a66d2b8ac17e9ad0b93d71b35885d8c57877a72ed984eb43d071d59327e2c5` |
 
 **Google Play se excluye expresamente:** no se sube ningún AAB, no se crea una
 release en Play y no se modifica el envío beta42/70 existente.
