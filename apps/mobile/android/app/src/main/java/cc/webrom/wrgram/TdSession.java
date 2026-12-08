@@ -403,6 +403,11 @@ final class TdSession {
             if (chats.containsKey(value.chatId)) { TdApi.Chat changed = chats.get(value.chatId); changed.unreadCount = value.unreadCount; changed.lastReadInboxMessageId = value.lastReadInboxMessageId; } emit("chats");
             HistoryWindow readWindow = windows.get(value.chatId);
             if (readWindow != null && readWindow.anchor > 0) { readWindow.clearAnchor(value.lastReadInboxMessageId); if (readWindow.anchor == 0) emit("messages"); }
+        } else if (object instanceof TdApi.UpdateForumTopicInfo) {
+            TdApi.ForumTopicInfo value = ((TdApi.UpdateForumTopicInfo) object).info;
+            if (value!=null && value.chatId==activeChat && value.forumTopicId==activeTopic) {
+                activeTopicClosed=value.isClosed;activeTopicOwned=value.isOutgoing;activeTopicName=value.name==null||value.name.isBlank()?activeTopicName:value.name;emit("selected");
+            }
         } else if (object instanceof TdApi.UpdateForumTopic) {
             TdApi.UpdateForumTopic value = (TdApi.UpdateForumTopic) object;
             if (value.chatId == activeChat && value.forumTopicId == activeTopic) { activeTopicRead = Math.max(activeTopicRead, value.lastReadInboxMessageId); if(activeTopicRead>=activeTopicNewest)activeTopicUnread=0; emit("selected"); }
@@ -738,7 +743,8 @@ final class TdSession {
             // Chat.permissions describes regular members; owners and administrators may post
             // in their channels and groups even when members cannot.
             if (type.isChannel) return group != null ? ChatAccessPolicy.canPost(group) : memberPermissions;
-            if(activeTopic>0&&activeTopicClosed&&!activeTopicOwned&&!(group!=null&&(group.status instanceof TdApi.ChatMemberStatusCreator||group.status instanceof TdApi.ChatMemberStatusAdministrator&&((TdApi.ChatMemberStatusAdministrator)group.status).rights.canManageTopics)))return false; if (group != null && ChatAccessPolicy.isAdmin(group)) return true;
+            boolean canManageTopics=group!=null&&(group.status instanceof TdApi.ChatMemberStatusCreator||group.status instanceof TdApi.ChatMemberStatusAdministrator&&((TdApi.ChatMemberStatusAdministrator)group.status).rights!=null&&((TdApi.ChatMemberStatusAdministrator)group.status).rights.canManageTopics);
+            if(activeTopic>0&&!ChatAccessPolicy.closedTopicCanSend(activeTopicClosed,activeTopicOwned,canManageTopics))return false; if (group != null && ChatAccessPolicy.isAdmin(group)) return true;
         }
         return memberPermissions;
     }

@@ -84,8 +84,10 @@ export interface WebOperationContext {
    */
   openTopic?(topic: TdValue): Promise<void>;
   closeTopic?(): Promise<void>;
-  touchTopic?(chatId: string, topicId: number, patch: { closed?: boolean; name?: string; deleted?: boolean }): Promise<void>;
+  touchTopic?(chatId: string, topicId: number, patch: { closed?: boolean; name?: string; deleted?: boolean; owned?: boolean }): Promise<void>;
   topicOf?(): number;
+  /** Revalidate current Telegram permissions immediately before a write. */
+  canSendChat?(chatId: string, topicId?: number): Promise<boolean>;
   /**
    * La ubicación en directo abierta por esta sesión, que son los cuatro campos del puente (`liveChat`,
    * `liveMessage`, `livePeriod` y la respuesta pendiente de `NativeBridge.java:4833`, más `liveAnswer` de `:4830`)
@@ -1319,8 +1321,20 @@ export async function executeWebOperation(context: WebOperationContext, method: 
   }
 }
 
+const SEND_QUERIES = new Set(['sendMessage','sendMessageAlbum','sendInlineQueryResultMessage','sendPaidMedia','forwardMessages','resendMessages','sendQuickReplyShortcutMessages','sendBotStartMessage','sendScheduledMessages','editMessageSchedulingState']);
+function positiveNumber(value:unknown):number{const number=Number(value);return Number.isSafeInteger(number)&&number>0?number:0;}
+function sendTopicId(context:WebOperationContext,query:TdValue,target:string):number{
+  const topic=query.topic_id??topicFor(context,target);if(!topic)return 0;
+  if(typeof topic==='number')return positiveNumber(topic);
+  return topic._==='messageTopicForum'?positiveNumber(topic.forum_topic_id):0;
+}
+async function requireCanSend(context:WebOperationContext,query:TdValue):Promise<void>{
+  if(!context.canSendChat)return;const target=id(String(query.chat_id??context.activeId()??''));
+  if(!await context.canSendChat(target,sendTopicId(context,query,target)))throw new TelegramGatewayError(403,'Telegram no permite escribir en esta conversación.');
+}
+
 async function dispatchWebOperation(context: WebOperationContext, method: string, params: TdValue): Promise<unknown> {
-  const invoke = (query: TdValue) => context.invoke(query);
+  const invoke = async(query: TdValue)=>{if(SEND_QUERIES.has(query._??''))await requireCanSend(context,query);return context.invoke(query);};
   switch (method) {
     case 'chat.close': await context.closeChat(); return true;
     case 'chat.saved': {

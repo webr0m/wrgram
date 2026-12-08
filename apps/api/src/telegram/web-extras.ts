@@ -322,7 +322,7 @@ export function storyActorKey(actor: TdValue | undefined): string {
 }
 
 /**
- * `TdSession.java:1310-1317`: las cuatro palabras con las que el puente nombra al autor de una interacción. No hay
+ * `TdSession.java:1316-1323`: las cuatro palabras con las que el puente nombra al autor de una interacción. No hay
  * nombre vacío en Android, y aquí tampoco: quien resuelve el autor decide la de relleno, la pantalla sólo pinta.
  */
 export const STORY_ACTOR = {

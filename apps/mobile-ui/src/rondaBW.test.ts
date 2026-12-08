@@ -60,9 +60,9 @@ describe('ronda BW · una persona sin nombre deja de ser un relleno para siempre
     expect(sender).not.toContain('(user.firstName + " " + user.lastName).trim()');
     // Las agujas del host C# leen estas líneas por su número: firma en 1310, cierra en 1317.
     // Las seis que sumó la ronda CH-A2 sobre la sesión y las de CT movieron la banda: medida, no restada.
-    expect(line(session, 1310)).toContain('String senderName(TdApi.MessageSender sender)');
-    expect(line(session, 1309)).toBe('    }');
-    expect(line(session, 1318)).toContain('TdApi.File senderPhoto');
+    expect(line(session, 1316)).toContain('String senderName(TdApi.MessageSender sender)');
+    expect(line(session, 1315)).toBe('    }');
+    expect(line(session, 1324)).toContain('TdApi.File senderPhoto');
   });
 
   it('la recuperación se pide una vez por identificador y se aprovecha al repintar', () => {
@@ -113,12 +113,12 @@ describe('ronda BW · una persona sin nombre deja de ser un relleno para siempre
     // nueve líneas a la sesión; la CQ añadió al final los dos brazos de notificación. CT volvió a medir ambos
     // archivos después de insertar sus métodos de lectura: 5578 líneas el puente y 1429 la sesión.
     expect(bridge.split('\n').length - 1).toBe(5613);
-    expect(session.split('\n').length - 1).toBe(1429);
+    expect(session.split('\n').length - 1).toBe(1435);
     expect(calls.split('\n').length - 1).toBe(386); // Llamadas Android: audio/vídeo, captura, estado del micrófono, rutas y duración.
     // Las cuatro superficies que pintan un nombre llaman a la misma función.
     expect(line(bridge, 2818)).toContain('PersonName.of(user)');
     expect(line(bridge, 2871)).toContain('PersonName.of(user)');
-    expect(line(session, 1313)).toContain('PersonName.of(user)');
+    expect(line(session, 1319)).toContain('PersonName.of(user)');
     expect(line(calls, 82)).toContain('String name = PersonName.of(user); return name == null ? "Telegram" : name;');
     // Y ninguna de las cuatro vuelve a concatenar los dos nombres por su cuenta.
     expect(bridge.split('\n').slice(2779, 2790).join('\n') + line(calls, 82)).not.toContain('user.firstName + ');

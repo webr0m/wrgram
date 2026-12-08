@@ -16,3 +16,8 @@ describe('composer placeholder after deleting the draft', () => {
     expect(render('q')).toContain('data-empty="false"');
   });
 });
+
+it('renders read-only, disabled composers when sending is forbidden',()=>{
+  const html=renderToStaticMarkup(createElement(RichComposer,{text:'borrador',entities:[],label:'Mensaje',placeholder:'Escribe',enterSends:false,disabled:true,onEdit:()=>{},onSend:()=>{},onSelection:()=>{},onBlur:()=>{}}));
+  expect(html).toContain('contentEditable="false"');expect(html).toContain('aria-disabled="true"');expect(html).toContain('data-placeholder="Sin permiso para escribir en esta conversación"');
+});

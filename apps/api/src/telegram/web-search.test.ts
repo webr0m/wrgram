@@ -123,8 +123,8 @@ describe('lo que la web no copia del puente', () => {
 
   it('el filtro vacío se pide por su nombre, no con un nulo', () => {
     const modulo = java('./web-operations.ts');
-    expect(modulo[242]).toContain("const FILTERS: Record<string, string> = {");
-    expect(modulo[253]).toContain("''");
+    expect(modulo[244]).toContain("const FILTERS: Record<string, string> = {");
+    expect(modulo[245]).toContain("''");
     expect(FILTER_EMPTY).toBe('searchMessagesFilterEmpty');
   });
 });

@@ -89,8 +89,8 @@ describe('la lista, tal como la arma el puente', () => {
   it('despacho, política y puerta: el método ya estaba nombrado', () => {
     linea(puente, 775, 'case "message.album":album(message(p),a);break;');
     expect(linea(politica, 24, '"message.album"')).toContain('"draft.set"');
-    linea(puerta, 293, "'message.album'");
-    linea(puerta, 293, "case 'message.album': return session.webOperation(method, params);");
+    linea(puerta, 296, "'message.album'");
+    linea(puerta, 296, "case 'message.album': return session.webOperation(method, params);");
   });
 
   it('la firma del método: el mensaje llega resuelto desde el resolutor', () => {
@@ -147,9 +147,9 @@ describe('la lista, tal como la arma el puente', () => {
 describe('el brazo del gateway', () => {
   it('delega en el módulo y no vuelve a proyectar filas', () => {
     expect(linea(operaciones, 2, "import { loadAlbum } from './web-album';")).toContain('NativeBridge.java:4066-4071');
-    linea(operaciones, 2590, "case 'message.album': {");
-    linea(operaciones, 2601, 'const target = chatId(context, params), mid = messageId(params.id);');
-    linea(operaciones, 2602, 'return await loadAlbum(invoke, target, mid);');
+    linea(operaciones, 2604, "case 'message.album': {");
+    linea(operaciones, 2615, 'const target = chatId(context, params), mid = messageId(params.id);');
+    linea(operaciones, 2616, 'return await loadAlbum(invoke, target, mid);');
     const cuerpo = tramo(operaciones, 2553, 2566);
     for (const aguja of ['projectMessages', 'getChatHistory', 'media_album_id', 'TelegramGatewayError']) {
       expect(cuerpo, `el brazo sigue teniendo ${aguja} en vez de delegar`).not.toContain(aguja);
@@ -172,9 +172,9 @@ describe('el brazo del gateway', () => {
 
 describe('la fila y la pantalla', () => {
   it('tdlib lee la chapa y la vuelca dentro del bolso web', () => {
-    linea(mapa, 21, "import { albumIdOf } from './web-album';");
-    linea(mapa, 314, 'const album = albumIdOf(message);');
-    const emision = linea(mapa, 345, '...(album ? { albumId: album } : {})');
+    linea(mapa, 22, "import { albumIdOf } from './web-album';");
+    linea(mapa, 315, 'const album = albumIdOf(message);');
+    const emision = linea(mapa, 346, '...(album ? { albumId: album } : {})');
     expect(emision).toContain('web: temporal ? {} :');
     expect(emision).toContain('...(preview ? { preview } : {})');
     linea(estado, 129, 'albumId?: string;');
@@ -188,16 +188,16 @@ describe('la fila y la pantalla', () => {
 
   it('la pantalla la pedía con su forma exacta desde hacía rondas', () => {
     linea(contrato, 159, 'albumId?:string');
-    expect(linea(aplicacion, 1097, "run<{id:string;text:string}[]>('message.album',{id:message.id})")).toContain('items.length<2');
+    expect(linea(aplicacion, 1098, "run<{id:string;text:string}[]>('message.album',{id:message.id})")).toContain('items.length<2');
     expect(tramo(aplicacion, 1098, 1098)).toContain('Elemento ${index+1} sin texto');
-    linea(aplicacion, 1098, "run<boolean>('message.edit.caption',{id:item.id");
+    linea(aplicacion, 1099, "run<boolean>('message.edit.caption',{id:item.id");
   });
 
   it('los dos menús y el recuento de piezas salen de la misma clave', () => {
-    linea(aplicacion, 1159, 'message.albumId&&<MenuItem icon={<Image/>} label="Editar textos del álbum"');
-    linea(aplicacion, 1180, 'message.albumId&&<MenuItem icon={<Image/>} label="Editar textos del álbum"');
+    linea(aplicacion, 1160, 'message.albumId&&<MenuItem icon={<Image/>} label="Editar textos del álbum"');
+    linea(aplicacion, 1181, 'message.albumId&&<MenuItem icon={<Image/>} label="Editar textos del álbum"');
     expect(tramo(aplicacion, 1250, 1253)).toContain('if(item.albumId)sizes.set(item.albumId,(sizes.get(item.albumId)||0)+1)');
-    expect(linea(aplicacion, 1289, 'className="album-badge"')).toContain('Álbum · {albumSizes.get(message.albumId)}');
+    expect(linea(aplicacion, 1291, 'className="album-badge"')).toContain('Álbum · {albumSizes.get(message.albumId)}');
     expect(aplicacion[1290]).toContain("'album-start'");
   });
 
@@ -213,7 +213,7 @@ describe('la fila y la pantalla', () => {
 
 describe('lo que la web no copia del teléfono', () => {
   it('la chapa no baja en una fila temporal, aunque el puente la escriba antes de su guarda', () => {
-    expect(linea(mapa, 345, 'web: temporal ? {} :')).toContain('...(album ? { albumId: album } : {})');
+    expect(linea(mapa, 346, 'web: temporal ? {} :')).toContain('...(album ? { albumId: album } : {})');
     expect(modulo.join('\n')).not.toContain('temporal ?');
     // La reserva del puente sí baja, pieza por pieza, que es donde `caption:482` la aplica.
     linea(ficha, 482, '"Contenido temporal · ábrelo en Telegram oficial"');
@@ -240,9 +240,9 @@ describe('ronda FC · las fichas', () => {
     const medidas: [string, string, string[], number, number][] = [
       ['web-album.ts', '../../api/src/telegram/web-album.ts', modulo, 97, 6814],
       ['web-album.test.ts', '../../api/src/telegram/web-album.test.ts', pruebas.split('\n'), 161, 8954],
-      ['tdlib.ts', '../../api/src/telegram/tdlib.ts', mapa, 2393, 155804], // Progreso: contadores por archivo en el fotograma.
+      ['tdlib.ts', '../../api/src/telegram/tdlib.ts', mapa, 2423, 158868], // Progreso: contadores por archivo en el fotograma.
       // FF añadió dos guardas en `:3150` y `:3153` sin mover ningún renglón: la aguja sigue en 5.141, el peso subió.
-      ['web-operations.ts', '../../api/src/telegram/web-operations.ts', operaciones, 5528, 372717], // FJ: la proyección de los temas del foro se añade al final del archivo. La FK escribe la guarda del foro por debajo. La FL escribe las dos proyecciones de Premium debajo. La FM escribe las cuatro del regalo por debajo de esas dos. La FN delega los dos brazos de alcances en `web-scopes.ts`: 239 bytes más y ni un renglón movido. La FO baja los dos brazos del estado emoji y de la comunidad por debajo de `giftCodeCreator`: 82 renglones y 5.260 bytes. FP: la FP baja los dos brazos y sus dos ayudantes: 46 renglones y 3.919 bytes. FQ: el canje pregunta dentro de la ficha y su brazo baja dieciocho renglones nuevos (1.696 bytes) por debajo de la última aguja citada.FT: el trabajo ajeno de transferencias escribe 240 bytes encima del despacho sin abrir renglón.
+      ['web-operations.ts', '../../api/src/telegram/web-operations.ts', operaciones, 5542, 374001], // FJ: la proyección de los temas del foro se añade al final del archivo. La FK escribe la guarda del foro por debajo. La FL escribe las dos proyecciones de Premium debajo. La FM escribe las cuatro del regalo por debajo de esas dos. La FN delega los dos brazos de alcances en `web-scopes.ts`: 239 bytes más y ni un renglón movido. La FO baja los dos brazos del estado emoji y de la comunidad por debajo de `giftCodeCreator`: 82 renglones y 5.260 bytes. FP: la FP baja los dos brazos y sus dos ayudantes: 46 renglones y 3.919 bytes. FQ: el canje pregunta dentro de la ficha y su brazo baja dieciocho renglones nuevos (1.696 bytes) por debajo de la última aguja citada.FT: el trabajo ajeno de transferencias escribe 240 bytes encima del despacho sin abrir renglón.
       ['web-state.ts', '../../../packages/telegram/src/web-state.ts', estado, 326, 27366],
     ];
     for (const [nombre, ruta, filas, renglones, peso] of medidas) {
@@ -257,7 +257,7 @@ describe('ronda FC · las fichas', () => {
 
   it('las dos claves de la fila que FC dejó pendientes ya bajan', () => {
     const interfaz = tramo(estado, 100, 130);
-    const emision = linea(mapa, 345, '...(album ? { albumId: album } : {})');
+    const emision = linea(mapa, 346, '...(album ? { albumId: album } : {})');
     // La FD bajó `paidMedia` y la FE `gift` e `invoice`: las dos que FC dejó sin proyectar ya viajan con la fila.
     for (const clave of ['gift', 'invoice']) {
       expect(emision, `${clave} ya se proyecta en la fila web`).toContain(`...(${clave} ? { ${clave} } : {})`);
@@ -323,8 +323,8 @@ describe('ronda FC · lo que quedó escrito', () => {
     expect(cuenta(validacion, '### Despliegue de la ronda FC ·'), 'la ficha del viaje').toBe(1);
     const bloques: [string, string, number, number, number, number?][] = [
       ['apps/api/src/telegram/web-album.ts', '../../api/src/telegram/web-album.ts', 97, 6_814, 6_814],
-      ['apps/api/src/telegram/tdlib.ts', '../../api/src/telegram/tdlib.ts', 2362, 149_133, 149_000, 155_804], // Progreso: contadores por archivo en el fotograma.
-      ['apps/api/src/telegram/web-operations.ts', '../../api/src/telegram/web-operations.ts', 5141, 339_971, 339_526, 372717], // FJ: lo que pesa el árbol hoy desde la lista de temas del foro. La FK añade la guarda del foro. La FL, las dos proyecciones de Premium. La FM, las cuatro del regalo. La FN delega los dos brazos de alcances en `web-scopes.ts`: 239 bytes más y ni un renglón movido. La FO baja los dos brazos del estado emoji y de la comunidad por debajo de `giftCodeCreator`: 82 renglones y 5.260 bytes. FP: la FP baja los dos brazos de los fondos y sus dos ayudantes bajo el umbral: 46 renglones y 3.919 bytes. FQ: el canje pregunta dentro de la ficha y su brazo baja dieciocho renglones nuevos (1.696 bytes) por debajo de la última aguja citada.FT: el trabajo ajeno de transferencias escribe 240 bytes encima del despacho sin abrir renglón.
+      ['apps/api/src/telegram/tdlib.ts', '../../api/src/telegram/tdlib.ts', 2362, 149_133, 149_000, 158_868], // Progreso: contadores por archivo en el fotograma.
+      ['apps/api/src/telegram/web-operations.ts', '../../api/src/telegram/web-operations.ts', 5141, 339_971, 339_526, 374001], // FJ: lo que pesa el árbol hoy desde la lista de temas del foro. La FK añade la guarda del foro. La FL, las dos proyecciones de Premium. La FM, las cuatro del regalo. La FN delega los dos brazos de alcances en `web-scopes.ts`: 239 bytes más y ni un renglón movido. La FO baja los dos brazos del estado emoji y de la comunidad por debajo de `giftCodeCreator`: 82 renglones y 5.260 bytes. FP: la FP baja los dos brazos de los fondos y sus dos ayudantes bajo el umbral: 46 renglones y 3.919 bytes. FQ: el canje pregunta dentro de la ficha y su brazo baja dieciocho renglones nuevos (1.696 bytes) por debajo de la última aguja citada.FT: el trabajo ajeno de transferencias escribe 240 bytes encima del despacho sin abrir renglón.
       ['packages/telegram/src/web-state.ts', '../../../packages/telegram/src/web-state.ts', 326, 25_770, 25_496, 27_366],
     ];
     for (const [nombre, ruta, renglones, peso, antes, raiz] of bloques) {

@@ -65,17 +65,17 @@ describe('ronda GG · la tabla de filtros, donde la escribe el puente', () => {
   });
 
   it('la tabla web sale de la del puente: sin `UnreadMention` y sin `pinned`', () => {
-    linea(operaciones, 243, 'const FILTERS: Record<string, string> = {');
-    linea(operaciones, 246, "animations: 'Animation', links: 'Url', polls: 'Poll', mentions: 'Mention',");
+    linea(operaciones, 245, 'const FILTERS: Record<string, string> = {');
+    linea(operaciones, 248, "animations: 'Animation', links: 'Url', polls: 'Poll', mentions: 'Mention',");
     expect(operaciones.join('\n'), 'la clase de los no leídos ya no está en ningún renglón').not.toContain('UnreadMention');
-    expect(tramo(operaciones, 243, 247), 'el filtro de anclados no se ofrece').not.toContain('pinned:');
+    expect(tramo(operaciones, 245, 249), 'el filtro de anclados no se ofrece').not.toContain('pinned:');
     for (const [clave, nombre] of [['photos', 'Photo'], ['voice', 'VoiceNote'], ['links', 'Url'], ['polls', 'Poll']] as [string, string][]) {
-      expect(tramo(operaciones, 243, 247), `${clave} sigue siendo ${nombre}`).toContain(`${clave}: '${nombre}'`);
+      expect(tramo(operaciones, 245, 249), `${clave} sigue siendo ${nombre}`).toContain(`${clave}: '${nombre}'`);
     }
   });
 
   it('el filtro que el puente no conoce sigue rechazándose con su frase', () => {
-    linea(operaciones, 250, "if (!Object.hasOwn(FILTERS, key)) invalid('Filtro de búsqueda no válido.');");
+    linea(operaciones, 252, "if (!Object.hasOwn(FILTERS, key)) invalid('Filtro de búsqueda no válido.');");
     expect(frase(linea(puente, 194, 'Filtro de búsqueda no válido.'))).toBe('Filtro de búsqueda no válido.');
   });
 });
@@ -84,7 +84,7 @@ describe('ronda GG · `globalSearch`, renglón por renglón', () => {
   it('la primera guarda niega la mención fuera de un chat', () => {
     const fila = linea(puente, 4291, 'if(filter.equals("mentions"))throw new IllegalArgumentException');
     expect(linea(modulo, 37, "export const MENTIONS_OUTSIDE_CHAT = 'El filtro de menciones solo está disponible dentro de un chat.';")).toContain(frase(fila));
-    linea(operaciones, 1604, 'if (params.global === true) { if (kind._ === FILTER_MENTION) invalid(MENTIONS_OUTSIDE_CHAT);');
+    linea(operaciones, 1618, 'if (params.global === true) { if (kind._ === FILTER_MENTION) invalid(MENTIONS_OUTSIDE_CHAT);');
   });
 
   it('la segunda no es una negativa: es la página cerrada, sin viaje', () => {
@@ -93,7 +93,7 @@ describe('ronda GG · `globalSearch`, renglón por renglón', () => {
       expect(fila, `:4292 dejó de escribir ${aguja}`).toContain(aguja);
     }
     expect(linea(modulo, 40, 'export const EMPTY_SEARCH')).toContain("{ messages: [], nextOffset: '', total: 0 }");
-    linea(operaciones, 1605, 'if (!query.trim() && kind._ === FILTER_EMPTY) return EMPTY_SEARCH;');
+    linea(operaciones, 1619, 'if (!query.trim() && kind._ === FILTER_EMPTY) return EMPTY_SEARCH;');
   });
 
   it('la página son cincuenta filas sobre todas las listas', () => {
@@ -102,7 +102,7 @@ describe('ronda GG · `globalSearch`, renglón por renglón', () => {
     expect(fila).toContain('search.offset=offset==null?"":offset');
     expect(fila).toContain('search.filter=messageFilter(filter)');
     linea(modulo, 31, 'export const SEARCH_PAGE = 50;');
-    expect(linea(operaciones, 1605, 'limit: SEARCH_PAGE').split('//')[0]).toContain("_: 'searchMessages'");
+    expect(linea(operaciones, 1619, 'limit: SEARCH_PAGE').split('//')[0]).toContain("_: 'searchMessages'");
   });
 
   it('el tope son veinte conversaciones que faltan, contadas como las cuenta el puente', () => {
@@ -129,16 +129,16 @@ describe('ronda GG · el título que baja a la fila del resultado', () => {
   });
 
   it('la pantalla, el contrato y el andamio ya lo esperaban', () => {
-    linea(aplicacion, 1288, "chatTitle||'Conversación'");
+    linea(aplicacion, 1290, "chatTitle||'Conversación'");
     linea(contrato, 171, 'chatTitle?: string');
     linea(andamio, 3258, 'chatTitle:chat.title');
-    expect(linea(operaciones, 1606, 'searchRow(row, titles)').split('//')[0]).toContain('projectMessages');
+    expect(linea(operaciones, 1620, 'searchRow(row, titles)').split('//')[0]).toContain('projectMessages');
   });
 
   it('el chip de menciones se quita en modo global, y la guarda lo cubre igual', () => {
-    linea(aplicacion, 1287, "searchMode!=='global'||key!=='mentions'");
-    expect(linea(aplicacion, 88, "['mentions','Menciones']").split('//')[0]).toContain('SEARCH_FILTERS');
-    linea(aplicacion, 593, "request<GlobalSearch>('messages.search',{query:searchQuery.trim(),global:true,filter:searchFilter");
+    linea(aplicacion, 1289, "searchMode!=='global'||key!=='mentions'");
+    expect(linea(aplicacion, 89, "['mentions','Menciones']").split('//')[0]).toContain('SEARCH_FILTERS');
+    linea(aplicacion, 594, "request<GlobalSearch>('messages.search',{query:searchQuery.trim(),global:true,filter:searchFilter");
   });
 });
 
@@ -173,7 +173,7 @@ describe('ronda GG · el módulo del gateway, función por función', () => {
 
 describe('ronda GG · el brazo y su sesión', () => {
   it('la puerta ya despachaba el método y no hubo que abrirla', () => {
-    linea(puerta, 209, "case 'messages.search': return session.webOperation(method, params);");
+    linea(puerta, 212, "case 'messages.search': return session.webOperation(method, params);");
     expect(puerta.join('\n')).toContain("'messages.search.more'");
   });
 
@@ -184,15 +184,15 @@ describe('ronda GG · el brazo y su sesión', () => {
   });
 
   it('el contexto declara las dos mitades y el mapa las responde', () => {
-    linea(operaciones, 174, 'chatOf?(chatId: string): Promise<TdValue | undefined>; chatKnown?(chatId: string): boolean;');
-    linea(mapa, 2289, 'chatOf: chatId => this.ensureChat(chatId), chatKnown: chatId => this.chats.has(chatId),');
+    linea(operaciones, 176, 'chatOf?(chatId: string): Promise<TdValue | undefined>; chatKnown?(chatId: string): boolean;');
+    linea(mapa, 2305, 'chatOf: chatId => this.ensureChat(chatId), chatKnown: chatId => this.chats.has(chatId),');
   });
 
   it('el registro de llamadas comparte el tope y deja de pedir `getChat` por fila', () => {
-    linea(operaciones, 3329, 'const titles = await searchTitles(found, { known: chat => context.chatKnown?.(chat) === true');
-    expect(linea(operaciones, 3329, 'CALL_LOG_CHAT_LIMIT').split('//')[0]).toContain('of: chat => context.chatOf?.(chat)');
+    linea(operaciones, 3343, 'const titles = await searchTitles(found, { known: chat => context.chatKnown?.(chat) === true');
+    expect(linea(operaciones, 3343, 'CALL_LOG_CHAT_LIMIT').split('//')[0]).toContain('of: chat => context.chatOf?.(chat)');
     expect(tramo(operaciones, 3296, 3317), 'ningún `getChat` suelto queda en el brazo').not.toContain("'getChat'");
-    expect(linea(operaciones, 3336, "const title = titles.get(String(message.chat_id)) ?? '';"));
+    expect(linea(operaciones, 3350, "const title = titles.get(String(message.chat_id)) ?? '';"));
   });
 });
 
@@ -208,7 +208,7 @@ describe('ronda GG · lo que la web no copia del teléfono', () => {
   it('el filtro vacío se pide por su nombre, no con un nulo', () => {
     linea(puente, 182, 'case "":return null;');
     expect(linea(modulo, 43, "export const FILTER_EMPTY = 'searchMessagesFilterEmpty';"));
-    expect(linea(operaciones, 244, "'': 'Empty', photos: 'Photo'"));
+    expect(linea(operaciones, 246, "'': 'Empty', photos: 'Photo'"));
   });
 
   it('la pantalla no se toca: GG es servidor', () => {
@@ -223,9 +223,9 @@ describe('ronda GG · las fichas', () => {
     const medidas: [string, string, string[], number, number][] = [
       ['web-search.ts', '../../api/src/telegram/web-search.ts', modulo, 78, 5182],
       ['web-search.test.ts', '../../api/src/telegram/web-search.test.ts', pruebaModulo.split('\n'), 130, 6653],
-      ['web-operations.ts', '../../api/src/telegram/web-operations.ts', operaciones, 5528, 372717], // FJ: la proyección de los temas del foro cierra el archivo. La FK escribe la guarda del foro por debajo. La FL escribe los dos brazos de Premium debajo. La FM escribe las cuatro del regalo debajo. La FN delega los dos brazos de alcances en `web-scopes.ts`: 239 bytes más y ni un renglón movido. La FO baja los dos brazos del estado emoji y de la comunidad por debajo de `giftCodeCreator`: 82 renglones y 5.260 bytes. FP: la FP baja los dos brazos y sus dos ayudantes: 46 renglones y 3.919 bytes. FQ: el canje pregunta dentro de la ficha y su brazo baja dieciocho renglones nuevos (1.696 bytes) por debajo de la última aguja citada.FT: el trabajo ajeno de transferencias escribe 240 bytes encima del despacho sin abrir renglón.
+      ['web-operations.ts', '../../api/src/telegram/web-operations.ts', operaciones, 5542, 374001], // FJ: la proyección de los temas del foro cierra el archivo. La FK escribe la guarda del foro por debajo. La FL escribe los dos brazos de Premium debajo. La FM escribe las cuatro del regalo debajo. La FN delega los dos brazos de alcances en `web-scopes.ts`: 239 bytes más y ni un renglón movido. La FO baja los dos brazos del estado emoji y de la comunidad por debajo de `giftCodeCreator`: 82 renglones y 5.260 bytes. FP: la FP baja los dos brazos y sus dos ayudantes: 46 renglones y 3.919 bytes. FQ: el canje pregunta dentro de la ficha y su brazo baja dieciocho renglones nuevos (1.696 bytes) por debajo de la última aguja citada.FT: el trabajo ajeno de transferencias escribe 240 bytes encima del despacho sin abrir renglón.
       ['web-operations.test.ts', '../../api/src/telegram/web-operations.test.ts', pruebaBrazo.split('\n'), 5497, 402663], // FI: la historia de vídeo se abre, la prueba cambia de número. FJ: la lista de temas se prueba por debajo. La FK prueba la guarda tres veces. La FL añade los cinco casos de Premium. La FM, siete del regalo. La FN escribe nueve pruebas de la pareja por debajo del bloque de la FM. La FO escribe nueve pruebas de la pareja por debajo del bloque de la FN: 142 renglones y 14.132 bytes. FP: la FP añade su bloque de nueve casos: 125 renglones y 12.213 bytes. FQ: las cuatro pruebas del canje, por debajo del bloque de la FP: 30 renglones y 2.273 bytes.FT: el trabajo ajeno añade dos bytes a la prueba del despacho.
-      ['tdlib.ts', '../../api/src/telegram/tdlib.ts', mapa, 2393, 155804], // Progreso: contadores por archivo en el fotograma.
+      ['tdlib.ts', '../../api/src/telegram/tdlib.ts', mapa, 2423, 158868], // Progreso: contadores por archivo en el fotograma.
       ['web-media-edit.ts', '../../api/src/telegram/web-media-edit.ts', [], 95, 7021],
       ['web-state.ts', '../../../packages/telegram/src/web-state.ts', [], 326, 27366],
     ];
@@ -237,7 +237,7 @@ describe('ronda GG · las fichas', () => {
     expect(numero(342181)).toBe('342.181');
     expect(numero(151580)).toBe('151.580');
     // GG escribió sus cuatro agujas encima de renglones que ya estaban: ni uno cambió de número.
-    expect(linea(operaciones, 246, "mentions: 'Mention',").length, 'el renglón 246 sigue siendo la tabla').toBeGreaterThan(80);
+    expect(linea(operaciones, 248, "mentions: 'Mention',").length, 'el renglón 246 sigue siendo la tabla').toBeGreaterThan(80);
   });
 });
 
@@ -279,10 +279,10 @@ describe('ronda GG · lo que quedó escrito', () => {
   it('la ficha del viaje mide los tres archivos que subieron', () => {
     const bloques: [string, string, number, number, number?, number?][] = [
       ['apps/api/src/telegram/web-search.ts', '../../api/src/telegram/web-search.ts', 78, 5_182],
-      ['apps/api/src/telegram/web-operations.ts', '../../api/src/telegram/web-operations.ts', 5_141, 342_181, 340_746, 372717], // FH volvió a escribir encima, sin mover un renglón; FJ añade los temas del foro al final. La FK añade la guarda del foro. La FL, las dos proyecciones de Premium. La FM, las cuatro del regalo. La FN delega los dos brazos de alcances en `web-scopes.ts`: 239 bytes más y ni un renglón movido. La FO baja los dos brazos del estado emoji y de la comunidad por debajo de `giftCodeCreator`: 82 renglones y 5.260 bytes. FP: la FP baja los dos brazos de los fondos y sus dos ayudantes bajo el umbral: 46 renglones y 3.919 bytes. FQ: el canje pregunta dentro de la ficha y su brazo baja dieciocho renglones nuevos (1.696 bytes) por debajo de la última aguja citada.FT: el trabajo ajeno de transferencias escribe 240 bytes encima del despacho sin abrir renglón.
+      ['apps/api/src/telegram/web-operations.ts', '../../api/src/telegram/web-operations.ts', 5_141, 342_181, 340_746, 374001], // FH volvió a escribir encima, sin mover un renglón; FJ añade los temas del foro al final. La FK añade la guarda del foro. La FL, las dos proyecciones de Premium. La FM, las cuatro del regalo. La FN delega los dos brazos de alcances en `web-scopes.ts`: 239 bytes más y ni un renglón movido. La FO baja los dos brazos del estado emoji y de la comunidad por debajo de `giftCodeCreator`: 82 renglones y 5.260 bytes. FP: la FP baja los dos brazos de los fondos y sus dos ayudantes bajo el umbral: 46 renglones y 3.919 bytes. FQ: el canje pregunta dentro de la ficha y su brazo baja dieciocho renglones nuevos (1.696 bytes) por debajo de la última aguja citada.FT: el trabajo ajeno de transferencias escribe 240 bytes encima del despacho sin abrir renglón.
       // III añadió veintitrés renglones de aviso de grupo encima de la aguja `chatKnown`: lo que subió GG queda
       // congelado en su ficha y la sexta columna es el peso del árbol hoy.
-      ['apps/api/src/telegram/tdlib.ts', '../../api/src/telegram/tdlib.ts', 2_362, 150_072, 149_929, 155_804], // Progreso: contadores por archivo en el fotograma.
+      ['apps/api/src/telegram/tdlib.ts', '../../api/src/telegram/tdlib.ts', 2_362, 150_072, 149_929, 158_868], // Progreso: contadores por archivo en el fotograma.
     ];
     for (const [nombre, ruta, renglones, peso, antes, despues] of bloques) {
       const i = viaje.indexOf(nombre);

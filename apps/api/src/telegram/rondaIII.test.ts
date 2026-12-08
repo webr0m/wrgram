@@ -80,7 +80,7 @@ describe('ronda III · el aviso de supergrupo repinta la fila', () => {
     expect(eventos.map(evento => evento.type)).toEqual(['state']); // `TdSession.java:312` re-emite la lista; aquí sale un fotograma.
     expect(fila(session, '200').type).toBe('channel');
     expect(live('200').members).toBe('Canal de Telegram · solo lectura');
-    expect(live('200').readOnlyReason).toBe('Los canales son de solo lectura en esta etapa.');
+    expect(live('200').readOnlyReason).toBe('Telegram no permite publicar en este canal.');
     expect(canSend()).toBe(false);
   });
 
@@ -155,7 +155,7 @@ describe('ronda III · lo que se mide y no se copia', () => {
     // como `updateMessageContent`; el puente no sabe pintar una fila «borrada» —un contenido que no reconoce sale
     // como «Contenido no compatible todavía.»—, así que quitar la fila siempre es lo honesto. Se mide y se anota,
     // no se copia.
-    expect(android[497]).toContain('if (value.isPermanent)');
+    expect(android[502]).toContain('if (value.isPermanent)');
     expect(puente).not.toContain('is_permanent');
     const { sombra, eventos } = sesion([superChat()]);
     sombra.onUpdate({ _: 'updateDeleteMessages', chat_id: '200', message_ids: ['7', '8'], is_permanent: false });
@@ -197,23 +197,23 @@ describe('ronda III · la documentación, medida contra el archivo que describe'
 
   it('los renglones del mapa que nombra la ficha son los que la ficha dice', () => {
     // La ficha cita los renglones donde `mapTdChat` mira el grupo; cada aguja es el campo nombrado junto a ella.
-    for (const [n, aguja] of [[373, 'lookup.supergroup(supergroupId)'], [375, 'lookup.basicGroup(basicGroupId)'], [379, 'is_channel'],
-      [383, 'supergroup?.status ?? basicGroup?.status'], [388, 'basicGroup.is_active'], [390, 'is_forum'], [391, 'is_direct_messages_group'], [392, 'supergroup.status?.permissions']] as const) {
+    for (const [n, aguja] of [[374, 'lookup.supergroup(supergroupId)'], [376, 'lookup.basicGroup(basicGroupId)'], [380, 'is_channel'],
+      [384, 'supergroup?.status ?? basicGroup?.status'], [389, 'basicGroup.is_active'], [391, 'is_forum'], [392, 'is_direct_messages_group'], [393, 'supergroup.status?.permissions']] as const) {
       expect(renglon(n)).toContain(aguja);
     }
-    expect(torre).toContain('el supergrupo en `:373` y el básico en `:375`');
-    expect(torre).toContain('el grupo básico también se lee en `:388`');
+    expect(torre).toContain('el supergrupo en `:374` y el básico en `:376`');
+    expect(torre).toContain('el grupo básico también se lee en `:389`');
   });
 
   it('el brazo y el repintado que describe la ficha siguen en su renglón', () => {
-    expect(renglon(1396)).toContain("case 'updateBasicGroup'");
-    expect(renglon(1398)).toContain("repaintGroupRows('basic'");
-    expect(renglon(1400)).toContain("case 'updateSupergroup'");
-    expect(renglon(1402)).toContain("repaintGroupRows('super'");
-    expect(renglon(1470)).toContain('private repaintGroupRows');
-    expect(renglon(1413)).toContain("case 'updateDeleteMessages'");
+    expect(renglon(1403)).toContain("case 'updateBasicGroup'");
+    expect(renglon(1405)).toContain("repaintGroupRows('basic'");
+    expect(renglon(1407)).toContain("case 'updateSupergroup'");
+    expect(renglon(1409)).toContain("repaintGroupRows('super'");
+    expect(renglon(1477)).toContain('private repaintGroupRows');
+    expect(renglon(1420)).toContain("case 'updateDeleteMessages'");
     expect(renglon(195)).toContain("'Contenido no compatible todavía.'");
-    expect(torre).toContain('`repaintGroupRows` (`tdlib.ts:1470-1479`)');
+    expect(torre).toContain('`repaintGroupRows` (`tdlib.ts:1477-1486`)');
     expect(torre).toContain('el `Contenido no compatible todavía.` de `tdlib.ts:195`');
     // Los dos avisos que la ficha dice que no tienen brazo: medidos en el archivo, no de memoria.
     // FR: uno de los dos ya lo tiene. El del fondo por defecto de la cuenta baja en `tdlib.ts:1434`, así que la

@@ -31,7 +31,7 @@ const schema = texto('apps/api/node_modules/@prebuilt-tdlib/types/tdlib-types.d.
 
 /** Los trece módulos que la lista de la criba no veía, con las llamadas `_:` que escribían. */
 const CIEGOS: [string, number][] = [
-  ['apps/api/src/telegram/tdlib.ts', 44],
+  ['apps/api/src/telegram/tdlib.ts', 49],
   ['apps/api/src/telegram/web-stories.ts', 13],
   ['apps/api/src/telegram/web-phone.ts', 4],
   ['apps/api/src/telegram/web-stars.ts', 4],
@@ -179,7 +179,7 @@ describe('ronda II · la lista del cotejo', () => {
 describe('ronda II · los números que la criba ahora ve', () => {
   it('el árbol completa lo que la lista prometía', () => {
     expect(llaman.length, 'archivos del gateway con llamadas TDLib').toBe(29);
-    expect(llaman.reduce((total, ruta) => total + llamadasDe(texto(ruta)), 0), 'llamadas `_:` del árbol').toBe(835);
+    expect(llaman.reduce((total, ruta) => total + llamadasDe(texto(ruta)), 0), 'llamadas `_:` del árbol').toBe(840);
     for (const ruta of llaman) expect(lista, `${ruta} no está en la lista`).toContain(ruta);
   });
 
@@ -280,7 +280,7 @@ describe('ronda II · lo que quedó escrito', () => {
 
 describe('ronda II · la pantalla y el gateway no se tocan', () => {
   it('II escribe sobre el portón: ningún archivo desplegado cambió de renglón', () => {
-    expect(texto('apps/api/src/telegram/web-operations.ts').split('\n').length - 1).toBe(5_528);
+    expect(texto('apps/api/src/telegram/web-operations.ts').split('\n').length - 1).toBe(5_542);
     // II no borró nada del portón, pero III escribió veintitrés renglones de aviso de grupo encima, así que la
     // medida que conserva su sentido es el piso: el archivo no perdió ni un renglón de los que II dejó.
     expect(texto('apps/api/src/telegram/tdlib.ts').split('\n').length - 1).toBeGreaterThanOrEqual(2_362);

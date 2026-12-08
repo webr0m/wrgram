@@ -21,12 +21,12 @@ describe('alcance del cliente web en Ajustes', () => {
     expect(line(title)[0].trimStart().startsWith('{!hostOnly&&<Section')).toBe(true);
   });
   it('mantiene el aviso de silencio por tipo de chat también en la web', () => {
-    expect(line('Ajustes por tipo de chat')[0]).toContain("(hostOnly||(!native&&!import.meta.env.DEV))?");
+    expect(line('Ajustes por tipo de chat')[0]).toContain("!native?");
+    expect(line('Ajustes por tipo de chat')[0]).not.toContain('hostOnly||');
   });
-  // El aviso lo lee alguien que está en la web, así que tiene que nombrarla: «notify.scopes» y
-  // «notify.scope.save» sí existen en Android y ninguna de las dos está en la lista del puente http.
-  it('el aviso le dice a la web que la web tampoco tiene transporte', () => {
-    expect(line('Ajustes por tipo de chat')[0]).toContain('ni el host de escritorio ni el cliente web tienen transporte para leerlos ni escribirlos');
+  // `notify.scopes` y `notify.scope.save` son las órdenes existentes; solo falta transporte si no hay puente.
+  it('el aviso pide transporte solo cuando no está disponible', () => {
+    expect(line('Ajustes por tipo de chat')[0]).toContain('Conecta una sesión real de Telegram para leer y escribir estos ajustes.');
   });
 });
 

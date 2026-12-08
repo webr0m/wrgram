@@ -63,13 +63,13 @@ const ORDENES: [string, string, number][] = [
 ];
 
 const NEGATIVAS: [string, number, string][] = [
-  ['loginRegister', 554, 'AuthorizationStateWaitRegistration'],
-  ['loginRegister', 556, 'first.isEmpty()'],
-  ['loginRecoveryRequest', 563, 'AuthorizationStateWaitPassword'],
-  ['loginRecoveryReset', 570, 'AuthorizationStateWaitPassword'],
-  ['loginRecoveryReset', 571, 'code.trim().isEmpty()'],
-  ['loginRecoveryReset', 572, 'password.isEmpty()'],
-  ['loginResend', 579, 'AuthorizationStateWaitCode'],
+  ['loginRegister', 559, 'AuthorizationStateWaitRegistration'],
+  ['loginRegister', 561, 'first.isEmpty()'],
+  ['loginRecoveryRequest', 568, 'AuthorizationStateWaitPassword'],
+  ['loginRecoveryReset', 575, 'AuthorizationStateWaitPassword'],
+  ['loginRecoveryReset', 576, 'code.trim().isEmpty()'],
+  ['loginRecoveryReset', 577, 'password.isEmpty()'],
+  ['loginResend', 584, 'AuthorizationStateWaitCode'],
 ];
 
 describe('ronda CZ · las negativas del acceso son las del puente', () => {
@@ -79,7 +79,7 @@ describe('ronda CZ · las negativas del acceso son las del puente', () => {
   });
 
   it('dentro de cada método las negativas caen en el orden del puente', () => {
-    for (const [metodo, filas] of [['loginRegister', [554, 556]], ['loginRecoveryReset', [570, 571, 572]]] as [string, number[]][]) {
+    for (const [metodo, filas] of [['loginRegister', [559, 561]], ['loginRecoveryReset', [575, 576, 577]]] as [string, number[]][]) {
       const texto = cuerpo(metodo);
       let anterior = -1;
       for (const linea of filas) {
@@ -91,7 +91,7 @@ describe('ronda CZ · las negativas del acceso son las del puente', () => {
   });
 
   it('el nombre y el apellido se cortan donde los corta el puente', () => {
-    expect(sesion[555]).toContain('first.length() > 64 || last.length() > 64');
+    expect(sesion[560]).toContain('first.length() > 64 || last.length() > 64');
     expect(despacho).toContain("authText(params, 'firstName', 64)");
     expect(despacho).toContain("authText(params, 'lastName', 64)");
     expect(despacho).toContain("authText(params, 'code', 64)");
@@ -100,8 +100,8 @@ describe('ronda CZ · las negativas del acceso son las del puente', () => {
   });
 
   it('el aviso del reenvío es la nota que el puente deja en pantalla', () => {
-    expect(sesion[580]).toContain('notice = "Código reenviado."');
-    expect(mapa).toContain(`this.store.setNotice('${frase(sesion, 581)}')`);
+    expect(sesion[585]).toContain('notice = "Código reenviado."');
+    expect(mapa).toContain(`this.store.setNotice('${frase(sesion, 586)}')`);
   });
 });
 
@@ -149,7 +149,7 @@ describe('ronda CZ · las cuatro órdenes existen y salen por el rpc', () => {
   });
 
   it('el reenvío no manda motivo, porque el puente manda null', () => {
-    expect(sesion[580]).toContain('new TdApi.ResendAuthenticationCode(null)');
+    expect(sesion[585]).toContain('new TdApi.ResendAuthenticationCode(null)');
     expect(cuerpo('loginResend')).toContain("{ _: 'resendAuthenticationCode' }");
   });
 });
@@ -216,20 +216,20 @@ describe('ronda CZ · la cuenta de la ronda', () => {
 
   it('cada número citado señala hoy la línea que afirma', () => {
     const anclas: Record<string, string> = {
-      'TdSession.java:552': 'void register(String firstName, String lastName) {',
-      'TdSession.java:554': 'if (!(authorization instanceof TdApi.AuthorizationStateWaitRegistration))',
-      'TdSession.java:556': 'if (first.isEmpty() || first.length() > 64 || last.length() > 64)',
-      'TdSession.java:558': 'new TdApi.RegisterUser(first, last, false)',
-      'TdSession.java:561': 'void requestPasswordRecovery() {',
-      'TdSession.java:563': 'instanceof TdApi.AuthorizationStateWaitPassword',
-      'TdSession.java:565': 'new TdApi.RequestAuthenticationPasswordRecovery()',
-      'TdSession.java:568': 'void resetPassword(String code, String password, String hint) {',
-      'TdSession.java:571': 'if (code == null || code.trim().isEmpty())',
-      'TdSession.java:572': 'if (password == null || password.isEmpty())',
-      'TdSession.java:574': 'new TdApi.RecoverAuthenticationPassword(',
-      'TdSession.java:577': 'void resendAuthenticationCode() {',
-      'TdSession.java:579': 'TdApi.AuthorizationStateWaitCode',
-      'TdSession.java:581': 'notice = "Código reenviado."',
+      'TdSession.java:557': 'void register(String firstName, String lastName) {',
+      'TdSession.java:559': 'if (!(authorization instanceof TdApi.AuthorizationStateWaitRegistration))',
+      'TdSession.java:561': 'if (first.isEmpty() || first.length() > 64 || last.length() > 64)',
+      'TdSession.java:563': 'new TdApi.RegisterUser(first, last, false)',
+      'TdSession.java:566': 'void requestPasswordRecovery() {',
+      'TdSession.java:568': 'instanceof TdApi.AuthorizationStateWaitPassword',
+      'TdSession.java:570': 'new TdApi.RequestAuthenticationPasswordRecovery()',
+      'TdSession.java:573': 'void resetPassword(String code, String password, String hint) {',
+      'TdSession.java:576': 'if (code == null || code.trim().isEmpty())',
+      'TdSession.java:577': 'if (password == null || password.isEmpty())',
+      'TdSession.java:579': 'new TdApi.RecoverAuthenticationPassword(',
+      'TdSession.java:582': 'void resendAuthenticationCode() {',
+      'TdSession.java:584': 'TdApi.AuthorizationStateWaitCode',
+      'TdSession.java:586': 'notice = "Código reenviado."',
       'NativeSnapshot.java:22': '.put("authRecoveryAvailable",password.hasRecoveryEmailAddress)',
       'NativeSnapshot.java:23': 'data.put("authMinAge",terms.minUserAge)',
       'NativeBridge.java:529': 'case "auth.register":',
@@ -244,10 +244,10 @@ describe('ronda CZ · la cuenta de la ronda', () => {
       'rpc.ts:148': "case 'auth.recover.request':",
       'rpc.ts:149': "case 'auth.recover.reset':",
       'rpc.ts:150': "case 'auth.resend':",
-      'tdlib.ts:1973': "_: 'registerUser'",
-      'tdlib.ts:1982': "_: 'requestAuthenticationPasswordRecovery'",
-      'tdlib.ts:1990': "_: 'recoverAuthenticationPassword'",
-      'tdlib.ts:1999': "_: 'resendAuthenticationCode'",
+      'tdlib.ts:1980': "_: 'registerUser'",
+      'tdlib.ts:1989': "_: 'requestAuthenticationPasswordRecovery'",
+      'tdlib.ts:1997': "_: 'recoverAuthenticationPassword'",
+      'tdlib.ts:2006': "_: 'resendAuthenticationCode'",
       'App.tsx:1609': "void run('auth.recover.request')",
       'App.tsx:1610': "run('auth.recover.reset',{code:recoverCode,password:newPassword,hint})",
       'App.tsx:1611': "state.auth==='registration'?<form",
@@ -270,7 +270,7 @@ describe('ronda CZ · la cuenta de la ronda', () => {
   });
 
   it('el mapa web cita el puente en los cuatro sitios nuevos', () => {
-    for (const cita of ['TdSession.java:552-559', 'TdSession.java:561-566', 'TdSession.java:568-575', 'TdSession.java:577-582', 'NativeSnapshot.java:22', 'NativeSnapshot.java:23'])
+    for (const cita of ['TdSession.java:557-564', 'TdSession.java:566-571', 'TdSession.java:573-580', 'TdSession.java:582-587', 'NativeSnapshot.java:22', 'NativeSnapshot.java:23'])
       expect(mapa, `${cita} dejó de citarse`).toContain(cita);
   });
 });

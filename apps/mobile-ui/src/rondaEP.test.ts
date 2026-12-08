@@ -59,7 +59,7 @@ describe('Android saca las dos cifras de dos avisos distintos', () => {
     expect(linea(chapa, 94, 'if(requests>0)data.put("requests",requests);')).not.toContain('activeStories');
   });
   it('las solicitudes viven dentro del chat y solo salen si hay alguna', () => {
-    linea(sesion, 419, 'if (chats.containsKey(value.chatId)) chats.get(value.chatId).pendingJoinRequests = value.pendingJoinRequests; emit("chats");');
+    linea(sesion, 424, 'if (chats.containsKey(value.chatId)) chats.get(value.chatId).pendingJoinRequests = value.pendingJoinRequests; emit("chats");');
     linea(chapa, 94, 'int requests=JoinRequests.count(chat);if(requests>0)data.put("requests",requests);');
     linea(cola, 18, 'if (chat == null || chat.pendingJoinRequests == null) return 0;');
     linea(cola, 19, 'return Math.max(0, chat.pendingJoinRequests.totalCount);');
@@ -72,25 +72,25 @@ describe('Android saca las dos cifras de dos avisos distintos', () => {
 describe('el gateway oye los dos avisos y los proyecta', () => {
   it('la caché guarda el número que la fila va a escribir', () => {
     linea(mapa, 355, 'stories?(chatId: string): number;');
-    linea(mapa, 590, 'private readonly activeStories = new Map<string, number>();');
-    linea(mapa, 1751, 'stories: (id) => this.activeStories.get(id) ?? 0,');
+    linea(mapa, 591, 'private readonly activeStories = new Map<string, number>();');
+    linea(mapa, 1758, 'stories: (id) => this.activeStories.get(id) ?? 0,');
     expect(/activeStories = new Map<string, TdObject/.test(mapa[554])).toBe(false);
   });
   it('el aviso de historias recuenta y re-mapea solo su fila', () => {
-    linea(mapa, 1358, "case 'updateChatActiveStories': { const row = update.active_stories; if (row?.chat_id != null) { const key = idString(row.chat_id); this.activeStories.set(key, Array.isArray(row.stories) ? row.stories.length : 0); this.syncChat(key); } } break;");
-    expect(mapa[1357]).toContain('this.activeStories.set(key, Array.isArray(row.stories) ? row.stories.length : 0)');
+    linea(mapa, 1365, "case 'updateChatActiveStories': { const row = update.active_stories; if (row?.chat_id != null) { const key = idString(row.chat_id); this.activeStories.set(key, Array.isArray(row.stories) ? row.stories.length : 0); this.syncChat(key); } } break;");
+    expect(mapa[1364]).toContain('this.activeStories.set(key, Array.isArray(row.stories) ? row.stories.length : 0)');
     expect(mapa[1357]).not.toContain('this.chats.set');
   });
   it('el aviso de solicitudes se fusiona en el chat y deja decidir a la proyección', () => {
-    linea(mapa, 1359, "case 'updateChatPendingJoinRequests': this.patchChat(update.chat_id, { pending_join_requests: update.pending_join_requests }); break;");
-    expect(mapa[1358]).toContain('patchChat');
+    linea(mapa, 1366, "case 'updateChatPendingJoinRequests': this.patchChat(update.chat_id, { pending_join_requests: update.pending_join_requests }); break;");
+    expect(mapa[1360]).toContain('patchChat');
     expect(mapa[1358]).not.toContain('positiveNumber');
     expect(mapa[1358]).not.toContain('{ requests');
   });
   it('la fila escribe las dos con la condición de cada una', () => {
-    linea(mapa, 465, 'activeStories: lookup.stories?.(idString(chat.id)) ?? 0,');
-    linea(mapa, 465, '...(positiveNumber(chat.pending_join_requests?.total_count) > 0 ? { requests: positiveNumber(chat.pending_join_requests?.total_count) } : {}),');
-    const fila = mapa[464];
+    linea(mapa, 466, 'activeStories: lookup.stories?.(idString(chat.id)) ?? 0,');
+    linea(mapa, 466, '...(positiveNumber(chat.pending_join_requests?.total_count) > 0 ? { requests: positiveNumber(chat.pending_join_requests?.total_count) } : {}),');
+    const fila = mapa[465];
     expect(fila.indexOf('activeStories:')).toBeGreaterThan(-1);
     expect(fila.indexOf('requests:')).toBeGreaterThan(fila.indexOf('activeStories:'));
     expect(fila.indexOf('readInbox:')).toBeGreaterThan(fila.indexOf('requests:'));
@@ -100,7 +100,7 @@ describe('el gateway oye los dos avisos y los proyecta', () => {
     expect(acuerdo[19]).toContain('keyboard?: WebBotKeyboard');
   });
   it('la cuenta que se va no deja anillo en la que viene', () => {
-    linea(mapa, 2042, 'this.secretChats.clear(); this.activeStories.clear();');
+    linea(mapa, 2049, 'this.secretChats.clear(); this.activeStories.clear();');
   });
 });
 

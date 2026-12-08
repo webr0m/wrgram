@@ -77,8 +77,8 @@ describe('los doce brazos, leídos del renglón que los escribe', () => {
     expect(brazosWeb()).toEqual([...brazosJava(), 'messageGift', 'messageInvoice']);
     // El regalo sale en `caption:487`, antes de bajar a `TdSession.text`, y la factura en `text:1406`.
     linea(ficha, 487, 'if(content instanceof TdApi.MessageGift)return "Regalo de Telegram"');
-    linea(sesion, 1406, 'if (message.content instanceof TdApi.MessageInvoice) return "Solicitud de pago";');
-    linea(sesion, 1392, 'gift.text.text.isEmpty()?"Regalo de Telegram":gift.text.text');
+    linea(sesion, 1412, 'if (message.content instanceof TdApi.MessageInvoice) return "Solicitud de pago";');
+    linea(sesion, 1398, 'gift.text.text.isEmpty()?"Regalo de Telegram":gift.text.text');
   });
 
   it('cada brazo del módulo tiene su caso en el catálogo, y al revés', () => {
@@ -96,7 +96,7 @@ describe('los doce brazos, leídos del renglón que los escribe', () => {
       expect(modulo.join('\n'), `el módulo perdió «${frase}»`).toContain(`'${frase}'`);
     }
     expect(linea(ficha, 487, '"Regalo de Telegram"')).toContain('TdApi.MessageGift');
-    expect(linea(sesion, 1406, '"Solicitud de pago"')).toContain('TdApi.MessageInvoice');
+    expect(linea(sesion, 1412, '"Solicitud de pago"')).toContain('TdApi.MessageInvoice');
   });
 
   it('las cuatro frases armadas salen de las mismas piezas', () => {
@@ -155,12 +155,12 @@ describe('las comas de las que el módulo copia su recorte', () => {
 
 describe('el orden del puente, reproducido en la fila', () => {
   it('la línea del puente entra después del regalo, del rich y de la lista', () => {
-    linea(sesion, 1393, 'TdApi.MessageRichMessage');
-    linea(sesion, 1394, 'TdApi.MessageChecklist');
-    linea(sesion, 1399, 'String extra = MessageExtras.summary(message.content);');
-    linea(sesion, 1400, 'if (extra != null) return extra;');
-    linea(sesion, 1401, 'TdApi.FormattedText formatted = NativeSnapshot.formatted(message.content);');
-    linea(sesion, 1408, 'return "Contenido del mensaje no disponible";');
+    linea(sesion, 1399, 'TdApi.MessageRichMessage');
+    linea(sesion, 1400, 'TdApi.MessageChecklist');
+    linea(sesion, 1405, 'String extra = MessageExtras.summary(message.content);');
+    linea(sesion, 1406, 'if (extra != null) return extra;');
+    linea(sesion, 1407, 'TdApi.FormattedText formatted = NativeSnapshot.formatted(message.content);');
+    linea(sesion, 1414, 'return "Contenido del mensaje no disponible";');
   });
 
   it('el catálogo llama a la línea en los doce casos y en ninguno más', () => {
@@ -178,24 +178,24 @@ describe('el orden del puente, reproducido en la fila', () => {
     linea(ficha, 508, 'if(content instanceof TdApi.MessageDocument)return ((TdApi.MessageDocument)content).caption;');
     linea(ficha, 486, 'if(formatted!=null&&formatted.text!=null');
     linea(texto(tdlibJava).split('\n'), 26433, 'public String text;');
-    expect(linea(mapa, 145, "typeof caption?.text === 'string' ? caption.text")).toContain(": '').trim();");
-    expect(linea(mapa, 150, "const pie = typeof caption?.text === 'string'")).toContain("pie.trim() || String(name ?? '').trim() || fallback");
+    expect(linea(mapa, 146, "typeof caption?.text === 'string' ? caption.text")).toContain(": '').trim();");
+    expect(linea(mapa, 151, "const pie = typeof caption?.text === 'string'")).toContain("pie.trim() || String(name ?? '').trim() || fallback");
     // El patrocinado leía el pie anidado igual que la fila: la misma coma, el mismo arreglo.
     linea(patrocinado, 35, "typeof content.caption?.text === 'string' ? content.caption.text");
     expect(pruebas).toContain('el pie del puente por fin se lee en la fila');
   });
 
   it('el documento pierde su nombre cuando tiene pie, como en el teléfono', () => {
-    linea(sesion, 1388, '.document.fileName==null||((TdApi.MessageDocument)message.content).document.fileName.isEmpty()?"Documento"');
-    linea(mapa, 169, "case 'messageDocument': return named('Documento', content.document?.file_name, content.caption);");
+    linea(sesion, 1394, '.document.fileName==null||((TdApi.MessageDocument)message.content).document.fileName.isEmpty()?"Documento"');
+    linea(mapa, 170, "case 'messageDocument': return named('Documento', content.document?.file_name, content.caption);");
     expect(pruebas).toContain("caption: { _: 'formattedText', text: 'El temario' }");
   });
 
   it('la fila y la previsualización siguen por el puente de siempre', () => {
-    linea(mapa, 341, 'text: dicho ?? content.text,');
+    linea(mapa, 342, 'text: dicho ?? content.text,');
     // La lista lee la misma línea: `lastText` sale de `extractContent` y `preview` lo reescribe sin inventar nada.
-    expect(tramo(mapa, 406, 409)).toContain("serviceText(last, accountId, lookup.senderName) || extractContent(last.content).text");
-    linea(mapa, 455, "preview: previewText(lastText) || 'Sin mensajes recientes'");
+    expect(tramo(mapa, 410, 410)).toContain("serviceText(last, accountId, lookup.senderName) || extractContent(last.content).text");
+    linea(mapa, 457, "preview: previewText(lastText) || 'Sin mensajes recientes'");
     linea(ficha, 91, 'put("preview",caption(chat.lastMessage))');
     linea(ficha, 145, '"text",caption(message)');
     expect(texto('../../../packages/telegram/src/web-state.ts')).toContain('...message.web');
@@ -216,14 +216,14 @@ describe('lo que la web no puede copiar del teléfono', () => {
   it('la reserva de la web sigue siendo la suya', () => {
     // El paraguas del teléfono («Contenido del mensaje no disponible») está en la firma como reserva del módulo,
     // pero la fila del catálogo nunca lo alcanza: lo que ninguno nombra sigue disculpándose como hasta ahora.
-    linea(mapa, 154, "'Contenido no compatible todavía.'");
+    linea(mapa, 155, "'Contenido no compatible todavía.'");
     expect(mapa.join('\n')).not.toContain('Contenido del mensaje no disponible');
     linea(modulo, 40, "fallback = 'Contenido del mensaje no disponible'");
   });
 
   it('el sticker no pasa por el pie, aunque traiga uno', () => {
     // `text:1391` lee el emoji del `Sticker` sin mirar `formatted`, así que el catálogo tampoco lo mira.
-    linea(sesion, 1391, '.sticker.emoji==null?"Sticker":((TdApi.MessageSticker)message.content).sticker.emoji');
+    linea(sesion, 1397, '.sticker.emoji==null?"Sticker":((TdApi.MessageSticker)message.content).sticker.emoji');
     linea(mapa, 169, "case 'messageSticker': return named('Sticker', content.sticker?.emoji);");
     expect(pruebas).toContain('El sticker no pasa por `formatted`, así que su emoji se lee aunque traiga pie.');
   });
@@ -233,8 +233,8 @@ describe('lo que la web no puede copiar del teléfono', () => {
     // `MessageText` sin texto (`text:1385`), y el catálogo de la web escribe «Mensaje vacío.» en ese caso, así
     // que la cadena del teléfono nunca se alcanzaría. Se deja como está, sin copiar ni fingir su «Mensaje».
     linea(ficha, 115, 'if(chat.lastMessage!=null&&caption(chat.lastMessage).isEmpty()){');
-    linea(sesion, 1385, 'if (message.content instanceof TdApi.MessageText) return ((TdApi.MessageText) message.content).text.text;');
-    linea(mapa, 158, "return { text: text || 'Mensaje vacío.', kind: 'text' };");
+    linea(sesion, 1391, 'if (message.content instanceof TdApi.MessageText) return ((TdApi.MessageText) message.content).text.text;');
+    linea(mapa, 159, "return { text: text || 'Mensaje vacío.', kind: 'text' };");
     expect(modulo.join('\n')).not.toContain('Mensaje vacío');
     expect(modulo.join('\n')).not.toContain("'Mensaje'");
   });
@@ -246,8 +246,8 @@ describe('lo que la web no puede copiar del teléfono', () => {
     // La nota de voz y el videomensaje no tienen pie que leer: siguen con su palabra, como los escribió DG.
     linea(mapa, 167, "case 'messageVoiceNote': return { text: 'Nota de voz', kind: 'unsupported' };");
     linea(mapa, 168, "case 'messageVideoNote': return { text: 'Videomensaje', kind: 'unsupported' };");
-    linea(mapa, 21, "import { summaryLine } from './web-summary';");
-    expect(linea(mapa, 21, "from './web-service'")).toContain("summaryLine");
+    linea(mapa, 22, "import { summaryLine } from './web-summary';");
+    expect(linea(mapa, 22, "from './web-service'")).toContain("summaryLine");
   });
 });
 

@@ -150,10 +150,10 @@ describe('de la fila a la pantalla', () => {
     expect(linea(ficha, 228, 'if(!temporary&&message.forwardInfo!=null)')).toContain('ForwardOrigin.project(message.forwardInfo,forwardNames())');
     expect(linea(ficha, 228, 'data.put("forward",forward)')).toBeTruthy();
     linea(esquema, 47931, '@Nullable public MessageForwardInfo forwardInfo;');
-    expect(linea(mapa, 21, "import { forwardNames, forwardOrigin, type ForwardNames } from './web-forward';")).toContain('ronda FA');
-    expect(linea(mapa, 290, 'export function mapTdMessage(message')).toContain('origin?: ForwardNames');
-    linea(mapa, 314, 'const forward = temporal ? undefined : forwardOrigin(message.forward_info, origin);');
-    linea(mapa, 345, '...(forward ? { forward } : {})');
+    expect(linea(mapa, 22, "import { forwardNames, forwardOrigin, type ForwardNames } from './web-forward';")).toContain('ronda FA');
+    expect(linea(mapa, 291, 'export function mapTdMessage(message')).toContain('origin?: ForwardNames');
+    linea(mapa, 315, 'const forward = temporal ? undefined : forwardOrigin(message.forward_info, origin);');
+    linea(mapa, 346, '...(forward ? { forward } : {})');
     linea(estado, 129, "forward?: { kind: 'user' | 'hidden' | 'chat' | 'channel'");
     expect(estado[128]).toContain('userId?: string; chatId?: string; messageId?: string');
     expect(tramo(estado, 233, 240)).toContain('...message.web');
@@ -176,11 +176,11 @@ describe('de la fila a la pantalla', () => {
     linea(procedencia, 11, "const messageId = origin.messageId && origin.messageId !== '0' ? origin.messageId : undefined;");
     expect(linea(procedencia, 15, 'export function forwardLabel(origin:ForwardOrigin):string {')).toBeTruthy();
     expect(linea(procedencia, 18, 'Reenviado de ${name}')).toContain('signature');
-    expect(linea(aplicacion, 104, 'function ForwardOriginTag({origin,open}')).toContain('JumpTarget');
-    linea(aplicacion, 105, 'const target=forwardTarget(origin);');
-    linea(aplicacion, 106, 'forwardLabel(origin)');
-    expect(linea(aplicacion, 108, 'forward-origin is-navigable')).toContain('Abrir el mensaje original');
-    expect(linea(aplicacion, 1289, 'ForwardOriginTag')).toBeTruthy();
+    expect(linea(aplicacion, 105, 'function ForwardOriginTag({origin,open}')).toContain('JumpTarget');
+    linea(aplicacion, 106, 'const target=forwardTarget(origin);');
+    linea(aplicacion, 107, 'forwardLabel(origin)');
+    expect(linea(aplicacion, 109, 'forward-origin is-navigable')).toContain('Abrir el mensaje original');
+    expect(linea(aplicacion, 1291, 'ForwardOriginTag')).toBeTruthy();
     expect(linea(indice, 457, "forward: copy || message.outgoing ? undefined : { kind: 'user' as const")).toBeTruthy();
   });
 });
@@ -216,7 +216,7 @@ describe('ronda FA · las fichas', () => {
     const medidas: [string, string, number, number][] = [
       ['apps/api/src/telegram/web-forward.ts', '../../api/src/telegram/web-forward.ts', 97, 5_958],
       ['apps/api/src/telegram/web-forward.test.ts', '../../api/src/telegram/web-forward.test.ts', 134, 8_795],
-      ['apps/api/src/telegram/tdlib.ts', '../../api/src/telegram/tdlib.ts', 2_393, 155_804], // Progreso: contadores por archivo en el fotograma.
+      ['apps/api/src/telegram/tdlib.ts', '../../api/src/telegram/tdlib.ts', 2_423, 158_868], // Progreso: contadores por archivo en el fotograma.
       ['packages/telegram/src/web-state.ts', '../../../packages/telegram/src/web-state.ts', 326, 27_366], // Progreso: DTO de bytes.
     ];
     for (const [nombre, ruta, renglones, peso] of medidas) {
@@ -230,7 +230,7 @@ describe('ronda FA · las fichas', () => {
 
   it('las seis claves de la fila que FA dejó pendientes ya bajan al gateway', () => {
     const interfaz = tramo(estado, 100, 130);
-    const emision = linea(mapa, 345, '...(thread ? { thread } : {})');
+    const emision = linea(mapa, 346, '...(thread ? { thread } : {})');
     // De las cuatro que quedaron listas después de FA, la FC se llevó `albumId`, la FD `paidMedia` y la FE `gift` e `invoice`.
     for (const aguja of ['...(gift ? { gift } : {})', '...(invoice ? { invoice } : {})']) {
       expect(emision, `${aguja} ya viaja con la fila`).toContain(aguja);
@@ -302,7 +302,7 @@ describe('ronda FA · el viaje', () => {
     expect(validacion).toContain('### Despliegue de la ronda FA · la chapa del reenvío, subida al gateway · 28 de noviembre de 2026');
     const bloques: [string, string, number, number, number?][] = [
       ['apps/api/src/telegram/web-forward.ts', '../../api/src/telegram/web-forward.ts', 97, 5_958],
-      ['apps/api/src/telegram/tdlib.ts', '../../api/src/telegram/tdlib.ts', 2_362, 148_605, 155_804], // Progreso: contadores por archivo en el fotograma.
+      ['apps/api/src/telegram/tdlib.ts', '../../api/src/telegram/tdlib.ts', 2_362, 148_605, 158_868], // Progreso: contadores por archivo en el fotograma.
       ['packages/telegram/src/web-state.ts', '../../../packages/telegram/src/web-state.ts', 326, 25_195, 27_366],
     ];
     for (const [nombre, ruta, renglones, peso, despues] of bloques) {

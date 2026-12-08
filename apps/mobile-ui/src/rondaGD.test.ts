@@ -352,7 +352,7 @@ describe('ronda GD · cero líneas de app y los dos documentos', () => {
 
   it('los cuatro pesos de la criba no se movieron', () => {
     expect(peso('apps/api/src/telegram/rpc.ts')).toEqual([537, 46658]);
-    expect(peso('apps/api/src/telegram/web-operations.ts')).toEqual([5528, 372717]);
+    expect(peso('apps/api/src/telegram/web-operations.ts')).toEqual([5542, 374001]);
     expect(peso('apps/edge/src/index.ts')).toEqual([228, 15043]);
     expect(peso('scripts/check-web-parity.mjs')).toEqual([172, 11928]);
   });
@@ -390,7 +390,7 @@ describe('ronda GD · cero líneas de app y los dos documentos', () => {
 
   it('los renglones y los bytes de los dos documentos son los que dicen las fichas', () => {
     expect([filas.length - 1, Buffer.byteLength(validacion, 'utf8')]).toEqual([3_042, 2_221_591]); // GD: el bullet y la ficha de la ronda sobre la validación de la GC. // GE: y el bullet y la ficha del despliegue, quince renglones y 11.806 bytes más.
-    expect([torre.split('\n').length - 1, Buffer.byteLength(torre, 'utf8')]).toEqual([1_108, 236_449]); // GD: un renglón y 2.940 bytes sobre la torre de la GC, hasta 236.449.
+    expect([torre.split('\n').length - 1, Buffer.byteLength(torre, 'utf8')]).toEqual([1_108, 236_448]); // GD: un renglón y 2.940 bytes sobre la torre de la GC, hasta 236.448. La actualización histórica acorta un byte.
   });
 });
 

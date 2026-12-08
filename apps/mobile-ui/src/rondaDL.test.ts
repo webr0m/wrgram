@@ -110,37 +110,37 @@ describe('el número del tema lo lee la sesión, y solo donde Android lo lee', (
   });
   it('abrir el chat lleva el tema a la sesión', () => {
     linea(agenda, 138, "case 'chat.open': await session.openChat(chatId(params), messageId(params) || undefined, topicId(params) || undefined);");
-    linea(mapa, 717, 'async openChat(chatId: string, messageId?: number, topicId?: number)');
-    linea(mapa, 734, 'if (topicId) { await this.openTopic(chatId, topicId, messageId); return; }');
+    linea(mapa, 718, 'async openChat(chatId: string, messageId?: number, topicId?: number)');
+    linea(mapa, 735, 'if (topicId) { await this.openTopic(chatId, topicId, messageId); return; }');
     // `NativeBridge.java:3222`: volver al foro sin mensaje cierra el hilo que estaba delante.
     linea(puente, 3222, 'if(topicId==0&&messageId!=0&&session.activeChat==id&&session.activeTopic!=0)session.closeTopic();');
-    linea(mapa, 735, 'if (same && !messageId && this.store.topicId()) { await this.closeTopic(); return; }');
+    linea(mapa, 736, 'if (same && !messageId && this.store.topicId()) { await this.closeTopic(); return; }');
   });
 });
 
 describe('el almacén web tiene las dos ventanas de un foro', () => {
   it('la clave del hilo y su techo de seis son los de `TdSession`', () => {
-    linea(sesion, 936, 'private static String topicKey(long chatId,int topic)');
-    linea(sesion, 940, 'while(topicWindows.size()>6)');
+    linea(sesion, 942, 'private static String topicKey(long chatId,int topic)');
+    linea(sesion, 946, 'while(topicWindows.size()>6)');
     linea(almacn, 10, 'const TOPIC_WINDOWS = 6;');
     linea(almacn, 165, 'private threadKey(chatId: string, topicId: number): string');
   });
   it('la ventana nace vacía, porque `putMessage` tira la fila de un tema sin ventana', () => {
-    linea(sesion, 1090, 'HistoryWindow window = topic==0?windows.get(message.chatId):topicWindows.get(topicKey(message.chatId,topic));');
+    linea(sesion, 1096, 'HistoryWindow window = topic==0?windows.get(message.chatId):topicWindows.get(topicKey(message.chatId,topic));');
     linea(almacn, 154, 'private openTopicWindow(chatId: string, topicId: number): void {');
     linea(almacn, 156, 'if (!this.history.has(key)) this.history.set(key, []);');
     linea(almacn, 339, 'if (message.topicId && !this.history.has(window)) return;');
   });
   it('la contabilidad del tema va antes del descarte, en el orden de `:1086-1091`', () => {
-    linea(sesion, 1086, 'if(topic!=0&&message.chatId==activeChat&&topic==activeTopic&&message.id>activeTopicNewest){');
+    linea(sesion, 1092, 'if(topic!=0&&message.chatId==activeChat&&topic==activeTopic&&message.id>activeTopicNewest){');
     linea(almacn, 335, 'if (message.topicId === this.topicId() && message.chatId === this.active) {');
     expect(almacn.findIndex(l => l.includes('if (message.topicId === this.topicId()')))
       .toBeLessThan(almacn.findIndex(l => l.includes('if (message.topicId && !this.history.has(window)) return;')));
   });
   it('el tema borrado deja de existir con su ventana', () => {
-    linea(sesion, 997, 'HistoryWindow removed=topicWindows.remove(topicKey(activeChat,topic))');
+    linea(sesion, 1003, 'HistoryWindow removed=topicWindows.remove(topicKey(activeChat,topic))');
     linea(almacn, 352, 'dropTopicWindow(chatId: string, topicId: number): void {');
-    linea(mapa, 802, 'if (patch.deleted) this.store.dropTopicWindow(chatId, topicId);');
+    linea(mapa, 803, 'if (patch.deleted) this.store.dropTopicWindow(chatId, topicId);');
     // `:995-999` barre la ventana aunque el tema no fuese el abierto: la llamada va antes del retorno.
     expect(mapa.findIndex(l => l.includes('if (patch.deleted) this.store.dropTopicWindow')))
       .toBeLessThan(mapa.findIndex(l => l.includes('if (!current || current.id !== topicId')));
@@ -154,10 +154,10 @@ describe('el almacén web tiene las dos ventanas de un foro', () => {
 
 describe('el envío sale del tema que se está mirando', () => {
   it('Android lo pone en el `sendMessage`, no en lo que dice la pantalla', () => {
-    linea(sesion, 1123, 'if (activeTopic != 0) send.topicId = new TdApi.MessageTopicForum(activeTopic);');
+    linea(sesion, 1129, 'if (activeTopic != 0) send.topicId = new TdApi.MessageTopicForum(activeTopic);');
   });
   it('los nueve brazos que escriben lo leen de la sesión', () => {
-    linea(operaciones, 414, 'const topicFor = (context: WebOperationContext, target: string): TdValue | null => {');
+    linea(operaciones, 416, 'const topicFor = (context: WebOperationContext, target: string): TdValue | null => {');
     // Los ocho que contó la DL, más el de la DN (`location.live.start`) y el de la DR (`checklist.send`), que
     // escriben una fila como cualquier otro envío. Cada nombre se busca por su `case` y el tema tiene que salir
     // dentro de su rama: así la prueba sigue siendo cierta cuando otra ronda escribe líneas por encima.
@@ -168,56 +168,56 @@ describe('el envío sale del tema que se está mirando', () => {
     expect(rama('bot.inline.send')).toContain('topic_id: topicFor(context, batch.target)');
   });
   it('el borrador del hilo se guarda con su tema', () => {
-    linea(operaciones, 1628, "const topic_id = topic ? { _: 'messageTopicForum', forum_topic_id: topic } : null;");
-    linea(operaciones, 1635, "_: 'setChatDraftMessage', chat_id: target, topic_id, draft_message: draft()");
+    linea(operaciones, 1642, "const topic_id = topic ? { _: 'messageTopicForum', forum_topic_id: topic } : null;");
+    linea(operaciones, 1645, "_: 'setChatDraftMessage', chat_id: target, topic_id, draft_message: draft()");
   });
   it('el panel entrega la ventana a la sesión después de que Telegram la devuelva', () => {
     linea(puente, 2358, 'session.openTopic(topic);answer.ok(object("id",info.forumTopicId,"name",info.name,"closed",info.isClosed))');
-    linea(operaciones, 2891, "case 'forum.open': {");
-    linea(operaciones, 2896, "invalid('Telegram no devolvió este tema.');");
-    linea(operaciones, 2897, "invalid('La conversación cambió.');");
-    linea(operaciones, 2898, 'await context.openTopic?.(result);');
+    linea(operaciones, 2905, "case 'forum.open': {");
+    linea(operaciones, 2910, "invalid('Telegram no devolvió este tema.');");
+    linea(operaciones, 2911, "invalid('La conversación cambió.');");
+    linea(operaciones, 2912, 'await context.openTopic?.(result);');
   });
   it('renombrar, cerrar y borrar avisan a la barra', () => {
-    linea(operaciones, 2862, 'await context.touchTopic?.(target, topicId, { name });');
-    linea(operaciones, 2869, 'await context.touchTopic?.(target, topicId, { closed });');
-    linea(operaciones, 2877, 'await context.touchTopic?.(target, topicId, { deleted: true });');
+    linea(operaciones, 2876, 'await context.touchTopic?.(target, topicId, { name });');
+    linea(operaciones, 2883, 'await context.touchTopic?.(target, topicId, { closed });');
+    linea(operaciones, 2891, 'await context.touchTopic?.(target, topicId, { deleted: true });');
   });
 });
 
 describe('la lectura marcada y el aviso, donde Android los pone', () => {
   it('el `viewMessages` lleva el origen del hilo', () => {
-    linea(sesion, 1218, 'view.forceRead = true; view.so');
-    linea(mapa, 1910, "source: { _: topic ? 'messageSourceForumTopicHistory' : 'messageSourceChatHistory' },");
+    linea(sesion, 1224, 'view.forceRead = true; view.so');
+    linea(mapa, 1917, "source: { _: topic ? 'messageSourceForumTopicHistory' : 'messageSourceChatHistory' },");
   });
   it('la marca del tema es aparte de la del chat', () => {
-    linea(sesion, 408, 'if (value.chatId == activeChat && value.forumTopicId == activeTopic) { activeTopicRead = Math.max(activeTopicRead');
+    linea(sesion, 413, 'if (value.chatId == activeChat && value.forumTopicId == activeTopic) { activeTopicRead = Math.max(activeTopicRead');
     linea(almacn, 413, 'if (this.topic && this.active === chatId && maxId > Number(this.topic.readInbox ?? 0)) {');
   });
   it('cerrar el aviso borra el error y repite el estado de la conexión', () => {
     linea(sesion, 303, 'void clearError() { error = ""; emit("connection"); }');
-    linea(mapa, 815, "clearError(): void { this.store.setError(''); this.emit({ type: 'connection', state: this.connection }); }");
+    linea(mapa, 817, "clearError(): void { this.store.setError(''); this.emit({ type: 'connection', state: this.connection }); }");
   });
   it('el reintento releé bandeja y conversación, y dice que no conoce la red', () => {
-    linea(sesion, 1355, 'void retry() { error = ""; queueNetworkRefresh(); refreshChats(); refreshHistory(); emit("connection"); }');
-    linea(mapa, 815, "this.store.setError('');");
-    linea(mapa, 828, 'const reload: Promise<unknown>[] = [this.getChats()];');
-    linea(mapa, 829, 'if (chatId) reload.push(this.refreshHistory());');
+    linea(sesion, 1361, 'void retry() { error = ""; queueNetworkRefresh(); refreshChats(); refreshHistory(); emit("connection"); }');
+    linea(mapa, 817, "this.store.setError('');");
+    linea(mapa, 830, 'const reload: Promise<unknown>[] = [this.getChats()];');
+    linea(mapa, 831, 'if (chatId) reload.push(this.refreshHistory());');
     // `queueNetworkRefresh` (`:1355`) queda escrito y no fingido: el gateway no sabe por qué NIC sale el proceso.
-    expect(mapa[821 - 1]).toContain('No se re-declara el tipo de red (`queueNetworkRefresh`');
+    expect(mapa[822]).toContain('No se re-declara el tipo de red (`queueNetworkRefresh`');
     expect(mapa.join('\n')).not.toContain('networkTypeWifi");');
   });
 });
 
 describe('el foro escribe y se marca como foro', () => {
   it('`canSend()` de Android no mira el foro', () => {
-    linea(mapa, 396, 'const canSendText = !unavailable && !isChannel && !special && status !== \'left\'');
+    linea(mapa, 397, 'isChannel ? channelCanPublish(supergroup?.status)');
     expect(mapa[355 - 1]).not.toContain('forum');
     expect(text('../../api/src/telegram/tdlib.ts')).not.toContain('El envío a temas de foro aún no está disponible.');
   });
   it('la fila lleva la marca solo cuando es foro, como el snapshot', () => {
     linea(ficha, 105, 'if(group.isForum)data.put("isForum",true)');
-    linea(mapa, 465, "...(forum ? { isForum: true } : {}),");
+    linea(mapa, 466, "...(forum ? { isForum: true } : {}),");
     expect(estado).toContain('isForum?: boolean;');
     expect(estado).toContain('export interface WebTopic');
     expect(estado).toContain('topic: input.topic ??');

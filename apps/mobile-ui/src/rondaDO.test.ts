@@ -191,31 +191,31 @@ describe('la guarda del envío es la lista de razones de `:115`', () => {
   it('selección, chat, tema, `canSend` y `canSendExpressions`, en ese orden', () => {
     linea(catalogo, 114, 'Selection selected=find(key);TdApi.Chat chat=session.chat(session.activeChat);');
     linea(catalogo, 115, 'if(selected==null||selected.chat!=session.activeChat||selected.topic!=session.activeTopic||chat==null||!session.canSend()||!session.canSendExpressions(chat)');
-    linea(libreria, 159, 'if (!selection || selection.chat !== state.chat || selection.topic !== state.topic || !state.canSend || !state.expressions) return CATALOG_STALE;');
-    linea(libreria, 160, 'if (selection.premium && !state.premium) return CATALOG_PREMIUM_STICKER;');
-    linea(libreria, 161, "return '';");
+    linea(libreria, 156, 'if (!selection || selection.chat !== state.chat || selection.topic !== state.topic || !state.canSend || !state.expressions) return CATALOG_STALE;');
+    linea(libreria, 157, 'if (selection.premium && !state.premium) return CATALOG_PREMIUM_STICKER;');
+    linea(libreria, 158, "return '';");
     brazo(SEND, 12, 'const problem = selectionProblem(selection, {');
     brazo(SEND, 16, 'canSend: !!account && chatSendsText(raw, group, context.secretOf?.(raw)), expressions: chatSendsExpressions(raw, group), premium,');
     brazo(SEND, 18, 'if (problem || !selection) invalid(problem || CATALOG_STALE);');
   });
   it('las dos reglas de `TdSession` están copiadas, con los permisos como respaldo', () => {
-    linea(sesionJava, 730, 'boolean canSend() {');
-    linea(sesionJava, 732, 'if (chat == null || !ready() || selfId <= 0 || !transportAvailable) return false;');
-    linea(sesionJava, 740, 'if (type.isChannel) return group != null ? ChatAccessPolicy.canPost(group) : memberPermissions;');
-    linea(sesionJava, 745, 'boolean canSendExpressions(TdApi.Chat chat) {');
-    linea(sesionJava, 750, 'if(group!=null&&(type.isChannel?ChatAccessPolicy.canPost(group):ChatAccessPolicy.isAdmin(group)))return true;');
-    linea(sesionJava, 752, 'return chat.permissions==null||chat.permissions.canSendOtherMessages;');
+    linea(sesionJava, 735, 'boolean canSend() {');
+    linea(sesionJava, 737, 'if (chat == null || !ready() || selfId <= 0 || !transportAvailable) return false;');
+    linea(sesionJava, 745, 'if (type.isChannel) return group != null ? ChatAccessPolicy.canPost(group) : memberPermissions;');
+    linea(sesionJava, 751, 'boolean canSendExpressions(TdApi.Chat chat) {');
+    linea(sesionJava, 756, 'if(group!=null&&(type.isChannel?ChatAccessPolicy.canPost(group):ChatAccessPolicy.isAdmin(group)))return true;');
+    linea(sesionJava, 758, 'return chat.permissions==null||chat.permissions.canSendOtherMessages;');
     linea(acceso, 9, 'if(group==null||!group.isChannel)return false;');
     linea(acceso, 10, 'if(group.status instanceof TdApi.ChatMemberStatusCreator)return ((TdApi.ChatMemberStatusCreator)group.status).isMember;');
     linea(acceso, 13, 'return rights!=null&&rights.canPostMessages;');
-    linea(acceso, 19, 'return group.status instanceof TdApi.ChatMemberStatusAdministrator;');
-    linea(libreria, 96, 'return group.status.rights?.can_post_messages === true;');
-    linea(libreria, 116, 'if (supergroup && (channel ? canPost(supergroup) : isAdmin(supergroup))) return true;');
-    linea(libreria, 118, 'return chat.permissions == null || chat.permissions.can_send_other_messages === true;');
+    linea(acceso, 23, 'return group.status instanceof TdApi.ChatMemberStatusAdministrator;');
+    linea(libreria, 93, 'return group?.is_channel===true&&channelCanPublish(group.status);');
+    linea(libreria, 113, 'if (supergroup && (channel ? canPost(supergroup) : isAdmin(supergroup))) return true;');
+    linea(libreria, 115, 'return chat.permissions == null || chat.permissions.can_send_other_messages === true;');
     // Ronda DZ: la guarda secreta deja de ser una divergencia escrita. Android corta por el estado del acuerdo de
     // clave (`ChatAccessPolicy.java:7`, leído desde `TdSession.java:733`) y la web corta igual desde su cache.
     linea(acceso, 7, 'static boolean secretReady(TdApi.SecretChat secret){return secret!=null&&secret.state instanceof TdApi.SecretChatStateReady;}');
-    linea(libreria, 130, "if (chat.type?._ === 'chatTypeSecret') return secretReady(secret);");
+    linea(libreria, 127, "if (chat.type?._ === 'chatTypeSecret') return secretReady(secret);");
   });
 });
 
@@ -267,9 +267,9 @@ describe('la clave la pone el puente, y el destino lo pone la sesión', () => {
     linea(puente, 126, 'catalog.clear()');
     linea(puente, 128, 'catalog.clear()');
     linea(puente, 890, 'catalog.clear()');
-    linea(mapa, 2087, 'private readonly webCatalog = new Map<string, CatalogSelection>();');
-    linea(mapa, 2257, 'catalog: this.webCatalog,');
-    linea(mapa, 2042, 'this.webCatalog.clear();');
+    linea(mapa, 2094, 'private readonly webCatalog = new Map<string, CatalogSelection>();');
+    linea(mapa, 2264, 'catalog: this.webCatalog,');
+    linea(mapa, 2049, 'this.webCatalog.clear();');
   });
   it('el envío sale como contenido o como pareja consulta-resultado, y contesta fila', () => {
     linea(catalogo, 132, 'if(selected.content!=null)session.sendContent(selected.content,reply,completed);else session.sendInline(selected.query,selected.result,reply,completed);');

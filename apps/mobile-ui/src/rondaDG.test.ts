@@ -286,9 +286,9 @@ describe('ronda DG · la puerta de la sesión abre lo que proyectó la vista', (
 
 describe('ronda DG · la lista de chats dice lo que dice Android', () => {
   const etiquetas: Record<string, string> = {
-    '1386': 'TdApi.MessagePhoto', '1387': 'TdApi.MessageVideo', '1388': 'document.fileName',
-    '1389': 'TdApi.MessageAnimation', '1390': 'return "Nota de voz"', '1391': 'sticker.emoji',
-    '1403': 'return "Audio"', '1404': 'return "Videomensaje"',
+    '1392': 'TdApi.MessagePhoto', '1393': 'TdApi.MessageVideo', '1394': 'document.fileName',
+    '1395': 'TdApi.MessageAnimation', '1396': 'return "Nota de voz"', '1397': 'sticker.emoji',
+    '1409': 'return "Audio"', '1410': 'return "Videomensaje"',
   };
   for (const [cita, aguja] of Object.entries(etiquetas)) {
     it(`TdSession.java:${cita}`, () => {

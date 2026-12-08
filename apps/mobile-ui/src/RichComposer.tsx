@@ -22,6 +22,7 @@ interface Props {
   placeholder:string;
   label:string;
   enterSends:boolean;
+  disabled?:boolean;
   onEdit(text:string,caret:number):void;
   onSend():void;
   onSelection(marks:Set<TextEntityType>):void;
@@ -191,6 +192,7 @@ export const RichComposer=forwardRef<RichEditor,Props>((props,ref)=>{
 
   /** Entrega el texto nuevo y dónde quedó el caret, para que el padre reancle con desambiguación. */
   function submit(text:string,caretAt:number){
+    if(latest.current.disabled)return;
     pending.current=caretAt;
     props.onEdit(text.length>MAX_LENGTH?text.slice(0,MAX_LENGTH):text,Math.min(caretAt,MAX_LENGTH));
   }
@@ -231,35 +233,40 @@ export const RichComposer=forwardRef<RichEditor,Props>((props,ref)=>{
   return <div
     ref={field}
     className="rich-field"
-    contentEditable
+    contentEditable={!props.disabled}
     suppressContentEditableWarning
     role="textbox"
     aria-multiline="true"
     aria-label={props.label}
-    data-placeholder={props.placeholder}
+    aria-disabled={props.disabled||undefined}
+    data-placeholder={props.disabled?'Sin permiso para escribir en esta conversación':props.placeholder}
     data-empty={props.text.trim().length?'false':'true'}
+    onBeforeInput={event=>{if(props.disabled)event.preventDefault();}}
     onInput={()=>{
-      if(composing.current)return;
+      if(props.disabled||composing.current)return;
       const root=field.current;
       if(!root)return;
       const read=layout(root).text;
       if(read!==props.text)submit(read,caretOffset(root));
+      else paint(root,props.text,props.entities);
     }}
-    onCompositionStart={()=>{composing.current=true;}}
+    onCompositionStart={event=>{if(props.disabled){event.preventDefault();return;}composing.current=true;}}
     onCompositionEnd={()=>{
       composing.current=false;
       const root=field.current;
-      if(!root)return;
+      if(props.disabled||!root)return;
       submit(layout(root).text,caretOffset(root));
     }}
     onPaste={event=>{
       event.preventDefault();
+      if(props.disabled)return;
       const value=event.clipboardData.getData('text/plain');
       if(!value)return;
       const {start,end}=selection();
       submit(props.text.slice(0,start)+value+props.text.slice(end),start+value.length);
     }}
     onKeyDown={event=>{
+      if(props.disabled){event.preventDefault();return;}
       props.onKeyDown?.(event);
       if(event.defaultPrevented)return;
       if(event.key!=='Enter'||event.nativeEvent.isComposing)return;

@@ -117,30 +117,30 @@ describe('el gateway web arma la página que la pantalla espera', () => {
     linea(molde, 77, "cursor: full && last ? joinToken(last.userId, last.date) : ''");
   });
   it('las dos filas del despacho delegan en el molde', () => {
-    linea(brazo, 2321, 'return await joinRequestsRead(context, params);');
-    linea(brazo, 2326, 'return await joinRequestAnswer(context, params);');
+    linea(brazo, 2335, 'return await joinRequestsRead(context, params);');
+    linea(brazo, 2340, 'return await joinRequestAnswer(context, params);');
   });
   it('leer: chat, marcador, permiso, página y nombre de cada fila', () => {
-    linea(brazo, 5153, 'invalid(JOIN_NOT_GROUP)');
-    linea(brazo, 5154, 'const offset = joinOffset(params.cursor);');
-    linea(brazo, 5157, 'invalid(JOIN_CURSOR_STALE)');
-    linea(brazo, 5160, 'await invitePermission(context, target, JOIN_NO_READ);');
-    linea(brazo, 5162, 'offset_request: offset ? joinCursor(offset) : null, limit: JOIN_PAGE');
-    linea(brazo, 5167, 'name: recorta(await userTitle(context, row.userId), JOIN_NAME)');
-    linea(brazo, 5171, 'context.joinQueue = issued ? { owner: context.selfId(), chat: target, user: issued.userId, date: issued.date } : undefined;');
+    linea(brazo, 5167, 'invalid(JOIN_NOT_GROUP)');
+    linea(brazo, 5168, 'const offset = joinOffset(params.cursor);');
+    linea(brazo, 5171, 'invalid(JOIN_CURSOR_STALE)');
+    linea(brazo, 5174, 'await invitePermission(context, target, JOIN_NO_READ);');
+    linea(brazo, 5176, 'offset_request: offset ? joinCursor(offset) : null, limit: JOIN_PAGE');
+    linea(brazo, 5181, 'name: recorta(await userTitle(context, row.userId), JOIN_NAME)');
+    linea(brazo, 5185, 'context.joinQueue = issued ? { owner: context.selfId(), chat: target, user: issued.userId, date: issued.date } : undefined;');
   });
   it('responder: cuenta, identidad, permiso, escritura y marcador borrado', () => {
-    linea(brazo, 5187, 'if (inviteStaleAccount(context, params)) return false;');
-    linea(brazo, 5188, "const asked = params.userId === '0' ? '' : id(params.userId);");
-    linea(brazo, 5190, 'if (!asked || asked === context.selfId()) invalid(JOIN_SELF);');
-    linea(brazo, 5191, 'await invitePermission(context, target, JOIN_NO_WRITE);');
-    linea(brazo, 5192, "{ _: 'processChatJoinRequest', chat_id: target, user_id: Number(asked), approve }");
-    linea(brazo, 5193, 'context.joinQueue = undefined;');
-    linea(brazo, 5194, 'await context.refreshChat(target);');
+    linea(brazo, 5201, 'if (inviteStaleAccount(context, params)) return false;');
+    linea(brazo, 5202, "const asked = params.userId === '0' ? '' : id(params.userId);");
+    linea(brazo, 5204, 'if (!asked || asked === context.selfId()) invalid(JOIN_SELF);');
+    linea(brazo, 5205, 'await invitePermission(context, target, JOIN_NO_WRITE);');
+    linea(brazo, 5206, "{ _: 'processChatJoinRequest', chat_id: target, user_id: Number(asked), approve }");
+    linea(brazo, 5207, 'context.joinQueue = undefined;');
+    linea(brazo, 5208, 'await context.refreshChat(target);');
   });
   it('la marca del marcador vive en la sesión, no en la pestaña', () => {
-    linea(brazo, 119, 'joinQueue?: { owner: string; chat: string; user: string; date: number };');
-    expect(brazo[118]).toContain('`NativeBridge.java:60`');
+    linea(brazo, 121, 'joinQueue?: { owner: string; chat: string; user: string; date: number };');
+    expect(brazo[120]).toContain('`NativeBridge.java:60`');
   });
 });
 

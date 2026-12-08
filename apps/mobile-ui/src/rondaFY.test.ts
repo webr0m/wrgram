@@ -223,7 +223,7 @@ describe('ronda FY · cero líneas de app', () => {
       return [t.split('\n').length - 1, Buffer.byteLength(t, 'utf8')];
     };
     expect(peso('apps/api/src/telegram/rpc.ts')).toEqual([537, 46658]);
-    expect(peso('apps/api/src/telegram/web-operations.ts')).toEqual([5528, 372717]);
+    expect(peso('apps/api/src/telegram/web-operations.ts')).toEqual([5542, 374001]);
     expect(peso('apps/edge/src/index.ts')).toEqual([228, 15043]);
     expect(peso('scripts/check-web-parity.mjs')).toEqual([172, 11928]);
   });

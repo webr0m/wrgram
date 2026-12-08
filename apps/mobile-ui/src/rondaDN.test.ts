@@ -81,7 +81,7 @@ describe('las cotas de la librería, cada una sobre su línea', () => {
     linea(libreria, 52, 'BAD_PERIOD = "Elige una duración entre 1 minuto y 24 horas.');
     linea(extras, 141, "export const LIVE_ALREADY = 'Ya estás compartiendo una ubicación en directo.");
     linea(extras, 143, "export const LIVE_BAD_PERIOD = 'Elige una duración entre 1 minuto y 24 horas.");
-    linea(puente, 4830, 'Ya hay una solicitud de ubicación en curso.');
+    linea(puente, 4831, 'Ya hay una solicitud de ubicación en curso.');
     linea(extras, 145, "export const LIVE_IN_FLIGHT = 'Ya hay una solicitud de ubicación en curso.");
     // La pantalla dice las mismas dos, y por eso la CB las midió: no hay dos redacciones para el mismo rechazo.
     linea(menu, 34, "already: 'Ya estás compartiendo una ubicación en directo.");
@@ -107,44 +107,44 @@ describe('las cotas de la librería, cada una sobre su línea', () => {
 
 describe('el brazo respeta el orden del puente', () => {
   it('primero el chat, luego la compartida, luego el periodo', () => {
-    linea(puente, 4825, 'private void startLiveLocation(JSONObject p,Answer a)throws Exception{');
-    linea(puente, 4828, 'if(chat.permissions!=null&&!chat.permissions.canSendOtherMessages)');
-    linea(puente, 4829, 'if(liveMessage!=0){a.fail(LiveLocationPolicy.ALREADY);return;}');
-    linea(puente, 4831, 'int period=LiveLocationPolicy.period(p);');
-    linea(brazos, 1825, "case 'location.live.start': {");
-    linea(brazos, 1828, "if (chat.permissions && chat.permissions.can_send_other_messages !== true) invalid('Este chat no permite compartir ubicaciones.');");
-    linea(brazos, 1834, 'if (abierta?.message && (abierta.expiresAt === 0 || abierta.expiresAt > ahora)) invalid(LIVE_ALREADY);');
-    linea(brazos, 1836, 'const period = livePeriod(params.period);');
+    linea(puente, 4826, 'private void startLiveLocation(JSONObject p,Answer a)throws Exception{');
+    linea(puente, 4829, 'if(chat.permissions!=null&&!chat.permissions.canSendOtherMessages)');
+    linea(puente, 4830, 'if(liveMessage!=0){a.fail(LiveLocationPolicy.ALREADY);return;}');
+    linea(puente, 4832, 'int period=LiveLocationPolicy.period(p);');
+    linea(brazos, 1839, "case 'location.live.start': {");
+    linea(brazos, 1842, "if (chat.permissions && chat.permissions.can_send_other_messages !== true) invalid('Este chat no permite compartir ubicaciones.');");
+    linea(brazos, 1848, 'if (abierta?.message && (abierta.expiresAt === 0 || abierta.expiresAt > ahora)) invalid(LIVE_ALREADY);');
+    linea(brazos, 1850, 'const period = livePeriod(params.period);');
     // El orden dentro del brazo es la prueba: negativas cruzadas se oyen en el sitio que Android las pone.
-    const brazo = brazos.slice(1825, 1837).join('\n');
+    const brazo = brazos.slice(1838, 1850).join('\n');
     expect(brazo.indexOf('can_send_other_messages')).toBeLessThan(brazo.indexOf('invalid(LIVE_ALREADY)'));
     expect(brazo.indexOf('invalid(LIVE_ALREADY)')).toBeLessThan(brazo.indexOf('invalid(LIVE_IN_FLIGHT)'));
     expect(brazo.indexOf('invalid(LIVE_IN_FLIGHT)')).toBeLessThan(brazo.indexOf('const period = livePeriod'));
   });
   it('escribe el `liveLocation` con la forma de `:4863-4864`', () => {
-    linea(puente, 4862, 'TdApi.Location point=new TdApi.Location(fix.getLatitude(),fix.getLongitude(),meters);');
-    linea(puente, 4863, 'TdApi.LiveLocation live=new TdApi.LiveLocation(point,period,LiveLocationPolicy.heading(');
-    linea(puente, 4864, 'session.sendContentMessage(new TdApi.InputMessageLiveLocation(live),replyTo,silent,message->{');
-    linea(brazos, 1813, 'const latitude = coordinate(params.latitude, 90), longitude = coordinate(params.longitude, 180);');
-    linea(brazos, 1817, 'input_message_content: {');
-    linea(brazos, 1852, "_: 'inputMessageLiveLocation',");
-    linea(brazos, 1854, 'heading: liveHeading(params.heading), live_period: period, proximity_alert_radius: 0 },');
+    linea(puente, 4863, 'TdApi.Location point=new TdApi.Location(fix.getLatitude(),fix.getLongitude(),meters);');
+    linea(puente, 4864, 'TdApi.LiveLocation live=new TdApi.LiveLocation(point,period,LiveLocationPolicy.heading(');
+    linea(puente, 4865, 'session.sendContentMessage(new TdApi.InputMessageLiveLocation(live),replyTo,silent,message->{');
+    linea(brazos, 1827, 'const latitude = coordinate(params.latitude, 90), longitude = coordinate(params.longitude, 180);');
+    linea(brazos, 1815, 'input_message_content: {');
+    linea(brazos, 1866, "_: 'inputMessageLiveLocation',");
+    linea(brazos, 1868, 'heading: liveHeading(params.heading), live_period: period, proximity_alert_radius: 0 },');
   });
   it('contesta el objeto de `:4867` y se queda con la marca de la sesión', () => {
-    linea(puente, 4867, 'answer.ok(object("id",Long.toString(message.id),"chatId",Long.toString(message.chatId),"expiresAt"');
-    linea(brazos, 1863, 'if (abierta) Object.assign(abierta, { chat: target, message: message_id, period, expiresAt });');
-    linea(brazos, 1865, 'return { id: String(message_id), chatId: target, expiresAt };');
+    linea(puente, 4868, 'answer.ok(object("id",Long.toString(message.id),"chatId",Long.toString(message.chatId),"expiresAt"');
+    linea(brazos, 1877, 'if (abierta) Object.assign(abierta, { chat: target, message: message_id, period, expiresAt });');
+    linea(brazos, 1879, 'return { id: String(message_id), chatId: target, expiresAt };');
     // `liveMessage`/`liveChat` de Android son aquí un hueco por sesión, no un campo del almacén.
-    linea(mapa, 2080, "private readonly webLive = { chat: '', message: 0, period: 0, expiresAt: 0, pending: false };");
-    linea(mapa, 2256, 'live: this.webLive,');
-    linea(brazos, 96, 'live?: { chat: string; message: number; period: number; expiresAt: number; pending: boolean };');
+    linea(mapa, 2087, "private readonly webLive = { chat: '', message: 0, period: 0, expiresAt: 0, pending: false };");
+    linea(mapa, 2263, 'live: this.webLive,');
+    linea(brazos, 98, 'live?: { chat: string; message: number; period: number; expiresAt: number; pending: boolean };');
   });
   it('apagar suelta la marca solo de su fila, como `:4921`', () => {
-    linea(puente, 4915, 'private void stopLiveLocation(JSONObject p,Answer a)throws Exception{');
-    linea(puente, 4921, 'if(liveMessage==id)stopLiveTracking();');
-    linea(puente, 4922, 'new TdApi.EditMessageLiveLocation(message.chatId,id,null,null)');
-    linea(brazos, 1576, "_: 'editMessageLiveLocation', chat_id: target, message_id, location: null, reply_markup: null");
-    linea(brazos, 1579, "if (context.live && context.live.message === message_id) Object.assign(context.live, { chat: '', message: 0, period: 0, expiresAt: 0 });");
+    linea(puente, 4916, 'private void stopLiveLocation(JSONObject p,Answer a)throws Exception{');
+    linea(puente, 4922, 'if(liveMessage==id)stopLiveTracking();');
+    linea(puente, 4923, 'new TdApi.EditMessageLiveLocation(message.chatId,id,null,null)');
+    linea(brazos, 1590, "_: 'editMessageLiveLocation', chat_id: target, message_id, location: null, reply_markup: null");
+    linea(brazos, 1593, "if (context.live && context.live.message === message_id) Object.assign(context.live, { chat: '', message: 0, period: 0, expiresAt: 0 });");
   });
 });
 
@@ -153,12 +153,12 @@ describe('el sensor lo pone el navegador, y lo que no tiene no se finge', () => 
     linea(lector, 13, "export const LOCATION_METHODS = new Set(['share.location', 'location.live.start']);");
     linea(lector, 30, "heading: typeof coords.heading === 'number' && Number.isFinite(coords.heading) ? coords.heading : 0,");
     linea(lector, 40, '{ enableHighAccuracy: true, timeout: POSITION_TIMEOUT_MS, maximumAge: 0 },');
-    linea(puente, 4841, 'private android.location.Location lastFix(){');
-    linea(puente, 4857, 'String estimate=String.format(java.util.Locale.ROOT,"%.5f, %.5f (±%.0f m)"');
+    linea(puente, 4842, 'private android.location.Location lastFix(){');
+    linea(puente, 4858, 'String estimate=String.format(java.util.Locale.ROOT,"%.5f, %.5f (±%.0f m)"');
   });
   it('decir «no» sigue siendo la rama de `:4869`, no un permiso inventado', () => {
-    linea(puente, 4852, 'answer.fail(LiveLocationPolicy.NO_PERMISSION)');
-    linea(puente, 4869, '}).setOnCancelListener(d->answer.ok(false)).show();');
+    linea(puente, 4853, 'answer.fail(LiveLocationPolicy.NO_PERMISSION)');
+    linea(puente, 4870, '}).setOnCancelListener(d->answer.ok(false)).show();');
     linea(lector, 36, 'if (error.code === error.PERMISSION_DENIED) resolve(null);');
     // El navegador no distingue «denegado» de «cancelado», así que el cable toma la rama de Android al cancelar.
     expect(text('../../api/src/telegram/web-extras.ts')).not.toContain('No se concedió permiso');
@@ -167,9 +167,9 @@ describe('el sensor lo pone el navegador, y lo que no tiene no se finge', () => 
   it('el refresco con tictac no tiene con qué ejercitarse aquí', () => {
     linea(libreria, 39, 'TICK_MS = 6_000L;');
     linea(libreria, 43, 'PUSH_MIN_METERS = 12f;');
-    linea(puente, 4881, 'private void armLiveUpdates(){');
-    linea(puente, 4905, 'session.perform(new TdApi.EditMessageLiveLocation(chat,message,null,live),ignored->{');
-    linea(puente, 4911, 'private void stopLiveTracking(){');
+    linea(puente, 4882, 'private void armLiveUpdates(){');
+    linea(puente, 4906, 'session.perform(new TdApi.EditMessageLiveLocation(chat,message,null,live),ignored->{');
+    linea(puente, 4912, 'private void stopLiveTracking(){');
     // No hay espejo: sin sensor no hay nada que reempujar, y la fila comparte el primer fijado hasta que se apaga.
     expect(text('../../api/src/telegram/tdlib.ts')).not.toContain('armLiveUpdates');
     expect(text('../../api/src/telegram/web-store.ts')).not.toContain('liveTicker');
@@ -179,7 +179,7 @@ describe('el sensor lo pone el navegador, y lo que no tiene no se finge', () => 
 describe('la pantalla y el andamio ya hacían su parte', () => {
   it('el menú de cuatro duraciones manda la orden y su tema sale de la sesión', () => {
     linea(aplicacion, 1205, "void run<LiveStart>('location.live.start',{period,reply:replyId||'0',silent})");
-    linea(brazos, 1816, "topic_id: topicFor(context, target), options: sendOptions(params), reply_to: replyTo(params.reply),");
+    linea(brazos, 1814, "topic_id: topicFor(context, target), options: sendOptions(params), reply_to: replyTo(params.reply),");
   });
   it('el andamio niega con la frase de la librería y usa las coordenadas del visitante', () => {
     linea(andamio, 2728, 'function designLiveLocationStart(params: Record<string, unknown>, state: State): LiveStart {');

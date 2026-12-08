@@ -2,7 +2,7 @@ import { createHmac, randomBytes, randomUUID } from 'node:crypto';
 import { mkdir, rm } from 'node:fs/promises';
 import { join } from 'node:path';
 import {
-  messageKey,
+  channelCanPublish,closedForumTopicCanSend,messageKey,
   type LiveChat,
   type LiveConnectionState,
   type LiveMessage,
@@ -133,11 +133,11 @@ function previewText(text: string): string {
 }
 
 const SERVICE_CONTENT = /^message(?:Chat|BasicGroupChat|SupergroupChat|PinMessage|CustomServiceAction|GameScore|PaymentSuccessful|PaymentRefunded|PaymentSuccessfulBot|GiftedPremium|GiftedStars|Giveaway|PremiumGiftCode|ScreenshotTaken)/;
-/** `TdSession.java:481`: el grito de Android cuando el envío no cuaja, carácter a carácter. */
+/** `TdSession.java:486`: el grito de Android cuando el envío no cuaja, carácter a carácter. */
 const SEND_FAILED = 'Telegram no confirmó un envío. Revisa su estado en el chat antes de volver a enviarlo.';
 
 /**
- * `TdSession.text` (`TdSession.java:1386-1404`) para lo que esta versión ya enseña: el pie del mensaje cuando lo
+ * `TdSession.text` (`TdSession.java:1392-1410`) para lo que esta versión ya enseña: el pie del mensaje cuando lo
  * hay y, si no, el nombre corto con el que Android lo lista. Antes se añadía `[Foto]` debajo del pie y la frase
  * «visualización pendiente en este cliente web» para lo que sí se abre: la lista prometía un hueco que la
  * conversación no tenía.
@@ -146,7 +146,7 @@ function shown(label: string, caption?: TdObject): { text: string; kind: LiveMes
   const text = (typeof caption?.text === 'string' ? caption.text : typeof caption?.text?.text === 'string' ? caption.text.text : '').trim(); // `FormattedText.text` (`TdApi.java:26433`) es la cadena pelada; la forma anidada sigue valiendo por lo ya cribado.
   return { text: text || label, kind: 'unsupported' };
 }
-/** Lo que Android pone en la lista cuando el archivo no tiene pie: el nombre real (`TdSession.java:1388`). */
+/** Lo que Android pone en la lista cuando el archivo no tiene pie: el nombre real (`TdSession.java:1394`). */
 function named(fallback: string, name: unknown, caption?: TdObject): { text: string; kind: LiveMessage['kind'] } {
   const pie = typeof caption?.text === 'string' ? caption.text : typeof caption?.text?.text === 'string' ? caption.text.text : ''; return { text: pie.trim() || String(name ?? '').trim() || fallback, kind: 'unsupported' }; // el pie manda porque `formatted:508` lo entrega antes de que `TdSession.text` mire el nombre del archivo
 }
@@ -159,7 +159,7 @@ export function extractContent(content: TdObject | undefined): { text: string; k
       return { text: text || 'Mensaje vacío.', kind: 'text' };
     }
     // Los ocho brazos que la ronda DG proyecta (`contentMedia`, `NativeSnapshot.java:396-405`) se listan con el
-    // nombre que usa `TdSession.text` (`TdSession.java:1386-1391`): el pie si lo hay y, si no, lo que Android escribe.
+    // nombre que usa `TdSession.text` (`TdSession.java:1392-1397`): el pie si lo hay y, si no, lo que Android escribe.
     case 'messagePhoto': return shown('Foto', content.caption);
     case 'messageVideo': return shown('Vídeo', content.caption);
     case 'messageAnimation': return shown('GIF', content.caption);
@@ -181,7 +181,7 @@ export function extractContent(content: TdObject | undefined): { text: string; k
       const title = String(content.list?.title?.text ?? '').trim();
       return { text: title ? `Lista de tareas · ${limit(title, 2000)}` : 'Lista de tareas', kind: 'unsupported' };
     }
-    case 'messageDice': return { text: summaryLine(content), kind: 'unsupported' }; case 'messageRichMessage': return { text: richSummary(content) || 'Mensaje con formato de Telegram', kind: 'text' }; // `TdSession.java:1393`: la lista de chats se alimenta del resumen del bloque, y la frase del puente cuando el resumen sale vacío. El dado, en cambio, sale por `MessageExtras.summary:26`: su cara y su tirada.
+    case 'messageDice': return { text: summaryLine(content), kind: 'unsupported' }; case 'messageRichMessage': return { text: richSummary(content) || 'Mensaje con formato de Telegram', kind: 'text' }; // `TdSession.java:1399`: la lista de chats se alimenta del resumen del bloque, y la frase del puente cuando el resumen sale vacío. El dado, en cambio, sale por `MessageExtras.summary:26`: su cara y su tirada.
     case 'messageGame': return { text: summaryLine(content), kind: 'unsupported' }; // `:28-31`, con el texto del juego delante como `formatted:511`
     case 'messageInvoice': return { text: summaryLine(content), kind: 'unsupported' }; // `TdSession.text:1406`: «Solicitud de pago», no una factura que aquí no se pide
     case 'messageCall': return { text: 'Llamada de Telegram.', kind: 'service' };
@@ -297,7 +297,7 @@ export function mapTdMessage(message: TdObject, accountId: string, sender: strin
     ? { text: 'Contenido temporal: ábrelo en el cliente oficial.', kind: 'temporary' as const }
     : extractContent(message.content);
   const outgoing = Boolean(message.is_outgoing);
-  // `messageTopic` (`TdSession.java:937`): el foro reparte sus mensajes en temas y la fila tiene que decir cuál
+  // `messageTopic` (`TdSession.java:943`): el foro reparte sus mensajes en temas y la fila tiene que decir cuál
   // es el suyo, porque la ventana que se pinta es la del tema abierto.
   const topic = message.topic_id?._ === 'messageTopicForum' ? toSafeNumber(message.topic_id.forum_topic_id) : 0;
   const checklist = checklistInfo(message.content);
@@ -352,13 +352,14 @@ export interface TdChatLookup {
   supergroup(id: string): TdObject | undefined;
   basicGroup(id: string): TdObject | undefined;
   /** Mensaje del que Telegram dijo que sale el teclado de respuestas del chat, si la sesión ya lo leyó. */
-  keyboard?(chatId: string): TdObject | undefined; secret?(id: string): TdObject | undefined; /** `TdSession.java:728`: `secret(chat)` lee del cache de la sesión, nunca pregunta a Telegram por la fila. */ stories?(chatId: string): number; /** `TdSession.java:52`: las historias activas no vienen en el `chat`, las recuerda la sesión del aviso; sin cache la fila sale en cero, igual que `activeStoryCount:156`. */
+  keyboard?(chatId: string): TdObject | undefined; secret?(id: string): TdObject | undefined; /** `TdSession.java:733`: `secret(chat)` lee del cache de la sesión, nunca pregunta a Telegram por la fila. */ stories?(chatId: string): number; /** `TdSession.java:52`: las historias activas no vienen en el `chat`, las recuerda la sesión del aviso; sin cache la fila sale en cero, igual que `activeStoryCount:156`. */
   /** `TdSession.senderName:1310-1316`: el nombre que Android pinta en el chip del remitente, resuelto contra su cache de usuarios y chats. */ senderName?(sender: TdObject): string;
 }
 
 function memberStatus(status: TdObject | undefined): 'member' | 'admin' | 'left' | 'restricted' {
   if (!status || typeof status._ !== 'string') return 'member';
-  if (status._ === 'chatMemberStatusAdministrator' || status._ === 'chatMemberStatusCreator') return 'admin';
+  if (status._ === 'chatMemberStatusCreator') return status.is_member===false?'left':'admin';
+  if (status._ === 'chatMemberStatusAdministrator') return 'admin';
   if (status._ === 'chatMemberStatusLeft' || status._ === 'chatMemberStatusBanned') return 'left';
   if (status._ === 'chatMemberStatusRestricted') return status.is_member ? 'restricted' : 'left';
   return 'member';
@@ -392,17 +393,17 @@ export function mapTdChat(chat: TdObject, accountId: string, lookup: TdChatLooku
   const permissions = supergroup && status === 'restricted' ? supergroup.status?.permissions : chat.permissions;
   const canSendPermission = permissions ? Boolean(permissions.can_send_basic_messages) : status !== 'left';
   // `canSend()` no mira `isForum`: en un foro se escribe en el tema abierto, y cuando no hay ninguno el número
-  // que viaja es 0, el tema general de `activeTopic` (`TdSession.java:1123`). Canales y especiales siguen cerrados.
-  const canSendText = !unavailable && !isChannel && !special && status !== 'left' && (isSecret ? secretOk : status === 'admin' || canSendPermission);
+  // que viaja es 0, el tema general de `activeTopic`. Los canales conservan su permiso propio `can_post_messages`.
+  const canSendText = !unavailable && !special && status !== 'left' && (isSecret ? secretOk : isChannel ? channelCanPublish(supergroup?.status) : status === 'admin' || canSendPermission);
   // `TdSession.canSendExpressions:745-752`, proyectada como la lee `NativeSnapshot.java:103`: la pantalla pinta
   // o esconde la pestaña de stickers y GIF con este dato, así que el puente lo calcula con las dos guardas de
   // Android —el supergrupo manda sobre los permisos por defecto del chat— y no con un criterio propio.
   const canSendExpressions = chatSendsExpressions(chat, supergroup);
+  // Los canales usan permiso propio de publicación; los temas cerrados se comprueban sobre el fotograma.
   const readOnlyReason = unavailable ? 'Esta conversación no está disponible para tu cuenta.'
     : isSecret ? (secretOk ? undefined : secretStateOf(secret) === 'pending' ? SECRET_WAIT_KEY : SECRET_CLOSED)
-    : isChannel ? 'Los canales son de solo lectura en esta etapa.'
     : special ? 'El envío a conversaciones especiales aún no está disponible.'
-    : !canSendText ? 'Telegram no permite escribir en esta conversación.' : undefined;
+    : !canSendText ? isChannel ? 'Telegram no permite publicar en este canal.' : 'Telegram no permite escribir en esta conversación.' : undefined;
   const last = chat.last_message && typeof chat.last_message === 'object' ? chat.last_message : null;
   const lastText = last ? (positiveNumber(last.self_destruct_in) > 0
     ? 'Contenido temporal: ábrelo en el cliente oficial.'
@@ -413,7 +414,7 @@ export function mapTdChat(chat: TdObject, accountId: string, lookup: TdChatLooku
   const initials = isSelf ? 'MG' : title.split(/\s+/).slice(0, 2).map((part) => Array.from(part)[0] ?? '').join('').toUpperCase() || 'TG';
   const memberCount = supergroup?.member_count ?? basicGroup?.member_count;
   const members = isSelf ? 'Tu espacio personal en Telegram'
-    : kind === 'channel' ? 'Canal de Telegram · solo lectura'
+    : kind === 'channel' ? `Canal de Telegram · ${canSendText ? 'con publicación' : 'solo lectura'}`
     : kind === 'group' ? (memberCount ? `${memberCount} miembros` : 'Grupo de Telegram')
     : kind === 'bot' ? 'Bot de Telegram' : 'Conversación privada de Telegram';
   const pinned = Array.isArray(chat.positions) && chat.positions.some((position: TdObject) =>
@@ -587,7 +588,7 @@ export class TdlibSession {
    */
   private readonly quickReplies = new Map<number, TdObject>();
   private quickReplyOrder: number[] = [];
-  private readonly quickReplyMessages = new Map<number, TdObject[]>(); private readonly secretChats = new Map<string, TdObject>(); /** `TdSession.java:32`: los `SecretChat` que la sesión oyó por `UpdateSecretChat` (`TdSession.java:317`), la única fuente del estado y de la huella de `NativeSnapshot.java:120`. El cache no se pide a Telegram: `TdSession.java:728` lo lee y aquí se lee igual. */ private readonly activeStories = new Map<string, number>(); /** `TdSession.java:52`: Android recuerda el objeto entero, pero lo que `NativeSnapshot.java:91` escribe es `activeStoryCount` (`TdSession.java:156`), el largo de las historias. Aquí se guarda ese número, que es lo único que la pantalla lee. */
+  private readonly quickReplyMessages = new Map<number, TdObject[]>(); private readonly secretChats = new Map<string, TdObject>(); /** `TdSession.java:32`: los `SecretChat` que la sesión oyó por `UpdateSecretChat` (`TdSession.java:317`), la única fuente del estado y de la huella de `NativeSnapshot.java:120`. El cache no se pide a Telegram: `TdSession.java:733` lo lee y aquí se lee igual. */ private readonly activeStories = new Map<string, number>(); /** `TdSession.java:52`: Android recuerda el objeto entero, pero lo que `NativeSnapshot.java:91` escribe es `activeStoryCount` (`TdSession.java:156`), el largo de las historias. Aquí se guarda ese número, que es lo único que la pantalla lee. */
   private meId = ''; private premiumOption?: boolean; /** `TdSession.java:90`: el saldo que la sesión oyó, crudo como lo devolvió TDLib. `undefined` es «nunca lo dijo», y `wallet()` lo traduce a ceros igual que `NativeSnapshot.java:49`. */ private starAmount?: TdObject;
   private chatExhausted = false;
   private chatLock: Promise<void> = Promise.resolve();
@@ -647,7 +648,7 @@ export class TdlibSession {
     this.client.on('error', this.onClientError);
   }
 
-  authSnapshot(): TelegramWebAuth { return { ...this.auth }; } /** `NativeBridge.java:528` llama a `session.requestQrAuthentication()` y `TdSession.java:584-590` es el cuerpo: solo mientras Telegram espera teléfono, código o contraseña, y un 408 se contesta con la frase de Android, no con un mutis. En el navegador no hay otras cuentas locales que ofrecer, así que `other_user_ids` va vacío. */ async loginQr(): Promise<void> { const paso = this.auth.step; if (paso !== 'phone' && paso !== 'code' && paso !== 'password') throw new TelegramGatewayError(409, 'El QR solo se puede solicitar durante el inicio de sesión.'); try { await this.invoke({ _: 'requestQrCodeAuthentication', other_user_ids: [] }); } catch (error) { if (/408/.test(String((error as { message?: unknown } | undefined)?.message ?? error))) throw new TelegramGatewayError(504, 'Telegram no confirmó la solicitud QR. Puedes seguir con teléfono y código.'); throw error; } }
+  authSnapshot(): TelegramWebAuth { return { ...this.auth }; } /** `NativeBridge.java:528` llama a `session.requestQrAuthentication()` y `TdSession.java:589-595` es el cuerpo: solo mientras Telegram espera teléfono, código o contraseña, y un 408 se contesta con la frase de Android, no con un mutis. En el navegador no hay otras cuentas locales que ofrecer, así que `other_user_ids` va vacío. */ async loginQr(): Promise<void> { const paso = this.auth.step; if (paso !== 'phone' && paso !== 'code' && paso !== 'password') throw new TelegramGatewayError(409, 'El QR solo se puede solicitar durante el inicio de sesión.'); try { await this.invoke({ _: 'requestQrCodeAuthentication', other_user_ids: [] }); } catch (error) { if (/408/.test(String((error as { message?: unknown } | undefined)?.message ?? error))) throw new TelegramGatewayError(504, 'Telegram no confirmó la solicitud QR. Puedes seguir con teléfono y código.'); throw error; } }
   getConnectionState(): LiveConnectionState { return this.connection; }
   get streamCount(): number { return this.listeners.size; }
   get accountId(): string { return this.meId; } /** `TdSession.java:160`: `rememberStars` guarda el saldo y avisa; el aviso web es `pushState()`, el fotograma entero. Un saldo que no vino no borra el que ya se tenía. */ rememberStars(value: TdObject | undefined): void { if (!value) return; this.starAmount = value; this.pushState(); } /** `NativeSnapshot.java:47-49`: la cartera del fotograma, leída del cache de la sesión y del usuario propio —nunca de una consulta—, con los mismos ceros de `:49` cuando la sesión aún no oyó nada. */ wallet(): WebWallet { const self = this.meId ? this.users.get(this.meId) : undefined; return { stars: Number(this.starAmount?.star_count) || 0, nanostars: Number(this.starAmount?.nanostar_count) || 0, premium: this.premiumOption ?? self?.is_premium === true }; } /** `NativeMediaStore.register` (`NativeMediaStore.java:56`) en el borde: lo que sale de la sesión hacia el navegador da de alta los archivos que trae dentro, para que `/media/:id` conozca el id antes de que la pestaña lo pida. */ publishMedia(value: unknown): void { if (typeof value === 'object' && value !== null && Array.isArray((value as { mediaReady?: unknown }).mediaReady)) this.images().advertiseReadyIds((value as { mediaReady: unknown[] }).mediaReady); else this.images().rememberTree(value); }
@@ -757,7 +758,7 @@ export class TdlibSession {
     const info = topic.info; this.activeTopicOwned = info?.is_outgoing === true;
     const chatId = idString(info?.chat_id ?? '');
     if (!chatId || !toSafeNumber(info?.forum_topic_id)) throw new TelegramGatewayError(404, 'Este tema ya no está disponible.');
-    // `TdSession.java:972` llama «Tema» a un tema sin nombre; la lista (`NativeBridge.java:2352`) lo llama «Tema general».
+    // `TdSession.java:978` llama «Tema» a un tema sin nombre; la lista (`NativeBridge.java:2352`) lo llama «Tema general».
     this.store.setTopic({
       id: toSafeNumber(info.forum_topic_id),
       name: String(info.name ?? '').trim() || 'Tema',
@@ -794,15 +795,16 @@ export class TdlibSession {
   }
 
   /**
-   * `topicClosed`, `topicRenamed` y `topicDeleted` (`TdSession.java:993-999`): los avisos que Android pinta en la
+   * `topicClosed`, `topicRenamed` y `topicDeleted` (`TdSession.java:999-1005`): los avisos que Android pinta en la
    * barra del tema. `:993-994` solo mueven el hilo que se está mirando; `:995-998` barre la ventana del tema aunque
    * no fuese la abierta, porque Telegram ya no la tiene.
    */
-  async touchTopic(chatId: string, topicId: number, patch: { closed?: boolean; name?: string; deleted?: boolean }): Promise<void> {
+  async touchTopic(chatId: string, topicId: number, patch: { closed?: boolean; name?: string; deleted?: boolean; owned?: boolean }): Promise<void> {
     if (patch.deleted) this.store.dropTopicWindow(chatId, topicId);
     const current = this.store.topicState();
     if (!current || current.id !== topicId || this.store.activeId() !== chatId) return;
     if (patch.deleted) { await this.closeTopic(); return; }
+    if (patch.owned !== undefined) this.activeTopicOwned = patch.owned;
     this.store.setTopic({
       ...current,
       ...(patch.closed === undefined ? {} : { closed: patch.closed }),
@@ -935,7 +937,7 @@ export class TdlibSession {
   }
 
   /**
-   * `openAtUnread` (`TdSession.java:788-793`): un privado cuya lectura todavía no se sabe declara `readInbox` a
+   * `openAtUnread` (`TdSession.java:794-799`): un privado cuya lectura todavía no se sabe declara `readInbox` a
    * cero y no leídos a la vez, y negarse a ese caso era lo que abría exactamente esos chats por el final. La
    * marca llega con la fila de la lista, que es como Android la lee de su `chats.get(id)`.
    */
@@ -951,7 +953,7 @@ export class TdlibSession {
   }
 
   /**
-   * `loadUnread` (`TdSession.java:795-803`): la ventana se pone a cargar desde su frontera de lectura. La
+   * `loadUnread` (`TdSession.java:801-809`): la ventana se pone a cargar desde su frontera de lectura. La
    * frontera es `lastReadInboxMessageId` del chat, o la del tema abierto cuando lo hay (`:796` pasa
    * `activeTopic` a `topicWindow`).
    */
@@ -974,7 +976,7 @@ export class TdlibSession {
   }
 
   /**
-   * `fetchUnreadPage` (`TdSession.java:804-831`): el offset negativo de TDLib también devuelve mensajes
+   * `fetchUnreadPage` (`TdSession.java:810-837`): el offset negativo de TDLib también devuelve mensajes
    * siguientes, así que pedir exactamente los no leídos dejaría contexto viejo por encima del divisor en vez de
    * una página que empieza en él. Con una fila y más no leídos prometidos Android reintenta a los 300 y a los
    * 800 ms (`:817-821`) porque la base de mensajes puede estar abriendo; la web espera dentro de la misma
@@ -1000,7 +1002,7 @@ export class TdlibSession {
   }
 
   /**
-   * `locateUnreadFromEnd` (`TdSession.java:833-862`): sin marca de lectura el divisor es el enésimo entrante
+   * `locateUnreadFromEnd` (`TdSession.java:839-868`): sin marca de lectura el divisor es el enésimo entrante
    * contando desde el último mensaje, así que hay que bajar páginas hasta juntar los que el chat declara.
    * Android baja de cien en cien y se queda con la primera página que los contiene; la web recorre el mismo
    * camino y se detiene en el mismo sitio. El divisor se cuenta con los no leídos que quedaban al entrar en esa
@@ -1028,7 +1030,7 @@ export class TdlibSession {
   }
 
   /**
-   * `loadNewer` (`TdSession.java:1063-1083`): la ventana anclada baja el tramo siguiente, no salta al final. El
+   * `loadNewer` (`TdSession.java:1069-1089`): la ventana anclada baja el tramo siguiente, no salta al final. El
    * cursor es su propio último mensaje y el offset negativo pide hacia abajo, como en `:1074-1075`. Android
    * aborta con la ventana cargando o ya al día (`:1067`); la web añade un requisito: sin filas no hay cursor.
    */
@@ -1041,7 +1043,7 @@ export class TdlibSession {
     const cursor = rows[rows.length - 1].messageId;
     const chat = this.chats.get(chatId);
     const newest = topic ? this.store.topicNewestId() : Number(chat?.last_message?.id ?? 0) || 0;
-    // `beginNewer` (`TdSession.java:1068`) y su `emit("history-state")` de `:1072`: la ventana pasa a cargando,
+    // `beginNewer` (`TdSession.java:1074`) y su `emit("history-state")` de `:1072`: la ventana pasa a cargando,
     // lo que a la web —con una sola bandera— le sirve también para que un segundo toque no pida el mismo tramo.
     this.store.setHistoryLoading(true);
     this.pushState();
@@ -1108,7 +1110,7 @@ export class TdlibSession {
         break;
       case 'connection': this.store.setConnection(event.state); break;
       case 'message':
-        // `TdSession.java:474`: `window.remove(oldMessageId)` antes de `putMessage`, y la cuenta de la fila es la
+        // `TdSession.java:479`: `window.remove(oldMessageId)` antes de `putMessage`, y la cuenta de la fila es la
         // de la sesión, que es la única clave que `removeMessages` entiende.
         if (Number.isSafeInteger(event.replaces) && event.replaces !== event.message.messageId) this.store.removeMessages(event.message.chatId, [messageKey(event.message.accountId, event.message.chatId, event.replaces!)]);
         this.store.upsertMessage(event.message);
@@ -1307,10 +1309,15 @@ export class TdlibSession {
         });
         break;
       }
-      // `TdSession.java:406-410`: Telegram avisa de la lectura de un hilo del foro. Si es el abierto, la frontera
+      // `TdSession.java:411-415`: Telegram avisa de la lectura de un hilo del foro. Si es el abierto, la frontera
       // sube y su contador se calla al alcanzar el último mensaje del tema; la ventana del hilo pierde el divisor
       // cuando la lectura lo cruzó. `is_pinned` del aviso no tiene espejo: la fila del tema no proyecta fijado, por
       // el mismo motivo que el `updateMessageIsPinned` dejado en la ronda ER.
+      case 'updateForumTopicInfo': {
+        const info=update.info??{};const chatId=idString(info.chat_id);const topicId=positiveNumber(info.forum_topic_id);
+        if(chatId&&topicId)void this.touchTopic(chatId,topicId,{closed:info.is_closed===true,name:typeof info.name==='string'?info.name:undefined,owned:info.is_outgoing===true});
+        break;
+      }
       case 'updateForumTopic': {
         const chatId = idString(update.chat_id);
         const topicId = positiveNumber(update.forum_topic_id);
@@ -1343,8 +1350,8 @@ export class TdlibSession {
       case 'updateChatActionBar':
         this.patchChat(update.chat_id, { action_bar: update.action_bar });
         break;
-      // `TdSession.java:423-425`: Android fusiona la identidad en su fila y re-emite la bandeja. Aquí `patchChat`
-      // hace las dos cosas, y además va a por el nombre que el chip necesita: `senderName` (`TdSession.java:1313`)
+      // `TdSession.java:428-430`: Android fusiona la identidad en su fila y re-emite la bandeja. Aquí `patchChat`
+      // hace las dos cosas, y además va a por el nombre que el chip necesita: `senderName` (`TdSession.java:1319`)
       // dispara `requestUser` cuando no tiene al usuario, así que el aviso se procesa dos veces —la primera pinta el
       // chip con el nombre genérico y la segunda, ya con el perfil leído, lo retaiza— en vez de prometer un dato que
       // aún no está. Si la sesión no cachea el chat, no hay fila que tocar, igual que el `containsKey` de Android.
@@ -1356,7 +1363,7 @@ export class TdlibSession {
         break;
       }
       case 'updateChatActiveStories': { const row = update.active_stories; if (row?.chat_id != null) { const key = idString(row.chat_id); this.activeStories.set(key, Array.isArray(row.stories) ? row.stories.length : 0); this.syncChat(key); } } break; // `TdSession.java:389`: el aviso trae la lista del chat y Android re-emite la bandeja; aquí se guarda el recuento que `TdSession.java:156` calcula y se re-mapea solo la fila tocada.
-      case 'updateChatPendingJoinRequests': this.patchChat(update.chat_id, { pending_join_requests: update.pending_join_requests }); break; // `TdSession.java:417-420`: el recuento vive dentro del `chat`, así que basta fusionar el campo y dejar que la proyección decida si la fila lleva la insignia de `NativeSnapshot.java:94`.
+      case 'updateChatPendingJoinRequests': this.patchChat(update.chat_id, { pending_join_requests: update.pending_join_requests }); break; // `TdSession.java:422-425`: el recuento vive dentro del `chat`, así que basta fusionar el campo y dejar que la proyección decida si la fila lleva la insignia de `NativeSnapshot.java:94`.
       // El teclado de respuestas vigente: TDLib manda el mensaje completo, que es donde vive el marcado.
       case 'updateChatReplyMarkup': {
         const source = update.reply_markup_message;
@@ -1392,7 +1399,7 @@ export class TdlibSession {
         if (touched) this.pushState(); // `NativeSnapshot.java:49`: la cuenta propia es la única cuyo Premium cambia la cartera del fotograma.
         break;
       } case 'updateSecretChat': { const row = update.secret_chat; if (row?.id != null) { const key = idString(row.id); this.secretChats.set(key, row); for (const [chatId, chat] of this.chats) if (chat.type?._ === 'chatTypeSecret' && String(chat.type.secret_chat_id ?? '') === key) this.syncChat(chatId); } } break; // `TdSession.java:317`: el aviso guarda la clave y re-emite la lista de chats; aquí se re-mapea solo la fila que miraba a esa clave.
-      case 'updateOwnedStarCount': this.rememberStars(update.star_amount); break; // `TdSession.java:499-500`: el saldo lo escribe el aviso, nunca una consulta de la pantalla. `star_amount` es obligatorio en el esquema, así que el `if (!value)` de `:160` no descarta ningún aviso real.
+      case 'updateOwnedStarCount': this.rememberStars(update.star_amount); break; // `TdSession.java:504-505`: el saldo lo escribe el aviso, nunca una consulta de la pantalla. `star_amount` es obligatorio en el esquema, así que el `if (!value)` de `:160` no descarta ningún aviso real.
       case 'updateBasicGroup': {
         const row = update.basic_group;
         if (row?.id != null) { const key = idString(row.id); this.basicGroups.set(key, row); this.repaintGroupRows('basic', key); }
@@ -1424,14 +1431,14 @@ export class TdlibSession {
         if (this.images().observe(update.file ?? {})) this.scheduleFilePush();
         break;
       case 'updateFileDownloads': this.downloads().note(update); break; // `TdSession.java:313`: las tres cifras de la cola entera, sin preguntarlas.
-      // `TdSession.java:471-475`: el aviso trae la fila definitiva con su identificador de Telegram y el
+      // `TdSession.java:476-480`: el aviso trae la fila definitiva con su identificador de Telegram y el
       // `old_message_id` del borrador. La ventana se arregla en `applyToStore`, que quita el provisional antes
       // de volcar la buena, igual que el `window.remove` + `putMessage` de Android.
       case 'updateMessageSendSucceeded': void this.uploadStore?.messageFinished(update.message?.chat_id, update.old_message_id).catch(() => undefined);
         this.enqueueMapping(() => this.handleNewMessage(update.message, positiveNumber(update.old_message_id)));
         break;
       case 'updateMessageSendFailed': void this.uploadStore?.messageFailed(update.message?.chat_id, update.old_message_id, update.message?.id).catch(() => undefined);
-        // `TdSession.java:476-481`: el mismo cambio de fila, pero la que llega va con `sending_state` fallido
+        // `TdSession.java:481-486`: el mismo cambio de fila, pero la que llega va con `sending_state` fallido
         // y además Android avisa a gritos, porque el texto pudo haber salido de la cuenta. El grito entra por las
         // dos ventanas: `error`, que el store compartido proyecta en `state.error`, y `notice`, que es el campo que
         // la pestaña publicada sí convierte en aviso (`App.tsx:515`) porque su puente solo lee fotogramas `state`.
@@ -1558,7 +1565,7 @@ export class TdlibSession {
       }
       case 'authorizationStateWaitRegistration': {
         // `NativeSnapshot.java:23`: el formulario de registro necesita los términos y la edad mínima para
-        // poder mostrarlos; `TdSession.java:552-559` los acompaña con `registerUser`.
+        // poder mostrarlos; `TdSession.java:557-564` los acompaña con `registerUser`.
         const terms = state.terms_of_service;
         const raw = typeof terms?.text?.text === 'string' ? terms.text.text : '';
         this.setAuth({
@@ -1838,7 +1845,7 @@ export class TdlibSession {
 
   /**
    * La query de la ventana activa: `getChatHistory` para el foro entero y `getForumTopicHistory` para un tema,
-   * que es el mismo ternario que Android (`TdSession.java:812-813` y `:849-850`, también en `:903` y `:1075`).
+   * que es el mismo ternario que Android (`TdSession.java:818-819` y `:849-850`, también en `:903` y `:1075`).
    * `getChatHistory` no sabe de temas: con uno abierto devolvería otras filas y mezclaría dos hilos en la pantalla.
    */
   private historyQuery(chatId: string, from: number, offset: number, limit: number): TdObject {
@@ -1901,7 +1908,7 @@ export class TdlibSession {
   async markRead(chatId: string, maxId: number): Promise<void> {
     this.requireReady();
     if (!Number.isSafeInteger(maxId) || maxId <= 0) return;
-    // `markReadThrough` (`TdSession.java:1218`): con un tema abierto la lectura es del hilo
+    // `markReadThrough` (`TdSession.java:1224`): con un tema abierto la lectura es del hilo
     // (`messageSourceForumTopicHistory`), no del chat entero; sin tema, del historial normal. Sin ese `source`
     // TDLib adivina por el estado del chat y marcaría leído un hilo que nadie miró.
     const topic = this.store.activeId() === chatId ? this.store.topicId() : 0;
@@ -1937,7 +1944,7 @@ export class TdlibSession {
   }
 
   /**
-   * `TdSession.java:537-540`: el correo se normaliza en el puente y el tope de espera es de 45 segundos, el
+   * `TdSession.java:542-545`: el correo se normaliza en el puente y el tope de espera es de 45 segundos, el
    * doble que el del código, porque aquí es Telegram quien tiene que abrir el buzón. El paso al que se entra
    * después no lo decide el cliente: puede ser «emailCode», «password» o el registro.
    */
@@ -1947,7 +1954,7 @@ export class TdlibSession {
     return this.waitForStepChange('email');
   }
 
-  /** `TdSession.java:541-544`: el código de correo viaja envuelto en `emailAddressAuthenticationCode`, que es la forma que TDLib espera. */
+  /** `TdSession.java:546-549`: el código de correo viaja envuelto en `emailAddressAuthenticationCode`, que es la forma que TDLib espera. */
   async loginEmailCode(code: string): Promise<TelegramWebAuth> {
     if (this.auth.step !== 'emailCode') throw new TelegramGatewayError(409, 'La sesión no está esperando un código de correo.');
     await this.invoke({ _: 'checkAuthenticationEmailCode', code: { _: 'emailAddressAuthenticationCode', code } });
@@ -1961,7 +1968,7 @@ export class TdlibSession {
   }
 
   /**
-   * `TdSession.java:552-559`. El registro es el paso que la web cerraba con un «ve a otro cliente»; TDLib lo
+   * `TdSession.java:557-564`. El registro es el paso que la web cerraba con un «ve a otro cliente»; TDLib lo
    * resuelve con `registerUser` y el formulario (`App.tsx:1606`) ya estaba escrito. Los dos topes de 64 son los
    * de Android, y la misma frase cubre el nombre vacío y el nombre larguísimo porque el puente tampoco los separa.
    * No se espera el cambio de paso: `authorizationStateReady` llega solo por la actualización, como en el puente.
@@ -1974,7 +1981,7 @@ export class TdlibSession {
   }
 
   /**
-   * `TdSession.java:561-566`. Telegram responde con otro `authorizationStateWaitPassword` que trae la máscara
+   * `TdSession.java:566-571`. Telegram responde con otro `authorizationStateWaitPassword` que trae la máscara
    * del correo (`r*_@d***.com`), y esa actualización es la que le sale al navegador por el SSE.
    */
   async loginRecoveryRequest(): Promise<void> {
@@ -1982,7 +1989,7 @@ export class TdlibSession {
     await this.invoke({ _: 'requestAuthenticationPasswordRecovery' });
   }
 
-  /** `TdSession.java:568-575`: el código llega al correo, la contraseña nueva se escribe aquí y el resto lo decide Telegram. */
+  /** `TdSession.java:573-580`: el código llega al correo, la contraseña nueva se escribe aquí y el resto lo decide Telegram. */
   async loginRecoveryReset(code: string, password: string, hint: string): Promise<void> {
     if (this.auth.step !== 'password') throw new TelegramGatewayError(409, 'La recuperación solo está disponible cuando Telegram pide la contraseña.');
     if (!code.trim()) throw new TelegramGatewayError(400, 'Falta el código de recuperación.');
@@ -1991,7 +1998,7 @@ export class TdlibSession {
   }
 
   /**
-   * `TdSession.java:577-582`: sólo tiene sentido mientras Telegram espera un código, del SMS o del correo, y
+   * `TdSession.java:582-587`: sólo tiene sentido mientras Telegram espera un código, del SMS o del correo, y
    * el aviso «Código reenviado.» es lo único que confirma al usuario que el botón hizo algo, porque el paso no cambia.
    */
   async loginResend(): Promise<void> {
@@ -2264,13 +2271,14 @@ export class TdlibSession {
       reportFlows: this.webReportFlows,
       history: () => this.store.activeMessages() as unknown as TdObject[],
       openChat: (id, messageId, topicId) => this.openChat(id, messageId, topicId),
-      // La ventana del tema la manda la sesión (`TdSession.java:963` `openTopic`, `:980` `closeTopic`,
+      // La ventana del tema la manda la sesión (`TdSession.java:969` `openTopic`, `:980` `closeTopic`,
       // `:993-1000` los tres avisos), nunca el visitante: qué tema está abierto decide de qué hilo se lee y a
       // qué hilo se escribe.
       openTopic: topic => this.showTopic(topic),
       closeTopic: () => this.closeTopic(),
       touchTopic: (chat, topic, patch) => this.touchTopic(chat, topic, patch),
       topicOf: () => this.store.topicId(),
+      canSendChat: (chat, topic) => this.canSendChat(chat, topic),
       closeChat: async () => {
         const id = this.store.activeId();
         if (id) await this.invoke({ _: 'closeChat', chat_id: id });
@@ -2313,7 +2321,7 @@ export class TdlibSession {
   /**
    * Las cuatro cifras de la cola, la pausa y el JSON de las reglas por red (`NativeBridge.java:629-638`). El
    * tamaño de cada archivo y el título de su chat los da la sesión en el momento de armar la página, igual que
-   * Android desde sus dos cachés (`TdSession.java:623` y `:631`); lo único que se guarda son las reglas, porque
+   * Android desde sus dos cachés (`TdSession.java:628` y `:631`); lo único que se guarda son las reglas, porque
    * Telegram no deja leerlas fijadas.
    */
   private downloads(): WebDownloadStore {
@@ -2333,16 +2341,38 @@ export class TdlibSession {
   }
   /** `BotApi.java:33-36` y `:57`: el host fijo, los veinte segundos de plazo y la respuesta de como mucho 64 KB. */
   private readonly botCall: BotCaller = callBotApi(httpsTransport);
-}
+/** Fresh server-side check; callers cannot bypass closed-topic or member restrictions. */
+  async canSendChat(chatIdValue: string, topicIdValue = 0): Promise<boolean> {
+    try {
+      if (!this.meId) return false;
+      const chatId=idString(chatIdValue),topicId=Number.isSafeInteger(topicIdValue)&&topicIdValue>0?Math.floor(topicIdValue):0;
+      let chat=this.chats.get(chatId);if(!chat)chat=await this.invoke({_:'getChat',chat_id:chatId});if(!chat)return false;
+      const type=chat.type??{},typeId=String(type._??'');const supergroupId=typeId==='chatTypeSupergroup'?idString(type.supergroup_id):'';
+      const basicGroupId=typeId==='chatTypeBasicGroup'?idString(type.basic_group_id):'';const userId=typeId==='chatTypePrivate'||typeId==='chatTypeSecret'?idString(type.user_id):'';
+      const baseLookup=this.lookup();
+      let supergroup=supergroupId?baseLookup.supergroup(supergroupId):undefined;let basicGroup=basicGroupId?baseLookup.basicGroup(basicGroupId):undefined;let user=userId?baseLookup.user(userId):undefined;
+      if(supergroupId&&!supergroup)supergroup=await this.invoke({_:'getSupergroup',supergroup_id:supergroupId});
+      if(basicGroupId&&!basicGroup)basicGroup=await this.invoke({_:'getBasicGroup',basic_group_id:basicGroupId});
+      if(userId&&!user)user=await this.invoke({_:'getUser',user_id:userId});
+      const lookup:TdChatLookup={...baseLookup,supergroup:(id)=>id===supergroupId?supergroup??baseLookup.supergroup(id):baseLookup.supergroup(id),basicGroup:(id)=>id===basicGroupId?basicGroup??baseLookup.basicGroup(id):baseLookup.basicGroup(id),user:(id)=>id===userId?user??baseLookup.user(id):baseLookup.user(id)};
+      if(!mapTdChat(chat,this.meId,lookup).canSendText)return false;
+      if(!topicId||!supergroup?.is_forum||typeId!=='chatTypeSupergroup')return true;
+      const topic=await this.invoke({_:'getForumTopic',chat_id:chatId,forum_topic_id:topicId});const info=topic.info??{};
+      const status=supergroup.status;const canManageTopics=status?._==='chatMemberStatusCreator'||status?._==='chatMemberStatusAdministrator'&&status.rights?.can_manage_topics===true;
+      return closedForumTopicCanSend(info.is_closed===true,info.is_outgoing===true,canManageTopics);
+    }catch{return false;}
+  }
 
-/** `result.messages == null ? new TdApi.Message[0]` (`TdSession.java:816`): la página vacío es vacío, no `undefined`. */
+  }
+
+/** `result.messages == null ? new TdApi.Message[0]` (`TdSession.java:822`): la página vacío es vacío, no `undefined`. */
 function tdPage(response: TdObject): TdObject[] {
   return (Array.isArray(response?.messages) ? response.messages : [])
     .filter((message: TdObject | null): message is TdObject => Boolean(message && message._ === 'message'));
 }
 
 /**
- * `unreadOffset` (`TdSession.java:867-870`): TDLib cuenta el propio mensaje de la frontera dentro del offset
+ * `unreadOffset` (`TdSession.java:873-876`): TDLib cuenta el propio mensaje de la frontera dentro del offset
  * negativo, así que sin el uno extra la página empezaría en el segundo no leído y el divisor quedaría fuera.
  * El tope de 99 es el de Android: más que la página de cien no se pide nunca.
  */
@@ -2352,7 +2382,7 @@ export function unreadOffset(unread: number, hasBoundary: boolean): number {
 }
 
 /**
- * `firstAfter` (`TdSession.java:871-875`): el entrante más viejo por encima de la frontera leída. Con él la
+ * `firstAfter` (`TdSession.java:877-881`): el entrante más viejo por encima de la frontera leída. Con él la
  * pantalla pinta el divisor sobre su mensaje; sin él, la ventana se abre sin raya.
  */
 function firstAfter(page: TdObject[], boundary: number): number {
@@ -2366,7 +2396,7 @@ function firstAfter(page: TdObject[], boundary: number): number {
 }
 
 /**
- * `firstUnreadFromEnd` (`TdSession.java:877-891`): sin frontera de lectura el divisor es el enésimo entrante
+ * `firstUnreadFromEnd` (`TdSession.java:883-897`): sin frontera de lectura el divisor es el enésimo entrante
  * contando desde el último mensaje. TDLib no garantiza el orden de la página, por eso Android recoge los ids
  * entrantes en un conjunto ordenado antes de descartar los `unread - 1` más nuevos.
  */
@@ -2387,7 +2417,7 @@ export function firstUnreadFromEnd(page: TdObject[], unread: number): number {
   return sorted[sorted.length - 1];
 }
 
-/** `newestId` (`TdSession.java:892-896`): el id más alto de la página, 0 si está vacía. */
+/** `newestId` (`TdSession.java:898-902`): el id más alto de la página, 0 si está vacía. */
 function newestId(page: TdObject[]): number {
   return page.reduce((newest, message) => Math.max(newest, toSafeNumber(message?.id)), 0);
 }

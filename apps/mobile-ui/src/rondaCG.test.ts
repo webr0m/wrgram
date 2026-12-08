@@ -39,9 +39,9 @@ describe('ronda CG · la rama muerta de TdSession.unsupported() no vuelve a ment
     'MainActivity.java': activity, 'NativeSnapshot.java': snapshot,
   };
   const anclas: Record<string, string> = {
-    'TdSession.java:724': `static final String ${CONSTANT} = "${PHRASE}";`,
-    'TdSession.java:732': 'if (chat == null || !ready() || selfId <= 0 || !transportAvailable) return false;',
-    'TdSession.java:762': `if (chats.get(id) == null) { fail(${CONSTANT}); return; }`,
+    'TdSession.java:729': `static final String ${CONSTANT} = "${PHRASE}";`,
+    'TdSession.java:737': 'if (chat == null || !ready() || selfId <= 0 || !transportAvailable) return false;',
+    'TdSession.java:768': `if (chats.get(id) == null) { fail(${CONSTANT}); return; }`,
     'NativeBridge.java:727': `if(chat==null){a.fail(TdSession.${CONSTANT});return;}`,
     'NativeBridge.java:1151': 'if(target==null||target.type instanceof TdApi.ChatTypeSecret)',
     'NativeBridge.java:3211': `if (chat == null) {fail.accept(TdSession.${CONSTANT});return;}`,
@@ -63,7 +63,7 @@ describe('ronda CG · la rama muerta de TdSession.unsupported() no vuelve a ment
   it('la frase vive una sola vez en el paquete y la repiten los cuatro sitios que ya la decían', () => {
     expect(count(`"${PHRASE}"`, bridge) + count(`"${PHRASE}"`, session)
       + count(`"${PHRASE}"`, activity) + count(`"${PHRASE}"`, snapshot)).toBe(1);
-    for (const cite of ['MainActivity.java:313', 'NativeBridge.java:727', 'NativeBridge.java:3211', 'TdSession.java:762']) {
+    for (const cite of ['MainActivity.java:313', 'NativeBridge.java:727', 'NativeBridge.java:3211', 'TdSession.java:768']) {
       const [file, at] = [cite.slice(0, indiceDe(cite, ':', 0, 'cierre')), Number(cite.slice(indiceDe(cite, ':') + 1))];
       expect(line(sources[file], at)).toContain(CONSTANT);
     }
@@ -78,7 +78,7 @@ describe('ronda CG · la rama muerta de TdSession.unsupported() no vuelve a ment
     expect(session).not.toContain(`!unsupported(chat).isEmpty()`);
     // canSend sigue negándose por las cuatro razones reales, ninguna inventada.
     expect(body(session, 'boolean canSend()')).not.toContain('unsupported');
-    expect(body(session, 'boolean canSend()')).toContain(anclas['TdSession.java:732']);
+    expect(body(session, 'boolean canSend()')).toContain(anclas['TdSession.java:737']);
   });
 
   it('abrir un chat sin cargar falla con la frase, y buscar uno público falla antes de abrirlo', () => {
@@ -126,7 +126,7 @@ describe('ronda CG · la rama muerta de TdSession.unsupported() no vuelve a ment
     // Las longitudes se miden hoy sobre los archivos en disco, después de CT y de las rondas posteriores. Los
     // incrementos históricos se explican en sus propias pruebas; aquí solo se fija el tamaño actual de cada capa.
     expect(bridge.split('\n').length - 1).toBe(5613);
-    expect(session.split('\n').length - 1).toBe(1429);
+    expect(session.split('\n').length - 1).toBe(1435);
     expect(snapshot.split('\n').length - 1).toBe(553);
     expect(activity.split('\n').length - 1).toBe(617); // Capturas por conversación, bloqueo y reanudación.
     expect(read('./desktopScope.ts')).toContain("'notes.write', 'notes.read', 'notes.clear'");

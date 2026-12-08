@@ -188,7 +188,7 @@ describe('ronda EI · Android, renglón por renglón', () => {
 
   it('el brazo del puente exige cuenta y conversación y no fía nada al visitante', () => {
     linea(puente, 887, 'case "share.import":shareImport(p,a);break;');
-    const cuerpoDelBrazo = linea(puente, 4774, 'private void shareImport(JSONObject p,Answer a)');
+    const cuerpoDelBrazo = linea(puente, 4775, 'private void shareImport(JSONObject p,Answer a)');
     expect(cuerpoDelBrazo).toContain('requireAccount();');
     expect(cuerpoDelBrazo).toContain('long chat=BridgePolicy.id(p,"chat");');
     expect(cuerpoDelBrazo).toContain('if(session.chat(chat)==null)throw new IllegalArgumentException("La conversación ya no está disponible.");');
@@ -202,7 +202,7 @@ describe('ronda EI · Android, renglón por renglón', () => {
   });
 
   it('el vale sale pegado a su cuenta y a su conversación, y si algo falla se deshace', () => {
-    const brazo = linea(puente, 4774, 'private void shareImport(JSONObject p,Answer a)');
+    const brazo = linea(puente, 4775, 'private void shareImport(JSONObject p,Answer a)');
     expect(brazo).toContain('item.account=session.selfId;item.chat=chat;moved.add(item);');
     expect(brazo).toContain('for(Attachment item:moved){attachments.values().remove(item);');
     expect(brazo).toContain('"No se pudieron importar los archivos compartidos."');
@@ -221,43 +221,43 @@ describe('ronda EI · el gateway', () => {
   });
 
   it('ninguna pieza del brazo habla con TDLib: mueve vales del almacén', () => {
-    expect(cuerpo(operaciones, 1667, 1699)).not.toContain('invoke(');
-    expect(cuerpo(operaciones, 1667, 1699)).not.toContain('send(');
+    expect(cuerpo(operaciones, 1681, 1713)).not.toContain('invoke(');
+    expect(cuerpo(operaciones, 1681, 1713)).not.toContain('send(');
   });
 
   it('las guardas van en el orden de `shareImport` y con sus mismas frases', () => {
-    linea(operaciones, 1674, 'const target = id(params.chat);');
-    linea(operaciones, 1675, "invalid('La conversación ya no está disponible.');");
-    linea(operaciones, 1676, 'const values = Array.isArray(params.items) ? params.items : [];');
-    linea(operaciones, 1677, "invalid('Comparte entre 1 y 10 archivos.');");
-    linea(operaciones, 1684, "invalid('El archivo compartido ya no está disponible.');");
-    linea(operaciones, 1688, "invalid('El tipo del archivo compartido no es válido.');");
-    expect(linea(operaciones, 1676, 'params.items')).toBeTruthy();
+    linea(operaciones, 1688, 'const target = id(params.chat);');
+    linea(operaciones, 1689, "invalid('La conversación ya no está disponible.');");
+    linea(operaciones, 1690, 'const values = Array.isArray(params.items) ? params.items : [];');
+    linea(operaciones, 1691, "invalid('Comparte entre 1 y 10 archivos.');");
+    linea(operaciones, 1698, "invalid('El archivo compartido ya no está disponible.');");
+    linea(operaciones, 1702, "invalid('El tipo del archivo compartido no es válido.');");
+    expect(linea(operaciones, 1690, 'params.items')).toBeTruthy();
     // El tope de piezas es el de Android, contado en el mismo sitio.
-    expect(linea(operaciones, 362, 'const SHARE_IMPORT_MAX = 10;')).toBeTruthy();
+    expect(linea(operaciones, 364, 'const SHARE_IMPORT_MAX = 10;')).toBeTruthy();
     expect(bandejaJava.join('')).toContain('MAX_ITEMS=10');
   });
 
   it('el visitante no trae rutas: sólo vales del almacén del gateway', () => {
     const brazo = cuerpo(operaciones, 1636, 1668);
     expect(brazo).not.toContain('path');
-    expect(linea(operaciones, 1682, 'UPLOAD_TOKEN.test(entry.token)')).toBeTruthy();
-    expect(linea(operaciones, 1683, 'context.uploads?.().get(token)')).toBeTruthy();
+    expect(linea(operaciones, 1696, 'UPLOAD_TOKEN.test(entry.token)')).toBeTruthy();
+    expect(linea(operaciones, 1697, 'context.uploads?.().get(token)')).toBeTruthy();
   });
 
   it('el vale queda sello de su conversación y el retroceso lo suelta', () => {
-    expect(linea(operaciones, 1689, 'upload.chat = target;')).toBeTruthy();
-    expect(linea(operaciones, 1690, 'moved.push(upload);')).toBeTruthy();
-    expect(linea(operaciones, 1696, 'for (const upload of moved) await context.uploads?.().drop(upload.token);')).toBeTruthy();
+    expect(linea(operaciones, 1703, 'upload.chat = target;')).toBeTruthy();
+    expect(linea(operaciones, 1704, 'moved.push(upload);')).toBeTruthy();
+    expect(linea(operaciones, 1710, 'for (const upload of moved) await context.uploads?.().drop(upload.token);')).toBeTruthy();
     expect(linea(almacena, 56, 'chat?: string;')).toBeTruthy();
   });
 
   it('send.attachment no saca un archivo compartido de su conversación', () => {
     // `:4774` estampa `item.chat` y el envío lo compara con la conversación activa.
-    linea(operaciones, 1704, "if (upload.chat && upload.chat !== target) invalid('La conversación cambió. Vuelve a compartir los archivos.');");
+    linea(operaciones, 1718, "if (upload.chat && upload.chat !== target) invalid('La conversación cambió. Vuelve a compartir los archivos.');");
     expect(veces(operaciones, 'upload.chat !== target')).toBe(1);
     // El adjunto del panel no lleva sello, así que la guarda no le estorba.
-    expect(linea(operaciones, 1704, 'upload.chat &&')).toBeTruthy();
+    expect(linea(operaciones, 1718, 'upload.chat &&')).toBeTruthy();
   });
 
   it('el techo web es el del almacén, no el de `UploadPolicy`', () => {

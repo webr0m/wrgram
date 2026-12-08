@@ -101,29 +101,29 @@ describe('ronda FV · los dos brazos bajan al gateway', () => {
     expect(lista).toContain('business.bot.remove');
     expect(lista.length, 'la lista RPC').toBe(363);
     expect(host.length, 'la lista de host no se tocó').toBe(5);
-    linea(rpc, 358, "case 'business.bot.pause': return session.webOperation(method, params);");
-    linea(rpc, 359, "case 'business.bot.remove': return session.webOperation(method, params);");
-    linea(rpc, 357, "case 'business.bot.delete': return session.webOperation(method, params);");
+    linea(rpc, 361, "case 'business.bot.pause': return session.webOperation(method, params);");
+    linea(rpc, 362, "case 'business.bot.remove': return session.webOperation(method, params);");
+    linea(rpc, 360, "case 'business.bot.delete': return session.webOperation(method, params);");
   });
 
   it('pausar escribe las dos claves de TDLib y contesta `true`', () => {
-    linea(despacho, 3073, "case 'business.bot.pause': {");
-    linea(despacho, 3075, "await invoke({ _: 'toggleBusinessConnectedBotChatIsPaused', chat_id: id(params.chatId), is_paused: boolean(params.value) });");
-    linea(despacho, 3076, 'return true;');
+    linea(despacho, 3087, "case 'business.bot.pause': {");
+    linea(despacho, 3089, "await invoke({ _: 'toggleBusinessConnectedBotChatIsPaused', chat_id: id(params.chatId), is_paused: boolean(params.value) });");
+    linea(despacho, 3090, 'return true;');
   });
 
   it('quitar el bot del chat no inventa ningún segundo parámetro', () => {
-    linea(despacho, 3078, "case 'business.bot.remove': {");
-    linea(despacho, 3080, "await invoke({ _: 'removeBusinessConnectedBotFromChat', chat_id: id(params.chatId) });");
-    linea(despacho, 3081, 'return true;');
-    expect(despacho.slice(3072, 3082).join('\n'), 'ninguno de los dos vuelve a leer el bot').not.toContain('getBusinessConnectedBot');
+    linea(despacho, 3092, "case 'business.bot.remove': {");
+    linea(despacho, 3094, "await invoke({ _: 'removeBusinessConnectedBotFromChat', chat_id: id(params.chatId) });");
+    linea(despacho, 3095, 'return true;');
+    expect(despacho.slice(3086, 3095).join('\n'), 'ninguno de los dos vuelve a leer el bot').not.toContain('getBusinessConnectedBot');
   });
 
   it('el verbo que baja es el que nombra la línea del puente', () => {
     expect(verboNativo(657)).toBe('toggleBusinessConnectedBotChatIsPaused');
     expect(verboNativo(658)).toBe('removeBusinessConnectedBotFromChat');
-    expect(despacho[3074]).toContain(`_: '${verboNativo(657)}'`);
-    expect(despacho[3079]).toContain(`_: '${verboNativo(658)}'`);
+    expect(despacho[3088]).toContain(`_: '${verboNativo(657)}'`);
+    expect(despacho[3093]).toContain(`_: '${verboNativo(658)}'`);
     linea(puente, 657, 'case "business.bot.pause":requireAccount();perform(new TdApi.ToggleBusinessConnectedBotChatIsPaused(');
     linea(puente, 658, 'case "business.bot.remove":requireAccount();perform(new TdApi.RemoveBusinessConnectedBotFromChat(');
     linea(politica, 39, '"business.bot.pause","business.bot.remove"');
@@ -131,9 +131,9 @@ describe('ronda FV · los dos brazos bajan al gateway', () => {
 
   it('el booleano no tiene hueco en ninguna de las dos capas', () => {
     expect(puente[656]).toContain('p.getBoolean("value")');
-    expect(despacho[3074]).toContain('boolean(params.value)');
-    expect(despacho[3074], 'la web no admite un `false` por defecto que Android no pone').not.toContain('boolean(params.value,');
-    linea(despacho, 216, "if (typeof value !== 'boolean') invalid();");
+    expect(despacho[3088]).toContain('boolean(params.value)');
+    expect(despacho[3088], 'la web no admite un `false` por defecto que Android no pone').not.toContain('boolean(params.value,');
+    linea(despacho, 218, "if (typeof value !== 'boolean') invalid();");
   });
 
   it('la prueba de comportamiento vive en el gateway, no en esta aguja', () => {
@@ -180,26 +180,26 @@ describe('ronda FV · el censo del revés baja de diecisiete a quince', () => {
   });
 
   it('los que siguen negados están dichos donde se niegan', () => {
-    linea(alcance, 93, "'groups.banned'");
-    linea(alcance, 94, "'contacts.sync.set', 'contacts.sync.now'");
-    linea(alcance, 101, "'accounts.add', 'accounts.switch'");
+    linea(alcance, 92, "'groups.banned'");
+    linea(alcance, 93, "'contacts.sync.set', 'contacts.sync.now'");
+    linea(alcance, 96, "'accounts.add', 'accounts.switch'");
     linea(alcance, 66, "methods: ['call.open']"); // Las llamadas individuales ya están ofrecidas en la PWA.
     linea(alcance, 97, "'calls.list'");
     linea(alcance, 102, "'media.play'"); // `media.open` ya está ofrecido en la PWA/WebView2.
-    linea(alcance, 58, '`emojiStatus.state` se queda fuera de la lista a');
-    linea(alcance, 60, 'la compuerta BJ solo admite afirmar lo que la interfaz nombra');
+    linea(alcance, 56, '`emojiStatus.state` se queda fuera de la lista a');
+    linea(alcance, 58, 'la compuerta BJ solo admite afirmar lo que la interfaz nombra');
   });
 
   it('`groups.banned` no es un hueco: la lista de expulsados ya se lee con el filtro', () => {
-    linea(despacho, 817, "banned: ['supergroupMembersFilterBanned', 'chatMembersFilterBanned']");
-    linea(interfaz, 1369, "['banned','Baneados']");
-    linea(interfaz, 1458, "run<GroupMemberPage>('groups.members.page',{id:chat.id,query:query.trim(),filter,offset:nextOffset,limit:50})");
+    linea(despacho, 819, "banned: ['supergroupMembersFilterBanned', 'chatMembersFilterBanned']");
+    linea(interfaz, 1371, "['banned','Baneados']");
+    linea(interfaz, 1460, "run<GroupMemberPage>('groups.members.page',{id:chat.id,query:query.trim(),filter,offset:nextOffset,limit:50})");
     linea(puente, 586, 'case "groups.banned":bannedMembers(p,a);break;');
     expect(despacho.join('\n')).not.toContain("case 'groups.banned'");
   });
 
   it('el portón cuenta las ocho cifras nuevas sin mover las otras', () => {
-    linea(criba, 159, 'androidNoArm: orphan.length, androidNoArmList: orphan,');
+    linea(criba, 163, 'androidNoArm: orphan.length, androidNoArmList: orphan,');
     linea(criba, 163, 'android-sin-brazo=${report.androidNoArm}');
     expect(texto('scripts/check-web-parity.mjs'), 'el corte del revés no se tocó').toContain("const artifacts = new Set(['id', 'params']);");
     expect(criba.length - 1, 'renglones del portón').toBe(172);
@@ -211,8 +211,8 @@ describe('ronda FV · lo que pesa el lote', () => {
   it('los cuatro archivos del gateway y del borde, medidos', () => {
     expect(bytes('apps/api/src/telegram/rpc.ts'), 'rpc.ts').toBe(46658);
     expect(rpc.length - 1, 'renglones de rpc.ts').toBe(537);
-    expect(bytes('apps/api/src/telegram/web-operations.ts'), 'web-operations.ts').toBe(372717);
-    expect(despacho.length - 1, 'renglones del despacho').toBe(5_528);
+    expect(bytes('apps/api/src/telegram/web-operations.ts'), 'web-operations.ts').toBe(374001);
+    expect(despacho.length - 1, 'renglones del despacho').toBe(5_542);
     expect(bytes('apps/api/src/telegram/web-operations.test.ts'), 'la prueba del gateway').toBe(402663);
     expect(gateway.length - 1, 'renglones de la prueba del gateway').toBe(5497);
     expect(bytes('apps/edge/src/index.ts'), 'el borde').toBe(15_043);

@@ -90,23 +90,23 @@ const CIEGOS = [...android].filter(name => !brazosWeb.has(name) && name !== 'id'
 
 describe('ronda FS · el corte nuevo del portón', () => {
   it('las cinco líneas del revés caen donde se leen', () => {
-    linea(criba, 149, '// El revés de la pastilla: `BridgePolicy.java` declara cuatrocientos seis nombres');
-    linea(criba, 151, '`business.bot.pause` y `business.bot.remove` son el caso');
-    linea(criba, 153, '// ruido que ya se descarta con `method` más arriba.');
-    linea(criba, 154, "const artifacts = new Set(['id', 'params']);");
-    linea(criba, 155, 'const orphan = [...android].filter(name => !all.has(name) && !artifacts.has(name)).sort();');
-    linea(criba, 159, 'androidNoArm: orphan.length, androidNoArmList: orphan,');
+    linea(criba, 153, '// El revés de la pastilla: `BridgePolicy.java` declara cuatrocientos seis nombres');
+    linea(criba, 155, '`business.bot.pause` y `business.bot.remove` son el caso');
+    linea(criba, 157, '// ruido que ya se descarta con `method` más arriba.');
+    linea(criba, 158, "const artifacts = new Set(['id', 'params']);");
+    linea(criba, 159, 'const orphan = [...android].filter(name => !all.has(name) && !artifacts.has(name)).sort();');
+    linea(criba, 163, 'androidNoArm: orphan.length, androidNoArmList: orphan,');
     linea(criba, 163, 'android-sin-brazo=${report.androidNoArm}');
   });
 
   it('los dos cortes de antes y la guarda hacia adelante siguen en su renglón', () => {
     linea(criba, 17, 'const all = new Set([...methods, ...browser, ...sessionRoutes, ...host]);');
     linea(criba, 18, ".filter(name => name !== 'method'));");
-    linea(criba, 23, 'Método no declarado por Android');
-    linea(criba, 147, 'const pending = [...invoked].filter(name => !all.has(name)).sort();');
-    linea(criba, 148, 'const named = [...quoted].filter(name => android.has(name) && !all.has(name)).sort();');
+    linea(criba, 25, 'Método no declarado por Android');
+    linea(criba, 151, 'const pending = [...invoked].filter(name => !all.has(name)).sort();');
+    linea(criba, 152, 'const named = [...quoted].filter(name => android.has(name) && !all.has(name)).sort();');
     // La cuenta nueva entra en el informe sin mover las claves que ya leían las rondas II, FH y FR.
-    linea(criba, 158, 'invokedLiteral: invoked.size, pendingLiteral: pending.length, pending, quotedGap: named.length, quotedGapList: named,');
+    linea(criba, 162, 'invokedLiteral: invoked.size, pendingLiteral: pending.length, pending, quotedGap: named.length, quotedGapList: named,');
   });
 
   it('el script pesa lo que dice la ficha y no tocó nada del gateway', () => {
@@ -115,7 +115,7 @@ describe('ronda FS · el corte nuevo del portón', () => {
     expect(lista('WEB_METHODS').length, 'la lista RPC').toBe(363);
     expect(lista('HOST_ONLY_METHODS').length, 'la lista de host').toBe(5);
     expect(rpc.split('\n').length - 1, 'rpc.ts cambió de renglón').toBe(537);
-    expect(bytes('apps/api/src/telegram/web-operations.ts'), 'el despacho no se tocó').toBe(372717); // Estado medido del despacho compartido.
+    expect(bytes('apps/api/src/telegram/web-operations.ts'), 'el despacho no se tocó').toBe(374001); // Estado medido del despacho compartido.
   });
 });
 
@@ -163,12 +163,12 @@ describe('ronda FS · el censo, sacado del árbol', () => {
     linea(politica, 27, '"emojiStatus.state"');
     linea(politica, 39, '"business.bot.pause","business.bot.remove"');
     // `groups.banned` sí tiene dónde nombrarse: el aviso de alcance del escritorio lo incluye entre lo pendiente.
-    linea(alcance, 93, "'groups.banned'");
+    linea(alcance, 92, "'groups.banned'");
   });
 
   it('`emojiStatus.state` no es un hueco olvidado: está escrito por qué no se nombra', () => {
-    linea(alcance, 58, '`emojiStatus.state` se queda fuera de la lista a');
-    linea(alcance, 60, 'la compuerta BJ solo admite afirmar lo que la interfaz nombra');
+    linea(alcance, 56, '`emojiStatus.state` se queda fuera de la lista a');
+    linea(alcance, 58, 'la compuerta BJ solo admite afirmar lo que la interfaz nombra');
     expect(casos.has('emojiStatus.state'), 'el puente lo despacha').toBe(true);
     expect(brazosWeb.has('emojiStatus.state'), 'y la web no lo tiene').toBe(false);
   });

@@ -104,23 +104,23 @@ describe('ronda EJ · los dos pasos de correo existen y se llaman como en el pue
 
 describe('ronda EJ · la forma de la credencial es la del puente', () => {
   it('la expresión de la web es la del puente, anclada como obliga `String.matches`', () => {
-    const delPuente = /email\.matches\("([^"]+)"\)/.exec(linea(sesion, 539, 'email.matches('))![1];
+    const delPuente = /email\.matches\("([^"]+)"\)/.exec(linea(sesion, 544, 'email.matches('))![1];
     // El java escribe `\\s` dentro del literal de cadena; en la expresión viva eso es un solo `\`.
     expect(credenciales).toContain(`/^${delPuente.replace(/\\\\/g, '\\')}$/`);
   });
 
   it('se normaliza igual: recortar y pasar a minúsculas antes de mirar la forma', () => {
-    linea(sesion, 538, 'value.trim().toLowerCase(java.util.Locale.ROOT)');
+    linea(sesion, 543, 'value.trim().toLowerCase(java.util.Locale.ROOT)');
     expect(credenciales).toContain('const email = value.trim().toLowerCase();');
   });
 
   it('las dos frases son las del puente, letra por letra', () => {
-    expect(credenciales).toContain(`'${frase(sesion, 539)}'`);
-    expect(credenciales).toContain(`'${frase(sesion, 542)}'`);
+    expect(credenciales).toContain(`'${frase(sesion, 544)}'`);
+    expect(credenciales).toContain(`'${frase(sesion, 547)}'`);
   });
 
   it('el código de correo no impone largo mínimo: lo decide Telegram', () => {
-    linea(sesion, 542, 'value.trim().isEmpty()');
+    linea(sesion, 547, 'value.trim().isEmpty()');
     expect(credenciales).toContain('const code = value.trim();');
     expect(credenciales).toContain('if (!code) throw new TelegramGatewayError(400');
     // `NativeBridge.java:527` recorta a 256 con `BridgePolicy.text` (`BridgePolicy.java:61`) antes de decidir nada.
@@ -156,9 +156,9 @@ describe('ronda EJ · la petición que escribe el gateway es la de TDLib', () =>
   });
 
   it('el correo se escribe pelado y el código va envuelto, como en el puente', () => {
-    linea(sesion, 540, 'new TdApi.SetAuthenticationEmailAddress(email)');
-    linea(sesion, 543, 'code.code = value.trim()');
-    linea(sesion, 544, 'new TdApi.CheckAuthenticationEmailCode(code)');
+    linea(sesion, 545, 'new TdApi.SetAuthenticationEmailAddress(email)');
+    linea(sesion, 548, 'code.code = value.trim()');
+    linea(sesion, 549, 'new TdApi.CheckAuthenticationEmailCode(code)');
     expect(cuerpo('loginEmail')).toContain("{ _: 'setAuthenticationEmailAddress', email_address: email }");
     expect(cuerpo('loginEmailCode')).toContain("{ _: 'checkAuthenticationEmailCode', code: { _: 'emailAddressAuthenticationCode', code } }");
   });
@@ -256,14 +256,14 @@ describe('ronda EJ · las dos rutas y el verbo sirven lo mismo', () => {
 
 describe('ronda EJ · el reenvío cubre los dos códigos', () => {
   it('el puente admite el del SMS y el del correo, y la web los dos', () => {
-    linea(sesion, 579, 'instanceof TdApi.AuthorizationStateWaitCode || authorization instanceof TdApi.AuthorizationStateWaitEmailCode');
+    linea(sesion, 584, 'instanceof TdApi.AuthorizationStateWaitCode || authorization instanceof TdApi.AuthorizationStateWaitEmailCode');
     expect(cuerpo('loginResend')).toContain("if (this.auth.step !== 'code' && this.auth.step !== 'emailCode')");
-    expect(cuerpo('loginResend')).toContain(`'${frase(sesion, 579)}'`);
+    expect(cuerpo('loginResend')).toContain(`'${frase(sesion, 584)}'`);
   });
 
   it('el aviso es la nota que el puente deja en pantalla', () => {
-    linea(sesion, 581, 'notice = "Código reenviado."');
-    expect(mapa).toContain(`this.store.setNotice('${frase(sesion, 581)}')`);
+    linea(sesion, 586, 'notice = "Código reenviado."');
+    expect(mapa).toContain(`this.store.setNotice('${frase(sesion, 586)}')`);
   });
 
   it('la pantalla ofrece el reenvío en los dos pasos', () => {
@@ -290,7 +290,7 @@ describe('ronda EJ · la pantalla ya tenía los dos formularios escritos', () =>
 
   it('el QR sigue cubriendo los dos pasos nuevos, como en la ronda EF', () => {
     expect(pantalla).toContain("const canQr=['phone','code','email','emailCode','password','registration'].includes(state.auth);");
-    linea(sesion, 586, 'AuthorizationStateWaitPhoneNumber||authorization instanceof TdApi.AuthorizationStateWaitCode');
+    linea(sesion, 591, 'AuthorizationStateWaitPhoneNumber||authorization instanceof TdApi.AuthorizationStateWaitCode');
   });
 
   it('ninguna credencial vieja se queda sin su paso y ningún paso se inventa', () => {
@@ -345,7 +345,7 @@ describe('ronda EJ · la cuenta de la ronda', () => {
   });
 
   it('el mapa web cita el puente en los sitios nuevos', () => {
-    for (const cita of ['TdSession.java:537-540', 'TdSession.java:541-544', 'NativeSnapshot.java:18', 'NativeSnapshot.java:21'])
+    for (const cita of ['TdSession.java:542-545', 'TdSession.java:546-549', 'NativeSnapshot.java:18', 'NativeSnapshot.java:21'])
       expect(mapa, `${cita} dejó de citarse`).toContain(cita);
     expect(credenciales).toContain('TdSession.java:538-540');
     expect(credenciales).toContain('TdSession.java:542-544');

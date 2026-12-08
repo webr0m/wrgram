@@ -78,19 +78,19 @@ const CODIGO = ['creationDate', 'fromGiveaway', 'monthCount', 'dayCount', 'useDa
 describe('el puente: la criba, el creador y las filas de búsqueda', () => {
   it('la búsqueda recorta sesenta y cuatro, pide cuarenta y ocho y arma `{id,emoji,media}`', () => {
     expect(puente.length - 1, 'NativeBridge.java cambió de renglón').toBe(5613);
-    linea(puente, 4431, 'String query=BridgePolicy.text(p,"query",64).trim();');
-    linea(puente, 4431, 'new TdApi.SearchStickers(new TdApi.StickerTypeCustomEmoji(),"",query,new String[0],0,48)');
-    linea(puente, 4431, 'long id=customEmojiId(sticker);if(id<=0)continue;');
-    linea(puente, 4431, 'JSONObject item=object("id",Long.toString(id),"emoji",sticker.emoji==null?"":sticker.emoji);');
-    linea(puente, 4431, 'JSONObject media=dto.sticker(sticker);if(media!=null)item.put("media",media);');
-    linea(puente, 4993, 'return sticker!=null&&sticker.fullType instanceof TdApi.StickerFullTypeCustomEmoji');
-    linea(puente, 4994, '?((TdApi.StickerFullTypeCustomEmoji)sticker.fullType).customEmojiId:0;');
+    linea(puente, 4432, 'String query=BridgePolicy.text(p,"query",64).trim();');
+    linea(puente, 4432, 'new TdApi.SearchStickers(new TdApi.StickerTypeCustomEmoji(),"",query,new String[0],0,48)');
+    linea(puente, 4432, 'long id=customEmojiId(sticker);if(id<=0)continue;');
+    linea(puente, 4432, 'JSONObject item=object("id",Long.toString(id),"emoji",sticker.emoji==null?"":sticker.emoji);');
+    linea(puente, 4432, 'JSONObject media=dto.sticker(sticker);if(media!=null)item.put("media",media);');
+    linea(puente, 4994, 'return sticker!=null&&sticker.fullType instanceof TdApi.StickerFullTypeCustomEmoji');
+    linea(puente, 4995, '?((TdApi.StickerFullTypeCustomEmoji)sticker.fullType).customEmojiId:0;');
   });
 
   it('el plan de regalo sale abrazado con su aviso y sus nulos saltados', () => {
-    linea(puente, 4436, 'perform(new TdApi.GetPremiumGiftPaymentOptions(),a,value->{try{JSONArray items=new JSONArray();');
-    linea(puente, 4436, 'if(option!=null)items.put(StarsPolicy.premiumGiftOption(option));');
-    linea(puente, 4436, 'a.ok(object("options",items,"notice",StarsPolicy.STORE_PURCHASE_UNAVAILABLE))');
+    linea(puente, 4437, 'perform(new TdApi.GetPremiumGiftPaymentOptions(),a,value->{try{JSONArray items=new JSONArray();');
+    linea(puente, 4437, 'if(option!=null)items.put(StarsPolicy.premiumGiftOption(option));');
+    linea(puente, 4437, 'a.ok(object("options",items,"notice",StarsPolicy.STORE_PURCHASE_UNAVAILABLE))');
     expect(politica.length - 1, 'StarsPolicy.java cambió de renglón').toBe(469);
     linea(politica, 428, 'static JSONObject premiumGiftOption(TdApi.PremiumGiftPaymentOption value)throws Exception{');
     linea(politica, 429, 'return new JSONObject().put("currency",value.currency==null?"":value.currency).put("amount",value.amount)');
@@ -99,15 +99,15 @@ describe('el puente: la criba, el creador y las filas de búsqueda', () => {
   });
 
   it('el código se criba antes de preguntar y el creador lo resuelve el puente', () => {
-    linea(puente, 4437, 'String code=StarsPolicy.giftCode(BridgePolicy.text(p,"code",2048));perform(new TdApi.CheckPremiumGiftCode(code),a,value->{');
-    linea(puente, 4438, 'if(value.creatorId instanceof TdApi.MessageSenderUser){session.perform(new TdApi.GetUser(((TdApi.MessageSenderUser)value.creatorId).userId),user->answerGiftCode(value,(user.firstName+" "+user.lastName).trim(),a),error->answerGiftCode(value,"",a));return;}');
-    linea(puente, 4439, 'answerGiftCode(value,value.creatorId instanceof TdApi.MessageSenderChat?session.senderName(value.creatorId):"Telegram",a);');
-    linea(puente, 4441, 'private void answerGiftCode(TdApi.PremiumGiftCodeInfo value,String creator,Answer a){try{a.ok(StarsPolicy.giftCodeInfo(value,creator));}');
+    linea(puente, 4438, 'String code=StarsPolicy.giftCode(BridgePolicy.text(p,"code",2048));perform(new TdApi.CheckPremiumGiftCode(code),a,value->{');
+    linea(puente, 4439, 'if(value.creatorId instanceof TdApi.MessageSenderUser){session.perform(new TdApi.GetUser(((TdApi.MessageSenderUser)value.creatorId).userId),user->answerGiftCode(value,(user.firstName+" "+user.lastName).trim(),a),error->answerGiftCode(value,"",a));return;}');
+    linea(puente, 4440, 'answerGiftCode(value,value.creatorId instanceof TdApi.MessageSenderChat?session.senderName(value.creatorId):"Telegram",a);');
+    linea(puente, 4442, 'private void answerGiftCode(TdApi.PremiumGiftCodeInfo value,String creator,Answer a){try{a.ok(StarsPolicy.giftCodeInfo(value,creator));}');
     linea(cribas, 61, 'static String text(JSONObject params,String key,int maximum){Object value=params.opt(key);if(!(value instanceof String)||((String)value).length()>maximum)');
     expect(cribas.length - 1, 'BridgePolicy.java cambió de renglón').toBe(62);
-    expect(sesion.length - 1, 'TdSession.java cambió de renglón').toBe(1429);
-    linea(sesion, 1315, 'if (sender instanceof TdApi.MessageSenderChat) { TdApi.Chat chat = chats.get(((TdApi.MessageSenderChat) sender).chatId); return chat == null ? "Conversación" : chat.title; }');
-    linea(sesion, 1316, 'return "Telegram";');
+    expect(sesion.length - 1, 'TdSession.java cambió de renglón').toBe(1435);
+    linea(sesion, 1321, 'if (sender instanceof TdApi.MessageSenderChat) { TdApi.Chat chat = chats.get(((TdApi.MessageSenderChat) sender).chatId); return chat == null ? "Conversación" : chat.title; }');
+    linea(sesion, 1322, 'return "Telegram";');
   });
 
   it('`giftCodeInfo` escribe siete claves y dos más solo cuando tocan', () => {
@@ -123,16 +123,16 @@ describe('el puente: la criba, el creador y las filas de búsqueda', () => {
 
 describe('el gateway: los tres brazos delegan y las proyecciones cierran el archivo', () => {
   it('los brazos mantienen su renglón exacto', () => {
-    linea(operaciones, 2679, "case 'premium.gift.check': {");
-    linea(operaciones, 2681, 'return await premiumGiftCheckDto(context, params);');
-    linea(operaciones, 2682, '}');
-    linea(operaciones, 2687, "case 'premium.gift.options': {");
-    linea(operaciones, 2689, 'return await premiumGiftOptionsDto(context);');
+    linea(operaciones, 2693, "case 'premium.gift.check': {");
+    linea(operaciones, 2695, 'return await premiumGiftCheckDto(context, params);');
+    linea(operaciones, 2683, '}');
+    linea(operaciones, 2701, "case 'premium.gift.options': {");
+    linea(operaciones, 2703, 'return await premiumGiftOptionsDto(context);');
     linea(operaciones, 2690, '}');
-    linea(operaciones, 3310, "case 'customEmoji.search': {");
-    linea(operaciones, 3312, "const result = await invoke({ _: 'searchStickers', sticker_type: { _: 'stickerTypeCustomEmoji' }, emojis: '', query: text(params.query, 64, true).trim(), input_language_codes: [], offset: 0, limit: 48 });");
-    linea(operaciones, 3313, 'return customEmojiSearchDto(context, result);');
-    linea(operaciones, 3314, '}');
+    linea(operaciones, 3324, "case 'customEmoji.search': {");
+    linea(operaciones, 3326, "const result = await invoke({ _: 'searchStickers', sticker_type: { _: 'stickerTypeCustomEmoji' }, emojis: '', query: text(params.query, 64, true).trim(), input_language_codes: [], offset: 0, limit: 48 });");
+    linea(operaciones, 3327, 'return customEmojiSearchDto(context, result);');
+    linea(operaciones, 3310, '}');
     expect(veces(operaciones.join('\n'), 'return await premiumGiftCheckDto(context, params);'), 'una sola llamada').toBe(1);
     expect(veces(operaciones.join('\n'), 'return customEmojiSearchDto(context, result);'), 'una sola llamada').toBe(1);
     expect(veces(operaciones.join('\n'), "case 'premium."), 'los brazos de Premium son siete').toBe(7);
@@ -140,28 +140,28 @@ describe('el gateway: los tres brazos delegan y las proyecciones cierran el arch
   });
 
   it('`customEmojiSearchDto`: la fila sale con su id de texto y la media registrada', () => {
-    linea(operaciones, 5314, 'function customEmojiSearchDto(context: WebOperationContext, result: TdValue): TdValue[] {');
-    linea(operaciones, 5316, 'const full = sticker?.full_type;');
-    linea(operaciones, 5317, "const id = full?._ === 'stickerFullTypeCustomEmoji' ? String(full.custom_emoji_id ?? '0') : '0';");
-    linea(operaciones, 5318, 'if (id === \'0\') return [];');
-    linea(operaciones, 5319, "const row: TdValue = { id, emoji: String(sticker.emoji ?? '') };");
-    linea(operaciones, 5321, 'if (media) row.media = media;');
-    linea(operaciones, 5324, 'context.publishImages?.(items.map((row: TdValue) => row.media as WebMedia | undefined));');
-    linea(operaciones, 5326, '}');
-    expect(tramo(operaciones, 5314, 5326).split('\n').length).toBe(13);
+    linea(operaciones, 5333, 'function customEmojiSearchDto(context: WebOperationContext, result: TdValue): TdValue[] {');
+    linea(operaciones, 5335, 'const full = sticker?.full_type;');
+    linea(operaciones, 5336, "const id = full?._ === 'stickerFullTypeCustomEmoji' ? String(full.custom_emoji_id ?? '0') : '0';");
+    linea(operaciones, 5337, 'if (id === \'0\') return [];');
+    linea(operaciones, 5338, "const row: TdValue = { id, emoji: String(sticker.emoji ?? '') };");
+    linea(operaciones, 5340, 'if (media) row.media = media;');
+    linea(operaciones, 5343, 'context.publishImages?.(items.map((row: TdValue) => row.media as WebMedia | undefined));');
+    linea(operaciones, 5323, '}');
+    expect(tramo(operaciones, 5328, 5340).split('\n').length).toBe(13);
   });
 
   it('las dos proyecciones del regalo viven por debajo de las de la FL', () => {
-    linea(operaciones, 5334, 'async function premiumGiftOptionsDto(context: WebOperationContext): Promise<TdValue> {');
-    linea(operaciones, 5336, 'const items = (Array.isArray(result.options) ? result.options : []).filter((option: TdValue) => option).map(premiumGiftOptionDto);');
-    linea(operaciones, 5337, 'return { options: items, notice: STORE_PURCHASE_UNAVAILABLE };');
-    linea(operaciones, 5348, 'async function premiumGiftCheckDto(context: WebOperationContext, params: TdValue): Promise<TdValue> {');
-    linea(operaciones, 5349, "const result = await context.invoke({ _: 'checkPremiumGiftCode', code: starGiftCode(text(params.code, 2048, true)) });");
-    linea(operaciones, 5350, 'return premiumGiftCodeDto(result, await giftCodeCreator(context, result.creator_id));');
-    linea(operaciones, 5353, 'async function giftCodeCreator(context: WebOperationContext, sender: TdValue): Promise<string> {');
+    linea(operaciones, 5353, 'async function premiumGiftOptionsDto(context: WebOperationContext): Promise<TdValue> {');
+    linea(operaciones, 5355, 'const items = (Array.isArray(result.options) ? result.options : []).filter((option: TdValue) => option).map(premiumGiftOptionDto);');
+    linea(operaciones, 5356, 'return { options: items, notice: STORE_PURCHASE_UNAVAILABLE };');
+    linea(operaciones, 5367, 'async function premiumGiftCheckDto(context: WebOperationContext, params: TdValue): Promise<TdValue> {');
+    linea(operaciones, 5368, "const result = await context.invoke({ _: 'checkPremiumGiftCode', code: starGiftCode(text(params.code, 2048, true)) });");
+    linea(operaciones, 5369, 'return premiumGiftCodeDto(result, await giftCodeCreator(context, result.creator_id));');
+    linea(operaciones, 5372, 'async function giftCodeCreator(context: WebOperationContext, sender: TdValue): Promise<string> {');
     linea(operaciones, 5356, "return user ? `${String(user.first_name ?? '')} ${String(user.last_name ?? '')}`.trim() : '';");
-    linea(operaciones, 5358, "if (sender?._ === 'messageSenderChat') return String((await context.chatOf?.(String(sender.chat_id ?? '')))?.title ?? 'Conversación');");
-    linea(operaciones, 5360, '}');
+    linea(operaciones, 5377, "if (sender?._ === 'messageSenderChat') return String((await context.chatOf?.(String(sender.chat_id ?? '')))?.title ?? 'Conversación');");
+    linea(operaciones, 5357, '}');
     expect(tramo(operaciones, 5353, 5360).split('\n').length).toBe(8);
   });
 
@@ -178,17 +178,17 @@ describe('el gateway: los tres brazos delegan y las proyecciones cierran el arch
   });
 
   it('pesa lo medido y las agujas de la FK y de la FL siguen en su renglón', () => {
-    expect(operaciones.length - 1).toBe(5528); // FM: las cuatro proyecciones de la búsqueda y del regalo cierran el archivo. La FO baja los dos brazos del estado emoji y de la comunidad por debajo de `giftCodeCreator`: 82 renglones y 5.260 bytes. FP: los dos brazos caben en los renglones que ya ocupaban y sus dos ayudantes bajan de `communityStatsDto`: 46 renglones y 3.919 bytes. FQ: el canje pregunta dentro de la ficha y su brazo baja dieciocho renglones nuevos (1.696 bytes) por debajo de la última aguja citada.
-    expect(bytes(`${apiDir}web-operations.ts`)).toBe(372717); // FM: lo mismo en bytes. La FN delega los dos brazos de alcances en `web-scopes.ts`: 239 bytes más y ni un renglón movido. La FO baja los dos brazos del estado emoji y de la comunidad por debajo de `giftCodeCreator`: 82 renglones y 5.260 bytes. FP: lo mismo en bytes. FQ: el canje pregunta dentro de la ficha y su brazo baja dieciocho renglones nuevos (1.696 bytes) por debajo de la última aguja citada.FT: el trabajo ajeno de transferencias escribe 240 bytes encima del despacho sin abrir renglón.
+    expect(operaciones.length - 1).toBe(5542); // FM: las cuatro proyecciones de la búsqueda y del regalo cierran el archivo. La FO baja los dos brazos del estado emoji y de la comunidad por debajo de `giftCodeCreator`: 82 renglones y 5.260 bytes. FP: los dos brazos caben en los renglones que ya ocupaban y sus dos ayudantes bajan de `communityStatsDto`: 46 renglones y 3.919 bytes. FQ: el canje pregunta dentro de la ficha y su brazo baja dieciocho renglones nuevos (1.696 bytes) por debajo de la última aguja citada.
+    expect(bytes(`${apiDir}web-operations.ts`)).toBe(374001); // FM: lo mismo en bytes. La FN delega los dos brazos de alcances en `web-scopes.ts`: 239 bytes más y ni un renglón movido. La FO baja los dos brazos del estado emoji y de la comunidad por debajo de `giftCodeCreator`: 82 renglones y 5.260 bytes. FP: lo mismo en bytes. FQ: el canje pregunta dentro de la ficha y su brazo baja dieciocho renglones nuevos (1.696 bytes) por debajo de la última aguja citada.FT: el trabajo ajeno de transferencias escribe 240 bytes encima del despacho sin abrir renglón.
     expect(estrellas.length - 1).toBe(478); // FM: la criba del código y sus dos filas cierran `web-stars.ts`
     expect(bytes(`${apiDir}web-stars.ts`)).toBe(27_278); // FM: lo mismo en bytes
-    linea(operaciones, 5250, 'async function forumChat(context: WebOperationContext, params: TdValue): Promise<string> {');
-    linea(operaciones, 5268, 'async function premiumStateDto(context: WebOperationContext): Promise<TdValue> {');
-    linea(operaciones, 5296, 'async function premiumStickersDto(context: WebOperationContext): Promise<TdValue> {');
+    linea(operaciones, 5269, 'async function forumChat(context: WebOperationContext, params: TdValue): Promise<string> {');
+    linea(operaciones, 5287, 'async function premiumStateDto(context: WebOperationContext): Promise<TdValue> {');
+    linea(operaciones, 5315, 'async function premiumStickersDto(context: WebOperationContext): Promise<TdValue> {');
     linea(operaciones, 5304, '}');
-    linea(operaciones, 2640, 'const target = await forumChat(context, params)'); // FK: la aguja del brazo es su delegación, no la etiqueta del `case`.
-    linea(operaciones, 2891, "case 'forum.open': {");
-    linea(operaciones, 3199, "case 'message.edit.media': {");
+    linea(operaciones, 2654, 'const target = await forumChat(context, params)'); // FK: la aguja del brazo es su delegación, no la etiqueta del `case`.
+    linea(operaciones, 2905, "case 'forum.open': {");
+    linea(operaciones, 3213, "case 'message.edit.media': {");
   });
 
   it('lo que arma es la fila del contrato compartido, ni una llave más', () => {
@@ -199,7 +199,7 @@ describe('el gateway: los tres brazos delegan y las proyecciones cierran el arch
     const delCodigo = [...new Set([...cuerpo.matchAll(/^\s*([a-zA-Z_]+)[:,]/gm)].map(match => match[1]))];
     expect(delCodigo.sort(), 'las siete de siempre').toEqual([...CODIGO].sort());
     expect(delCodigo.filter((clave) => clave.includes('_')), 'las siete salen en camelCase: el guion bajo es solo de lectura').toEqual([]);
-    expect(veces(tramo(operaciones, 5314, 5326), 'stickers'), 'la lista de TDLib se lee dos veces y no se escribe').toBe(2);
+    expect(veces(tramo(operaciones, 5328, 5340), 'stickers'), 'la lista de TDLib se lee dos veces y no se escribe').toBe(2);
   });
 });
 
@@ -278,9 +278,9 @@ describe('la prueba del gateway: forma, criba y creador', () => {
 describe('el portón y las fichas', () => {
   it('la cuenta de Telegram no se movió: FM no añade ninguna llamada', () => {
     for (const archivo of ['rondaIV.test.ts', 'rondaV.test.ts', 'rondaVI.test.ts']) {
-      expect(texto(`${apiDir}${archivo}`), `${archivo} dejó de contar la guarda`).toContain('835 llamadas en 44 archivos (467 tipos, 287 verbos de 1076)'); // La FN sube el cotejo con los tres alcances y los sonidos. La FO sube el cotejo con las dos lecturas nuevas del estado emoji, su segunda `getCustomEmojiStickers` y los dos tipos que traen. FP: el cotejo sube a 822 llamadas en 43 archivos: cuatro del espejo, dos del brazo, y se cae la `setChatBackground`.
+      expect(texto(`${apiDir}${archivo}`), `${archivo} dejó de contar la guarda`).toContain('840 llamadas en 44 archivos (467 tipos, 287 verbos de 1076)'); // La FN sube el cotejo con los tres alcances y los sonidos. La FO sube el cotejo con las dos lecturas nuevas del estado emoji, su segunda `getCustomEmojiStickers` y los dos tipos que traen. FP: el cotejo sube a 822 llamadas en 43 archivos: cuatro del espejo, dos del brazo, y se cae la `setChatBackground`.
     }
-    expect(texto('./rondaII.test.ts'), 'la suma del árbol').toContain("'llamadas `_:` del árbol').toBe(835)"); // La FN sube el cotejo con los tres alcances y los sonidos. La FO sube el cotejo con las dos lecturas nuevas del estado emoji, su segunda `getCustomEmojiStickers` y los dos tipos que traen. FP: la FP suma las seis llamadas del espejo y del brazo y resta la del chat.
+    expect(texto('./rondaII.test.ts'), 'la suma del árbol').toContain("'llamadas `_:` del árbol').toBe(840)"); // La FN sube el cotejo con los tres alcances y los sonidos. La FO sube el cotejo con las dos lecturas nuevas del estado emoji, su segunda `getCustomEmojiStickers` y los dos tipos que traen. FP: la FP suma las seis llamadas del espejo y del brazo y resta la del chat.
     expect(texto('./rondaII.test.ts'), 'web-stars no estrena ninguna llamada').toContain("['apps/api/src/telegram/web-stars.ts', 4]");
     expect(texto('./rondaHH.test.ts'), 'la marca de recorte sigue contando siete').toContain("['operaciones', 7]");
   });

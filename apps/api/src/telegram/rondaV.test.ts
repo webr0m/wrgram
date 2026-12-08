@@ -319,14 +319,14 @@ describe('ronda V · la documentación, medida contra el archivo que describe', 
   });
 
   it('los renglones del puente que nombra la torre son los que la torre dice', () => {
-    expect(puenteFilas[2555]).toContain("case 'chat.boost.status'");
-    expect(puenteFilas[2562]).toContain("case 'chat.boost.apply'");
-    expect(puenteFilas[2569]).toContain("_: 'boostChat', chat_id: target, slot_ids");
-    expect(puenteFilas[2572]).toContain("case 'chat.boost.features'");
-    expect(puenteFilas[2583]).toContain("case 'chat.boost.slots'");
-    expect(puenteFilas[2625]).toContain("case 'chat.boost.level'");
-    expect(puenteFilas[413]).toContain('const topicFor = (context: WebOperationContext, target: string)');
-    expect(puenteFilas[1514]).toContain("case 'message.pin'");
+    expect(puenteFilas[2569]).toContain("case 'chat.boost.status'");
+    expect(puenteFilas[2576]).toContain("case 'chat.boost.apply'");
+    expect(puenteFilas[2583]).toContain("_: 'boostChat', chat_id: target, slot_ids");
+    expect(puenteFilas[2586]).toContain("case 'chat.boost.features'");
+    expect(puenteFilas[2597]).toContain("case 'chat.boost.slots'");
+    expect(puenteFilas[2639]).toContain("case 'chat.boost.level'");
+    expect(puenteFilas[415]).toContain('const topicFor = (context: WebOperationContext, target: string)');
+    expect(puenteFilas[1528]).toContain("case 'message.pin'");
   });
 
   it('las líneas de Android que cita la torre siguen diciendo lo que dijo el puente', () => {
@@ -343,7 +343,7 @@ describe('ronda V · la documentación, medida contra el archivo que describe', 
     const salida = execFileSync(process.execPath, [fileURLToPath(new URL('../../../../scripts/check-web-parity.mjs', import.meta.url))], { encoding: 'utf8' });
     const [linea] = salida.split('\n').filter(l => l.startsWith('Paridad web:'));
     expect(linea).toContain('RPC=363, navegador=26, sesión=2, host-null=5, invocados-literales=329, pendientes=13, nombrados-sin-brazo=14');
-    expect(linea).toContain('835 llamadas en 44 archivos (467 tipos, 287 verbos de 1076)'); // FK: el `getSupergroup` de la guarda del foro. La FN sube el cotejo con los tres alcances y los sonidos. La FO sube el cotejo con las dos lecturas nuevas del estado emoji, su segunda `getCustomEmojiStickers` y los dos tipos que traen. FP: el cotejo sube a 822 llamadas en 43 archivos: cuatro del espejo, dos del brazo, y se cae la `setChatBackground`.
+    expect(linea).toContain('840 llamadas en 44 archivos (467 tipos, 287 verbos de 1076)'); // FK: el `getSupergroup` de la guarda del foro. La FN sube el cotejo con los tres alcances y los sonidos. La FO sube el cotejo con las dos lecturas nuevas del estado emoji, su segunda `getCustomEmojiStickers` y los dos tipos que traen. FP: el cotejo sube a 822 llamadas en 43 archivos: cuatro del espejo, dos del brazo, y se cae la `setChatBackground`.
     expect(torre).toContain('**804 llamadas en 40 archivos (448 tipos, 278 verbos de 1076)**');
     expect(torre).toContain('**803** con **448** tipos y **278** verbos que cerraron IV');
   });

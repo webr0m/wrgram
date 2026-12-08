@@ -68,8 +68,8 @@ describe('Android fija la regla de la cita', () => {
   });
 
   it('la sesión acepta la cita en la firma y la tira en el secreto', () => {
-    expect(sesion[1103]).toContain('void sendText(String text, TdApi.TextEntity[] entities, long replyTo, TdApi.InputTextQuote quote');
-    expect(sesion[1129]).toContain('reply.quote = current != null && current.type instanceof TdApi.ChatTypeSecret ? null : quote');
+    expect(sesion[1109]).toContain('void sendText(String text, TdApi.TextEntity[] entities, long replyTo, TdApi.InputTextQuote quote');
+    expect(sesion[1135]).toContain('reply.quote = current != null && current.type instanceof TdApi.ChatTypeSecret ? null : quote');
   });
 
   it('la chapa sale del original, con sus dos cortes', () => {
@@ -84,8 +84,8 @@ describe('Android fija la regla de la cita', () => {
   it('el autor de la fila se declara solo cuando Telegram lo dice', () => {
     expect(nativo[153]).toContain('String authorKind=TdSession.senderKind(message.senderId);');
     expect(nativo[154]).toContain('if(!"other".equals(authorKind))data.put("authorKind",authorKind).put("authorId",String.valueOf(TdSession.senderId(message.senderId)))');
-    expect(sesion[1300]).toContain('if (sender instanceof TdApi.MessageSenderUser) return "user";');
-    expect(sesion[1302]).toContain('return "other";');
+    expect(sesion[1306]).toContain('if (sender instanceof TdApi.MessageSenderUser) return "user";');
+    expect(sesion[1308]).toContain('return "other";');
   });
 
   it('los nueve contenidos citables son los de formatted', () => {
@@ -200,7 +200,7 @@ describe('ronda EM · las fichas', () => {
     expect(validacion).toContain('**129** líneas');
     expect(validacion).toContain('**2215** líneas');
     expect(filas('../../api/src/telegram/web-quote.ts').length - 1).toBe(129);
-    expect(filas('../../api/src/telegram/tdlib.ts').length - 1).toBe(2393);
+    expect(filas('../../api/src/telegram/tdlib.ts').length - 1).toBe(2423);
   });
 
   it('la chapa web saca las cuatro claves que el puente pone', () => {

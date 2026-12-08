@@ -152,10 +152,12 @@ describe('el brazo proyecta la fila que espera la pantalla', () => {
     ]);
   });
   it('los cuatro nombres de `senderName`, cada uno sobre su fila', () => {
-    linea(sesion, 1312, `if (id == selfId) return "${ADMIN_SELF}"`);
-    linea(sesion, 1313, `return name == null ? "${ADMIN_NO_USER}" : name`);
-    linea(sesion, 1315, `return chat == null ? "${ADMIN_NO_CHAT}" : chat.title`);
-    linea(sesion, 1316, `return "${ADMIN_NO_SENDER}"`);
+    linea(sesion, 1316, 'String senderName(TdApi.MessageSender sender)');
+    linea(sesion, 1318, 'if (id == selfId)');
+    linea(sesion, 1318, `return "${ADMIN_SELF}"`);
+    linea(sesion, 1319, `return name == null ? "${ADMIN_NO_USER}" : name`);
+    linea(sesion, 1321, `return chat == null ? "${ADMIN_NO_CHAT}" : chat.title`);
+    linea(sesion, 1322, `return "${ADMIN_NO_SENDER}"`);
     expect(adminEventRow({ id: 1, date: 2 }, ADMIN_SELF)).toEqual({ id: '1', date: 2, title: ADMIN_SELF, description: ADMIN_EVENT_FALLBACK });
   });
   it('la cuenta propia se nombra sola y lo que no llegó al caché, por lo que falta', async () => {

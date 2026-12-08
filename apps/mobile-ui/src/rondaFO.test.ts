@@ -149,7 +149,7 @@ describe('el espejo web: el módulo nuevo y los dos brazos que delegan', () => {
     linea(espejo, 39, 'if (!texto) return STATS_BROKEN; // `:41`');
     linea(espejo, 40, "if (texto.includes('(403)') || /\\b403\\b/.test(texto)) return STATS_NO_RIGHT; // `:42`");
     linea(espejo, 41, 'return STATS_BROKEN; // `:43` devolvería el texto de Telegram; la web no lo publica.');
-    expect(texto(`${apiDir}tdlib.ts`).split('\n')[504], 'la web no publica el texto de Telegram').toContain('No se muestran datos privados del error');
+    expect(texto(`${apiDir}tdlib.ts`).split('\n')[505], 'la web no publica el texto de Telegram').toContain('No se muestran datos privados del error');
   });
 
   it('sin número acabado no hay ficha, y sin `previous` acabado no hay crecimiento', () => {
@@ -180,10 +180,10 @@ describe('el espejo web: el módulo nuevo y los dos brazos que delegan', () => {
 
   it('los dos brazos delegan sin mover su renglón y la forma cruda desapareció', () => {
     const despacho = operaciones.join('\n');
-    linea(operaciones, 2105, "case 'emojiStatus.options': {");
-    linea(operaciones, 2107, 'return await emojiStatusOptionsDto(context);');
-    linea(operaciones, 3040, "case 'groups.stats': {");
-    linea(operaciones, 3043, 'return await communityStatsDto(context, target);');
+    linea(operaciones, 2119, "case 'emojiStatus.options': {");
+    linea(operaciones, 2121, 'return await emojiStatusOptionsDto(context);');
+    linea(operaciones, 3054, "case 'groups.stats': {");
+    linea(operaciones, 3057, 'return await communityStatsDto(context, target);');
     expect(veces(despacho, 'result.emoji_statuses'), 'la clave que `DefaultEmojiStatuses` no tiene').toBe(0);
     expect(veces(despacho, 'is_dark: boolean(params.dark'), 'el visitante no elige el modo oscuro: `NativeBridge.java:887` pasa `false`').toBe(0);
     expect(veces(despacho, "'chatStatisticsChannel'"), 'la forma vive en el espejo, no en el despacho').toBe(0);
@@ -194,55 +194,55 @@ describe('el espejo web: el módulo nuevo y los dos brazos que delegan', () => {
 
 describe('el gateway: las cuatro funciones nuevas, por debajo de la última aguja', () => {
   it('pesa lo medido y las agujas de posición de las rondas anteriores siguen en su renglón', () => {
-    expect(operaciones.length - 1).toBe(5528); // FO: ochenta y dos renglones nuevos, todos por debajo de `giftCodeCreator`. FP: los dos brazos caben en los renglones que ya ocupaban y sus dos ayudantes bajan de `communityStatsDto`: 46 renglones y 3.919 bytes. FQ: el canje pregunta dentro de la ficha y su brazo baja dieciocho renglones nuevos (1.696 bytes) por debajo de la última aguja citada.
-    expect(bytes(`${apiDir}web-operations.ts`)).toBe(372717); // FO: lo mismo en bytes. FP: lo mismo en bytes. FQ: el canje pregunta dentro de la ficha y su brazo baja dieciocho renglones nuevos (1.696 bytes) por debajo de la última aguja citada.FT: el trabajo ajeno de transferencias escribe 240 bytes encima del despacho sin abrir renglón.
+    expect(operaciones.length - 1).toBe(5542); // FO: ochenta y dos renglones nuevos, todos por debajo de `giftCodeCreator`. FP: los dos brazos caben en los renglones que ya ocupaban y sus dos ayudantes bajan de `communityStatsDto`: 46 renglones y 3.919 bytes. FQ: el canje pregunta dentro de la ficha y su brazo baja dieciocho renglones nuevos (1.696 bytes) por debajo de la última aguja citada.
+    expect(bytes(`${apiDir}web-operations.ts`)).toBe(374001); // FO: lo mismo en bytes. FP: lo mismo en bytes. FQ: el canje pregunta dentro de la ficha y su brazo baja dieciocho renglones nuevos (1.696 bytes) por debajo de la última aguja citada.FT: el trabajo ajeno de transferencias escribe 240 bytes encima del despacho sin abrir renglón.
     linea(operaciones, 27, "import { scopeSave, scopesRead } from './web-scopes';");
-    linea(operaciones, 2640, 'const target = await forumChat(context, params)'); // FK
-    linea(operaciones, 5250, 'async function forumChat(context: WebOperationContext, params: TdValue): Promise<string> {');
-    linea(operaciones, 5268, 'async function premiumStateDto(context: WebOperationContext): Promise<TdValue> {');
-    linea(operaciones, 5314, 'function customEmojiSearchDto(context: WebOperationContext, result: TdValue): TdValue[] {');
-    linea(operaciones, 5358, 'async function giftCodeCreator(context: WebOperationContext, sender: TdValue): Promise<string> {');
-    expect(linea(operaciones, 5365, '}'), '`giftCodeCreator` sigue cerrando en su renglón').toBe('}');
+    linea(operaciones, 2654, 'const target = await forumChat(context, params)'); // FK
+    linea(operaciones, 5269, 'async function forumChat(context: WebOperationContext, params: TdValue): Promise<string> {');
+    linea(operaciones, 5287, 'async function premiumStateDto(context: WebOperationContext): Promise<TdValue> {');
+    linea(operaciones, 5333, 'function customEmojiSearchDto(context: WebOperationContext, result: TdValue): TdValue[] {');
+    linea(operaciones, 5372, 'async function giftCodeCreator(context: WebOperationContext, sender: TdValue): Promise<string> {');
+    expect(linea(operaciones, 5379, '}'), '`giftCodeCreator` sigue cerrando en su renglón').toBe('}');
   });
 
   it('la criba copia `addEmojiStatusIds` y el paso de los recientes no pasa por ella', () => {
-    linea(operaciones, 5374, 'function emojiStatusAdd(ids: Map<string, number>, list: unknown, expira: number): void {');
-    linea(operaciones, 5377, "if (!/^[1-9][0-9]{0,18}$/.test(key) || ids.size >= 200 || ids.has(key)) continue;");
-    expect(veces(tramo(operaciones, 5410, 5411), 'emojiStatusAdd('), 'los dos primeros pasos usan la criba').toBe(2);
-    expect(veces(tramo(operaciones, 5412, 5417), 'emojiStatusAdd('), 'los recientes se escriben directo, como en `:325`').toBe(0);
-    linea(operaciones, 5415, "if (status?.type?._ === 'emojiStatusTypeCustomEmoji') ids.set(String(status.type.custom_emoji_id ?? '0'), Math.trunc(Number(status.expiration_date ?? 0)) || 0);");
+    linea(operaciones, 5388, 'function emojiStatusAdd(ids: Map<string, number>, list: unknown, expira: number): void {');
+    linea(operaciones, 5391, "if (!/^[1-9][0-9]{0,18}$/.test(key) || ids.size >= 200 || ids.has(key)) continue;");
+    expect(veces(tramo(operaciones, 5424, 5425), 'emojiStatusAdd('), 'los dos primeros pasos usan la criba').toBe(2);
+    expect(veces(tramo(operaciones, 5427, 5434), 'emojiStatusAdd('), 'los recientes se escriben directo, como en `:325`').toBe(0);
+    linea(operaciones, 5429, "if (status?.type?._ === 'emojiStatusTypeCustomEmoji') ids.set(String(status.type.custom_emoji_id ?? '0'), Math.trunc(Number(status.expiration_date ?? 0)) || 0);");
   });
 
   it('las tres lecturas van en el orden del puente, con su tope y su cuarta de medios', () => {
-    linea(operaciones, 5410, "try { emojiStatusAdd(ids, (await context.invoke({ _: 'getDefaultEmojiStatuses' })).custom_emoji_ids, 0); } catch { /* `:323` */ }");
-    linea(operaciones, 5411, "try { emojiStatusAdd(ids, (await context.invoke({ _: 'getThemedEmojiStatuses' })).custom_emoji_ids, 0); } catch { /* `:324` */ }");
-    linea(operaciones, 5413, "const recientes = await context.invoke({ _: 'getRecentEmojiStatuses' });");
-    linea(operaciones, 5418, "if (!ids.size) return []; // `:332`");
-    linea(operaciones, 5421, "const stickers = await context.invoke({ _: 'getCustomEmojiStickers', custom_emoji_ids: [...ids.keys()].slice(0, 200) }); // `:333-334`");
-    linea(operaciones, 5427, "catch { /* `:336`: sin medios se contesta igual */ }");
-    linea(operaciones, 5428, 'return emojiStatusDtos(context, ids, medias);');
-    expect(veces(tramo(operaciones, 5408, 5429), 'catch {'), 'cuatro brazos que fallan hacia adelante, como los del puente').toBe(4);
+    linea(operaciones, 5424, "try { emojiStatusAdd(ids, (await context.invoke({ _: 'getDefaultEmojiStatuses' })).custom_emoji_ids, 0); } catch { /* `:323` */ }");
+    linea(operaciones, 5425, "try { emojiStatusAdd(ids, (await context.invoke({ _: 'getThemedEmojiStatuses' })).custom_emoji_ids, 0); } catch { /* `:324` */ }");
+    linea(operaciones, 5427, "const recientes = await context.invoke({ _: 'getRecentEmojiStatuses' });");
+    linea(operaciones, 5432, "if (!ids.size) return []; // `:332`");
+    linea(operaciones, 5435, "const stickers = await context.invoke({ _: 'getCustomEmojiStickers', custom_emoji_ids: [...ids.keys()].slice(0, 200) }); // `:333-334`");
+    linea(operaciones, 5441, "catch { /* `:336`: sin medios se contesta igual */ }");
+    linea(operaciones, 5442, 'return emojiStatusDtos(context, ids, medias);');
+    expect(veces(tramo(operaciones, 5422, 5443), 'catch {'), 'cuatro brazos que fallan hacia adelante, como los del puente').toBe(4);
   });
 
   it('la fila sale con las cuatro claves del contrato y la media se registra', () => {
-    linea(operaciones, 5383, 'function emojiStatusDtos(context: WebOperationContext, ids: Map<string, number>, medias: Map<string, TdValue>): TdValue[] {');
-    linea(operaciones, 5386, 'const row: TdValue = { id, expiration: Number.isFinite(expira) ? expira : 0 };');
-    linea(operaciones, 5391, "if (typeof sticker.emoji === 'string') row.emoji = sticker.emoji;");
-    linea(operaciones, 5397, 'context.publishImages?.(rows.map((row: TdValue) => row.media as WebMedia | undefined));');
-    expect(linea(operaciones, 5386, 'const row: TdValue = { id, expiration:'), '`contract.ts:233`: las dos claves que la fila siempre tiene').toContain('Number.isFinite(expira) ? expira : 0 };');
-    expect(tramo(operaciones, 5383, 5392), '`NativeBridge.java:342`: `media` y `emoji` solo dentro del `if (sticker != null)`').toContain('if (sticker) {');
+    linea(operaciones, 5397, 'function emojiStatusDtos(context: WebOperationContext, ids: Map<string, number>, medias: Map<string, TdValue>): TdValue[] {');
+    linea(operaciones, 5400, 'const row: TdValue = { id, expiration: Number.isFinite(expira) ? expira : 0 };');
+    linea(operaciones, 5405, "if (typeof sticker.emoji === 'string') row.emoji = sticker.emoji;");
+    linea(operaciones, 5411, 'context.publishImages?.(rows.map((row: TdValue) => row.media as WebMedia | undefined));');
+    expect(linea(operaciones, 5400, 'const row: TdValue = { id, expiration:'), '`contract.ts:233`: las dos claves que la fila siempre tiene').toContain('Number.isFinite(expira) ? expira : 0 };');
+    expect(tramo(operaciones, 5397, 5406), '`NativeBridge.java:342`: `media` y `emoji` solo dentro del `if (sticker != null)`').toContain('if (sticker) {');
   });
 
   it('el brazo de la comunidad hace las cuatro cosas del puente, en su orden', () => {
-    const cuerpo = tramo(operaciones, 5438, 5446);
+    const cuerpo = tramo(operaciones, 5452, 5460);
     expect(cuerpo.indexOf('context.chatOf'), 'el chat, antes que Telegram').toBeLessThan(cuerpo.indexOf("'getChatStatistics'"));
     expect(cuerpo.indexOf("'getChatStatistics'"), 'la cuenta se compara a la vuelta').toBeLessThan(cuerpo.indexOf('STATS_CHANGED'));
     expect(cuerpo.indexOf('STATS_CHANGED'), 'y la forma al final').toBeLessThan(cuerpo.indexOf('groupStatsDto'));
-    linea(operaciones, 5441, "if (chat?.type?._ !== 'chatTypeSupergroup') invalid(STATS_NOT_A_COMMUNITY);");
-    expect(linea(operaciones, 5442, "is_dark: false"), '`NativeBridge.java:887` fija el modo claro').toContain('invalid(statsExplain(error))');
-    linea(operaciones, 5444, 'const plano = await groupStatsDto(crudo, async (userId: string) => personName(await userOf(context, userId)));');
-    linea(operaciones, 5445, 'if (!plano) invalid(STATS_BROKEN);');
-    linea(operaciones, 5446, 'return plano;');
+    linea(operaciones, 5455, "if (chat?.type?._ !== 'chatTypeSupergroup') invalid(STATS_NOT_A_COMMUNITY);");
+    expect(linea(operaciones, 5456, "is_dark: false"), '`NativeBridge.java:887` fija el modo claro').toContain('invalid(statsExplain(error))');
+    linea(operaciones, 5458, 'const plano = await groupStatsDto(crudo, async (userId: string) => personName(await userOf(context, userId)));');
+    linea(operaciones, 5459, 'if (!plano) invalid(STATS_BROKEN);');
+    linea(operaciones, 5460, 'return plano;');
   });
 
   it('ningún verbo se inventa: los cinco están en el `TdApi` con su firma', () => {
@@ -327,14 +327,14 @@ describe('la prueba del gateway, el portón y las fichas', () => {
 
   it('el cotejo sube lo que sube: tres llamadas nuevas y dos verbos que no se mandaban', () => {
     for (const archivo of ['rondaIV.test.ts', 'rondaV.test.ts', 'rondaVI.test.ts']) {
-      expect(texto(`${apiDir}${archivo}`), `${archivo} dejó de contar los estados emoji`).toContain('835 llamadas en 44 archivos (467 tipos, 287 verbos de 1076)'); // FP: el cotejo sube a 822 llamadas en 43 archivos: cuatro del espejo, dos del brazo, y se cae la `setChatBackground`.
+      expect(texto(`${apiDir}${archivo}`), `${archivo} dejó de contar los estados emoji`).toContain('840 llamadas en 44 archivos (467 tipos, 287 verbos de 1076)'); // FP: el cotejo sube a 822 llamadas en 43 archivos: cuatro del espejo, dos del brazo, y se cae la `setChatBackground`.
     }
-    expect(texto('./rondaII.test.ts'), 'la suma del árbol').toContain("'llamadas `_:` del árbol').toBe(835)"); // FP: la FP suma las seis llamadas del espejo y del brazo y resta la del chat.
+    expect(texto('./rondaII.test.ts'), 'la suma del árbol').toContain("'llamadas `_:` del árbol').toBe(840)"); // FP: la FP suma las seis llamadas del espejo y del brazo y resta la del chat.
     expect(texto('./rondaII.test.ts'), 'el espejo no escribe órdenes, así que no estrena archivo').toContain("'archivos del gateway con llamadas TDLib').toBe(29)"); // FP: la FP estrena `web-backgrounds.ts`, que escribe cuatro.
     expect(texto('./rondaII.test.ts'), 'la lista de la criba').toContain("'la lista de la criba incluye el módulo WebRTC').toBe(44)"); // FP: la criba registra el espejo de los fondos.
     expect(texto('./rondaII.test.ts'), 'los verbos con brazo').toContain('las 283 órdenes de primer nivel');
     expect(texto('./rondaII.test.ts'), 'los tipos').toContain('los 460 tipos existen'); // FP: la FP aporta cinco tipos y saca uno.
-    expect(texto('./rondaFN.test.ts'), 'la FN sigue midiendo el cotejo de su turno').toContain('835 llamadas en 44 archivos (467 tipos, 287 verbos de 1076)'); // FP: el cotejo sube a 822 llamadas en 43 archivos: cuatro del espejo, dos del brazo, y se cae la `setChatBackground`.
+    expect(texto('./rondaFN.test.ts'), 'la FN sigue midiendo el cotejo de su turno').toContain('840 llamadas en 44 archivos (467 tipos, 287 verbos de 1076)'); // FP: el cotejo sube a 822 llamadas en 43 archivos: cuatro del espejo, dos del brazo, y se cae la `setChatBackground`.
   });
 
   it('la ficha de la ronda existe y la torre cede el turno', () => {

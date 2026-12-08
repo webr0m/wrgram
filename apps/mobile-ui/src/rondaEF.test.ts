@@ -54,10 +54,10 @@ describe('ronda EF · el modelo android', () => {
     linea(permitido, 25, '"authenticate.qr"');
   });
   it('el cuerpo solo corre mientras se espera teléfono, código o contraseña', () => {
-    linea(sesion, 584, 'void requestQrAuthentication(){');
-    linea(sesion, 586, 'AuthorizationStateWaitPhoneNumber||authorization instanceof TdApi.AuthorizationStateWaitCode||authorization instanceof TdApi.AuthorizationStateWaitPassword');
-    linea(sesion, 586, 'El QR solo se puede solicitar durante el inicio de sesión.');
-    linea(sesion, 589, 'Telegram no confirmó la solicitud QR. Puedes seguir con teléfono y código.');
+    linea(sesion, 589, 'void requestQrAuthentication(){');
+    linea(sesion, 591, 'AuthorizationStateWaitPhoneNumber||authorization instanceof TdApi.AuthorizationStateWaitCode||authorization instanceof TdApi.AuthorizationStateWaitPassword');
+    linea(sesion, 591, 'El QR solo se puede solicitar durante el inicio de sesión.');
+    linea(sesion, 594, 'Telegram no confirmó la solicitud QR. Puedes seguir con teléfono y código.');
   });
   it('el fotograma llama «qr» al paso y solo manda el PNG', () => {
     linea(fotograma, 19, 'AuthorizationStateWaitOtherDeviceConfirmation)auth="qr"');
@@ -77,20 +77,20 @@ describe('ronda EF · el gateway', () => {
     expect(agenda.filter(fila => fila.includes("case 'authenticate.qr'")).length).toBe(1);
   });
   it('la orden reproduce las dos guardas de Android', () => {
-    const cuerpo = mapa[650 - 1];
+    const cuerpo = mapa[651 - 1];
     expect(cuerpo).toContain("if (paso !== 'phone' && paso !== 'code' && paso !== 'password') throw new TelegramGatewayError(409, 'El QR solo se puede solicitar durante el inicio de sesión.');");
     expect(cuerpo).toContain("Telegram no confirmó la solicitud QR. Puedes seguir con teléfono y código.");
     expect(cuerpo).toContain("{ _: 'requestQrCodeAuthentication', other_user_ids: [] }");
   });
   it('el paso se llama qr y se dibuja dentro del proceso', () => {
-    linea(mapa, 1571, "case 'authorizationStateWaitOtherDeviceConfirmation': {");
-    linea(mapa, 1573, 'const qr = qrLoginImage(state.link);');
-    linea(mapa, 1574, "this.setAuth({ step: 'qr', ...(qr ? { qrImage: qr } : { unsupportedReason:");
+    linea(mapa, 1578, "case 'authorizationStateWaitOtherDeviceConfirmation': {");
+    linea(mapa, 1580, 'const qr = qrLoginImage(state.link);');
+    linea(mapa, 1581, "this.setAuth({ step: 'qr', ...(qr ? { qrImage: qr } : { unsupportedReason:");
     expect(mapa.join('\n')).not.toContain('case \'authorizationStateWaitOtherDeviceConfirmation\': { this.setAuth({ step: \'unsupported\'');
   });
   it('el fotograma caduca con el paso y llega al estado', () => {
-    linea(mapa, 1181, "if (patch.step && patch.step !== 'qr') delete next.qrImage;");
-    linea(mapa, 1105, "...(event.auth.qrImage === undefined ? {} : { qrImage: event.auth.qrImage }),");
+    linea(mapa, 1183, "if (patch.step && patch.step !== 'qr') delete next.qrImage;");
+    linea(mapa, 1107, "...(event.auth.qrImage === undefined ? {} : { qrImage: event.auth.qrImage }),");
   });
 });
 
@@ -129,6 +129,6 @@ describe('ronda EF · lo que no se finge', () => {
     expect(rows('../../api/src/telegram/web-qr.ts').join('\n')).toContain('link.startsWith(LOGIN_PREFIX)');
     // Lo único que se guarda del estado de Telegram es lo que `qrLoginImage` devuelve: la línea del `setAuth` no
     // lleva `state.link`, y sin esa foto la pantalla no tendría con qué abrir sesión en otro aparato.
-    expect(linea(mapa, 1574, "this.setAuth({ step: 'qr',")).not.toContain('state.link');
+    expect(linea(mapa, 1581, "this.setAuth({ step: 'qr',")).not.toContain('state.link');
   });
 });

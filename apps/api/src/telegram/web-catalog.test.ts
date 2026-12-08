@@ -148,11 +148,11 @@ describe('la regla por la que la pestaña tiene sentido en este chat', () => {
     permissions: { can_send_other_messages: false, can_send_basic_messages: false }, ...over });
 
   it('en un grupo mandan el propietario y el administrador', () => {
-    linea(sesionJava, 745, 'boolean canSendExpressions(TdApi.Chat chat) {');
-    linea(sesionJava, 750, 'if(group!=null&&(type.isChannel?ChatAccessPolicy.canPost(group):ChatAccessPolicy.isAdmin(group)))return true;');
-    linea(sesionJava, 752, 'return chat.permissions==null||chat.permissions.canSendOtherMessages;');
-    linea(access, 16, 'static boolean isAdmin(TdApi.Supergroup group)');
-    linea(access, 19, 'return group.status instanceof TdApi.ChatMemberStatusAdministrator;');
+    linea(sesionJava, 751, 'boolean canSendExpressions(TdApi.Chat chat) {');
+    linea(sesionJava, 756, 'if(group!=null&&(type.isChannel?ChatAccessPolicy.canPost(group):ChatAccessPolicy.isAdmin(group)))return true;');
+    linea(sesionJava, 758, 'return chat.permissions==null||chat.permissions.canSendOtherMessages;');
+    linea(access, 20, 'static boolean isAdmin(TdApi.Supergroup group)');
+    linea(access, 23, 'return group.status instanceof TdApi.ChatMemberStatusAdministrator;');
     expect(chatSendsExpressions(grupo(), supergrupo(creator))).toBe(true);
     expect(chatSendsExpressions(grupo(), supergrupo(admin(false)))).toBe(true);
     expect(chatSendsExpressions(grupo(), supergrupo(miembro))).toBe(false);
@@ -180,11 +180,11 @@ describe('la regla por la que la pestaña tiene sentido en este chat', () => {
   });
 
   it('canSend: can_send_basic_messages, el secreto negado y el canal por canPost', () => {
-    linea(sesionJava, 730, 'boolean canSend() {');
-    linea(sesionJava, 732, 'if (chat == null || !ready() || selfId <= 0 || !transportAvailable) return false;');
-    linea(sesionJava, 734, 'boolean memberPermissions = chat.permissions == null || chat.permissions.canSendBasicMessages;');
-    linea(sesionJava, 740, 'if (type.isChannel) return group != null ? ChatAccessPolicy.canPost(group) : memberPermissions;');
-    linea(sesionJava, 741, 'if (group != null && ChatAccessPolicy.isAdmin(group)) return true;');
+    linea(sesionJava, 735, 'boolean canSend() {');
+    linea(sesionJava, 737, 'if (chat == null || !ready() || selfId <= 0 || !transportAvailable) return false;');
+    linea(sesionJava, 739, 'boolean memberPermissions = chat.permissions == null || chat.permissions.canSendBasicMessages;');
+    linea(sesionJava, 745, 'if (type.isChannel) return group != null ? ChatAccessPolicy.canPost(group) : memberPermissions;');
+    linea(sesionJava, 747, 'if (group != null && ChatAccessPolicy.isAdmin(group)) return true;');
     // Android pregunta `secretReady` (`:733`), que exige una `SecretChat` en estado listo. La web no abre
     // conversaciones secretas por este puente, así que la respuesta es no: la fila cae igual que caería allí.
     expect(chatSendsText({ _: 'chat', type: { _: 'chatTypeSecret', secret_chat_id: '3' } }, undefined)).toBe(false);

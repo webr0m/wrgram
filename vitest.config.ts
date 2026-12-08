@@ -10,6 +10,8 @@ export default defineConfig({
     // cannot collect any of their assertions. The inventory is explicit and the replacement
     // migration contract lives in scripts/legacy-desktop-migration.test.mjs.
     exclude: [...configDefaults.exclude, ...retiredDesktopSources.map(entry => entry.test)],
+    // Historical parity tests spawn Node subprocesses; one worker per test file starves them on Windows.
+    maxWorkers: 8,
     environment: 'node',
     coverage: { include: ['packages/*/src/**/*.ts'] },
   },

@@ -102,7 +102,7 @@ describe('el estado de la clave, como lo lee Android', () => {
 
 describe('la guarda del envío', () => {
   it('un chat secreto corta por el estado de la clave y no por los permisos', () => {
-    linea(sesion, 733, 'if (chat.type instanceof TdApi.ChatTypeSecret) return ChatAccessPolicy.secretReady(secret(chat));');
+    linea(sesion, 738, 'if (chat.type instanceof TdApi.ChatTypeSecret) return ChatAccessPolicy.secretReady(secret(chat));');
     const secreto = { _: 'chat', id: '4001', type: { _: 'chatTypeSecret', secret_chat_id: '31', user_id: '500' }, permissions: { can_send_basic_messages: false } };
     expect(chatSendsText(secreto, undefined)).toBe(false);
     expect(chatSendsText(secreto, undefined, { state: { _: 'secretChatStatePending' } })).toBe(false);
@@ -116,8 +116,8 @@ describe('la guarda del envío', () => {
 describe('la puerta, brazo por brazo', () => {
   it('las dos negativas de `TdSession.java:729` caen antes de escribir', async () => {
     linea(puente, 511, 'case "chat.secret":requireAccount();session.createSecret(BridgePolicy.text(p,"username",33)');
-    linea(sesion, 729, 'if(!(chat.type instanceof TdApi.ChatTypePrivate)||((TdApi.ChatTypePrivate)chat.type).userId==selfId){failure.accept("Elige una persona, no un canal o tu propia cuenta.");return;}');
-    expect(sesion[728]).toContain('if(!(user.type instanceof TdApi.UserTypeRegular)){failure.accept("Los chats secretos solo pueden crearse con personas, no con bots.");return;}');
+    linea(sesion, 734, 'if(!(chat.type instanceof TdApi.ChatTypePrivate)||((TdApi.ChatTypePrivate)chat.type).userId==selfId){failure.accept("Elige una persona, no un canal o tu propia cuenta.");return;}');
+    expect(sesion[733]).toContain('if(!(user.type instanceof TdApi.UserTypeRegular)){failure.accept("Los chats secretos solo pueden crearse con personas, no con bots.");return;}');
     expect(SECRET_NOT_PERSON).toBe('Elige una persona, no un canal o tu propia cuenta.');
     expect(SECRET_NOT_HUMAN).toBe('Los chats secretos solo pueden crearse con personas, no con bots.');
 
@@ -155,7 +155,7 @@ describe('la puerta, brazo por brazo', () => {
     linea(agenda, 14, "'chat.saved', 'chat.find', 'chat.secret', 'chat.pin',");
     linea(agenda, 527, "case 'chat.secret': return session.webOperation(method, params);");
     const brazos = filas('./web-operations.ts');
-    linea(brazos, 1333, "case 'chat.secret': return createSecretChat(context, params);");
+    linea(brazos, 1347, "case 'chat.secret': return createSecretChat(context, params);");
     const pantalla = filas('../../../mobile-ui/src/App.tsx');
     expect(pantalla[827]).toContain("run(secret?'chat.secret':'chat.find',{username})");
   });

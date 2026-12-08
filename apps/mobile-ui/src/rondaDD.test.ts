@@ -268,7 +268,7 @@ describe('ronda DD · cada número citado señala hoy la línea que afirma', () 
   it('las citas del lado web apuntan a lo que hoy afirman', () => {
     expect(rows('../../api/src/telegram/rpc.ts')[14].includes("'message.retry'")).toBe(true);
     expect(rows('../../api/src/telegram/tdlib.ts')[314]).toContain('const unsent = unsentInfo(message);');
-    expect(rows('../../api/src/telegram/web-operations.ts')[2419]).toContain("case 'message.retry':");
+    expect(rows('../../api/src/telegram/web-operations.ts')[2433]).toContain("case 'message.retry':");
     expect(rows('./UnsentActions.tsx')[28]).toContain("'message.unsent.delete'");
   });
 

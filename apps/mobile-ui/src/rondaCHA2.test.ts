@@ -23,7 +23,7 @@ import { indice as indiceDe } from './agujas';
  * sesión el aviso se guarda en un mapa por modo (`TdSession.java:54`) con un centinela para el null
  * (`TdSession.java:55`), se lee con `defaultBackground` (`TdSession.java:158`), se escribe en la rama
  * (`TdSession.java:318`), se olvida al cerrar la cuenta (`TdSession.java:340`) y la llave ausente se distingue
- * del centinela preguntando `defaultBackgroundKnown` (`TdSession.java:1412`).
+ * del centinela preguntando `defaultBackgroundKnown` (`TdSession.java:1418`).
  *
  * **El camino del aviso hasta la pantalla.** `changed("appearance")` guarda antes de repintar
  * (`NativeBridge.java:127`), y el guarda recorre los dos modos (`NativeBridge.java:5448-5460`): descarta el
@@ -391,7 +391,7 @@ describe('ronda CH-A2 · las citas', () => {
     'TdSession.java:158': 'TdApi.Background defaultBackground(boolean dark){',
     'TdSession.java:318': 'else if(object instanceof TdApi.UpdateDefaultBackground){',
     'TdSession.java:340': 'defaultBackgrounds.clear();',
-    'TdSession.java:1412': 'boolean defaultBackgroundKnown(boolean dark){',
+    'TdSession.java:1418': 'boolean defaultBackgroundKnown(boolean dark){',
     'AccountBackgrounds.java:113': 'static String putSlot(String stored, String owner, boolean dark, String row) {',
     'AccountBackgrounds.java:128': 'static String slot(String stored, boolean dark) {',
     'AccountBackgrounds.java:134': 'static String chosenId(String stored, String owner, boolean dark) {',

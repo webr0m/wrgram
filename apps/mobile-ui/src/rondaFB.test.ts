@@ -151,10 +151,10 @@ describe('las tres guardias, leídas del módulo', () => {
 
 describe('la tarjeta baja a la fila', () => {
   it('el guardia, la clave y el registro', () => {
-    linea(mapa, 21, "from './web-preview'");
-    linea(mapa, 314, 'const preview = temporal ? undefined : linkPreview(message, chat);');
-    linea(mapa, 345, '...(preview ? { preview } : {})');
-    expect(linea(mapa, 660, 'this.images().remember(message.preview?.photo);')).toContain('NativeSnapshot.java:464');
+    linea(mapa, 22, "from './web-preview'");
+    linea(mapa, 315, 'const preview = temporal ? undefined : linkPreview(message, chat);');
+    linea(mapa, 346, '...(preview ? { preview } : {})');
+    expect(linea(mapa, 665, 'this.images().remember(message.preview?.photo);')).toContain('NativeSnapshot.java:464');
   });
 
   it('la forma declarada es la que pide la pantalla', () => {
@@ -202,7 +202,7 @@ describe('ronda FB · las fichas', () => {
       ['web-preview.ts', '../../api/src/telegram/web-preview.ts', modulo, 77, 5263],
       // FF separó los dos nombres de la foto en `:223` y el de la miniatura en `:228`, sobre renglones que ya estaban.
       ['web-media.ts', '../../../packages/telegram/src/web-media.ts', medios, 371, 23155], // HH: el nombre del documento cierra con el punto de `NativeSnapshot.java:552`. FI: el brazo de vídeo estrena once renglones al final del archivo. FT: el trabajo ajeno sube el techo del documento a 4 GB desde el módulo nuevo `file-limits.ts`: una línea y 211 bytes menos.
-      ['tdlib.ts', '../../api/src/telegram/tdlib.ts', mapa, 2393, 155804], // Progreso: contadores por archivo en el fotograma.
+      ['tdlib.ts', '../../api/src/telegram/tdlib.ts', mapa, 2423, 158868], // Progreso: contadores por archivo en el fotograma.
       ['web-state.ts', '../../../packages/telegram/src/web-state.ts', estado, 326, 27366],
     ];
     for (const [nombre, ruta, filas, renglones, peso] of medidas) {
@@ -216,7 +216,7 @@ describe('ronda FB · las fichas', () => {
 
   it('las seis claves de la fila que FB dejó pendientes ya bajan al gateway', () => {
     const interfaz = tramo(estado, 100, 130);
-    const emision = linea(mapa, 345, '...(preview ? { preview } : {})');
+    const emision = linea(mapa, 346, '...(preview ? { preview } : {})');
     // La FC bajó `albumId`, la FD `paidMedia` y la FE `gift` e `invoice`: no queda ninguna sin proyectar.
     for (const clave of ['gift', 'invoice']) {
       expect(emision, `${clave} ya se proyecta en la fila web`).toContain(`...(${clave} ? { ${clave} } : {})`);
@@ -224,7 +224,7 @@ describe('ronda FB · las fichas', () => {
     }
     expect(linea(estado, 129, 'gift?:')).toContain('NativeSnapshot.java:182');
     expect(linea(estado, 129, 'invoice?:')).toContain('NativeSnapshot.java:171');
-    expect(linea(mapa, 345, '...(album ? { albumId: album } : {})'));
+    expect(linea(mapa, 346, '...(album ? { albumId: album } : {})'));
     expect(linea(estado, 129, 'albumId?: string;')).toContain('NativeSnapshot.java:157');
     // `forward` bajó con la FA y `preview` con esta: de las seis claves de EZ esta ficha dejaba cuatro, y la tarjeta ya tiene las suyas.
     expect(linea(estado, 129, 'forward?:')).toContain("kind: 'user' | 'hidden' | 'chat' | 'channel'");
@@ -279,7 +279,7 @@ describe('ronda FB · lo que quedó escrito', () => {
     const bloques: [string, string, number, number, number?, number?][] = [
       ['apps/api/src/telegram/web-preview.ts', '../../api/src/telegram/web-preview.ts', 77, 5_263],
       ['packages/telegram/src/web-media.ts', '../../../packages/telegram/src/web-media.ts', 361, 22_182, 20_851, 23_155], // FI: lo que pesa el árbol hoy; lo de 361/22393 fue la medida de HH. FT: el trabajo ajeno del techo de 4 GB le quita una línea al módulo: la ventana y su peso bajan con ella.
-      ['apps/api/src/telegram/tdlib.ts', '../../api/src/telegram/tdlib.ts', 2_362, 149_000, 148_605, 155_804], // Progreso: contadores por archivo en el fotograma.
+      ['apps/api/src/telegram/tdlib.ts', '../../api/src/telegram/tdlib.ts', 2_362, 149_000, 148_605, 158_868], // Progreso: contadores por archivo en el fotograma.
       ['packages/telegram/src/web-state.ts', '../../../packages/telegram/src/web-state.ts', 326, 25_496, 25_195, 27_366],
     ];
     for (const [nombre, ruta, renglones, peso, antes, despues] of bloques) {

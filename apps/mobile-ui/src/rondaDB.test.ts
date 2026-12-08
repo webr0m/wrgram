@@ -312,14 +312,14 @@ describe('ronda DB · la cuenta de la ronda', () => {
       // Ronda DC: el bloque `web-members` de los imports subió una línea todo lo que hay debajo. Las agujas de
       // `web-operations.ts` cuelgan de la línea que afirman, así que se vuelven a contar en cada ronda que escribe
       // en la cabecera del puente; no es un fallo de portón. DL sumó `topicFor` y veinte líneas por delante.
-      'web-operations.ts:1217': 'function ownerGuard(context: WebOperationContext, params: TdValue): void {',
-      'web-operations.ts:1224': 'function safePassword(state: TdValue, frase: string): TdValue {',
-      'web-operations.ts:1414': "case 'contacts.remove':",
-      'web-operations.ts:1419': 'const userId = privateUserId(chat);',
-      'web-operations.ts:1427': "_: 'removeContacts', user_ids: [Number(userId)]",
-      'web-operations.ts:1947': "case 'password.state': return safePassword(",
-      'web-operations.ts:1954': "case 'password.email.set': {",
-      'web-operations.ts:1964': "case 'password.email.check':",
+      'web-operations.ts:1219': 'function ownerGuard(context: WebOperationContext, params: TdValue): void {',
+      'web-operations.ts:1226': 'function safePassword(state: TdValue, frase: string): TdValue {',
+      'web-operations.ts:1428': "case 'contacts.remove':",
+      'web-operations.ts:1433': 'const userId = privateUserId(chat);',
+      'web-operations.ts:1441': "_: 'removeContacts', user_ids: [Number(userId)]",
+      'web-operations.ts:1961': "case 'password.state': return safePassword(",
+      'web-operations.ts:1968': "case 'password.email.set': {",
+      'web-operations.ts:1978': "case 'password.email.check':",
       'App.tsx:782': "run<boolean>(remove?'contacts.remove':'contacts.add',{id:peer.id})",
       'RecoveryEmailSettings.tsx:21': "'password.email.'+action",
       'contract.ts:220': 'export interface PasswordState {',

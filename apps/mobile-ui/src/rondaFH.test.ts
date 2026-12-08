@@ -163,7 +163,7 @@ describe('el módulo nuevo: `web-albums.ts`', () => {
     linea(albumes, 110, "if (typeof value !== 'string' || !/^-?(?:0|[1-9]\\d{0,19})$/.test(value) || value === '0') rechazo('Identificador no válido.');");
     // La criba del chat del autor es la misma que la del despacho, no una nueva.
     expect(linea(albumes, 110, '/^-?(?:0|[1-9]\\d{0,19})$/')).toContain('/^-?(?:0|[1-9]\\d{0,19})$/');
-    linea(operaciones, 202, "if (typeof value !== 'string' || !/^-?(?:0|[1-9]\\d{0,19})$/.test(value) || value === '0') invalid('Identificador no válido.');");
+    linea(operaciones, 204, "if (typeof value !== 'string' || !/^-?(?:0|[1-9]\\d{0,19})$/.test(value) || value === '0') invalid('Identificador no válido.');");
   });
 
   it('el dto y el chat guardado: `:437` y `:438`', () => {
@@ -233,12 +233,12 @@ describe('el módulo nuevo: `web-albums.ts`', () => {
 describe('el despacho delega sin mover un renglón', () => {
   it('la importación entra en el renglón 11, que ya era una hilera de imports', () => {
     linea(operaciones, 11, "import { storyAlbum } from './web-albums';");
-    expect(operaciones.length - 1, 'web-operations.ts no creció con FH').toBe(5528); // FH cerró en 5.181 renglones y 346.884 bytes; FJ escribe la lista de temas del foro por debajo. La FK escribe la guarda del foro por debajo. La FL, las dos proyecciones de Premium. La FM, las cuatro del regalo. La FO baja los dos brazos del estado emoji y de la comunidad por debajo de `giftCodeCreator`: 82 renglones y 5.260 bytes. FP: los dos brazos caben en los renglones que ya ocupaban y sus dos ayudantes bajan de `communityStatsDto`: 46 renglones y 3.919 bytes. FQ: el canje pregunta dentro de la ficha y su brazo baja dieciocho renglones nuevos (1.696 bytes) por debajo de la última aguja citada.
-    expect(bytes(`${apiDir}web-operations.ts`)).toBe(372717); // la FK añade la guarda del foro, la FL sus dos proyecciones y la FM las cuatro del regalo. La FN delega los dos brazos de alcances en `web-scopes.ts`: 239 bytes más y ni un renglón movido. La FO baja los dos brazos del estado emoji y de la comunidad por debajo de `giftCodeCreator`: 82 renglones y 5.260 bytes. FP: lo mismo en bytes. FQ: el canje pregunta dentro de la ficha y su brazo baja dieciocho renglones nuevos (1.696 bytes) por debajo de la última aguja citada.FT: el trabajo ajeno de transferencias escribe 240 bytes encima del despacho sin abrir renglón.
+    expect(operaciones.length - 1, 'web-operations.ts no creció con FH').toBe(5542); // FH cerró en 5.181 renglones y 346.884 bytes; FJ escribe la lista de temas del foro por debajo. La FK escribe la guarda del foro por debajo. La FL, las dos proyecciones de Premium. La FM, las cuatro del regalo. La FO baja los dos brazos del estado emoji y de la comunidad por debajo de `giftCodeCreator`: 82 renglones y 5.260 bytes. FP: los dos brazos caben en los renglones que ya ocupaban y sus dos ayudantes bajan de `communityStatsDto`: 46 renglones y 3.919 bytes. FQ: el canje pregunta dentro de la ficha y su brazo baja dieciocho renglones nuevos (1.696 bytes) por debajo de la última aguja citada.
+    expect(bytes(`${apiDir}web-operations.ts`)).toBe(374001); // la FK añade la guarda del foro, la FL sus dos proyecciones y la FM las cuatro del regalo. La FN delega los dos brazos de alcances en `web-scopes.ts`: 239 bytes más y ni un renglón movido. La FO baja los dos brazos del estado emoji y de la comunidad por debajo de `giftCodeCreator`: 82 renglones y 5.260 bytes. FP: lo mismo en bytes. FQ: el canje pregunta dentro de la ficha y su brazo baja dieciocho renglones nuevos (1.696 bytes) por debajo de la última aguja citada.FT: el trabajo ajeno de transferencias escribe 240 bytes encima del despacho sin abrir renglón.
   });
 
   it('los nueve brazos son cinco renglones cada uno, de `:3154` a `:3198`', () => {
-    const casos = [3154, 3159, 3164, 3169, 3174, 3179, 3184, 3189, 3194]; // FV: los diez renglones del bot conectado caen por encima de los nueve brazos.
+    const casos = [3168, 3173, 3178, 3183, 3188, 3193, 3198, 3203, 3208]; // FV: los diez renglones del bot conectado caen por encima de los nueve brazos.
     const orden = ['create', 'delete', 'list', 'stories', 'add', 'remove', 'order', 'story.order', 'rename'];
     casos.forEach((at, indice) => {
       linea(operaciones, at, `case 'story.albums.${orden[indice]}': {`);
@@ -247,8 +247,8 @@ describe('el despacho delega sin mover un renglón', () => {
       expect(linea(operaciones, at + 1, '//'), `el brazo ${orden[indice]} cita el puente`).toContain('NativeBridge.java:4');
     });
     expect(veces(texto(`${apiDir}web-operations.ts`), 'return storyAlbum(context, method, params);')).toBe(9);
-    expect(tramo(operaciones, 3154, 3198).split('\n')).toHaveLength(45);
-    linea(operaciones, 3199, "case 'message.edit.media': {"); // el vecino de abajo no se movió.
+    expect(tramo(operaciones, 3168, 3212).split('\n')).toHaveLength(45);
+    linea(operaciones, 3213, "case 'message.edit.media': {"); // el vecino de abajo no se movió.
   });
 
   it('los nueve nombres siguen declarados en la agenda y despachados en el rpc', () => {
@@ -275,8 +275,8 @@ describe('el pack de stickers: el id es un int64 y viaja en texto', () => {
   });
 
   it('la librería criba los dígitos en texto y pasa la cadena entera a `getStickerSet`', () => {
-    expect(libreria.length - 1, 'web-catalog.ts conserva su altura').toBe(226);
-    expect(bytes(`${apiDir}web-catalog.ts`)).toBe(14_801);
+    expect(libreria.length - 1, 'web-catalog.ts conserva su altura').toBe(223);
+    expect(bytes(`${apiDir}web-catalog.ts`)).toBe(14_607);
     linea(libreria, 85, '`NativeCatalog.java:86` es `Long.parseLong(set)`');
     linea(libreria, 86, "if (!/^[1-9]\\d{0,19}$/.test(set) || BigInt(set) > BigInt('9223372036854775807')) return { error: CATALOG_BAD_SET };");
     linea(libreria, 87, 'if (!installed.has(set)) return { error: CATALOG_NOT_INSTALLED };');
@@ -286,7 +286,7 @@ describe('el pack de stickers: el id es un int64 y viaja en texto', () => {
   });
 
   it('el conjunto instalado y el id que se pinta son la misma cadena exacta', () => {
-    linea(operaciones, 4005, "installed.add(String(info.id ?? '')); packs.push(catalogPack(info));");
+    linea(operaciones, 4024, "installed.add(String(info.id ?? '')); packs.push(catalogPack(info));");
     linea(libreria, 172, "const pack: TdValue = { id: String(info.id ?? ''), title: recorta(title, 128) };");
     // Los otros brazos del catálogo ya pasaban el id en texto: este era el único que lo convertía.
     const brazos = texto(`${apiDir}web-operations.ts`);
@@ -312,21 +312,21 @@ describe('la pantalla compartida no se toca', () => {
   });
 
   it('las claves que manda la pantalla son las que ahora lee el módulo', () => {
-    linea(pantalla, 238, "void run<StoryAlbum[]>('story.albums.list').then(albums=>{");
-    linea(pantalla, 241, "'story.albums.rename',{albumId:album.id,name:name.trim()}");
-    linea(pantalla, 242, "'story.albums.delete',{albumId:album.id}");
-    linea(pantalla, 243, "'story.albums.order',{albumIds:next.map(item=>item.id)}");
-    linea(pantalla, 249, "'story.albums.stories',{albumId:album.id,offset}");
-    linea(pantalla, 253, "'story.albums.remove',{albumId:album.id,storyId:story.id}");
-    linea(pantalla, 254, "'story.albums.story.order',{albumId:album.id,storyIds:order}");
-    linea(pantalla, 260, "'story.albums.add',{id:story.chatId,storyId:story.id,albumId:album.id}");
-    linea(pantalla, 233, 'Telegram no devolvió la información solicitada.');
+    linea(pantalla, 239, "void run<StoryAlbum[]>('story.albums.list').then(albums=>{");
+    linea(pantalla, 242, "'story.albums.rename',{albumId:album.id,name:name.trim()}");
+    linea(pantalla, 243, "'story.albums.delete',{albumId:album.id}");
+    linea(pantalla, 244, "'story.albums.order',{albumIds:next.map(item=>item.id)}");
+    linea(pantalla, 250, "'story.albums.stories',{albumId:album.id,offset}");
+    linea(pantalla, 254, "'story.albums.remove',{albumId:album.id,storyId:story.id}");
+    linea(pantalla, 255, "'story.albums.story.order',{albumId:album.id,storyIds:order}");
+    linea(pantalla, 261, "'story.albums.add',{id:story.chatId,storyId:story.id,albumId:album.id}");
+    linea(pantalla, 234, 'Telegram no devolvió la información solicitada.');
   });
 
   it('la pantalla lee la página con su cursor, no un objeto crudo', () => {
-    linea(pantalla, 251, 'const stories=[...accumulated,...page.stories];');
-    linea(pantalla, 255, 'page.hasMore&&');
-    linea(pantalla, 255, 'openStoryAlbum(album,page.nextOffset,stories)');
+    linea(pantalla, 252, 'const stories=[...accumulated,...page.stories];');
+    linea(pantalla, 256, 'page.hasMore&&');
+    linea(pantalla, 256, 'openStoryAlbum(album,page.nextOffset,stories)');
     expect(pantalla.length - 1, 'App.tsx no se tocó').toBe(1620);
     expect(contrato.length - 1, 'contract.ts no se tocó').toBe(256);
   });

@@ -71,8 +71,8 @@ describe('las nueve órdenes, sobre su fila del puente', () => {
     linea(puente, 670, 'case "stars.ads.url":starsAdsUrl(p,a);break;');
     linea(puente, 671, 'case "stars.withdraw":starsWithdraw(p,a);break;');
     linea(declaracion, 34, '"stars.transactions","stars.subscriptions","stars.subscription.cancel","stars.subscription.resume"');
-    linea(cables, 129, "665: ['stars.subscription.cancel'],");
-    linea(cables, 134, "670: ['stars.ads.url'],");
+    linea(cables, 102, "665: ['stars.subscription.cancel'],");
+    linea(cables, 107, "670: ['stars.ads.url'],");
   });
 
   it('están en la agenda, en el despacho del gateway y en su brazo', () => {
@@ -81,15 +81,15 @@ describe('las nueve órdenes, sobre su fila del puente', () => {
     linea(agenda, 409, "case 'stars.subscription.resume': return session.webOperation(method, params);");
     linea(agenda, 410, "case 'stars.subscription.reuse': return session.webOperation(method, params);");
     linea(agenda, 411, "case 'stars.ads.url': return session.webOperation(method, params);");
-    linea(brazos, 2784, "case 'stars.options': {");
-    linea(brazos, 2790, "case 'stars.revenue': {");
-    linea(brazos, 2794, "case 'stars.subscriptions': {");
-    linea(brazos, 2798, "case 'stars.transactions': {");
-    linea(brazos, 2808, "case 'stars.withdraw': {");
-    linea(brazos, 2816, "case 'stars.subscription.cancel': return await starSubscriptionEdit(invoke, params, true);");
-    linea(brazos, 2817, "case 'stars.subscription.resume': return await starSubscriptionEdit(invoke, params, false);");
-    linea(brazos, 2818, "case 'stars.subscription.reuse': {");
-    linea(brazos, 2825, "case 'stars.ads.url': {");
+    linea(brazos, 2798, "case 'stars.options': {");
+    linea(brazos, 2804, "case 'stars.revenue': {");
+    linea(brazos, 2808, "case 'stars.subscriptions': {");
+    linea(brazos, 2812, "case 'stars.transactions': {");
+    linea(brazos, 2822, "case 'stars.withdraw': {");
+    linea(brazos, 2830, "case 'stars.subscription.cancel': return await starSubscriptionEdit(invoke, params, true);");
+    linea(brazos, 2831, "case 'stars.subscription.resume': return await starSubscriptionEdit(invoke, params, false);");
+    linea(brazos, 2832, "case 'stars.subscription.reuse': {");
+    linea(brazos, 2839, "case 'stars.ads.url': {");
   });
 
   it('viajan por RPC y el navegador no las nombra', () => {
@@ -114,10 +114,10 @@ describe('el titular de la cartera, sobre :3058-3062', () => {
     linea(puente, 3060, 'TdApi.Chat chat=target(params);');
     linea(puente, 3061, 'Solo tu cuenta o un canal pueden tener cartera de Stars.');
     linea(puente, 3062, 'return new TdApi.MessageSenderChat(chat.id);');
-    linea(brazos, 4969, 'async function starOwner(context: WebOperationContext, params: TdValue): Promise<TdValue> {');
-    linea(brazos, 4971, 'const chat = asked ? await context.chatOf?.(asked) : undefined;');
-    linea(brazos, 4972, 'if (asked && !chat) invalid(STAR_NO_TARGET);');
-    linea(brazos, 4973, 'return starOwnerInput(context.selfId(), asked, chat);');
+    linea(brazos, 4983, 'async function starOwner(context: WebOperationContext, params: TdValue): Promise<TdValue> {');
+    linea(brazos, 4985, 'const chat = asked ? await context.chatOf?.(asked) : undefined;');
+    linea(brazos, 4986, 'if (asked && !chat) invalid(STAR_NO_TARGET);');
+    linea(brazos, 4987, 'return starOwnerInput(context.selfId(), asked, chat);');
     // El `target(params)` del puente ya negaba con `Unknown chat` antes de mirar el tipo (`:363`); aquí, igual.
     linea(puente, 363, 'throw new IllegalArgumentException("Unknown chat")');
     expect(estrellas.join('\n')).toContain('export const STAR_NO_TARGET');
@@ -128,19 +128,19 @@ describe('el titular de la cartera, sobre :3058-3062', () => {
     linea(puente, 3066, 'StarsPolicy.direction(params.optString("direction",""));');
     linea(puente, 3067, 'String subscription=params.has("subscriptionId")?StarsPolicy.subscriptionId(params,"subscriptionId"):"";');
     linea(puente, 3068, 'perform(new TdApi.GetStarTransactions(owner,subscription,direction,offset,limit)');
-    linea(brazos, 2802, 'const direction = starDirection(params.direction);');
-    linea(brazos, 2803, 'const query: TdValue = { _: \'getStarTransactions\', owner_id: ownerId, offset: starOffset(params.offset), limit: starPage(params.limit) };');
-    linea(brazos, 2804, 'if (params.subscriptionId !== undefined) query.subscription_id = starSubscriptionId(params.subscriptionId);');
-    linea(brazos, 2806, 'return starTransactionsDto(result);');
+    linea(brazos, 2816, 'const direction = starDirection(params.direction);');
+    linea(brazos, 2817, 'const query: TdValue = { _: \'getStarTransactions\', owner_id: ownerId, offset: starOffset(params.offset), limit: starPage(params.limit) };');
+    linea(brazos, 2818, 'if (params.subscriptionId !== undefined) query.subscription_id = starSubscriptionId(params.subscriptionId);');
+    linea(brazos, 2820, 'return starTransactionsDto(result);');
     // El `subscription_id` solo se manda si viene: TDLib no admite una cadena vacía en ese campo.
-    expect(brazos.slice(2797, 2805).join('\n')).toContain('!== undefined');
+    expect(brazos.slice(2812, 2819).join('\n')).toContain('!== undefined');
   });
 });
 
 describe('lo que proyecta cada brazo', () => {
   it('el historial, las suscripciones y las opciones salen con las claves de la pantalla', () => {
-    linea(brazos, 2788, 'notice: STORE_PURCHASE_UNAVAILABLE };');
-    linea(brazos, 2796, 'return await starSubscriptionsPage(result, async (chat: string) => String((await context.chatOf?.(chat))?.title ?? \'\'));');
+    linea(brazos, 2802, 'notice: STORE_PURCHASE_UNAVAILABLE };');
+    linea(brazos, 2810, 'return await starSubscriptionsPage(result, async (chat: string) => String((await context.chatOf?.(chat))?.title ?? \'\'));');
     expect(estrellas.join('\n')).toContain("nextOffset: starLimit(String(result.next_offset ?? ''), STAR_OFFSET_MAX)");
     expect(estrellas.join('\n')).toContain('requiredStarCount: Number(result.required_star_count) || 0,');
     // El `snake_case` de TDLib no puede asomar: lo que lee `StarsPanels.tsx` es lo que proyecta `StarsPolicy.java`.
@@ -150,9 +150,9 @@ describe('lo que proyecta cada brazo', () => {
   });
 
   it('los cuatro caminos de escritura contestan `true` y la pantalla recarga', () => {
-    linea(brazos, 4984, "await invoke({ _: 'editStarSubscription', subscription_id: starSubscriptionId(params.id), is_canceled: canceled });");
-    linea(brazos, 4985, 'return true;');
-    linea(brazos, 2823, 'return true;');
+    linea(brazos, 4998, "await invoke({ _: 'editStarSubscription', subscription_id: starSubscriptionId(params.id), is_canceled: canceled });");
+    linea(brazos, 4999, 'return true;');
+    linea(brazos, 2837, 'return true;');
     // `request<boolean>` + `if (await ...) await load(true)`: el refresco va detrás de la escritura, como el `schedule()`.
     linea(pantalla, 79, 'if(await request<boolean>(method,{id:item.id}))await load(true);');
   });
@@ -160,9 +160,9 @@ describe('lo que proyecta cada brazo', () => {
   it('el enlace de Fragment y el de anuncios salen como texto y los abre el navegador', () => {
     linea(puente, 3132, 'new TdApi.GetStarWithdrawalUrl(owner,amount,secret),value->{dialog.dismiss();openLinkOrTelegram(value.url,answer);');
     linea(puente, 3120, 'perform(new TdApi.GetStarAdAccountUrl(owner),answer,value->openLinkOrTelegram(value.url,answer))');
-    linea(brazos, 2813, "const result = await invoke({ _: 'getStarWithdrawalUrl', owner_id: ownerId, star_count: starAmount(params.amount), password: starPassword(params.password) });");
-    linea(brazos, 2814, "return String(result.url ?? '');");
-    linea(brazos, 2828, "const result = await invoke({ _: 'getStarAdAccountUrl', owner_id: await starOwner(context, params) });");
+    linea(brazos, 2827, "const result = await invoke({ _: 'getStarWithdrawalUrl', owner_id: ownerId, star_count: starAmount(params.amount), password: starPassword(params.password) });");
+    linea(brazos, 2828, "return String(result.url ?? '');");
+    linea(brazos, 2842, "const result = await invoke({ _: 'getStarAdAccountUrl', owner_id: await starOwner(context, params) });");
     // El `openLinkOrTelegram` del puente tiene su equivalente exacto en el cuadro «Abrir enlace web» de la interfaz.
     linea(navegador, 6, "'link.open', 'clipboard.copy', 'media.export',");
     linea(navegador, 40, "if (method === 'link.open') {");
@@ -249,7 +249,7 @@ describe('las formas que la pantalla consume', () => {
   it('el aviso de la recarga viaja pegado, porque la pantalla no lo sabe inventar', () => {
     linea(politica, 14, 'static final String STORE_PURCHASE_UNAVAILABLE="WRGram se distribuye por Google Play');
     linea(puente, 3110, 'object("options",options,"notice",StarsPolicy.STORE_PURCHASE_UNAVAILABLE)');
-    linea(brazos, 2788, 'notice: STORE_PURCHASE_UNAVAILABLE };');
+    linea(brazos, 2802, 'notice: STORE_PURCHASE_UNAVAILABLE };');
     linea(estrellas, 340, 'STORE_PURCHASE_UNAVAILABLE'); // FM: la frase del código de regalo entra encima y la sube un renglón
     linea(pantalla, 120, '{value?.notice&&<p className="stars-warning" role="status">');
   });
@@ -272,13 +272,13 @@ describe('lo que no viaja, dicho donde ocurre', () => {
       expect(donde.length, frase).toBeLessThanOrEqual(1);
       for (const [, numero] of donde) expect(brazos[numero - 1].trim(), `${frase} en ${numero}`).toMatch(/^(\/\/|\*|\/\*)/);
     }
-    linea(brazos, 4981, 'ninguna espera en la que el puente pueda haber cambiado de cuenta');
+    linea(brazos, 4995, 'ninguna espera en la que el puente pueda haber cambiado de cuenta');
   });
 
   it('el refresco de bandeja se queda en el teléfono y la pantalla recarga la suya', () => {
     expect(linea(puente, 3097, 'EditStarSubscription(id,true)')).toContain('schedule()');
     expect(linea(puente, 3105, 'ReuseStarSubscription(id)')).toContain('session.refreshChats()');
-    linea(brazos, 2821, 'la pantalla recarga su propia lista (`StarsPanels.tsx:79`)');
+    linea(brazos, 2835, 'la pantalla recarga su propia lista (`StarsPanels.tsx:79`)');
     linea(pantalla, 73, 'useEffect(()=>{void load(true);},[]);');
   });
 
@@ -290,6 +290,6 @@ describe('lo que no viaja, dicho donde ocurre', () => {
     linea(pantalla, 37, "setError(failure(caught,'No se pudo leer el historial de Stars.'));");
     linea(pantalla, 70, "setError(failure(caught,'No se pudieron leer las suscripciones de Stars.'));");
     linea(pantalla, 116, "setError(failure(caught,'No se pudieron leer las opciones de recarga de Stars.'));");
-    linea(brazos, 2799, 'el `catch` de `:3071` envuelve el armado del `JSONObject`, que aquí no tiene rama');
+    linea(brazos, 2813, 'el `catch` de `:3071` envuelve el armado del `JSONObject`, que aquí no tiene rama');
   });
 });

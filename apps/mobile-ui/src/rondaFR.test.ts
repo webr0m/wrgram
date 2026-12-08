@@ -88,7 +88,7 @@ const HUECO = { dark: { id: '7', name: 'Fondo', type: 'backgroundTypeFillGradien
 
 describe('la autoridad: el aviso oído, pasado a la tienda y publicado dentro del aspecto', () => {
   it('los cuatro archivos del puente y su clase no cambiaron de renglón', () => {
-    expect(sesion.length - 1, 'TdSession.java cambió de renglón').toBe(1_429);
+    expect(sesion.length - 1, 'TdSession.java cambió de renglón').toBe(1_435);
     expect(puente.length - 1, 'NativeBridge.java cambió de renglón').toBe(5_613);
     expect(fondos.length - 1, 'AccountBackgrounds.java cambió de renglón').toBe(214);
     expect(retrato.length - 1, 'NativeSnapshot.java cambió de renglón').toBe(553);
@@ -103,14 +103,14 @@ describe('la autoridad: el aviso oído, pasado a la tienda y publicado dentro de
     linea(sesion, 54, 'private final Map<Boolean,TdApi.Background> defaultBackgrounds=new java.util.concurrent.ConcurrentHashMap<>();');
     linea(sesion, 55, 'private static final TdApi.Background NO_DEFAULT_BACKGROUND=new TdApi.Background();');
     expect(linea(sesion, 158, 'TdApi.Background defaultBackground(boolean dark){'), ':158: el centinela se devuelve como nulo').toContain('return value==NO_DEFAULT_BACKGROUND?null:value;');
-    expect(linea(sesion, 1412, 'boolean defaultBackgroundKnown(boolean dark){return defaultBackgrounds.containsKey(dark);}'), ':1412: «no lo sé» es la llave ausente').toBeTruthy();
+    expect(linea(sesion, 1418, 'boolean defaultBackgroundKnown(boolean dark){return defaultBackgrounds.containsKey(dark);}'), ':1412: «no lo sé» es la llave ausente').toBeTruthy();
   });
 
   it('quien oye el aspecto pasa lo oído a la tienda y republica sin condición', () => {
     const fila = linea(puente, 127, 'if(kind.equals("appearance"))rememberCloudBackgrounds();schedule();}');
     expect(fila, ':127: el `schedule()` es el último, fuera del `if`').toContain('if(kind.equals("chats"))chatsDirty=true;');
     expect(fila.indexOf('rememberCloudBackgrounds'), 'primero se pasa a la tienda').toBeLessThan(fila.lastIndexOf('schedule();'));
-    linea(puente, 5437, 'private String cloudStore(){return prefs.getString("accountBackgrounds","");}');
+    linea(puente, 5438, 'private String cloudStore(){return prefs.getString("accountBackgrounds","");}');
   });
 
   it('`rememberCloudBackgrounds` compara antes de escribir y nombra a la dueña', () => {
@@ -221,20 +221,20 @@ describe('la tienda del gateway: oye, absorbe y publica', () => {
 
 describe('el fotograma: entra el aviso y salen los huecos', () => {
   it('`tdlib.ts` no cambia de renglón y estrena el caso del aviso', () => {
-    expect(mapa.length - 1, 'tdlib.ts cambió de renglón').toBe(2_393);
-    expect(bytes(`${apiDir}tdlib.ts`), 'el mapa pesa lo que mide el árbol hoy').toBe(155_804); // Progreso: contadores por archivo en el fotograma.
+    expect(mapa.length - 1, 'tdlib.ts cambió de renglón').toBe(2_423);
+    expect(bytes(`${apiDir}tdlib.ts`), 'el mapa pesa lo que mide el árbol hoy').toBe(158_868); // Progreso: contadores por archivo en el fotograma.
     expect(veces(mapa.join('\n'), "case 'updateDefaultBackground'"), 'un solo caso para un solo aviso').toBe(1);
     const fila = linea(mapa, 1_434, "case 'updateDefaultBackground': this.backgrounds().note(update); void this.backgrounds().absorb(this.meId).then(() => this.pushState()); break;");
     expect(fila, ':318: el aviso entra por el mapa de avisos').toContain('`TdSession.java:318`');
     expect(fila, ':127: el republish es la salida del caso, no de la tienda').toContain('`:5447-5458`');
     expect(fila.indexOf('note(update)'), 'se oye antes de absorber').toBeLessThan(fila.indexOf('absorb'));
     expect(fila.indexOf('absorb'), 'se absorbe antes de republicar').toBeLessThan(fila.indexOf('pushState'));
-    linea(mapa, 1_441, 'default: break;');
+    linea(mapa, 1_448, 'default: break;');
     expect(linea(mapa, 2_113, "new WebBackgroundSlotStore(join(this.dir, 'backgrounds.json'), () => this.pushState());"), ':2113: la tienda nace con su `schedule()`').toContain('`NativeBridge.java:127`');
   });
 
   it('los huecos viajan con el fotograma y el estado compartido los declara', () => {
-    expect(linea(mapa, 652, 'accountBackgrounds: this.backgrounds().slots(this.meId)'), '`stateSnapshot` los publica').toContain('`NativeSnapshot.java:545`');
+    expect(linea(mapa, 657, 'accountBackgrounds: this.backgrounds().slots(this.meId)'), '`stateSnapshot` los publica').toContain('`NativeSnapshot.java:545`');
     expect(veces(mapa.join('\n'), 'accountBackgrounds'), 'el fotograma los lleva una sola vez').toBe(1);
     expect(estado.length - 1, 'web-state.ts cambió de renglón').toBe(326);
     expect(bytes('../../../packages/telegram/src/web-state.ts'), 'el estado compartido incluye contadores por archivo').toBe(27_366);
@@ -246,7 +246,7 @@ describe('el fotograma: entra el aviso y salen los huecos', () => {
     expect(bytes('./contract.ts'), 'el contrato incluye contadores por archivo').toBe(35_893);
     linea(contrato, 210, 'accountBackgrounds?: CloudBackgroundSlots;');
     expect(pantalla.length - 1, 'App.tsx cambió de renglón').toBe(1_620);
-    expect(linea(pantalla, 468, 'state.appearance.accountBackgrounds'), ':468: el lienzo los pinta desde el bloque').toContain('--cloud-background');
+    expect(linea(pantalla, 469, 'state.appearance.accountBackgrounds'), ':468: el lienzo los pinta desde el bloque').toContain('--cloud-background');
   });
 });
 
@@ -255,10 +255,10 @@ describe('el puerto: los huecos se pliegan dentro del aspecto', () => {
     expect(puerto.length - 1, 'httpPort.ts cambió de renglón').toBe(260);
     expect(bytes('./httpPort.ts'), 'el puerto pesa lo que mide el árbol hoy').toBe(20_645); // Estado medido del puerto compartido.
     expect(veces(puerto.join('\n'), 'withHuecos('), 'el pliegue se llama en el rpc y en el stream, y se define una vez').toBe(3);
-    expect(linea(puerto, 167, 'state: withHuecos(event.state) }) });'), ':167: el fotograma del stream pasa por el pliegue').toContain('event.snapshot === true');
-    expect(linea(puerto, 203, 'result: withHuecos({ ...(answer.result as Record<string, unknown>), appearance: storedAppearance() }) });'), ':203: el de `state` se pliega después de pegar el aspecto del navegador').toBeTruthy();
-    linea(puerto, 243, 'function withHuecos(frame: unknown): unknown {');
-    expect(linea(puerto, 246, "if (!huecos || typeof huecos !== 'object') return frame;"), ':246: un fotograma sin huecos no se toca').toBeTruthy();
+    expect(linea(puerto, 178, 'state: withHuecos(event.state) }) });'), ':167: el fotograma del stream pasa por el pliegue').toContain('event.snapshot === true');
+    expect(linea(puerto, 214, 'result: withHuecos({ ...(answer.result as Record<string, unknown>), appearance: storedAppearance() }) });'), ':203: el de `state` se pliega después de pegar el aspecto del navegador').toBeTruthy();
+    linea(puerto, 254, 'function withHuecos(frame: unknown): unknown {');
+    expect(linea(puerto, 257, "if (!huecos || typeof huecos !== 'object') return frame;"), ':246: un fotograma sin huecos no se toca').toBeTruthy();
     expect(tramo(puerto, 246, 253), 'el porqué del pliegue está escrito encima de la función').toContain('NativeSnapshot.java:545');
     expect(tramo(puerto, 246, 253)).toContain('bridge.ts:97');
   });
@@ -336,9 +336,9 @@ describe('el portón, los pesos y las fichas', () => {
   it('la criba no cobra ni una llamada ni un archivo: la FR no habla con TDLib', () => {
     expect(texto('../../../scripts/check-web-parity.mjs').split('\n').length - 1, 'check-web-parity.mjs cambió de renglón').toBe(172); // Estado medido de la criba compartida.
     for (const archivo of ['rondaIV.test.ts', 'rondaV.test.ts', 'rondaVI.test.ts']) {
-      expect(texto(`${apiDir}${archivo}`), `${archivo} dejó de contar los huecos`).toContain('835 llamadas en 44 archivos (467 tipos, 287 verbos de 1076)');
+      expect(texto(`${apiDir}${archivo}`), `${archivo} dejó de contar los huecos`).toContain('840 llamadas en 44 archivos (467 tipos, 287 verbos de 1076)');
     }
-    expect(texto('./rondaII.test.ts'), 'la suma del árbol no sube: no hay literal `_: ` nuevo').toContain("'llamadas `_:` del árbol').toBe(835)");
+    expect(texto('./rondaII.test.ts'), 'la suma del árbol no sube: no hay literal `_: ` nuevo').toContain("'llamadas `_:` del árbol').toBe(840)");
     expect(texto('./rondaII.test.ts'), 'la lista de la criba no crece: la FR no estrena archivo en el gateway').toContain("'la lista de la criba incluye el módulo WebRTC').toBe(44)");
   });
 
@@ -353,8 +353,8 @@ describe('el portón, los pesos y las fichas', () => {
   });
 
   it('el despacho de la FP no tocó un byte y el andamio seguía fingiendo lo que el gateway no publicaba', () => {
-    expect(bytes(`${apiDir}web-operations.ts`), 'el despacho no cambia con la FR').toBe(372717); // Estado medido del despacho compartido.
-    expect(texto(`${apiDir}web-operations.ts`).split('\n').length - 1, 'web-operations.ts cambió de renglón').toBe(5_528);
+    expect(bytes(`${apiDir}web-operations.ts`), 'el despacho no cambia con la FR').toBe(374001); // Estado medido del despacho compartido.
+    expect(texto(`${apiDir}web-operations.ts`).split('\n').length - 1, 'web-operations.ts cambió de renglón').toBe(5_542);
     expect(veces(andamio.join('\n'), 'accountBackgrounds'), '`preview.ts` los escribe una sola vez, dentro del aspecto').toBe(1);
     linea(andamio, 2_674, 'accountBackgrounds: { light: rows.find(row => row.selected && !row.dark), dark: rows.find(row => row.selected && row.dark) },');
   });
@@ -368,7 +368,7 @@ describe('el portón, los pesos y las fichas', () => {
     expect(nuevo, 'el párrafo nuevo de la torre').toBeGreaterThanOrEqual(0);
     expect(cedido, 'el párrafo de la FQ cede el turno').toBeGreaterThan(nuevo);
     expect(torre.split('\n').length - 1, 'la torre suma un renglón con el párrafo de la GA').toBe(1_108); // GA: la ronda añadió su párrafo al frente y cedió el de la FZ con su prefijo, sin borrar una palabra. // FZ: la ronda siguiente añadió su párrafo al frente y cedió el de la FY con su prefijo, sin borrar una palabra. // GB: y la GB añadió el suyo, también sin borrar una palabra. // GC: y la GC añadió el suyo, otro renglón y sin borrar una palabra. // GD: y la GD subió el suyo al frente, otro renglón.
-    expect(bytes('../../../docs/web-tdlib.md'), 'la torre pesa lo que dice la ficha').toBe(236_449); // GA: el párrafo de la GA y el prefijo con que la FZ cede el turno suben la torre de 226.992 a 229.122 bytes. // GB: el párrafo de la GB la sube a 231.412. // GC: y el de la GC, con el prefijo con que la GB cede el turno, la sube de 231.412 a 233.509. // GD: y el de la GD, con el de la GC cediéndolo, de 233.509 a 236.449.
+    expect(bytes('../../../docs/web-tdlib.md'), 'la torre pesa lo que dice la ficha').toBe(236_448); // GA: el párrafo de la GA y el prefijo con que la FZ cede el turno suben la torre de 226.992 a 229.122 bytes. // GB: el párrafo de la GB la sube a 231.412. // GC: y el de la GC, con el prefijo con que la GB cede el turno, la sube de 231.412 a 233.509. // GD: y el de la GD, con el de la GC cediéndolo, de 233.509 a 236.449. La actualización histórica acorta un byte.
   });
 
   it('las dos carreras que la FP nombró quedan cerradas y se dice dónde', () => {

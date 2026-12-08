@@ -182,7 +182,7 @@ describe('mapeo TDLib → contrato web', () => {
     expect(message.web?.poll).toBeUndefined();
   });
 
-  it('marca un canal como solo lectura y con alcance por canal', () => {
+  it('respeta permiso de publicación en canales y alcance por canal', () => {
     const chat = mapTdChat({
       ...privateChat(), id: '-100200', title: 'Canal WR',
       type: { _: 'chatTypeSupergroup', supergroup_id: '200', is_channel: true },
@@ -191,8 +191,22 @@ describe('mapeo TDLib → contrato web', () => {
     }));
     expect(chat.kind).toBe('channel');
     expect(chat.canSendText).toBe(false);
-    expect(chat.readOnlyReason).toContain('canales');
+    expect(chat.readOnlyReason).toContain('canal');
     expect(chat.messageScope).toBe('channel');
+  });
+
+  it.each([
+    ['chatMemberStatusCreator', { is_member: true }, true],
+    ['chatMemberStatusCreator', { is_member: false }, false],
+    ['chatMemberStatusAdministrator', { rights: { can_post_messages: true } }, true],
+    ['chatMemberStatusAdministrator', { rights: { can_post_messages: false } }, false],
+    ['chatMemberStatusAdministrator', { rights: {} }, false],
+    ['chatMemberStatusMember', {}, false],
+    ['chatMemberStatusLeft', {}, false],
+  ] as const)('publicación en canales según permiso real: %s %o', (status, extra, expected) => {
+    const chat=mapTdChat({...privateChat(),id:'-100200',title:'Canal propio',type:{_:'chatTypeSupergroup',supergroup_id:'200',is_channel:true}},'42',lookup({supergroup:{id:200,is_channel:true,status:{_:status,...extra}}}));
+    expect(chat.canSendText).toBe(expected);
+    expect(chat.readOnlyReason===undefined).toBe(expected);
   });
 
   it('escribe en foros y deshabilita cuentas eliminadas', () => {

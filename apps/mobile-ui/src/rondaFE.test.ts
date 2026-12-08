@@ -236,11 +236,11 @@ describe('los dos módulos nuevos', () => {
 
 describe('la fila y la pantalla', () => {
   it('tdlib lee las dos fichas y las vuelca dentro del bolso web', () => {
-    expect(linea(mapa, 21, "import { giftInfo } from './web-gift';")).toContain("import { invoiceInfo } from './web-invoice';");
-    expect(linea(mapa, 21, "import { paidMediaInfo } from './web-paid';")).toContain('// la ronda FA baja la chapa');
-    linea(mapa, 314, 'const gift = temporal ? undefined : giftInfo(message.content);');
-    linea(mapa, 314, 'const invoice = temporal ? undefined : invoiceInfo(message.content);');
-    const emision = linea(mapa, 345, '...(gift ? { gift } : {})');
+    expect(linea(mapa, 22, "import { giftInfo } from './web-gift';")).toContain("import { invoiceInfo } from './web-invoice';");
+    expect(linea(mapa, 22, "import { paidMediaInfo } from './web-paid';")).toContain('// la ronda FA baja la chapa');
+    linea(mapa, 315, 'const gift = temporal ? undefined : giftInfo(message.content);');
+    linea(mapa, 315, 'const invoice = temporal ? undefined : invoiceInfo(message.content);');
+    const emision = linea(mapa, 346, '...(gift ? { gift } : {})');
     expect(emision).toContain('...(invoice ? { invoice } : {})');
     expect(emision).toContain('web: temporal ? {} :');
   });
@@ -249,7 +249,7 @@ describe('la fila y la pantalla', () => {
     for (const aguja of ['giftInfo(message.content)', 'invoiceInfo(message.content)', 'paidMediaInfo(message.content)']) {
       expect(linea(mapa, 314, aguja), aguja).toContain('temporal ? undefined');
     }
-    expect(linea(mapa, 314, 'const album = albumIdOf(message);')).toBeTruthy();
+    expect(linea(mapa, 315, 'const album = albumIdOf(message);')).toBeTruthy();
   });
 
   it('la carta declara las dos interfaces y las dos claves del mensaje', () => {
@@ -275,15 +275,15 @@ describe('la fila y la pantalla', () => {
   });
 
   it('el botón de pago ya tenía a dónde caer', () => {
-    expect(linea(aplicacion, 413, "run<StarsPayment>('payments.stars.prepare',{id:message.id})")).toContain('startStarsPayment');
-    linea(puerta, 519, "case 'payments.stars.prepare': return session.webOperation(method, params);");
-    expect(linea(operaciones, 2836, "case 'payments.stars.prepare': {")).toBeTruthy();
+    expect(linea(aplicacion, 414, "run<StarsPayment>('payments.stars.prepare',{id:message.id})")).toContain('startStarsPayment');
+    linea(puerta, 522, "case 'payments.stars.prepare': return session.webOperation(method, params);");
+    expect(linea(operaciones, 2850, "case 'payments.stars.prepare': {")).toBeTruthy();
   });
 
   it('el catálogo ya nombraba los dos contenidos, y los dos como no compatible', () => {
-    linea(mapa, 185, "case 'messageInvoice': return { text: summaryLine(content), kind: 'unsupported' };");
-    expect(linea(mapa, 191, "case 'messageGift': return { text: summaryLine(content), kind: 'unsupported' };")).toContain("case 'messagePaidMedia': return shown('Multimedia de pago', content.caption);");
-    linea(sesion, 1406, 'if (message.content instanceof TdApi.MessageInvoice) return "Solicitud de pago";');
+    linea(mapa, 186, "case 'messageInvoice': return { text: summaryLine(content), kind: 'unsupported' };");
+    expect(linea(mapa, 192, "case 'messageGift': return { text: summaryLine(content), kind: 'unsupported' };")).toContain("case 'messagePaidMedia': return shown('Multimedia de pago', content.caption);");
+    linea(sesion, 1412, 'if (message.content instanceof TdApi.MessageInvoice) return "Solicitud de pago";');
   });
 
   it('el índice simulado no modelaba ninguna de las dos fichas', () => {
@@ -331,8 +331,8 @@ describe('lo que la web no copia del teléfono', () => {
 
   it('la `eligible` de la ficha es el criterio con el que el gateway rechaza el cobro', () => {
     linea(factura, 58, "eligible: currency === 'XTR' && content.need_shipping_address !== true && receipt === 0,");
-    linea(operaciones, 5002, "if (invoice && (invoice.currency !== 'XTR' || invoice.need_shipping_address === true || Number(invoice.receipt_message_id) !== 0)) invalid(STAR_PAY_CARD_UNAVAILABLE);");
-    expect(tramo(operaciones, 4996, 5007)).toContain('content');
+    linea(operaciones, 5021, "if (invoice && (invoice.currency !== 'XTR' || invoice.need_shipping_address === true || Number(invoice.receipt_message_id) !== 0)) invalid(STAR_PAY_CARD_UNAVAILABLE);");
+    expect(tramo(operaciones, 5010, 5017)).toContain('content');
   });
 
   it('una moneda que no son Stars no se inventa', () => {
@@ -375,7 +375,7 @@ describe('ronda FE · las fichas', () => {
       ['web-gift.test.ts', '../../api/src/telegram/web-gift.test.ts', pruebaRegalo.split('\n'), 190, 9369],
       ['web-invoice.ts', '../../api/src/telegram/web-invoice.ts', factura, 62, 4316],
       ['web-invoice.test.ts', '../../api/src/telegram/web-invoice.test.ts', pruebaFactura.split('\n'), 172, 9107],
-      ['tdlib.ts', '../../api/src/telegram/tdlib.ts', mapa, 2393, 155804], // Progreso: contadores por archivo en el fotograma.
+      ['tdlib.ts', '../../api/src/telegram/tdlib.ts', mapa, 2423, 158868], // Progreso: contadores por archivo en el fotograma.
       ['web-state.ts', '../../../packages/telegram/src/web-state.ts', estado, 326, 27366],
     ];
     for (const [nombre, ruta, filas, renglones, peso] of medidas) {
@@ -386,13 +386,13 @@ describe('ronda FE · las fichas', () => {
     expect(numero(151580)).toBe('151.580');
     expect(numero(27014)).toBe('27.014');
     // El brazo del cobro no se tocó en la ronda: sigue en su renglón de siempre. FJ: el archivo creció por detrás, con la lista de temas del foro.
-    expect(operaciones.length - 1, 'web-operations.ts').toBe(5528); // la FK escribe la guarda del foro por debajo, la FL las dos proyecciones de Premium y la FM las cuatro del regalo. La FO baja los dos brazos del estado emoji y de la comunidad por debajo de `giftCodeCreator`: 82 renglones y 5.260 bytes. FP: los dos brazos caben en los renglones que ya ocupaban y sus dos ayudantes bajan de `communityStatsDto`: 46 renglones y 3.919 bytes. FQ: el canje pregunta dentro de la ficha y su brazo baja dieciocho renglones nuevos (1.696 bytes) por debajo de la última aguja citada.
-    expect(bytes('../../api/src/telegram/web-operations.ts'), 'web-operations.ts en bytes').toBe(372717); // FL: la FK añade la guarda del foro y la FL 2.742 bytes de Premium; la FM, 3.931 del regalo. La FN delega los dos brazos de alcances en `web-scopes.ts`: 239 bytes más y ni un renglón movido. La FO baja los dos brazos del estado emoji y de la comunidad por debajo de `giftCodeCreator`: 82 renglones y 5.260 bytes. FP: lo mismo en bytes. FQ: el canje pregunta dentro de la ficha y su brazo baja dieciocho renglones nuevos (1.696 bytes) por debajo de la última aguja citada.FT: el trabajo ajeno de transferencias escribe 240 bytes encima del despacho sin abrir renglón.
+    expect(operaciones.length - 1, 'web-operations.ts').toBe(5542); // la FK escribe la guarda del foro por debajo, la FL las dos proyecciones de Premium y la FM las cuatro del regalo. La FO baja los dos brazos del estado emoji y de la comunidad por debajo de `giftCodeCreator`: 82 renglones y 5.260 bytes. FP: los dos brazos caben en los renglones que ya ocupaban y sus dos ayudantes bajan de `communityStatsDto`: 46 renglones y 3.919 bytes. FQ: el canje pregunta dentro de la ficha y su brazo baja dieciocho renglones nuevos (1.696 bytes) por debajo de la última aguja citada.
+    expect(bytes('../../api/src/telegram/web-operations.ts'), 'web-operations.ts en bytes').toBe(374001); // FL: la FK añade la guarda del foro y la FL 2.742 bytes de Premium; la FM, 3.931 del regalo. La FN delega los dos brazos de alcances en `web-scopes.ts`: 239 bytes más y ni un renglón movido. La FO baja los dos brazos del estado emoji y de la comunidad por debajo de `giftCodeCreator`: 82 renglones y 5.260 bytes. FP: lo mismo en bytes. FQ: el canje pregunta dentro de la ficha y su brazo baja dieciocho renglones nuevos (1.696 bytes) por debajo de la última aguja citada.FT: el trabajo ajeno de transferencias escribe 240 bytes encima del despacho sin abrir renglón.
   });
 
   it('las seis claves que dejó la ronda EZ bajan todas', () => {
     const interfaz = tramo(estado, 100, 130);
-    const emision = linea(mapa, 345, '...(gift ? { gift } : {})');
+    const emision = linea(mapa, 346, '...(gift ? { gift } : {})');
     for (const aguja of ['...(thread ? { thread } : {})', '...(forward ? { forward } : {})', '...(preview ? { preview } : {})', '...(album ? { albumId: album } : {})', '...(paid ? { paidMedia: paid } : {})', '...(gift ? { gift } : {})', '...(invoice ? { invoice } : {})']) {
       expect(emision, `la fila dejó de volcar ${aguja}`).toContain(aguja);
       const clave = /(\w+) \? \{/.exec(aguja)?.[1];
@@ -461,7 +461,7 @@ describe('ronda FE · lo que quedó escrito', () => {
     const bloques: [string, string, number, number, number?][] = [
       ['apps/api/src/telegram/web-gift.ts', '../../api/src/telegram/web-gift.ts', 68, 4_429],
       ['apps/api/src/telegram/web-invoice.ts', '../../api/src/telegram/web-invoice.ts', 62, 4_316],
-      ['apps/api/src/telegram/tdlib.ts', '../../api/src/telegram/tdlib.ts', 2_362, 149_929, 155_804], // Progreso: contadores por archivo en el fotograma.
+      ['apps/api/src/telegram/tdlib.ts', '../../api/src/telegram/tdlib.ts', 2_362, 149_929, 158_868], // Progreso: contadores por archivo en el fotograma.
       ['packages/telegram/src/web-state.ts', '../../../packages/telegram/src/web-state.ts', 326, 27_014, 27_366], // Progreso: DTO de bytes.
     ];
     for (const [nombre, ruta, renglones, peso, despues] of bloques) {

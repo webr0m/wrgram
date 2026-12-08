@@ -77,20 +77,20 @@ describe('el gateway: la guarda portada', () => {
   });
 
   it('el helper vive al final y no mueve ningún renglón citado', () => {
-    linea(operaciones, 5250, 'async function forumChat(context: WebOperationContext, params: TdValue): Promise<string> {');
-    linea(operaciones, 5251, 'const target = panelChat(context, params);');
-    linea(operaciones, 5252, 'const chat = (await context.chatOf?.(target)) ?? {};');
-    linea(operaciones, 5253, "if (chat.type?._ !== 'chatTypeSupergroup') invalid('Los temas solo existen en foros de supergrupos.');");
-    linea(operaciones, 5254, "{ _: 'getSupergroup', supergroup_id: String(chat.type.supergroup_id) }");
-    linea(operaciones, 5255, "if (!group || group.is_forum !== true) invalid('Este chat no es un foro.');");
-    linea(operaciones, 5256, 'return target;');
-    linea(operaciones, 5257, '}');
+    linea(operaciones, 5269, 'async function forumChat(context: WebOperationContext, params: TdValue): Promise<string> {');
+    linea(operaciones, 5270, 'const target = panelChat(context, params);');
+    linea(operaciones, 5271, 'const chat = (await context.chatOf?.(target)) ?? {};');
+    linea(operaciones, 5272, "if (chat.type?._ !== 'chatTypeSupergroup') invalid('Los temas solo existen en foros de supergrupos.');");
+    linea(operaciones, 5273, "{ _: 'getSupergroup', supergroup_id: String(chat.type.supergroup_id) }");
+    linea(operaciones, 5274, "if (!group || group.is_forum !== true) invalid('Este chat no es un foro.');");
+    linea(operaciones, 5275, 'return target;');
+    linea(operaciones, 5258, '}');
     // Se escribió por debajo de la última aguja citada: ni la proyección de FJ ni `forum.open` se movieron.
-    linea(operaciones, 5209, 'async function forumTopicsDto(context: WebOperationContext, result: TdValue): Promise<TdValue[]> {');
-    linea(operaciones, 2891, "case 'forum.open': {");
-    linea(operaciones, 3199, "case 'message.edit.media': {");
-    expect(operaciones.length - 1).toBe(5528); // FL: las dos proyecciones de Premium se escribieron por debajo de `forumChat`. La FM, las cuatro del regalo por debajo de esas dos. La FO baja los dos brazos del estado emoji y de la comunidad por debajo de `giftCodeCreator`: 82 renglones y 5.260 bytes. FP: los dos brazos caben en los renglones que ya ocupaban y sus dos ayudantes bajan de `communityStatsDto`: 46 renglones y 3.919 bytes. FQ: el canje pregunta dentro de la ficha y su brazo baja dieciocho renglones nuevos (1.696 bytes) por debajo de la última aguja citada.
-    expect(bytes(`${apiDir}web-operations.ts`)).toBe(372717); // FM: lo mismo en bytes. La FN delega los dos brazos de alcances en `web-scopes.ts`: 239 bytes más y ni un renglón movido. La FO baja los dos brazos del estado emoji y de la comunidad por debajo de `giftCodeCreator`: 82 renglones y 5.260 bytes. FP: lo mismo en bytes. FQ: el canje pregunta dentro de la ficha y su brazo baja dieciocho renglones nuevos (1.696 bytes) por debajo de la última aguja citada.FT: el trabajo ajeno de transferencias escribe 240 bytes encima del despacho sin abrir renglón.
+    linea(operaciones, 5228, 'async function forumTopicsDto(context: WebOperationContext, result: TdValue): Promise<TdValue[]> {');
+    linea(operaciones, 2905, "case 'forum.open': {");
+    linea(operaciones, 3213, "case 'message.edit.media': {");
+    expect(operaciones.length - 1).toBe(5542); // FL: las dos proyecciones de Premium se escribieron por debajo de `forumChat`. La FM, las cuatro del regalo por debajo de esas dos. La FO baja los dos brazos del estado emoji y de la comunidad por debajo de `giftCodeCreator`: 82 renglones y 5.260 bytes. FP: los dos brazos caben en los renglones que ya ocupaban y sus dos ayudantes bajan de `communityStatsDto`: 46 renglones y 3.919 bytes. FQ: el canje pregunta dentro de la ficha y su brazo baja dieciocho renglones nuevos (1.696 bytes) por debajo de la última aguja citada.
+    expect(bytes(`${apiDir}web-operations.ts`)).toBe(374001); // FM: lo mismo en bytes. La FN delega los dos brazos de alcances en `web-scopes.ts`: 239 bytes más y ni un renglón movido. La FO baja los dos brazos del estado emoji y de la comunidad por debajo de `giftCodeCreator`: 82 renglones y 5.260 bytes. FP: lo mismo en bytes. FQ: el canje pregunta dentro de la ficha y su brazo baja dieciocho renglones nuevos (1.696 bytes) por debajo de la última aguja citada.FT: el trabajo ajeno de transferencias escribe 240 bytes encima del despacho sin abrir renglón.
   });
 
   it('cada frase del puente tiene su literal, uno por frase', () => {
@@ -159,10 +159,10 @@ describe('el portón y las fichas', () => {
   it('la llamada nueva está contada en la paridad', () => {
     expect(veces(porton, "'getSupergroup'"), 'el portón no lista verbos, los cuenta del archivo').toBe(0);
     for (const archivo of ['rondaIV.test.ts', 'rondaV.test.ts', 'rondaVI.test.ts']) {
-      expect(texto(`${apiDir}${archivo}`), `${archivo} dejó de contar la guarda`).toContain('835 llamadas en 44 archivos (467 tipos, 287 verbos de 1076)'); // La FN sube el cotejo con los tres alcances y los sonidos. La FO sube el cotejo con las dos lecturas nuevas del estado emoji, su segunda `getCustomEmojiStickers` y los dos tipos que traen. FP: el cotejo sube a 822 llamadas en 43 archivos: cuatro del espejo, dos del brazo, y se cae la `setChatBackground`.
+      expect(texto(`${apiDir}${archivo}`), `${archivo} dejó de contar la guarda`).toContain('840 llamadas en 44 archivos (467 tipos, 287 verbos de 1076)'); // La FN sube el cotejo con los tres alcances y los sonidos. La FO sube el cotejo con las dos lecturas nuevas del estado emoji, su segunda `getCustomEmojiStickers` y los dos tipos que traen. FP: el cotejo sube a 822 llamadas en 43 archivos: cuatro del espejo, dos del brazo, y se cae la `setChatBackground`.
     }
     // La redondez del árbol se mide aparte: `rondaII` suma las llamadas `_:` de los archivos que las tienen.
-    expect(texto('./rondaII.test.ts'), 'la suma del árbol dejó de contar la guarda').toContain("'llamadas `_:` del árbol').toBe(835)"); // La FN sube el cotejo con los tres alcances y los sonidos. La FO sube el cotejo con las dos lecturas nuevas del estado emoji, su segunda `getCustomEmojiStickers` y los dos tipos que traen. FP: la FP suma las seis llamadas del espejo y del brazo y resta la del chat.
+    expect(texto('./rondaII.test.ts'), 'la suma del árbol dejó de contar la guarda').toContain("'llamadas `_:` del árbol').toBe(840)"); // La FN sube el cotejo con los tres alcances y los sonidos. La FO sube el cotejo con las dos lecturas nuevas del estado emoji, su segunda `getCustomEmojiStickers` y los dos tipos que traen. FP: la FP suma las seis llamadas del espejo y del brazo y resta la del chat.
   });
 
   it('la ficha de la ronda existe y la deuda queda cerrada', () => {

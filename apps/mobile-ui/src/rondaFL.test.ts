@@ -64,11 +64,11 @@ const PLAN = ['currency', 'amount', 'monthCount', 'discountPercentage', 'current
 describe('el puente: `premiumState` y `premiumStickers` son del usuario, no de TDLib', () => {
   it('la marca sale del usuario propio y el estado puede faltar sin que la orden falle', () => {
     expect(puente.length - 1, 'NativeBridge.java cambió de renglón').toBe(5613);
-    linea(puente, 4432, 'private void premiumState(Answer a){requireAccount();perform(new TdApi.GetUser(session.selfId),a,user->{');
-    linea(puente, 4432, 'object("premium",user.isPremium,"notice",StarsPolicy.STORE_PURCHASE_UNAVAILABLE,"state","","paymentOptions",new JSONArray())');
-    linea(puente, 4432, 'NativeSnapshot.limit(state.state.text,600)');
-    linea(puente, 4432, 'if(option!=null)plans.put(StarsPolicy.premiumPaymentOption(option))');
-    linea(puente, 4432, 'failure->{try{a.ok(result);}');
+    linea(puente, 4433, 'private void premiumState(Answer a){requireAccount();perform(new TdApi.GetUser(session.selfId),a,user->{');
+    linea(puente, 4433, 'object("premium",user.isPremium,"notice",StarsPolicy.STORE_PURCHASE_UNAVAILABLE,"state","","paymentOptions",new JSONArray())');
+    linea(puente, 4433, 'NativeSnapshot.limit(state.state.text,600)');
+    linea(puente, 4433, 'if(option!=null)plans.put(StarsPolicy.premiumPaymentOption(option))');
+    linea(puente, 4433, 'failure->{try{a.ok(result);}');
   });
 
   it('el plan es la fila de seis claves de StarsPolicy, con sus nulos', () => {
@@ -84,10 +84,10 @@ describe('el puente: `premiumState` y `premiumStickers` son del usuario, no de T
   });
 
   it('los stickers piden veinticuatro dentro de la orden y devuelven media del puente', () => {
-    linea(puente, 4435, 'perform(new TdApi.GetPremiumStickers(24),a,value->{try{JSONArray items=new JSONArray();if(value.stickers!=null)for(TdApi.Sticker sticker:value.stickers)');
-    linea(puente, 4435, 'if(sticker==null)continue;JSONObject media=dto.sticker(sticker);');
-    linea(puente, 4435, 'if(media!=null)items.put(media);}a.ok(object("stickers",items))');
-    linea(puente, 4435, 'No se pudieron cargar los stickers de Premium.');
+    linea(puente, 4436, 'perform(new TdApi.GetPremiumStickers(24),a,value->{try{JSONArray items=new JSONArray();if(value.stickers!=null)for(TdApi.Sticker sticker:value.stickers)');
+    linea(puente, 4436, 'if(sticker==null)continue;JSONObject media=dto.sticker(sticker);');
+    linea(puente, 4436, 'if(media!=null)items.put(media);}a.ok(object("stickers",items))');
+    linea(puente, 4436, 'No se pudieron cargar los stickers de Premium.');
     expect(instantanea.length - 1, 'NativeSnapshot.java cambió de renglón').toBe(553);
     linea(instantanea, 552, 'static String limit(String text,int size){return text.length()>size?text.substring(0,size)+"…":text;}');
   });
@@ -95,61 +95,61 @@ describe('el puente: `premiumState` y `premiumStickers` son del usuario, no de T
 
 describe('el gateway: las dos proyecciones viven al final del archivo', () => {
   it('los brazos delegan sin mover un renglón y son cuatro renglones cada uno', () => {
-    linea(operaciones, 2659, "case 'premium.state': {");
-    linea(operaciones, 2661, 'return await premiumStateDto(context);');
-    linea(operaciones, 2662, '}');
-    linea(operaciones, 2691, "case 'premium.stickers': {");
-    linea(operaciones, 2693, 'return await premiumStickersDto(context);');
-    linea(operaciones, 2694, '}');
+    linea(operaciones, 2673, "case 'premium.state': {");
+    linea(operaciones, 2675, 'return await premiumStateDto(context);');
+    linea(operaciones, 2661, '}');
+    linea(operaciones, 2705, "case 'premium.stickers': {");
+    linea(operaciones, 2707, 'return await premiumStickersDto(context);');
+    linea(operaciones, 2696, '}');
     expect(veces(operaciones.join('\n'), 'return await premiumStateDto(context);'), 'una sola llamada').toBe(1);
     expect(veces(operaciones.join('\n'), 'return await premiumStickersDto(context);'), 'una sola llamada').toBe(1);
     expect(veces(operaciones.join('\n'), "case 'premium."), 'los brazos de Premium son siete').toBe(7);
   });
 
   it('`premiumStateDto`: la marca primero, el esqueleto si el estado falla y seiscientos de texto', () => {
-    linea(operaciones, 5268, 'async function premiumStateDto(context: WebOperationContext): Promise<TdValue> {');
-    linea(operaciones, 5269, 'const me = await userOf(context, context.selfId());');
-    linea(operaciones, 5270, "const base: TdValue = { premium: me?.is_premium === true, state: '', notice: STORE_PURCHASE_UNAVAILABLE, paymentOptions: [] };");
-    linea(operaciones, 5271, "const state = await context.invoke({ _: 'getPremiumState' }).catch(() => undefined);");
-    linea(operaciones, 5272, 'if (!state) return base;');
-    linea(operaciones, 5273, "base.state = recorta(String(state.state?.text ?? ''), 600);");
-    linea(operaciones, 5274, 'base.paymentOptions = (Array.isArray(state.payment_options) ? state.payment_options : [])');
-    linea(operaciones, 5275, '    .filter((option: TdValue) => option)');
-    linea(operaciones, 5287, 'return base;');
-    linea(operaciones, 5288, '}');
+    linea(operaciones, 5287, 'async function premiumStateDto(context: WebOperationContext): Promise<TdValue> {');
+    linea(operaciones, 5288, 'const me = await userOf(context, context.selfId());');
+    linea(operaciones, 5289, "const base: TdValue = { premium: me?.is_premium === true, state: '', notice: STORE_PURCHASE_UNAVAILABLE, paymentOptions: [] };");
+    linea(operaciones, 5290, "const state = await context.invoke({ _: 'getPremiumState' }).catch(() => undefined);");
+    linea(operaciones, 5291, 'if (!state) return base;');
+    linea(operaciones, 5292, "base.state = recorta(String(state.state?.text ?? ''), 600);");
+    linea(operaciones, 5293, 'base.paymentOptions = (Array.isArray(state.payment_options) ? state.payment_options : [])');
+    linea(operaciones, 5294, '    .filter((option: TdValue) => option)');
+    linea(operaciones, 5291, 'return base;');
+    linea(operaciones, 5289, '}');
     expect(veces(operaciones.join('\n'), "invalid('Este chat no es un foro.')"), 'la FK sigue en su sitio').toBe(1);
     expect(veces(estrellas.join('\n'), 'export const STORE_PURCHASE_UNAVAILABLE'), 'la frase de tienda es una, la de los brazos de Stars').toBe(1);
   });
 
   it('`premiumStickersDto`: el tope va en la orden y la media se registra en el borde', () => {
-    linea(operaciones, 5296, 'async function premiumStickersDto(context: WebOperationContext): Promise<TdValue> {');
-    linea(operaciones, 5297, "const result = await context.invoke({ _: 'getPremiumStickers', limit: 24 });");
-    linea(operaciones, 5299, 'const media = stickerMedia(sticker);');
-    linea(operaciones, 5302, 'context.publishImages?.(items);');
-    linea(operaciones, 5303, 'return { stickers: items };');
+    linea(operaciones, 5315, 'async function premiumStickersDto(context: WebOperationContext): Promise<TdValue> {');
+    linea(operaciones, 5316, "const result = await context.invoke({ _: 'getPremiumStickers', limit: 24 });");
+    linea(operaciones, 5318, 'const media = stickerMedia(sticker);');
+    linea(operaciones, 5321, 'context.publishImages?.(items);');
+    linea(operaciones, 5322, 'return { stickers: items };');
     linea(operaciones, 5304, '}');
     expect(tramo(operaciones, 5296, 5304).split('\n').length).toBe(9);
   });
 
   it('pesa lo medido y las agujas de la FK y de la FJ siguen en su renglón', () => {
-    expect(operaciones.length - 1).toBe(5528); // FL: las dos proyecciones de Premium cierran el archivo. La FM escribe cuatro más por debajo. La FO baja los dos brazos del estado emoji y de la comunidad por debajo de `giftCodeCreator`: 82 renglones y 5.260 bytes. FP: los dos brazos caben en los renglones que ya ocupaban y sus dos ayudantes bajan de `communityStatsDto`: 46 renglones y 3.919 bytes. FQ: el canje pregunta dentro de la ficha y su brazo baja dieciocho renglones nuevos (1.696 bytes) por debajo de la última aguja citada.
-    expect(bytes(`${apiDir}web-operations.ts`)).toBe(372717); // FL: lo mismo en bytes; la FM añade 3.931. La FN delega los dos brazos de alcances en `web-scopes.ts`: 239 bytes más y ni un renglón movido. La FO baja los dos brazos del estado emoji y de la comunidad por debajo de `giftCodeCreator`: 82 renglones y 5.260 bytes. FP: lo mismo en bytes. FQ: el canje pregunta dentro de la ficha y su brazo baja dieciocho renglones nuevos (1.696 bytes) por debajo de la última aguja citada.FT: el trabajo ajeno de transferencias escribe 240 bytes encima del despacho sin abrir renglón.
-    linea(operaciones, 5209, 'async function forumTopicsDto(context: WebOperationContext, result: TdValue): Promise<TdValue[]> {');
-    linea(operaciones, 5250, 'async function forumChat(context: WebOperationContext, params: TdValue): Promise<string> {');
-    linea(operaciones, 2891, "case 'forum.open': {");
-    linea(operaciones, 3199, "case 'message.edit.media': {");
+    expect(operaciones.length - 1).toBe(5542); // FL: las dos proyecciones de Premium cierran el archivo. La FM escribe cuatro más por debajo. La FO baja los dos brazos del estado emoji y de la comunidad por debajo de `giftCodeCreator`: 82 renglones y 5.260 bytes. FP: los dos brazos caben en los renglones que ya ocupaban y sus dos ayudantes bajan de `communityStatsDto`: 46 renglones y 3.919 bytes. FQ: el canje pregunta dentro de la ficha y su brazo baja dieciocho renglones nuevos (1.696 bytes) por debajo de la última aguja citada.
+    expect(bytes(`${apiDir}web-operations.ts`)).toBe(374001); // FL: lo mismo en bytes; la FM añade 3.931. La FN delega los dos brazos de alcances en `web-scopes.ts`: 239 bytes más y ni un renglón movido. La FO baja los dos brazos del estado emoji y de la comunidad por debajo de `giftCodeCreator`: 82 renglones y 5.260 bytes. FP: lo mismo en bytes. FQ: el canje pregunta dentro de la ficha y su brazo baja dieciocho renglones nuevos (1.696 bytes) por debajo de la última aguja citada.FT: el trabajo ajeno de transferencias escribe 240 bytes encima del despacho sin abrir renglón.
+    linea(operaciones, 5228, 'async function forumTopicsDto(context: WebOperationContext, result: TdValue): Promise<TdValue[]> {');
+    linea(operaciones, 5269, 'async function forumChat(context: WebOperationContext, params: TdValue): Promise<string> {');
+    linea(operaciones, 2905, "case 'forum.open': {");
+    linea(operaciones, 3213, "case 'message.edit.media': {");
   });
 
   it('lo que arma es la fila del contrato compartido, ni una llave más', () => {
-    const cuerpo = tramo(operaciones, 5283, 5289);
+    const cuerpo = tramo(operaciones, 5297, 5303);
     const escritas = [...new Set([...cuerpo.matchAll(/^\s*([a-zA-Z_]+):/gm)].map(match => match[1]))];
     expect(escritas.sort(), 'las seis claves del plan, escritas por la proyección').toEqual([...PLAN].sort());
     expect(escritas.filter((clave) => clave.includes('_')), 'las seis salen en camelCase: el guion bajo es solo de lectura').toEqual([]);
-    const base = operaciones[5274];
+    const base = operaciones[5288];
     for (const clave of ESTADO) expect(base, `el esqueleto dejó de nombrar ${clave}`).toContain(`${clave}:`);
-    expect(veces(tramo(operaciones, 5301, 5308), 'stickers:'), 'la lista sale abrazada, como `object("stickers",items)` del puente').toBe(1);
-    expect(veces(tramo(operaciones, 5272, 5289), 'payment_option'), 'el nombre de TDLib se lee tres veces y no se escribe').toBe(3);
-    expect(veces(tramo(operaciones, 5283, 5289), '_'), 'los cuatro guiones bajos de la fila están a la derecha de su dos puntos').toBe(4);
+    expect(veces(tramo(operaciones, 5315, 5322), 'stickers:'), 'la lista sale abrazada, como `object("stickers",items)` del puente').toBe(1);
+    expect(veces(tramo(operaciones, 5293, 5304), 'payment_option'), 'el nombre de TDLib se lee tres veces y no se escribe').toBe(3);
+    expect(veces(tramo(operaciones, 5297, 5303), '_'), 'los cuatro guiones bajos de la fila están a la derecha de su dos puntos').toBe(4);
   });
 });
 
@@ -213,9 +213,9 @@ describe('la prueba del gateway: forma, esqueleto y tope', () => {
 describe('el portón y las fichas', () => {
   it('la cuenta de Telegram no se movió: FL no añade ninguna llamada', () => {
     for (const archivo of ['rondaIV.test.ts', 'rondaV.test.ts', 'rondaVI.test.ts']) {
-      expect(texto(`${apiDir}${archivo}`), `${archivo} dejó de contar la guarda`).toContain('835 llamadas en 44 archivos (467 tipos, 287 verbos de 1076)'); // La FN sube el cotejo con los tres alcances y los sonidos. La FO sube el cotejo con las dos lecturas nuevas del estado emoji, su segunda `getCustomEmojiStickers` y los dos tipos que traen. FP: el cotejo sube a 822 llamadas en 43 archivos: cuatro del espejo, dos del brazo, y se cae la `setChatBackground`.
+      expect(texto(`${apiDir}${archivo}`), `${archivo} dejó de contar la guarda`).toContain('840 llamadas en 44 archivos (467 tipos, 287 verbos de 1076)'); // La FN sube el cotejo con los tres alcances y los sonidos. La FO sube el cotejo con las dos lecturas nuevas del estado emoji, su segunda `getCustomEmojiStickers` y los dos tipos que traen. FP: el cotejo sube a 822 llamadas en 43 archivos: cuatro del espejo, dos del brazo, y se cae la `setChatBackground`.
     }
-    expect(texto('./rondaII.test.ts'), 'la suma del árbol').toContain("'llamadas `_:` del árbol').toBe(835)"); // La FN sube el cotejo con los tres alcances y los sonidos. La FO sube el cotejo con las dos lecturas nuevas del estado emoji, su segunda `getCustomEmojiStickers` y los dos tipos que traen. FP: la FP suma las seis llamadas del espejo y del brazo y resta la del chat.
+    expect(texto('./rondaII.test.ts'), 'la suma del árbol').toContain("'llamadas `_:` del árbol').toBe(840)"); // La FN sube el cotejo con los tres alcances y los sonidos. La FO sube el cotejo con las dos lecturas nuevas del estado emoji, su segunda `getCustomEmojiStickers` y los dos tipos que traen. FP: la FP suma las seis llamadas del espejo y del brazo y resta la del chat.
     expect(texto('./rondaHH.test.ts'), 'la marca de recorte cuenta también el texto de Premium').toContain("['operaciones', 7]");
   });
 

@@ -105,12 +105,12 @@ describe('ronda DE · la fila', () => {
 
   it('un canal sin publicación útil no deja la fila en blanco', () => {
     // `extractContent` traduce lo que el mensaje no dice; en Android `TdSession.text` escribe el texto tal cual.
-    expect(session[1384]).toContain('return ((TdApi.MessageText) message.content).text.text;');
+    expect(session[1390]).toContain('return ((TdApi.MessageText) message.content).text.text;');
     expect(feedRow(chat, mensaje({ content: { _: 'messageText', text: { text: '' } } })).text).toBe('Mensaje vacío.');
     // Desde la ronda DG la lista dice lo mismo que Android (`TdSession.java:1386`): la foto se ve en la conversación,
     // así que prometer «visualización pendiente» era un hueco que no existía.
-    expect(session[1385], 'TdSession.java:1386').toContain('instanceof TdApi.MessagePhoto');
-    expect(session[1385]).toContain('?\"Foto\"');
+    expect(session[1391], 'TdSession.java:1392').toContain('instanceof TdApi.MessagePhoto');
+    expect(session[1391]).toContain('?\"Foto\"');
     expect(feedRow(chat, mensaje({ content: { _: 'messagePhoto' } })).text).toBe('Foto');
     expect(feedRow(chat, mensaje({ content: { _: 'messagePhoto', caption: { text: { text: 'Con pie' } } } })).text).toBe('Con pie');
   });

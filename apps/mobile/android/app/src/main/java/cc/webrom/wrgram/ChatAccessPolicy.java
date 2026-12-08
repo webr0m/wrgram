@@ -12,6 +12,10 @@ final class ChatAccessPolicy {
         TdApi.ChatAdministratorRights rights=((TdApi.ChatMemberStatusAdministrator)group.status).rights;
         return rights!=null&&rights.canPostMessages;
     }
+    /** Closure alone is insufficient: the topic creator or a topic administrator may reply. */
+    static boolean closedTopicCanSend(boolean closed,boolean owned,boolean canManageTopics){
+        return !closed||owned||canManageTopics;
+    }
     /** Administrators bypass the default member permissions in groups. */
     static boolean isAdmin(TdApi.Supergroup group){
         if(group==null)return false;

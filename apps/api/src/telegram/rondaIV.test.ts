@@ -156,7 +156,7 @@ describe('lo que el puente oye y la web deja de oír, medido', () => {
     expect(tdlib).toContain("case 'updateFile'");
     // El recuento de la ficha, sacado de los dos archivos y no de la memoria: cuántos brazos abre el puente y cuántos no tienen caso.
     const brazos = [...new Set([...java('TdSession.java').matchAll(/instanceof TdApi\.(Update[A-Za-z0-9_]+)/g)].map(match => match[1]))];
-    expect(brazos.length).toBe(50);
+    expect(brazos.length).toBe(51);
     const sinCaso = brazos.filter(nombre => !tdlib.includes(`case '${nombre[0].toLowerCase()}${nombre.slice(1)}'`));
     expect(sinCaso.map(nombre => nombre[0].toLowerCase() + nombre.slice(1)).sort()).toEqual(
       ['updateChatMessageAutoDeleteTime', 'updateFileAddedToDownloads', 'updateFileDownload', 'updateFileRemovedFromDownloads', 'updateMessageIsPinned'],
@@ -202,19 +202,19 @@ describe('ronda IV · la documentación, medida contra el archivo que describe',
 
   it('los renglones del puente que nombra la torre son los que la torre dice', () => {
     // Cada rango se comprueba abriendo el rango: la primera línea es la que se nombra y la última cierra el bloque.
-    expect(puenteFilas[413]).toContain('const topicFor = (context: WebOperationContext, target: string)');
-    expect(puenteFilas[418]).toBe('};');
-    expect(puenteFilas[426]).toContain('async function unpinMessage(');
-    expect(puenteFilas[434]).toBe('}');
-    expect(puenteFilas[1514]).toContain("case 'message.pin'");
-    expect(puenteFilas[1520]).toContain("_: 'getMessageProperties'");
-    expect(puenteFilas[1521]).toContain('can_be_pinned !== true');
-    expect(puenteFilas[1522]).toContain("_: 'pinChatMessage'");
-    expect(puenteFilas[1524]).toBe('    }');
-    expect(puenteFilas[1588]).toContain("case 'chat.pinned'");
-    expect(puenteFilas[1589]).toContain("case 'pinned.list'");
-    expect(puenteFilas[1594]).toContain('topic_id: topicFor(context, target)');
-    expect(puenteFilas[1597]).toBe('    }');
+    expect(puenteFilas[415]).toContain('const topicFor = (context: WebOperationContext, target: string)');
+    expect(puenteFilas[420]).toBe('};');
+    expect(puenteFilas[428]).toContain('async function unpinMessage(');
+    expect(puenteFilas[436]).toBe('}');
+    expect(puenteFilas[1528]).toContain("case 'message.pin'");
+    expect(puenteFilas[1522]).toContain("_: 'getMessageProperties'");
+    expect(puenteFilas[1535]).toContain('can_be_pinned !== true');
+    expect(puenteFilas[1536]).toContain("_: 'pinChatMessage'");
+    expect(puenteFilas[1538]).toBe('    }');
+    expect(puenteFilas[1602]).toContain("case 'chat.pinned'");
+    expect(puenteFilas[1603]).toContain("case 'pinned.list'");
+    expect(puenteFilas[1608]).toContain('topic_id: topicFor(context, target)');
+    expect(puenteFilas[1611]).toBe('    }');
     // Las trece llamadas de `topicFor` que cuenta la torre, contadas aquí.
     expect((puente.match(/topicFor\(context, /g) ?? []).length).toBe(13);
   });
@@ -230,8 +230,8 @@ describe('ronda IV · la documentación, medida contra el archivo que describe',
     // `TdApi.java:139929`: el `onlyForSelf` es de privados, y el puente lo pasa igual.
     expect(readFileSync(fileURLToPath(new URL('../../../../apps/mobile/android/tdlib/vendor/java/org/drinkless/tdlib/TdApi.java', import.meta.url)), 'utf8')).toContain('Pass true to pin the message only for self; private chats only.');
     // El aviso que ER decidió no oír, citado por la torre con su renglón de `TdSession.java`.
-    expect(TDSession[461]).toContain('UpdateMessageIsPinned');
-    expect(TDSession[463]).toContain('if (value.chatId == activeChat) emit("messages")');
+    expect(TDSession[466]).toContain('UpdateMessageIsPinned');
+    expect(TDSession[468]).toContain('if (value.chatId == activeChat) emit("messages")');
     expect(readFileSync(fileURLToPath(new URL('../../../../apps/mobile-ui/src/rondaES.test.ts', import.meta.url)), 'utf8')).toContain("expect(texto).not.toMatch(/case 'updateMessageIsPinned'/)");
   });
 
@@ -239,7 +239,7 @@ describe('ronda IV · la documentación, medida contra el archivo que describe',
     const salida = execFileSync(process.execPath, [fileURLToPath(new URL('../../../../scripts/check-web-parity.mjs', import.meta.url))], { encoding: 'utf8' });
     const [linea] = salida.split('\n').filter(l => l.startsWith('Paridad web:'));
     expect(linea).toContain('RPC=363, navegador=26, sesión=2, host-null=5, invocados-literales=329, pendientes=13, nombrados-sin-brazo=14');
-    expect(linea).toContain('835 llamadas en 44 archivos (467 tipos, 287 verbos de 1076)'); // FK: el `getSupergroup` de la guarda del foro. La FN sube el cotejo con los tres alcances y los sonidos. La FO sube el cotejo con las dos lecturas nuevas del estado emoji, su segunda `getCustomEmojiStickers` y los dos tipos que traen. FP: el cotejo sube a 822 llamadas en 43 archivos: cuatro del espejo, dos del brazo, y se cae la `setChatBackground`.
+    expect(linea).toContain('840 llamadas en 44 archivos (467 tipos, 287 verbos de 1076)'); // FK: el `getSupergroup` de la guarda del foro. La FN sube el cotejo con los tres alcances y los sonidos. La FO sube el cotejo con las dos lecturas nuevas del estado emoji, su segunda `getCustomEmojiStickers` y los dos tipos que traen. FP: el cotejo sube a 822 llamadas en 43 archivos: cuatro del espejo, dos del brazo, y se cae la `setChatBackground`.
     expect(torre).toContain('**RPC=354** con **325** verbos literales');
     expect(torre).toContain('**803 llamadas en 39 archivos (448 tipos, 278 verbos de 1076)**');
     expect(torre).toContain('**798** con **447** tipos y **275** verbos');

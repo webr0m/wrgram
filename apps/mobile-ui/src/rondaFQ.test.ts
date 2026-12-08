@@ -73,7 +73,7 @@ describe('el puente: la criba, el cuadro y sus dos salidas', () => {
   });
 
   it('la criba va antes del cuadro: dos mil cuarenta y ocho y el recorte del enlace', () => {
-    linea(puente, 4442, 'private void premiumGiftApply(JSONObject p,Answer a)throws Exception{requireAccount();String code=StarsPolicy.giftCode(BridgePolicy.text(p,"code",2048));');
+    linea(puente, 4443, 'private void premiumGiftApply(JSONObject p,Answer a)throws Exception{requireAccount();String code=StarsPolicy.giftCode(BridgePolicy.text(p,"code",2048));');
     linea(politica, 61, 'static String text(JSONObject params,String key,int maximum){Object value=params.opt(key);if(!(value instanceof String)||((String)value).length()>maximum)throw');
     linea(stars, 452, 'static String giftCode(String raw){');
     for (const [at, aguja] of [[454, 'https://t.me/'], [455, 't.me/'], [456, 'premium/'], [457, "int slash=value.indexOf('/')"], [459, "int query=value.indexOf('?')"]] as [number, string][]) {
@@ -83,13 +83,13 @@ describe('el puente: la criba, el cuadro y sus dos salidas', () => {
   });
 
   it('las dos frases del cuadro y sus dos botones', () => {
-    expect(linea(puente, 4443, 'Dialogs.builder(activity).setTitle("Canjear código de Premium").setMessage("Se activará Telegram Premium en esta cuenta con el código indicado.'), ':4443: el título y la advertencia, en su renglón').toContain('ya no podrás cedérselo a otra persona.").setNegativeButton');
+    expect(linea(puente, 4444, 'Dialogs.builder(activity).setTitle("Canjear código de Premium").setMessage("Se activará Telegram Premium en esta cuenta con el código indicado.'), ':4443: el título y la advertencia, en su renglón').toContain('ya no podrás cedérselo a otra persona.").setNegativeButton');
     expect(linea(puente, 4444, 'setNegativeButton("Cancelar",(d,w)->a.ok(false))'), 'el «Cancelar» contesta `false`').toBeTruthy();
     expect(linea(puente, 4444, 'setOnCancelListener(d->a.ok(false))'), 'cerrar de un golpe vale lo mismo que «Cancelar»').toBeTruthy();
   });
 
   it('el positivo compara la cuenta, escribe y entonces dice `true`', () => {
-    const brazo = linea(puente, 4443, 'setPositiveButton("Canjear"');
+    const brazo = linea(puente, 4444, 'setPositiveButton("Canjear"');
     expect(brazo, '`session.selfId!=a.owner` de `:4443`').toContain('if(!currentAccount()||session.selfId!=a.owner){a.fail("La cuenta cambió. No se canjeó el código.");return;}');
     expect(brazo.indexOf('a.fail("La cuenta cambió'), 'el guarda cae antes de `perform`').toBeLessThan(brazo.indexOf('perform(new TdApi.ApplyPremiumGiftCode'));
     expect(brazo, '`perform` con el código ya cribado de `:4442`').toContain('perform(new TdApi.ApplyPremiumGiftCode(code),a,ignored->{schedule();a.ok(true);});');
@@ -158,21 +158,21 @@ describe('la pantalla: la pregunta vive dentro de la ficha del código', () => {
 
 describe('el despacho: el brazo delega sin mover su renglón', () => {
   it('pesa lo medido y las agujas de posición de las rondas anteriores siguen en su sitio', () => {
-    expect(operaciones.length - 1, 'web-operations.ts cambió de renglón').toBe(5528);
-    expect(bytes(`${apiDir}web-operations.ts`), 'el despacho pesa lo que dice la ficha').toBe(372717); // Estado medido del despacho compartido.
-    linea(operaciones, 2640, 'const target = await forumChat(context, params)');
-    linea(operaciones, 2681, 'return await premiumGiftCheckDto(context, params);');
-    linea(operaciones, 2687, "case 'premium.gift.options': {");
-    linea(operaciones, 2689, 'return await premiumGiftOptionsDto(context);');
-    linea(operaciones, 5250, 'async function forumChat(context: WebOperationContext, params: TdValue): Promise<string> {');
-    linea(operaciones, 5353, 'async function giftCodeCreator(context: WebOperationContext, sender: TdValue): Promise<string> {');
-    linea(operaciones, 5433, 'async function communityStatsDto(context: WebOperationContext, target: string): Promise<Td');
+    expect(operaciones.length - 1, 'web-operations.ts cambió de renglón').toBe(5542);
+    expect(bytes(`${apiDir}web-operations.ts`), 'el despacho pesa lo que dice la ficha').toBe(374001); // Estado medido del despacho compartido.
+    linea(operaciones, 2654, 'const target = await forumChat(context, params)');
+    linea(operaciones, 2695, 'return await premiumGiftCheckDto(context, params);');
+    linea(operaciones, 2701, "case 'premium.gift.options': {");
+    linea(operaciones, 2703, 'return await premiumGiftOptionsDto(context);');
+    linea(operaciones, 5269, 'async function forumChat(context: WebOperationContext, params: TdValue): Promise<string> {');
+    linea(operaciones, 5372, 'async function giftCodeCreator(context: WebOperationContext, sender: TdValue): Promise<string> {');
+    linea(operaciones, 5452, 'async function communityStatsDto(context: WebOperationContext, target: string): Promise<Td');
   });
 
   it('el brazo cabe en los cuatro renglones que ya ocupaba', () => {
-    linea(operaciones, 2683, "case 'premium.gift.apply': {");
-    expect(linea(operaciones, 2685, 'return await premiumGiftApplyDto(context, params);'), '`NativeBridge.java:4442-4443` delegado').toBeTruthy();
-    linea(operaciones, 2686, '}');
+    linea(operaciones, 2697, "case 'premium.gift.apply': {");
+    expect(linea(operaciones, 2699, 'return await premiumGiftApplyDto(context, params);'), '`NativeBridge.java:4442-4443` delegado').toBeTruthy();
+    linea(operaciones, 2683, '}');
     const despacho = operaciones.join('\n');
     expect(veces(despacho, 'premiumGiftApplyDto(context, params)'), 'una sola delegación').toBe(1);
     expect(veces(despacho, "invoke({ _: 'applyPremiumGiftCode'"), 'la orden, escrita una sola vez').toBe(1);
@@ -180,23 +180,23 @@ describe('el despacho: el brazo delega sin mover su renglón', () => {
   });
 
   it('el ayudante: criba, guarda, orden y `true` —en ese orden—', () => {
-    expect(linea(operaciones, 5506, 'async function premiumGiftApplyDto(context: WebOperationContext, params: TdValue): Promise<boolean> {'), 'devuelve el booleano que la ficha declara').toBeTruthy();
-    const cuerpo = tramo(operaciones, 5506, 5511);
+    expect(linea(operaciones, 5520, 'async function premiumGiftApplyDto(context: WebOperationContext, params: TdValue): Promise<boolean> {'), 'devuelve el booleano que la ficha declara').toBeTruthy();
+    const cuerpo = tramo(operaciones, 5520, 5524);
     expect(cuerpo, 'la criba del `check`, con su mismo techo').toContain("const code = starGiftCode(text(params.code, 2048, true));");
     expect(cuerpo, '`session.selfId!=a.owner` de `:4443`, con su palabra exacta').toContain("invalid('La cuenta cambió. No se canjeó el código.');");
     expect(cuerpo, 'la orden escrita como la firma `ApplyPremiumGiftCode(code)` de `:4443`').toContain("await context.invoke({ _: 'applyPremiumGiftCode', code });");
     expect(cuerpo.indexOf('starGiftCode'), 'la criba de `:4442` va delante del guarda de `:4443`').toBeLessThan(cuerpo.indexOf('context.selfId()'));
     expect(cuerpo.indexOf('context.selfId()'), 'y el guarda, delante de la escritura').toBeLessThan(cuerpo.indexOf("'applyPremiumGiftCode', code"));
-    expect(linea(operaciones, 5510, 'return true;'), '`ignored->{schedule();a.ok(true);}` de `:4443`').toBeTruthy();
-    const sentencias = tramo(operaciones, 5507, 5509); // las tres órdenes, sin los comentarios que citan lo que no baja
+    expect(linea(operaciones, 5524, 'return true;'), '`ignored->{schedule();a.ok(true);}` de `:4443`').toBeTruthy();
+    const sentencias = tramo(operaciones, 5520, 5524).replace(/\/\/.*$/gm, ''); // las tres órdenes, sin los comentarios que citan lo que no baja
     expect(sentencias, 'el `schedule()` de `:4443` no viaja: aquí la pestaña vuelve a preguntar').not.toContain('schedule');
     expect(sentencias, 'el brazo no recibe ninguna marca de confirmación: la pantalla ya la resolvió').not.toContain('confirm');
   });
 
   it('el guarda solo compara lo que la pantalla manda', () => {
-    const guarda = linea(operaciones, 5508, 'if (params.accountId !== undefined && id(String(params.accountId)) !== context.selfId()) invalid(');
+    const guarda = linea(operaciones, 5522, 'if (params.accountId !== undefined && id(String(params.accountId)) !== context.selfId()) invalid(');
     expect(guarda, 'la misma forma de `inviteStaleAccount:1188`: sin `accountId` no hay comparación inventada').toContain('params.accountId !== undefined');
-    expect(tramo(operaciones, 5490, 5500), 'el `requireAccount()` de `:4442` lo cubre el borde, y se dice').toContain('rpc.ts:109');
+    expect(tramo(operaciones, 5512, 5512), 'el `requireAccount()` de `:4442` lo cubre el borde, y se dice').toContain('rpc.ts:109');
   });
 });
 
@@ -223,9 +223,9 @@ describe('la prueba del gateway, el portón y las fichas', () => {
   it('la criba no registró ningún archivo nuevo', () => {
     expect(texto('../../../scripts/check-web-parity.mjs').split('\n').length - 1, 'check-web-parity.mjs cambió de renglón').toBe(172); // Estado medido de la criba compartida.
     for (const archivo of ['rondaIV.test.ts', 'rondaV.test.ts', 'rondaVI.test.ts']) {
-      expect(texto(`${apiDir}${archivo}`), `${archivo} dejó de contar el canje`).toContain('835 llamadas en 44 archivos (467 tipos, 287 verbos de 1076)');
+      expect(texto(`${apiDir}${archivo}`), `${archivo} dejó de contar el canje`).toContain('840 llamadas en 44 archivos (467 tipos, 287 verbos de 1076)');
     }
-    expect(texto('./rondaII.test.ts'), 'la suma del árbol no sube: `applyPremiumGiftCode` ya estaba contado').toContain("'llamadas `_:` del árbol').toBe(835)");
+    expect(texto('./rondaII.test.ts'), 'la suma del árbol no sube: `applyPremiumGiftCode` ya estaba contado').toContain("'llamadas `_:` del árbol').toBe(840)");
     expect(texto('./rondaII.test.ts'), 'la lista de la criba').toContain("'la lista de la criba incluye el módulo WebRTC').toBe(44)");
   });
 

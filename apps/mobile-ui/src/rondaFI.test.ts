@@ -121,12 +121,12 @@ describe('el gateway: las dos ramas de `storyMedia` y su despacho', () => {
   });
 
   it('el brazo del despacho no se tocó: leer, negarse, marcar, publicar, devolver', () => {
-    linea(operaciones, 745, 'async function openStoryValue(context: WebOperationContext, chat: string, storyId: number): Promise<TdValue> {');
-    expect(tramo(operaciones, 745, 753)).toContain('  const media = storyMedia(story);');
-    expect(tramo(operaciones, 745, 753)).toContain('  if (!media) invalid(STORY_FORMAT);');
-    expect(tramo(operaciones, 745, 753)).toContain("  await context.invoke({ _: 'openStory', story_poster_chat_id: Number(chat), story_id: storyId });");
-    expect(tramo(operaciones, 745, 753)).toContain('  context.publishImages?.([media]);');
-    expect(tramo(operaciones, 745, 753)).toContain('  return storyOpenDto(story, chat, storyId, media);');
+    linea(operaciones, 747, 'async function openStoryValue(context: WebOperationContext, chat: string, storyId: number): Promise<TdValue> {');
+    expect(tramo(operaciones, 747, 754)).toContain('  const media = storyMedia(story);');
+    expect(tramo(operaciones, 747, 754)).toContain('  if (!media) invalid(STORY_FORMAT);');
+    expect(tramo(operaciones, 747, 754)).toContain("  await context.invoke({ _: 'openStory', story_poster_chat_id: Number(chat), story_id: storyId });");
+    expect(tramo(operaciones, 747, 754)).toContain('  context.publishImages?.([media]);');
+    expect(tramo(operaciones, 747, 754)).toContain('  return storyOpenDto(story, chat, storyId, media);');
     expect(veces(operaciones.join('\n'), 'storyMedia(story)')).toBe(1);
   });
 

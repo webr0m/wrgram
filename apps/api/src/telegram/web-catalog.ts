@@ -1,4 +1,4 @@
-import { animationMedia, stickerMedia, thumbnailMedia, type WebMedia } from '@wrgram/telegram'; import { secretReady } from './web-secret';
+import { animationMedia, channelCanPublish, stickerMedia, thumbnailMedia, type WebMedia } from '@wrgram/telegram'; import { secretReady } from './web-secret';
 import { recorta, type TdValue } from './web-text'; // HH: `recorta` es `NativeSnapshot.limit`, la poda con punto del puente
 
 /**
@@ -90,10 +90,7 @@ export function stickerSource(query: string, set: string, installed: Set<string>
 
 /** `ChatAccessPolicy.canPost:8-14`: solo un canal donde la cuenta es creadora miembro o puede publicar. */
 function canPost(group: TdValue | undefined): boolean {
-  if (!group || group.is_channel !== true) return false;
-  if (group.status?._ === 'chatMemberStatusCreator') return group.status.is_member === true;
-  if (group.status?._ !== 'chatMemberStatusAdministrator') return false;
-  return group.status.rights?.can_post_messages === true;
+  return group?.is_channel===true&&channelCanPublish(group.status);
 }
 
 /** `ChatAccessPolicy.isAdmin:16-20`: propietario miembro o administrador, sin mirar los derechos. */

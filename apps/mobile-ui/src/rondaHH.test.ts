@@ -280,14 +280,14 @@ const MEDIDAS: [string, string, number, number, string?][] = [
   ['web-business.ts', `${apiDir}web-business.ts`, 240, 11_949],
   ['web-account-safety.ts', `${apiDir}web-account-safety.ts`, 148, 8_559],
   ['web-extras.ts', `${apiDir}web-extras.ts`, 391, 22_610, '391/22434'], // FI: `storyMedia` bifurca foto y vídeo sobre renglones que ya estaban.
-  ['web-operations.ts', `${apiDir}web-operations.ts`, 5_528, 372717, '5141/342490'], // FJ: la lista de temas del foro se proyecta en el gateway y cierra el archivo. La FK escribe la guarda del foro por debajo. La FL, los dos brazos de Premium. La FM, las cuatro del regalo. La FN delega los dos brazos de alcances en `web-scopes.ts`: 239 bytes más y ni un renglón movido. La FO baja los dos brazos del estado emoji y de la comunidad por debajo de `giftCodeCreator`: 82 renglones y 5.260 bytes. FP: la FP sube el archivo del portón con sus cuatro renglones y 3.919 bytes. FQ: el canje pregunta dentro de la ficha y su brazo baja dieciocho renglones nuevos (1.696 bytes) por debajo de la última aguja citada.FT: el trabajo ajeno de transferencias escribe 240 bytes encima del despacho sin abrir renglón.
+  ['web-operations.ts', `${apiDir}web-operations.ts`, 5_542, 374001, '5141/342490'], // FJ: la lista de temas del foro se proyecta en el gateway y cierra el archivo. La FK escribe la guarda del foro por debajo. La FL, los dos brazos de Premium. La FM, las cuatro del regalo. La FN delega los dos brazos de alcances en `web-scopes.ts`: 239 bytes más y ni un renglón movido. La FO baja los dos brazos del estado emoji y de la comunidad por debajo de `giftCodeCreator`: 82 renglones y 5.260 bytes. FP: la FP sube el archivo del portón con sus cuatro renglones y 3.919 bytes. FQ: el canje pregunta dentro de la ficha y su brazo baja dieciocho renglones nuevos (1.696 bytes) por debajo de la última aguja citada.FT: el trabajo ajeno de transferencias escribe 240 bytes encima del despacho sin abrir renglón.
   ['web-members.ts', `${apiDir}web-members.ts`, 455, 26_731],
   ['web-cache.ts', `${apiDir}web-cache.ts`, 266, 13_967],
   ['web-documents.ts', `${apiDir}web-documents.ts`, 205, 11_091],
   ['web-report.ts', `${apiDir}web-report.ts`, 176, 9_011],
   ['web-invites.ts', `${apiDir}web-invites.ts`, 146, 8_942],
   ['web-contacts.ts', `${apiDir}web-contacts.ts`, 74, 4_368],
-  ['web-catalog.ts', `${apiDir}web-catalog.ts`, 226, 14_801, '226/14776'],
+  ['web-catalog.ts', `${apiDir}web-catalog.ts`, 223, 14_607, '226/14776'], // La ronda de permisos reutiliza `channelCanPublish`: tres renglones y 194 bytes menos; la ficha HH conserva la medida publicada.
   ['web-media.ts', '../../../packages/telegram/src/web-media.ts', 371, 23_155, '361/22393'], // FI: `storyVideoMedia` estrena once renglones al final del archivo. FT: el trabajo ajeno sube el techo del documento a 4 GB desde el módulo nuevo `file-limits.ts`: una línea y 211 bytes menos.
 ];
 const PRUEBAS: [string, string, number, number][] = [

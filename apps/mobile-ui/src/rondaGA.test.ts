@@ -268,7 +268,7 @@ describe('ronda GA · cero líneas de app', () => {
 
   it('los cuatro pesos de siempre no se movieron', () => {
     expect(peso('apps/api/src/telegram/rpc.ts')).toEqual([537, 46658]);
-    expect(peso('apps/api/src/telegram/web-operations.ts')).toEqual([5528, 372717]);
+    expect(peso('apps/api/src/telegram/web-operations.ts')).toEqual([5542, 374001]);
     expect(peso('apps/edge/src/index.ts')).toEqual([228, 15043]);
     expect(peso('scripts/check-web-parity.mjs')).toEqual([172, 11928]);
   });
@@ -321,7 +321,7 @@ describe('ronda GA · los documentos', () => {
   it('los renglones de los dos documentos son los que dice la ficha', () => {
     expect(torre.split('\n').length - 1, 'un renglón más de torre').toBe(1_108); // GC: la GC añadió su párrafo al frente y cedió el de la GB con su prefijo. // GD: y la GD añade el suyo al frente.
     expect(validacion.split('\n').length - 1, 'el bullet y la ficha de la GA').toBe(3_042); // GC: y subió su bullet y su ficha por encima: quince renglones otra vez. // GD: y la GD subió los suyos: dieciséis renglones más. // GE: y el despliegue subió su bullet y su ficha por encima: quince renglones más.
-    expect(Buffer.byteLength(torre, 'utf8'), 'la torre pesa lo que dice la GA').toBe(236_449); // GC: el párrafo de la GC y el prefijo de la GB suben la torre de 231.412 a 233.509 bytes. // GD: y el párrafo de la GD con el prefijo de la GC, de 233.509 a 236.449.
+    expect(Buffer.byteLength(torre, 'utf8'), 'la torre pesa lo que dice la GA').toBe(236_448); // GC: el párrafo de la GC y el prefijo de la GB suben la torre de 231.412 a 233.509 bytes. // GD: y el párrafo de la GD con el prefijo de la GC, de 233.509 a 236.449. La actualización histórica acorta un byte.
     expect(Buffer.byteLength(validacion, 'utf8'), 'la validación pesa lo que dice la GA').toBe(2_221_591); // GC: el bullet y la ficha de la GC suben la validación de 2.184.557 a 2.192.675. // GD: y los de la GD, de 2.192.675 a 2.201.708. // GE: y los del despliegue, de 2.201.708 a 2.213.514. // GF: la sesión re-ancleó esta aguja y subió la validación de 2.213.514 a 2.221.591.
   });
 });

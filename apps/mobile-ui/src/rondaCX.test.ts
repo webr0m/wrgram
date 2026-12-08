@@ -130,7 +130,7 @@ describe('ronda CX · las tres capas dicen las mismas cuatro frases', () => {
       'NativeSnapshot.java:426': 'media.register(video.video,"video/mp4","video","Video de historia")',
       'NativeBridge.java:431': 'Telegram no permite editar esta historia.', 'NativeBridge.java:432': 'Telegram no permite eliminar esta historia.',
       'NativeBridge.java:433': 'Telegram no permite cambiar la visibilidad de esta historia después de caducar.',
-      'TdSession.java:1310': 'String senderName(TdApi.MessageSender sender) {', 'TdSession.java:1317': '}',
+      'TdSession.java:1316': 'String senderName(TdApi.MessageSender sender) {', 'TdSession.java:1322': 'return "Telegram";', 'TdSession.java:1323': '}',
     };
     const citadas = new Set<string>();
     for (const cita of politica.matchAll(/([A-Za-z]+\.(?:java|tsx|card|temporary|location|coordinates|validLocation|contactName|openMessageLocation|stopLiveLocation)):(\d{2,5})(?:-(\d{2,5}))?/g)) {
