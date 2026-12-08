@@ -222,7 +222,7 @@ describe('la tienda del gateway: oye, absorbe y publica', () => {
 describe('el fotograma: entra el aviso y salen los huecos', () => {
   it('`tdlib.ts` no cambia de renglón y estrena el caso del aviso', () => {
     expect(mapa.length - 1, 'tdlib.ts cambió de renglón').toBe(2_393);
-    expect(bytes(`${apiDir}tdlib.ts`), 'el mapa pesa lo que mide el árbol hoy').toBe(155_757); // Estado medido del mapa compartido tras los anclajes PWA/WebRTC.
+    expect(bytes(`${apiDir}tdlib.ts`), 'el mapa pesa lo que mide el árbol hoy').toBe(155_804); // Progreso: contadores por archivo en el fotograma.
     expect(veces(mapa.join('\n'), "case 'updateDefaultBackground'"), 'un solo caso para un solo aviso').toBe(1);
     const fila = linea(mapa, 1_434, "case 'updateDefaultBackground': this.backgrounds().note(update); void this.backgrounds().absorb(this.meId).then(() => this.pushState()); break;");
     expect(fila, ':318: el aviso entra por el mapa de avisos').toContain('`TdSession.java:318`');
@@ -237,13 +237,13 @@ describe('el fotograma: entra el aviso y salen los huecos', () => {
     expect(linea(mapa, 652, 'accountBackgrounds: this.backgrounds().slots(this.meId)'), '`stateSnapshot` los publica').toContain('`NativeSnapshot.java:545`');
     expect(veces(mapa.join('\n'), 'accountBackgrounds'), 'el fotograma los lleva una sola vez').toBe(1);
     expect(estado.length - 1, 'web-state.ts cambió de renglón').toBe(326);
-    expect(bytes('../../../packages/telegram/src/web-state.ts'), 'el estado compartido pesa lo que dice la ficha').toBe(27_305);
+    expect(bytes('../../../packages/telegram/src/web-state.ts'), 'el estado compartido incluye contadores por archivo').toBe(27_366);
     expect(linea(estado, 210, 'accountBackgrounds?: { light?: Record<string, unknown>; dark?: Record<string, unknown> };'), ':210: se declaran junto a `notifications`').toContain('`NativeSnapshot.java:545`');
   });
 
   it('la interfaz no se movió: ya los leía donde el contrato los declara', () => {
     expect(contrato.length - 1, 'contract.ts cambió de renglón').toBe(256);
-    expect(bytes('./contract.ts'), 'la FR no toca el contrato').toBe(35_832);
+    expect(bytes('./contract.ts'), 'el contrato incluye contadores por archivo').toBe(35_893);
     linea(contrato, 210, 'accountBackgrounds?: CloudBackgroundSlots;');
     expect(pantalla.length - 1, 'App.tsx cambió de renglón').toBe(1_620);
     expect(linea(pantalla, 468, 'state.appearance.accountBackgrounds'), ':468: el lienzo los pinta desde el bloque').toContain('--cloud-background');

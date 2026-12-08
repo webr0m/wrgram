@@ -303,8 +303,8 @@ describe('ronda FD · las fichas', () => {
       ['web-paid.ts', '../../api/src/telegram/web-paid.ts', modulo, 100, 6421],
       // FF cambió el nombre de la foto con tallas (`web-media.ts:223`) y re-ancló esta aguja con su nota.
       ['web-paid.test.ts', '../../api/src/telegram/web-paid.test.ts', pruebas.split('\n'), 179, 10429],
-      ['tdlib.ts', '../../api/src/telegram/tdlib.ts', mapa, 2393, 155757], // FR: la FR publica los huecos en el fotograma y oye el aviso: 888 bytes y ni un renglón. FS: el fix ajeno de tópicos y acceso reescribe tres renglones del mapa sin abrir uno y le suma trece bytes. FT: el trabajo ajeno del premium oye `updateOption` y `updateUser` y escribe 829 bytes encima del mapa sin abrir renglón.
-      ['web-state.ts', '../../../packages/telegram/src/web-state.ts', estado, 326, 27305],
+      ['tdlib.ts', '../../api/src/telegram/tdlib.ts', mapa, 2393, 155804], // Progreso: contadores por archivo en el fotograma.
+      ['web-state.ts', '../../../packages/telegram/src/web-state.ts', estado, 326, 27366],
     ];
     for (const [nombre, ruta, filas, renglones, peso] of medidas) {
       expect(filas.length - 1, nombre).toBe(renglones);
@@ -384,8 +384,8 @@ describe('ronda FD · lo que quedó escrito', () => {
     expect(cuenta(validacion, '### Despliegue de la ronda FD ·'), 'la ficha del viaje').toBe(1);
     const bloques: [string, string, number, number, number, number?][] = [
       ['apps/api/src/telegram/web-paid.ts', '../../api/src/telegram/web-paid.ts', 100, 6_421, 6_421],
-      ['apps/api/src/telegram/tdlib.ts', '../../api/src/telegram/tdlib.ts', 2362, 149_443, 149_133, 155_757], // FR: el aviso oído y su publicación escriben encima de `:652`, `:1434` y `:2113`: 888 bytes y ni un renglón. FS: el fix ajeno suma trece bytes al mapa sin abrirle renglón. FT: el trabajo ajeno del premium oye `updateOption` y `updateUser` y escribe 829 bytes encima del mapa sin abrir renglón.
-      ['packages/telegram/src/web-state.ts', '../../../packages/telegram/src/web-state.ts', 326, 26_302, 25_770, 27_305],
+      ['apps/api/src/telegram/tdlib.ts', '../../api/src/telegram/tdlib.ts', 2362, 149_443, 149_133, 155_804], // Progreso: contadores por archivo en el fotograma.
+      ['packages/telegram/src/web-state.ts', '../../../packages/telegram/src/web-state.ts', 326, 26_302, 25_770, 27_366],
     ];
     for (const [nombre, ruta, renglones, peso, antes, raiz] of bloques) {
       const i = viaje.indexOf(nombre);

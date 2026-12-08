@@ -196,7 +196,7 @@ export interface WebState {
    * `loadingIds`, `failedIds`— para que la tarjeta sepa si la miniatura ya está, sigue bajando o hay que reintentarla.
    * Van con la fila, no con la petición: el aviso de TDLib (`updateFile`) es lo que los mueve, igual que en Android.
    */
-  mediaReady?: number[]; mediaLoading?: number[]; mediaFailed?: number[];
+  mediaReady?: number[]; mediaLoading?: number[]; mediaFailed?: number[]; mediaProgress?:{id:number;downloaded:number;total:number}[];
   /**
    * `NativeSnapshot.java:44` mete `session.notificationStatus()` en el fotograma, y `TdSession.java:117` lo delega
    * entero en `PushNotifications.status()` —el JSON de `:23`— sin consultar la red. Aquí viaja igual: el retrato lo

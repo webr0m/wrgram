@@ -1,4 +1,4 @@
-import { transferSize } from './transferSize';
+import { transferSize } from './transferSize'; import { DownloadProgress } from './DownloadProgress'; import { useDownloadDisplay } from './downloadPreferences';
 import { useEffect, useRef, useState } from 'react';
 import { Ban, Check, Download, LoaderCircle, Pause, Play, RefreshCw, Search, X } from 'lucide-react';
 
@@ -28,7 +28,7 @@ export function DownloadsQueue({run,ready,web=false}:{run:Run;ready:boolean;web?
   const [items,setItems]=useState<DownloadEntry[]>([]),[counts,setCounts]=useState<DownloadCounts|undefined>(),[nextOffset,setNextOffset]=useState('');
   const [tab,setTab]=useState('all'),[query,setQuery]=useState(''),[busy,setBusy]=useState(false),[loaded,setLoaded]=useState(false),[error,setError]=useState(''),[status,setStatus]=useState('');
   const [appliedQuery,setAppliedQuery]=useState(''),[paged,setPaged]=useState(false);
-  const pending=useRef(false);
+  const pending=useRef(false);const display=useDownloadDisplay();
   async function read(reset:boolean,scope:string,search:string,offset:string){
     const page=await run<DownloadQueue>('downloads.queue',{query:search,active:scope==='active',completed:scope==='completed',offset,limit:50});
     if(!page){setError('No se pudo leer la cola de descargas. Vuelve a intentarlo.');return;}
@@ -79,8 +79,8 @@ export function DownloadsQueue({run,ready,web=false}:{run:Run;ready:boolean;web?
         <span className="downloads-row-body">
           <strong>{item.name||`Archivo de ${item.kind}`}</strong>
           <small>{[item.chatTitle||'Sin chat',item.kind,sizeText(item.size),STATE_LABEL[item.state]].filter(Boolean).join(' · ')}</small>
-          {(item.state==='downloading'||item.state==='paused')&&<span className="downloads-progress" aria-hidden="true"><span style={{width:`${item.progress}%`}}/></span>}
-          {item.state==='downloading'&&<small>{`${sizeText(item.downloaded)} de ${sizeText(item.size)} · ${item.progress}%`}</small>}
+          {item.state==='paused'&&<span className="downloads-progress" aria-hidden="true"><span style={{width:`${item.progress}%`}}/></span>}
+          {item.state==='downloading'&&<DownloadProgress name={item.name||item.kind} downloaded={item.downloaded} total={item.size} mode={display}/>}
         </span>
         <span className="downloads-row-actions">
           {item.canPause&&<button type="button" className="secondary" disabled={busy} aria-label={item.state==='paused'?`Reanudar ${item.name||item.kind}`:`Pausar ${item.name||item.kind}`} onClick={()=>void act('downloads.item.pause',{fileId:item.fileId,value:item.state!=='paused'},'')}>{item.state==='paused'?<Play size={15}/>:<Pause size={15}/>}</button>}

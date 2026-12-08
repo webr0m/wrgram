@@ -8,7 +8,7 @@ import { loadMedia } from './mediaQueue';
 import { imageTargetWidth, largestImageVariant, pickImageVariant } from './mediaSizes';
 import { DocumentViewer, documentFormat } from './DocumentViewer';
 import { TgsSticker } from './TgsSticker';
-import './media-viewer.css'; import { transferSize } from './transferSize';
+import './media-viewer.css'; import { transferSize } from './transferSize'; import { DownloadProgress } from './DownloadProgress'; import { useDownloadDisplay } from './downloadPreferences';
 
 const bytes=transferSize;
 const density=()=>typeof window==='undefined'?1:window.devicePixelRatio||1;
@@ -23,7 +23,7 @@ export function MediaView({media,auto=false,eager=false,fallback,passive=false,f
   const [boxWidth,setBoxWidth]=useState(0);
   const [visible,setVisible]=useState(false),[thumbVisible,setThumbVisible]=useState(false),[load,setLoad]=useState(false),[error,setError]=useState(false),[thumbError,setThumbError]=useState(false),[retry,setRetry]=useState(0),[autoAttempts,setAutoAttempts]=useState(0),[thumbAttempts,setThumbAttempts]=useState(0);
   const [viewerOpen,setViewerOpen]=useState(false),[viewerError,setViewerError]=useState(false),[pendingPlayer,setPendingPlayer]=useState(false),[nativePlayback,setNativePlayback]=useState(false);
-  const [fileError,setFileError]=useState('');
+  const [fileError,setFileError]=useState('');const downloadDisplay=useDownloadDisplay();
   const [documentOpen,setDocumentOpen]=useState(false);
   const format=media.kind==='file'?documentFormat(media):undefined;
   const [fileBusy,setFileBusy]=useState(false);
@@ -72,7 +72,7 @@ export function MediaView({media,auto=false,eager=false,fallback,passive=false,f
     lastReady.current=resourceKey;
     setManualRequest(previous=>previous===resourceKey?undefined:previous);
   },[ready,resourceKey]);
-  useEffect(()=>{setLoad(false);setError(false);setNativePlayback(false);setFileError('');setDocumentOpen(false);setFileBusy(false);setThumbError(false);setVisible(false);setThumbVisible(false);setViewerOpen(false);setViewerError(false);setPendingPlayer(false);setBoxWidth(0);setRetry(0);setAutoAttempts(0);setThumbAttempts(0);},[media.id]);
+  useEffect(()=>{setLoad(false);setError(false);setNativePlayback(false);setFileError('');setDocumentOpen(false);setFileBusy(false);setThumbError(false);setVisible(false);setThumbVisible(false);setViewerOpen(false);setViewerError(false);setPendingPlayer(false);setBoxWidth(0);setRetry(0);setAutoAttempts(0);setThumbAttempts(0);setManualRequest(undefined);},[media.id,state.selfId]);
   useEffect(()=>{setThumbError(false);setThumbAttempts(0);},[thumb?.id]);
   useEffect(()=>{const image=ref.current?.querySelector<HTMLImageElement>('.media-shot>img,:scope>img');if(viewable&&image?.complete&&image.naturalWidth>0)setSharp(resourceKey+':'+retry);},[resourceKey,retry,viewable]);
   // IntersectionObserver is the fast path; the timer is a fallback for WebViews
@@ -86,8 +86,8 @@ export function MediaView({media,auto=false,eager=false,fallback,passive=false,f
     });
     observer.observe(element);
     return()=>observer.disconnect();
-  },[media.id,trackVisibility]);
-  useEffect(()=>{if(eager)setVisible(true);},[eager,media.id]);
+  },[media.id,trackVisibility,state.selfId]);
+  useEffect(()=>{if(eager)setVisible(true);},[eager,media.id,state.selfId]);
   useEffect(()=>{if(thumbVisible||eager){setThumbVisible(true);return;}if(!thumb||thumb.id<=0)return;const timer=setTimeout(()=>setThumbVisible(true),350);return()=>clearTimeout(timer);},[thumbVisible,eager,thumb?.id,media.id]);
 
   // The bubble width decides which Telegram photo size is worth downloading.
@@ -101,7 +101,7 @@ export function MediaView({media,auto=false,eager=false,fallback,passive=false,f
     if(typeof ResizeObserver==='undefined'){const timer=setTimeout(measure,80);return()=>clearTimeout(timer);}
     const observer=new ResizeObserver(measure);observer.observe(element);
     return()=>observer.disconnect();
-  },[media.id,variants?.length]);
+  },[media.id,variants?.length,state.selfId]);
 
   useEffect(()=>{
     if(media.id>0&&thumbVisible&&(!playInView||visible)&&thumb&&thumb.id>0&&!thumbReady&&!thumbError&&native)void loadMedia(thumb.id).catch(()=>setThumbError(true));
@@ -180,7 +180,7 @@ export function MediaView({media,auto=false,eager=false,fallback,passive=false,f
   }
   if(media.id===0&&media.kind==='image'&&media.minithumbnail)return <span className="media-view image media-minithumbnail"><img src={media.minithumbnail} alt={media.name||'Miniatura del chat'} loading="lazy" decoding="async"/></span>;
   if(failed&&fallback&&!passive)return <span className="media-view image" ref={ref}><button type="button" className="media-fallback" aria-label={`Reintentar foto de ${media.name}`} onClick={beginLoad} disabled={tooLarge}>{fallback}</button></span>;
-  const spinner=downloading||load&&!ready&&!failed&&asksForDownload&&canFetch;
+  const progress=state.mediaProgress?.find(item=>item.id===loadId); const spinner=!ready&&!failed&&(downloading||load&&asksForDownload&&canFetch);
   const animationFrame=!!media.animated&&!passive;
   const aspectRatio=animationFrame&&media.width&&media.height
     ? `${Math.max(.8,Math.min(2.4,media.width/media.height))}`
@@ -202,7 +202,7 @@ export function MediaView({media,auto=false,eager=false,fallback,passive=false,f
     : <img key={`${loadId}:${retry}`} src={mediaUrl(loadId)} alt={media.name||'Imagen de Telegram'} loading={eager?'eager':'lazy'} decoding="async" onLoad={()=>setSharp(resourceKey+':'+retry)} onError={()=>setError(true)}/>;
   const presentation=viewable&&!error&&(!animate||visible)?media.kind==='video'?renderVideo():media.kind==='audio'?<><span className="audio-cover">{placeholder&&<img src={placeholder} alt="Portada del audio" loading="eager" decoding="async" onError={()=>setThumbError(true)}/>}</span><audio key={`${media.id}:${retry}`} src={mediaUrl(media.id)} controls preload="metadata" onError={()=>setError(true)}/></>:media.kind==='sticker'?renderSticker():media.kind==='image'?sharpImage(expandable):<span className="file-ready">{thumbnailVideo?<video className="document-thumb" src={mediaUrl(thumb!.id)} muted autoPlay loop playsInline preload="metadata" aria-label="Vista previa animada" onError={()=>setThumbError(true)}/>:thumbnailSticker?<TgsSticker id={thumb!.id} onError={()=>setThumbError(true)}/>:placeholder?<img className="document-thumb" src={placeholder} alt="Miniatura del documento" loading="eager" decoding="async" onError={()=>setThumbError(true)}/>:<FileText/>}{media.name}</span>
       :passive||(media.animated&&ready&&!failed)?<span className="media-passive" aria-hidden="true">{fallback&&!placeholder?fallback:thumbnailVideo&&(!trackVisibility||visible)?<video className="media-thumbnail" src={mediaUrl(thumb!.id)} muted autoPlay loop playsInline preload="metadata"/>:thumbnailSticker&&(!trackVisibility||visible)?<TgsSticker id={thumb!.id} onError={()=>setThumbError(true)}/>:placeholder&&!thumbnailVideo&&!thumbnailSticker?<img src={placeholder} alt="" loading="eager" decoding="async"/>:spinner?<LoaderCircle className="spin" size={18}/>:media.kind==='video'?<Video size={18}/>:media.kind==='image'?<Image size={18}/>:<FileText size={18}/>}</span>
-      :<button className="media-load" disabled={tooLarge||spinner} title={tooLarge?`Límite de descarga: ${bytes(media.downloadLimit||0)}`:undefined} onClick={media.kind==='video'&&nativePlayer?startVideo:beginLoad} aria-label={tooLarge?`Archivo demasiado grande: ${media.name}`:`Descargar ${media.name}`}>{thumbnailVideo?<video className="media-thumbnail" src={mediaUrl(thumb!.id)} muted autoPlay loop playsInline preload="metadata" aria-label={`Vista previa de ${media.name||'archivo'}`} onError={()=>setThumbError(true)}/>:thumbnailSticker?<TgsSticker id={thumb!.id} onError={()=>setThumbError(true)}/>:placeholder&&<img className="media-thumbnail" src={placeholder} alt={`Miniatura de ${media.name||'archivo'}`} loading="eager" decoding="async" onError={()=>setThumbError(true)}/>}<span>{media.kind==='video'?<Video/>:media.kind==='image'?<Image/>:<FileText/>}</span>{spinner?<LoaderCircle className="spin" size={18}/>:<Download size={18}/>}<small>{tooLarge?`Límite ${bytes(media.downloadLimit||0)}`:failed?'No se pudo cargar · toca para reintentar':bytes(media.size)}</small></button>;
+      :<button className="media-load" data-downloading={spinner} disabled={tooLarge||spinner} title={tooLarge?`Límite de descarga: ${bytes(media.downloadLimit||0)}`:undefined} onClick={media.kind==='video'&&nativePlayer?startVideo:beginLoad} aria-label={tooLarge?`Archivo demasiado grande: ${media.name}`:spinner?`Descargando ${media.name}`:`Descargar ${media.name}`}>{thumbnailVideo?<video className="media-thumbnail" src={mediaUrl(thumb!.id)} muted autoPlay loop playsInline preload="metadata" aria-label={`Vista previa de ${media.name||'archivo'}`} onError={()=>setThumbError(true)}/>:thumbnailSticker?<TgsSticker id={thumb!.id} onError={()=>setThumbError(true)}/>:placeholder&&<img className="media-thumbnail" src={placeholder} alt={`Miniatura de ${media.name||'archivo'}`} loading="eager" decoding="async" onError={()=>setThumbError(true)}/>}<span className="media-download-name">{media.name}</span>{spinner?<DownloadProgress name={media.name} mode={downloadDisplay} downloaded={progress?.downloaded} total={progress?.total??loadSize}/>:<><span>{media.kind==='video'?<Video/>:media.kind==='image'?<Image/>:<FileText/>}</span><Download size={18}/><small>{tooLarge?`Límite ${bytes(media.downloadLimit||0)}`:failed?'No se pudo cargar · toca para reintentar':bytes(media.size)}</small></>}</button>;
   // Sólo cuando lo que se pinta es la talla nítida tiene sentido el relleno debajo: en las ramas de
   // miniatura y de descarga el `<img>` que se ve es la propia miniatura y ocultarla sería dejar hueco.
   const lqip=media.kind==='image'&&viewable&&!error&&(!animate||visible)&&!!placeholder;

@@ -148,9 +148,9 @@ describe('la pantalla: ya sabía pedir y ya sabía reproducir', () => {
 
   it('el visor conserva sus líneas y registra el ajuste de calidad de las miniaturas', () => {
     expect(visor.length - 1).toBe(242);
-    expect(bytes('./MediaView.tsx')).toBe(21_999); // Calidad: espera la medición y conserva el estado de decodificación por archivo/reintento.
+    expect(bytes('./MediaView.tsx')).toBe(22_508); // Progreso: contador configurable y aislamiento por cuenta/archivo.
     expect(contrato.length - 1).toBe(256);
-    expect(bytes('./contract.ts')).toBe(35_832); // FQ: las dos frases con las que Android pregunta el canje viajan pegadas al tipo del regalo: 494 bytes y ni un renglón.
+    expect(bytes('./contract.ts')).toBe(35_893); // Progreso: contadores seguros por archivo.
   });
 
   it('la orden la sigue mandando `App.tsx` con el id de la conversación y el número de historia', () => {

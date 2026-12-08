@@ -207,7 +207,7 @@ describe('ronda DF · la tarjeta pide el archivo antes de ofrecer la vista', () 
       'if(media.id<=0||!load||ready||!canFetch||tooLarge||!asksForDownload)return;',
       'if(auto&&media.id>0&&!ready&&!evicted&&!tooLarge&&asksForDownload&&loadSize<=previewLimit',
       'if(asksForDownload)void loadMedia(loadId)',
-      'const spinner=downloading||load&&!ready&&!failed&&asksForDownload&&canFetch;',
+      'const spinner=!ready&&!failed&&(downloading||load&&asksForDownload&&canFetch);',
     ]) expect(tarjeta, aguja).toContain(aguja);
     expect(tarjeta.split('!evicted&&!tooLarge&&native&&loadSize').length - 1).toBe(0);
   });

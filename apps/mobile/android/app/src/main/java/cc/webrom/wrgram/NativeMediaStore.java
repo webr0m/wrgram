@@ -176,4 +176,5 @@ final class NativeMediaStore {
         try{String left=spec.substring(0,dash).trim(),right=spec.substring(dash+1).trim();long start,end;if(left.isEmpty()){long suffix=Long.parseLong(right);if(suffix<=0)return null;start=Math.max(0,total-suffix);end=total-1;}else{start=Long.parseLong(left);end=right.isEmpty()?total-1:Long.parseLong(right);if(start<0||start>=total||end<start)return null;end=Math.min(end,total-1);}return new ByteRange(start,end);}catch(NumberFormatException ignored){return null;}
     }
     synchronized void clear(){known.clear();ready.clear();mimeTypes.clear();synchronized(protectedFiles){protectedFiles.clear();}downloading.clear();watching.clear();failed.clear();lastProgress.clear();TelegramFileProvider.clear();}
+    synchronized JSONArray progressSnapshot()throws Exception{JSONArray values=new JSONArray();for(int id:downloading){TdApi.File knownFile=known.get(id);if(knownFile==null||ready.containsKey(id)||failed.contains(id))continue;JSONObject row=MediaDownloadProgress.project(session.mediaFile(knownFile));if(row!=null)values.put(row);}return values;}
 }

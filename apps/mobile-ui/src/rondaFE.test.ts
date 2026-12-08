@@ -375,8 +375,8 @@ describe('ronda FE · las fichas', () => {
       ['web-gift.test.ts', '../../api/src/telegram/web-gift.test.ts', pruebaRegalo.split('\n'), 190, 9369],
       ['web-invoice.ts', '../../api/src/telegram/web-invoice.ts', factura, 62, 4316],
       ['web-invoice.test.ts', '../../api/src/telegram/web-invoice.test.ts', pruebaFactura.split('\n'), 172, 9107],
-      ['tdlib.ts', '../../api/src/telegram/tdlib.ts', mapa, 2393, 155757], // FR: la FR publica los huecos en el fotograma y oye el aviso: 888 bytes y ni un renglón. FS: el fix ajeno de tópicos y acceso reescribe tres renglones del mapa sin abrir uno y le suma trece bytes. FT: el trabajo ajeno del premium oye `updateOption` y `updateUser` y escribe 829 bytes encima del mapa sin abrir renglón.
-      ['web-state.ts', '../../../packages/telegram/src/web-state.ts', estado, 326, 27305],
+      ['tdlib.ts', '../../api/src/telegram/tdlib.ts', mapa, 2393, 155804], // Progreso: contadores por archivo en el fotograma.
+      ['web-state.ts', '../../../packages/telegram/src/web-state.ts', estado, 326, 27366],
     ];
     for (const [nombre, ruta, filas, renglones, peso] of medidas) {
       expect(filas.length - 1, nombre).toBe(renglones);
@@ -461,8 +461,8 @@ describe('ronda FE · lo que quedó escrito', () => {
     const bloques: [string, string, number, number, number?][] = [
       ['apps/api/src/telegram/web-gift.ts', '../../api/src/telegram/web-gift.ts', 68, 4_429],
       ['apps/api/src/telegram/web-invoice.ts', '../../api/src/telegram/web-invoice.ts', 62, 4_316],
-      ['apps/api/src/telegram/tdlib.ts', '../../api/src/telegram/tdlib.ts', 2_362, 149_929, 155_757], // FR: el aviso oído y su publicación escriben encima de `:652`, `:1434` y `:2113`: 888 bytes y ni un renglón. FS: el fix ajeno suma trece bytes al mapa sin abrirle renglón. FT: el trabajo ajeno del premium oye `updateOption` y `updateUser` y escribe 829 bytes encima del mapa sin abrir renglón.
-      ['packages/telegram/src/web-state.ts', '../../../packages/telegram/src/web-state.ts', 326, 27_014, 27_305], // FR: la FR declara los huecos junto a `notifications`: 291 bytes y ni un renglón.
+      ['apps/api/src/telegram/tdlib.ts', '../../api/src/telegram/tdlib.ts', 2_362, 149_929, 155_804], // Progreso: contadores por archivo en el fotograma.
+      ['packages/telegram/src/web-state.ts', '../../../packages/telegram/src/web-state.ts', 326, 27_014, 27_366], // Progreso: DTO de bytes.
     ];
     for (const [nombre, ruta, renglones, peso, despues] of bloques) {
       const i = viaje.indexOf(nombre);

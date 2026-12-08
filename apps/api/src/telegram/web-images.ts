@@ -139,7 +139,7 @@ export class WebImageStore {
   private hasAuthorization(id: number): boolean {
     return Number.isInteger(id) && id > 0 && (this.allowed.has(id) || this.liveLease(id) !== undefined);
   }
-  dispose(): void { this.publishedReady.clear(); }
+  dispose(): void { this.publishedReady.clear(); this.progress.clear(); }
   /**
    * Lo que Android hace en cada proyección —`NativeMediaStore.register` (`NativeMediaStore.java:56`), con sus treinta
    * llamadas repartidas en veintitrés de `NativeSnapshot.java`, seis de `NativeBridge.java` y una de
@@ -198,16 +198,16 @@ export class WebImageStore {
    */
   observe(file: TdValue): boolean {
     const id = Number(file?.id);
-    if (!Number.isInteger(id) || !this.hasAuthorization(id)) return false;
+    if (!Number.isInteger(id) || !this.hasAuthorization(id)) return false; const progressChanged=this.recordProgress(file);
     // `NativeMediaStore.java:70`: una transferencia activa no es un fallo. Se desmarca y se espera al siguiente
     // aviso, que es lo que evita que la tarjeta oficie «reintentar» mientras Telegram sigue bajando.
-    if (file?.local?.is_downloading_active === true) { this.failed.delete(id); return false; }
+    if (file?.local?.is_downloading_active === true) { this.failed.delete(id); return progressChanged; }
     const size = Math.max(Number(file?.size) || 0, Number(file?.expected_size) || 0);
     // `NativeMediaStore.java:67`: la marca de «terminado» puede ir una actualización por detrás de los bytes, y
     // TDLib solo reporta `downloadedSize == size` cuando el archivo ya existe en disco.
     const completed = file?.local?.is_downloading_completed === true
       || (size > 0 && Number(file?.local?.downloaded_size) >= size && typeof file?.local?.path === 'string' && file.local.path !== '');
-    if (!completed || this.ready.has(id)) return false;
+    if (!completed || this.ready.has(id)) return progressChanged;
     this.ready.add(id); this.failed.delete(id); this.ordered.delete(id);
     return true;
   }
@@ -258,8 +258,8 @@ export class WebImageStore {
     if (this.ready.has(id)) { this.failed.delete(id); return true; }
     if (file.local?.is_downloading_completed) { this.ready.add(id); this.failed.delete(id); this.ordered.delete(id); return true; }
     if (this.ordered.has(id)) return false;
-    this.ordered.add(id);
-    try { await this.slot(() => this.invoke({ _: 'downloadFile', file_id: id, priority: 32, offset: 0, limit: 0, synchronous: false })); }
+    this.ordered.add(id); this.recordProgress(file);
+    try { const started=await this.slot(() => this.invoke({ _: 'downloadFile', file_id: id, priority: 32, offset: 0, limit: 0, synchronous: false })); this.observe(started); }
     catch (error) { this.discard(id); throw error; }
     this.watch(id);
     return false;
@@ -377,7 +377,7 @@ export class WebImageStore {
     if (next) next.resolve(); else this.downloading -= 1;
   }
   private async load(id: number): Promise<{ bytes: Buffer; mime: string }> {
-    let file = await this.invoke({ _: 'getFile', file_id: id });
+    let file = await this.invoke({ _: 'getFile', file_id: id }); this.recordProgress(file);
     const size = Math.max(Number(file.size) || 0, Number(file.expected_size) || 0);
     if (size > WEB_IMAGE_LIMIT) { this.discard(id); throw new TelegramGatewayError(413, 'La imagen supera el límite web de 8 MB.'); }
     if (!file.local?.is_downloading_completed) {
@@ -460,6 +460,24 @@ export class WebImageStore {
   /** El 404 del archivo, con la pertenencia pegada al error: la ruta la escribe sin volver a mirar el almacén. */
   private notAuthorized(message: string, id: number): TelegramGatewayError {
     return Object.assign(new TelegramGatewayError(404, message), { mediaDiagnosis: this.diagnose(id) });
+  }
+  private readonly progress=new Map<number,{id:number;downloaded:number;total:number}>();
+  /** Project only the bytes of authorized, in-flight files. Never include TDLib paths. */
+  progressSnapshot():{id:number;downloaded:number;total:number}[]{
+    const loading=new Set(this.loadingIds());
+    for(const id of this.progress.keys())if(!loading.has(id)||this.ready.has(id)||this.failed.has(id))this.progress.delete(id);
+    return [...this.progress.values()].map(value=>({...value}));
+  }
+  private recordProgress(file:TdValue):boolean{
+    const id=Number(file?.id);
+    if(!this.hasAuthorization(id)||(!this.ordered.has(id)&&!this.pending.has(id))||!file.local)return false;
+    const safe=(value:unknown)=>typeof value==='number'&&Number.isFinite(value)?Math.min(Number.MAX_SAFE_INTEGER,Math.max(0,Math.floor(value))):0;
+    const total=Math.max(safe(file.size),safe(file.expected_size)),received=safe(file.local.downloaded_size);
+    const downloaded=total>0?Math.min(total,received):received,previous=this.progress.get(id);
+    if(previous?.downloaded===downloaded&&previous.total===total)return false;
+    this.progress.set(id,{id,downloaded,total});
+    while(this.progress.size>ALLOWED_MAX)this.progress.delete(this.progress.keys().next().value!);
+    return true;
   }
 }
 function isInside(directory: string, file: string): boolean {

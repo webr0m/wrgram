@@ -280,7 +280,7 @@ describe('el despacho: los dos brazos delegan sin mover su renglón', () => {
 describe('la sesión y el despacho de métodos: la pareja ya estaba declarada', () => {
   it('`tdlib.ts` no cambia de renglón y estrena los cuatro trozos escritos encima', () => {
     expect(mapa.length - 1, 'tdlib.ts cambió de renglón').toBe(2393);
-    expect(bytes(`${apiDir}tdlib.ts`)).toBe(155_757); // Estado medido del mapa compartido tras los anclajes PWA/WebRTC.
+    expect(bytes(`${apiDir}tdlib.ts`)).toBe(155_804); // Progreso: contadores por archivo en el fotograma.
     linea(mapa, 21, "import { WebBackgroundSlotStore } from './web-backgrounds';");
     linea(mapa, 2111, 'private backgroundStore?: WebBackgroundSlotStore;');
     linea(mapa, 2113, "'backgrounds.json'");

@@ -145,7 +145,7 @@ describe('el borde escribe lo que antes solo contaba', () => {
   });
 
   it('el almacén cuenta sus seis listas sin tocar el reloj de ninguna', () => {
-    expect(imagenes.length, 'el diagnóstico y las comprobaciones de rutas caben en el almacén').toBe(477); // FT: el trabajo ajeno añade `documentLimit` y la comprobación de talla en el sitio: siete renglones más, sin comitear.
+    expect(imagenes.length, 'el diagnóstico, las rutas y los contadores caben en el almacén').toBe(495); // Progreso: 18 renglones añadidos después de los diagnósticos.
     linea(imagenes, 5, "import type { MediaDiagnosis } from './web-diagnostics';");
     linea(imagenes, 450, 'diagnose(id: number): MediaDiagnosis {');
     expect(tramo(imagenes, 450, 459)).toContain('allowed: this.allowed.has(id)'); // FT: el trabajo ajeno añade `documentLimit` y su comprobación: el diagnóstico sube siete renglones.
