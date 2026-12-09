@@ -60,6 +60,7 @@ def firebaseMissing = firebaseKeys.findAll { !firebase.getProperty(it, '').trim(
 android {
     namespace 'cc.webrom.wrgram'
     compileSdk 36
+    compileSdkMinor 1
     defaultConfig {
         applicationId 'cc.webrom.wrgram'
         minSdk 26
