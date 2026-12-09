@@ -168,8 +168,8 @@ export default {
     if (!path.startsWith('/api/')) return env.ASSETS.fetch(request);
     if (path === '/api/health' && request.method === 'GET') {
       const rpc = Boolean(env.TG_TUNNEL_URL);
-      return json(rpc ? { status: 'ok', service: 'wrgram-edge', version: '0.1.0', telegram: 'rpc', methods: TG_METODOS }
-        : { status: 'ok', service: 'wrgram-edge', version: '0.1.0', telegram: 'demo' });
+      return json(rpc ? { status: 'ok', service: 'wrgram-edge', version: '1.0.0-beta49', telegram: 'rpc', methods: TG_METODOS }
+        : { status: 'ok', service: 'wrgram-edge', version: '1.0.0-beta49', telegram: 'demo' });
     }
     if (path === '/api/v1/plugins' && request.method === 'GET') return json({ plugins: BUILTIN_PLUGINS });
     // Las cuentas se atienden en el miniPC: aquí sólo se cruzan las cabeceras de máquina.

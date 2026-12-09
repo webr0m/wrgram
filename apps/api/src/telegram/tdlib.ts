@@ -635,7 +635,7 @@ export class TdlibSession {
           use_chat_info_database: true,
           use_file_database: false,
           system_language_code: 'es',
-          application_version: '0.1.0-web',
+          application_version: '1.0.0-beta49-web',
           device_model: 'WRGram Web',
           system_version: process.platform,
         },

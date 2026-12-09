@@ -240,7 +240,7 @@ describe('ronda FC · las fichas', () => {
     const medidas: [string, string, string[], number, number][] = [
       ['web-album.ts', '../../api/src/telegram/web-album.ts', modulo, 97, 6814],
       ['web-album.test.ts', '../../api/src/telegram/web-album.test.ts', pruebas.split('\n'), 161, 8954],
-      ['tdlib.ts', '../../api/src/telegram/tdlib.ts', mapa, 2423, 158883], // Progreso: contadores por archivo en el fotograma.
+      ['tdlib.ts', '../../api/src/telegram/tdlib.ts', mapa, 2423, 158890], // Beta49: versión de aplicación actualizada.
       // FF añadió dos guardas en `:3150` y `:3153` sin mover ningún renglón: la aguja sigue en 5.141, el peso subió.
       ['web-operations.ts', '../../api/src/telegram/web-operations.ts', operaciones, 5542, 374001], // FJ: la proyección de los temas del foro se añade al final del archivo. La FK escribe la guarda del foro por debajo. La FL escribe las dos proyecciones de Premium debajo. La FM escribe las cuatro del regalo por debajo de esas dos. La FN delega los dos brazos de alcances en `web-scopes.ts`: 239 bytes más y ni un renglón movido. La FO baja los dos brazos del estado emoji y de la comunidad por debajo de `giftCodeCreator`: 82 renglones y 5.260 bytes. FP: la FP baja los dos brazos y sus dos ayudantes: 46 renglones y 3.919 bytes. FQ: el canje pregunta dentro de la ficha y su brazo baja dieciocho renglones nuevos (1.696 bytes) por debajo de la última aguja citada.FT: el trabajo ajeno de transferencias escribe 240 bytes encima del despacho sin abrir renglón.
       ['web-state.ts', '../../../packages/telegram/src/web-state.ts', estado, 326, 27366],
@@ -323,7 +323,7 @@ describe('ronda FC · lo que quedó escrito', () => {
     expect(cuenta(validacion, '### Despliegue de la ronda FC ·'), 'la ficha del viaje').toBe(1);
     const bloques: [string, string, number, number, number, number?][] = [
       ['apps/api/src/telegram/web-album.ts', '../../api/src/telegram/web-album.ts', 97, 6_814, 6_814],
-      ['apps/api/src/telegram/tdlib.ts', '../../api/src/telegram/tdlib.ts', 2362, 149_133, 149_000, 158_883], // Progreso: contadores por archivo en el fotograma.
+      ['apps/api/src/telegram/tdlib.ts', '../../api/src/telegram/tdlib.ts', 2362, 149_133, 149_000, 158_890], // Beta49: solo se actualiza la medida actual.
       ['apps/api/src/telegram/web-operations.ts', '../../api/src/telegram/web-operations.ts', 5141, 339_971, 339_526, 374001], // FJ: lo que pesa el árbol hoy desde la lista de temas del foro. La FK añade la guarda del foro. La FL, las dos proyecciones de Premium. La FM, las cuatro del regalo. La FN delega los dos brazos de alcances en `web-scopes.ts`: 239 bytes más y ni un renglón movido. La FO baja los dos brazos del estado emoji y de la comunidad por debajo de `giftCodeCreator`: 82 renglones y 5.260 bytes. FP: la FP baja los dos brazos de los fondos y sus dos ayudantes bajo el umbral: 46 renglones y 3.919 bytes. FQ: el canje pregunta dentro de la ficha y su brazo baja dieciocho renglones nuevos (1.696 bytes) por debajo de la última aguja citada.FT: el trabajo ajeno de transferencias escribe 240 bytes encima del despacho sin abrir renglón.
       ['packages/telegram/src/web-state.ts', '../../../packages/telegram/src/web-state.ts', 326, 25_770, 25_496, 27_366],
     ];

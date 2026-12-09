@@ -143,7 +143,7 @@ if (-not $env:JAVA_HOME -or -not (Test-Path (Join-Path $env:JAVA_HOME 'bin\java.
     throw 'Configura JAVA_HOME con JDK 17 o superior. No se instala nada globalmente.'
 }
 if (-not $env:ANDROID_HOME) { $env:ANDROID_HOME = Join-Path $env:LOCALAPPDATA 'Android\Sdk' }
-if (-not (Test-Path (Join-Path $env:ANDROID_HOME 'platforms\android-36'))) { throw 'Instala Android SDK Platform 36 y Build Tools 35.0.0 o superior.' }
+if (-not ((Test-Path (Join-Path $env:ANDROID_HOME 'platforms\android-37')) -or (Test-Path (Join-Path $env:ANDROID_HOME 'platforms\android-37.0')))) { throw 'Instala Android SDK Platform 37 y Build Tools compatibles.' }
 
 $signingDir = Join-Path $root '.private\android-signing'
 $properties = Join-Path $signingDir 'upload.properties'
