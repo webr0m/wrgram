@@ -77,7 +77,7 @@ android {
         }
     }
     buildFeatures { buildConfig true }
-    sourceSets { androidTest { assets.srcDir layout.buildDirectory.dir('generated/call-review') } }
+    sourceSets { androidTest { assets.srcDir layout.buildDirectory.dir('generated/call-review').get().asFile } }
     signingConfigs {
         if (!signing.isEmpty()) {
             upload {
