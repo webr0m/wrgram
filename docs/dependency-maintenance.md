@@ -94,3 +94,9 @@ tipos Node 26.6.11/React 19.3.3, Vitest 5.1.2, Wrangler 4.171.1 y
 prebuilt TDLib/tipos 0.1008071.0 instalados localmente. El esquema Node
 pasa de 1076 a 1114 verbos; se conservan las mediciones históricas de la
 documentación. TypeScript 7 es un salto mayor y no se aplicó.
+
+La propuesta posterior de TypeScript 7 requiere declarar los tipos Node de
+`packages/telegram` explícitamente. Los typechecks usan el compilador nuevo;
+la auditoría AST conserva la API JavaScript de TypeScript 5.9.3 mediante el
+alias `ts-ast-api`, ya que TypeScript 7 no expone esa API. No se sustituye la
+auditoría por expresiones regulares ni se elimina la comprobación de campos.

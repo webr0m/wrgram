@@ -9,8 +9,8 @@ import org.json.JSONObject;
 
 /** Stable allowlisted DTOs. Never serialize TDLib reflection, credentials, local paths or keys. */
 final class NativeSnapshot {
-    final TdSession session;final NativeMediaStore media;final SharedPreferences prefs;final AssistantController assistant;
-    NativeSnapshot(TdSession session,NativeMediaStore media,SharedPreferences prefs,AssistantController assistant){this.session=session;this.media=media;this.prefs=prefs;this.assistant=assistant;}
+    final TdSession session;final NativeMediaStore media;final SharedPreferences prefs;final AssistantController assistant;final AsyncQrImage qrCache=new AsyncQrImage();final java.util.concurrent.Executor qrWorker,qrUi;final Runnable qrChanged;
+    NativeSnapshot(TdSession session,NativeMediaStore media,SharedPreferences prefs,AssistantController assistant,java.util.concurrent.Executor qrWorker,java.util.concurrent.Executor qrUi,Runnable qrChanged){this.session=session;this.media=media;this.prefs=prefs;this.assistant=assistant;this.qrWorker=qrWorker;this.qrUi=qrUi;this.qrChanged=qrChanged;}
     JSONObject state()throws Exception{
         return state(true,true);
     }
@@ -21,7 +21,7 @@ final class NativeSnapshot {
         if(session.authorization instanceof TdApi.AuthorizationStateWaitEmailCode){TdApi.EmailAddressAuthenticationCodeInfo info=((TdApi.AuthorizationStateWaitEmailCode)session.authorization).codeInfo;if(info!=null)data.put("authEmailPattern",info.emailAddressPattern==null?"":info.emailAddressPattern).put("authCodeLength",info.length);}
         if(session.authorization instanceof TdApi.AuthorizationStateWaitPassword){TdApi.AuthorizationStateWaitPassword password=(TdApi.AuthorizationStateWaitPassword)session.authorization;data.put("authHint",password.passwordHint==null?"":password.passwordHint).put("authRecoveryAvailable",password.hasRecoveryEmailAddress).put("authRecoveryPattern",password.recoveryEmailAddressPattern==null?"":password.recoveryEmailAddressPattern);}
         if(session.authorization instanceof TdApi.AuthorizationStateWaitRegistration){TdApi.TermsOfService terms=((TdApi.AuthorizationStateWaitRegistration)session.authorization).termsOfService;if(terms!=null){data.put("authMinAge",terms.minUserAge);if(terms.text!=null&&terms.text.text!=null)data.put("authTerms",limit(terms.text.text,4000));}}
-         if(session.authorization instanceof TdApi.AuthorizationStateWaitOtherDeviceConfirmation)data.put("qrImage",QrCodeImage.dataUri(((TdApi.AuthorizationStateWaitOtherDeviceConfirmation)session.authorization).link));
+         if(session.authorization instanceof TdApi.AuthorizationStateWaitOtherDeviceConfirmation)data.put("qrImage",QrCodeImage.dataUri(qrCache,((TdApi.AuthorizationStateWaitOtherDeviceConfirmation)session.authorization).link,qrWorker,qrUi,qrChanged));else{qrCache.clear();data.put("qrImage","");}
          TdApi.User self=session.user(session.selfId);if(self!=null&&self.profilePhoto!=null){JSONObject photo=userPhoto(self);if(photo!=null)data.put("profilePhoto",photo);}
         if(!data.has("profilePhoto"))data.put("profilePhoto",JSONObject.NULL);
         JSONObject ownStatus=emojiStatus(self);

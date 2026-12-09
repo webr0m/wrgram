@@ -1,10 +1,23 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import ast from 'ts-ast-api';
 
 const text = file => readFileSync(new URL(`../${file}`, import.meta.url), 'utf8');
 const json = file => JSON.parse(text(file));
 
 describe('reviewed dependency maintenance', () => {
+  it('retains the real JavaScript AST API independently of the typecheck compiler', () => {
+    expect(json('package.json').devDependencies['ts-ast-api']).toBe('npm:typescript@5.9.3');
+    expect(text('scripts/check-web-parity.mjs')).toContain("from 'ts-ast-api'");
+    const tree = ast.createSourceFile('audit.ts', "invoke({ _: 'getMe', unexpected: true });", ast.ScriptTarget.Latest, true);
+    const fields = [];
+    const visit = node => {
+      if (ast.isPropertyAssignment(node)) fields.push(node.name.getText(tree));
+      ast.forEachChild(node, visit);
+    };
+    visit(tree);
+    expect(fields).toEqual(['_', 'unexpected']);
+  });
   it('keeps prebuilt TDLib and its generated Node types at the same version', () => {
     const api = json('apps/api/package.json');
     expect(api.dependencies['prebuilt-tdlib']).toBe(api.devDependencies['@prebuilt-tdlib/types']);
