@@ -60,6 +60,7 @@ def firebaseMissing = firebaseKeys.findAll { !firebase.getProperty(it, '').trim(
 android {
     namespace 'cc.webrom.wrgram'
     compileSdk 36
+    compileSdkMinor 1
     defaultConfig {
         applicationId 'cc.webrom.wrgram'
         minSdk 26
@@ -77,7 +78,7 @@ android {
         }
     }
     buildFeatures { buildConfig true }
-    sourceSets { androidTest { assets.srcDir layout.buildDirectory.dir('generated/call-review') } }
+    sourceSets { androidTest { assets.srcDir layout.buildDirectory.dir('generated/call-review').get().asFile } }
     signingConfigs {
         if (!signing.isEmpty()) {
             upload {
