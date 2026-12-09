@@ -275,7 +275,7 @@ describe('ronda HH · la pantalla no se toca', () => {
 // La quinta columna es la pareja que quedó escrita en la ficha: es la medida de aquel 28 de noviembre, y solo se
 // pone cuando una ronda posterior cambió el archivo, porque la ficha no se reescribe con el árbol.
 const MEDIDAS: [string, string, number, number, string?][] = [
-  ['web-gifts.ts', `${apiDir}web-gifts.ts`, 237, 12_717],
+  ['web-gifts.ts', `${apiDir}web-gifts.ts`, 237, 12_755, '237/12717'], // Auditoría TDLib: mint_date con fallback export_date; la medida histórica HH permanece en la documentación.
   ['web-keyboard.ts', `${apiDir}web-keyboard.ts`, 280, 16_319],
   ['web-business.ts', `${apiDir}web-business.ts`, 240, 11_949],
   ['web-account-safety.ts', `${apiDir}web-account-safety.ts`, 148, 8_559],

@@ -88,7 +88,7 @@ describe('el puente: `premiumState` y `premiumStickers` son del usuario, no de T
     linea(puente, 4436, 'if(sticker==null)continue;JSONObject media=dto.sticker(sticker);');
     linea(puente, 4436, 'if(media!=null)items.put(media);}a.ok(object("stickers",items))');
     linea(puente, 4436, 'No se pudieron cargar los stickers de Premium.');
-    expect(instantanea.length - 1, 'NativeSnapshot.java cambió de renglón').toBe(553);
+    expect(instantanea.length - 1, 'NativeSnapshot.java cambió de renglón').toBe(562); // Auditoría TDLib: detección de bloques parciales añadida al final.
     linea(instantanea, 552, 'static String limit(String text,int size){return text.length()>size?text.substring(0,size)+"…":text;}');
   });
 });

@@ -74,7 +74,7 @@ describe('el puente: la lista que Android arma en `forumTopics`', () => {
     linea(puente, 2352, 'topic.lastMessage.isOutgoing?"Tú":session.senderName(topic.lastMessage.senderId)');
     linea(instantanea, 481, 'String caption(TdApi.Message message){');
     linea(instantanea, 552, 'static String limit(String text,int size){return text.length()>size?text.substring(0,size)+"…":text;}');
-    expect(instantanea.length - 1, 'NativeSnapshot.java cambió de renglón').toBe(553);
+    expect(instantanea.length - 1, 'NativeSnapshot.java cambió de renglón').toBe(562); // Auditoría TDLib: detección de bloques parciales añadida al final.
   });
 
   it('la guarda del foro era del puente y la FK la baja al gateway', () => {

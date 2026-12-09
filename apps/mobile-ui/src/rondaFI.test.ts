@@ -56,7 +56,7 @@ const tramo = (filas: string[], desde: number, hasta: number) => filas.slice(des
 
 describe('el puente: `NativeSnapshot.storyMedia` y su negativa de `NativeBridge.java:429`', () => {
   it('las dos ramas viven una al lado de la otra, y la de vídeo es la quinta línea del método', () => {
-    expect(instantanea.length - 1, 'NativeSnapshot.java cambió de renglón').toBe(553);
+    expect(instantanea.length - 1, 'NativeSnapshot.java cambió de renglón').toBe(562); // Auditoría TDLib: detección de bloques parciales añadida al final.
     linea(instantanea, 423, 'JSONObject storyMedia(TdApi.Story story)throws Exception{');
     linea(instantanea, 424, 'if(story==null||story.content==null)return null;JSONObject value=null;');
     linea(instantanea, 425, 'if(story.content instanceof TdApi.StoryContentPhoto)');

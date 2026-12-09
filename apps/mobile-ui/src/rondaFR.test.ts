@@ -91,7 +91,7 @@ describe('la autoridad: el aviso oído, pasado a la tienda y publicado dentro de
     expect(sesion.length - 1, 'TdSession.java cambió de renglón').toBe(1_435);
     expect(puente.length - 1, 'NativeBridge.java cambió de renglón').toBe(5_613);
     expect(fondos.length - 1, 'AccountBackgrounds.java cambió de renglón').toBe(214);
-    expect(retrato.length - 1, 'NativeSnapshot.java cambió de renglón').toBe(553);
+    expect(retrato.length - 1, 'NativeSnapshot.java cambió de renglón').toBe(562); // Auditoría TDLib: detección de bloques parciales añadida al final.
     linea(tdapi, 99_598, 'public static class UpdateDefaultBackground extends Update {');
     linea(fondos, 108, '`UpdateDefaultBackground` (TdApi.java:99598)');
   });

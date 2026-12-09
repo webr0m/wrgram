@@ -124,9 +124,9 @@ function richTextBlock(type: string, node: TdValue | undefined): WebRichBlock {
 }
 
 /** `NativeSnapshot.richBlock` (`NativeSnapshot.java:262-299`): la tabla de casos del puente, bloque por bloque. */
-function richBlock(block: TdValue | undefined): WebRichBlock | undefined {
+function richBlock(block: TdValue | undefined, depth = 0): WebRichBlock | undefined {
   if (!block || typeof block._ !== 'string') return undefined;
-  const tipo = block._;
+  const tipo = block._; if (depth > 8) return { type: 'unsupported' };
   if (tipo === 'pageBlockTitle') return richTextBlock('title', block.title);
   if (tipo === 'pageBlockSubtitle') return richTextBlock('subtitle', block.subtitle);
   if (tipo === 'pageBlockHeader') return richTextBlock('header', block.header);
@@ -144,7 +144,7 @@ function richBlock(block: TdValue | undefined): WebRichBlock | undefined {
   if (tipo === 'pageBlockThinking') return richTextBlock('thinking', block.text);
   if (tipo === 'pageBlockPullQuote') return richTextBlock('pullQuote', block.text);
   if (tipo === 'pageBlockExpandableBlockQuote') {
-    const item = richTextBlock('expandableBlockquote', block.text);
+    const item: WebRichBlock = Array.isArray(block.blocks) ? { type: 'expandableBlockquote', blocks: richBlocks(block.blocks, depth + 1) } : richTextBlock('expandableBlockquote', block.text);
     const credit = richPlain(block.credit);
     if (credit.trim()) item.credit = recorta(credit, 200);
     return item;
@@ -155,12 +155,12 @@ function richBlock(block: TdValue | undefined): WebRichBlock | undefined {
   if (tipo === 'pageBlockAnchor') return undefined;
   if (tipo === 'pageBlockList') {
     const items: WebRichListItem[] = list(block.items).map(item => ({
-      label: recorta(str(item.label), 80), checkbox: item.has_checkbox === true, checked: item.is_checked === true, blocks: richBlocks(item.blocks),
+      label: recorta(str(item.label), 80), checkbox: item.has_checkbox === true, checked: item.is_checked === true, blocks: richBlocks(item.blocks, depth + 1),
     }));
     return { type: 'list', items };
   }
   if (tipo === 'pageBlockBlockQuote') {
-    const item: WebRichBlock = { type: 'blockquote', blocks: richBlocks(block.blocks) };
+    const item: WebRichBlock = { type: 'blockquote', blocks: richBlocks(block.blocks, depth + 1) };
     const credit = richPlain(block.credit);
     if (credit.trim()) item.credit = recorta(credit, 200);
     return item;
@@ -172,7 +172,7 @@ function richBlock(block: TdValue | undefined): WebRichBlock | undefined {
   if (tipo === 'pageBlockDocument') return richMedia('document', pieza('messageDocument', 'document', block.document), block.caption);
   if (tipo === 'pageBlockVoiceNote') return richMedia('voiceNote', pieza('messageVoiceNote', 'voice_note', block.voice_note), block.caption);
   if (tipo === 'pageBlockCover') {
-    const inner = richBlock(block.cover);
+    const inner = richBlock(block.cover, depth + 1);
     return inner ? { type: 'cover', block: inner } : undefined;
   }
   if (tipo === 'pageBlockEmbedded') {
@@ -183,12 +183,12 @@ function richBlock(block: TdValue | undefined): WebRichBlock | undefined {
     return item;
   }
   if (tipo === 'pageBlockEmbeddedPost') {
-    const item: WebRichBlock = { type: 'embeddedPost', url: recorta(str(block.url), 2048), author: recorta(str(block.author), 200), date: Number(block.date) || 0, blocks: richBlocks(block.blocks) };
+    const item: WebRichBlock = { type: 'embeddedPost', url: recorta(str(block.url), 2048), author: recorta(str(block.author), 200), date: Number(block.date) || 0, blocks: richBlocks(block.blocks, depth + 1) };
     richCaption(item, block.caption);
     return item;
   }
-  if (tipo === 'pageBlockCollage') { const item: WebRichBlock = { type: 'collage', blocks: richBlocks(block.blocks) }; richCaption(item, block.caption); return item; }
-  if (tipo === 'pageBlockSlideshow') { const item: WebRichBlock = { type: 'slideshow', blocks: richBlocks(block.blocks) }; richCaption(item, block.caption); return item; }
+  if (tipo === 'pageBlockCollage') { const item: WebRichBlock = { type: 'collage', blocks: richBlocks(block.blocks, depth + 1) }; richCaption(item, block.caption); return item; }
+  if (tipo === 'pageBlockSlideshow') { const item: WebRichBlock = { type: 'slideshow', blocks: richBlocks(block.blocks, depth + 1) }; richCaption(item, block.caption); return item; }
   if (tipo === 'pageBlockChatLink') {
     const item: WebRichBlock = { type: 'chatLink', title: recorta(str(block.title), 128) };
     const username = str(block.username);
@@ -207,7 +207,7 @@ function richBlock(block: TdValue | undefined): WebRichBlock | undefined {
     if (block.caption && typeof block.caption === 'object') item.caption = richText(block.caption.text).text;
     return item;
   }
-  if (tipo === 'pageBlockDetails') return { ...richTextBlock('details', block.header), blocks: richBlocks(block.blocks), open: block.is_open === true };
+  if (tipo === 'pageBlockDetails') return { ...richTextBlock('details', block.header), blocks: richBlocks(block.blocks, depth + 1), open: block.is_open === true };
   if (tipo === 'pageBlockRelatedArticles') {
     const articles: WebRichArticle[] = list(block.articles).map(article => {
       const media = article.photo ? messageMedia(pieza('messagePhoto', 'photo', article.photo)) : undefined;
@@ -234,9 +234,9 @@ function richBlock(block: TdValue | undefined): WebRichBlock | undefined {
 }
 
 /** `NativeSnapshot.richBlocks` (`NativeSnapshot.java:301`): el bloque que el puente no conoce se queda sin ficha. */
-function richBlocks(blocks: unknown): WebRichBlock[] {
+function richBlocks(blocks: unknown, depth = 0): WebRichBlock[] {
   return list(blocks).flatMap(block => {
-    const item = richBlock(block);
+    const item = richBlock(block, depth);
     return item ? [item] : [];
   });
 }
@@ -250,7 +250,7 @@ export function richMessage(content: TdValue | undefined): WebRichMessage | unde
   if (!message || !Array.isArray(message.blocks)) return undefined;
   const blocks = richBlocks(message.blocks);
   if (!blocks.length) return undefined;
-  return { rtl: message.is_rtl === true, full: message.is_full === true, blocks };
+  return { rtl: message.is_rtl === true, full: message.is_full === true && richComplete(blocks), blocks };
 }
 
 /**
@@ -279,7 +279,7 @@ function collect(blocks: unknown, out: { s: string }, depth: number): void {
     else if (tipo === 'pageBlockFooter') append(block.footer);
     else if (tipo === 'pageBlockThinking') append(block.text);
     else if (tipo === 'pageBlockPullQuote') append(block.text);
-    else if (tipo === 'pageBlockExpandableBlockQuote') append(block.text);
+    else if (tipo === 'pageBlockExpandableBlockQuote') { if (Array.isArray(block.blocks)) collect(block.blocks, out, depth + 1); else append(block.text); }
     else if (tipo === 'pageBlockAuthorDate') append(block.author);
     else if (tipo === 'pageBlockBlockQuote') collect(block.blocks, out, depth + 1);
     else if (tipo === 'pageBlockList') for (const item of list(block.items)) collect(item.blocks, out, depth + 1);
@@ -306,4 +306,10 @@ export function richSummary(content: TdValue | undefined): string {
   collect(blocks, out, 0);
   const text = out.s.replace(/\s+/g, ' ').trim();
   return text.length > 400 ? `${text.slice(0, 400)}…` : text;
+}
+
+function richComplete(blocks: WebRichBlock[]): boolean {
+  return blocks.every(block => block.type !== 'unsupported' && richComplete(block.blocks ?? [])
+    && (block.items ?? []).every(item => richComplete(item.blocks ?? []))
+    && (!block.block || richComplete([block.block])));
 }

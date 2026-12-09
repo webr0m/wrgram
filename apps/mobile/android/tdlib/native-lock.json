@@ -16,7 +16,10 @@
     "archiveSha1": "9bf167a1985fa7d4a036186b78f702eab9179408",
     "strip": {
       "name": "llvm-strip.exe",
-      "sha256": "218dbc5dfed2ae740e46c84f039ed7f35973a0ce8832ae2f348a2cfe70af345b"
+      "sha256": "218dbc5dfed2ae740e46c84f039ed7f35973a0ce8832ae2f348a2cfe70af345b",
+      "dependencies": {
+        "libwinpthread-1.dll": "c9019ab753c2faa5e5da94e3fd4395f1d3d0e7d2509f5ed2d96cccff7f8b9357"
+      }
     },
     "files": {
       "arm64-v8a": {

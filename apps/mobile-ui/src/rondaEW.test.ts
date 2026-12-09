@@ -73,9 +73,9 @@ describe('Android pinta la ficha enriquecida sobre la fila', () => {
   });
 
   it('la ficha son tres claves y ninguna sin bloques', () => {
-    linea(ficha, 258, 'for(TdApi.PageBlock block:value.blocks){JSONObject item=richBlock(block);if(item!=null)blocks.put(item);}');
+    linea(ficha, 258, 'for(TdApi.PageBlock block:value.blocks){JSONObject item=richBlock(block,0);if(item!=null)blocks.put(item);}');
     linea(ficha, 259, 'if(blocks.length()==0)return null;');
-    linea(ficha, 260, 'return new JSONObject().put("rtl",value.isRtl).put("full",value.isFull).put("blocks",blocks)');
+    linea(ficha, 260, 'return new JSONObject().put("rtl",value.isRtl).put("full",value.isFull&&richComplete(blocks)).put("blocks",blocks)');
   });
 
   it('el bloque desconocido se anuncia, no se calla', () => {

@@ -294,10 +294,10 @@ function info(message: TdValue, meId: string, names?: ServiceNames): Nota | unde
   }
   if (c._ === 'messageUpgradedGiftOnChainPurchaseOffer') {
     const stateName = typeof c.state?._ === 'string' ? c.state._ : '';
-    const state = stateName === 'giftOnChainPurchaseOfferStateAccepted' || stateName === 'giftOnChainPurchaseOfferStateSettled' ? 'aceptada'
-      : stateName === 'giftOnChainPurchaseOfferStateDeclined' || stateName === 'giftOnChainPurchaseOfferStateCanceled' ? 'rechazada'
+    const state = stateName === 'giftOnChainPurchaseOfferStateAccepted' ? 'aceptada' : stateName === 'giftOnChainPurchaseOfferStateSettled' ? 'en transferencia'
+      : stateName === 'giftOnChainPurchaseOfferStateDeclined' ? 'rechazada' : stateName === 'giftOnChainPurchaseOfferStateCanceled' ? 'cancelada'
         : stateName === 'giftOnChainPurchaseOfferStateCanceling' ? 'cancelándose'
-          : stateName === 'giftOnChainPurchaseOfferStateExpired' ? 'caducada' : 'pendiente';
+          : stateName === 'giftOnChainPurchaseOfferStateExpired' ? 'caducada' : stateName === 'giftOnChainPurchaseOfferStatePending' ? 'pendiente' : 'estado desconocido';
     const expiration = num(c.expiration_date);
     const expirationDate = expiration > 0 ? ` · ${fecha(expiration)}` : '';
     return id('gift', `${c.is_buyer === true ? 'Enviaste' : 'Recibiste'} una oferta on-chain de compra de un regalo · ${gramos(c.gram_amount)} · fee ${num(c.fee_basis_points) / 100}% · ${state}${expirationDate}`, c.offer_message_id);

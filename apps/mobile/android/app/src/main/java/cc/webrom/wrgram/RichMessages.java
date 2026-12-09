@@ -65,7 +65,7 @@ final class RichMessages {
     }
 
     private static void collect(TdApi.PageBlock block,StringBuilder out,int depth){
-        if(block==null)return;
+        if(block==null||depth>8)return;
         if(block instanceof TdApi.PageBlockTitle)append(((TdApi.PageBlockTitle)block).title,out);
         else if(block instanceof TdApi.PageBlockSubtitle)append(((TdApi.PageBlockSubtitle)block).subtitle,out);
         else if(block instanceof TdApi.PageBlockHeader)append(((TdApi.PageBlockHeader)block).header,out);
