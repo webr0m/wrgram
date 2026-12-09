@@ -5,19 +5,21 @@ y Windows, con interfaz React compartida y complementos con permisos explícitos
 
 ## Estado actual · 9 de diciembre de 2026
 
-- **Versión en preparación: `1.0.0-beta49` / código Android `77`.**
-  Incluye las actualizaciones de dependencias y la auditoría de compatibilidad
-  TDLib. Compilar una versión no significa que esté publicada.
+- **Versión actual: `1.0.0-beta49` / código Android `77`.**
+  Código integrado, artefactos firmados y web/backend desplegados. Incluye
+  las actualizaciones de dependencias y la auditoría de compatibilidad TDLib.
 - **Google Play:** beta48/código76 está **disponible para verificadores
   específicos** en **Prueba cerrada - Alpha**, comprobado en Play Console el
-  9 de diciembre. Beta49 se prepara para el mismo canal; no es un lanzamiento
-  en Producción. Estado y evidencia: [release-beta49](docs/release-beta49.md).
+  9 de diciembre. **Beta49 está enviada y en revisión en ese mismo canal**
+  (release 60); su aprobación y disponibilidad siguen pendientes. No es un
+  lanzamiento en Producción. [Estado y evidencia](docs/release-beta49.md).
 - **Android:** TDLib/JNI nativo y recursos locales, sin cargar una web remota.
   `minSdk 26`, `targetSdk 36`, `compileSdk 37`; cuatro ABI y bibliotecas
   empaquetadas sin símbolos, con verificación de alineación de 16 KB.
 - **Web/PWA:** cliente compartido en [wrgram.webrom.cc/app/](https://wrgram.webrom.cc/app/),
   con gateway Node/TDLib para sesiones y operaciones de Telegram. La landing
-  está en `/` y la demo sintética separada en `/demo/`.
+  está en `/` y la demo sintética separada en `/demo/`. Beta49 verificada
+  públicamente; PWA build `671a57803f602853`, backend y Worker saludables.
 - **Windows:** contenedor WPF/WebView2 de la PWA. Ya **no** usa WTelegramClient
   ni incluye un cliente MTProto .NET independiente. Su paridad es con la web,
   no con las funciones exclusivas de Android.
@@ -54,6 +56,11 @@ La auditoría posterior reprodujo los fallos antes de corregirlos y añadió
 315 archivos**, **605 pruebas JVM / 77 suites**, 11 typechecks, builds
 web/PWA y pruebas/lint/debug Android correctos.
 [Informe y límites](docs/audit-tdlib-2026-12-09.md).
+
+La release beta49 añade la comprobación de versiones entre componentes:
+**6.002 Vitest / 316 archivos**, **605 JVM**, 11 typechecks, CI completa y
+artefactos firmados correctos. Windows pasó además 43 comprobaciones de
+política y 13 pruebas reales de WebView2 con un gateway sintético.
 
 ### Dependencias y mantenimiento
 
