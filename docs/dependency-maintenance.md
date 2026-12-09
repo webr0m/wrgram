@@ -21,6 +21,12 @@ No se dan claves reales, firma de Android ni acceso a Telegram a los PRs.
 Los PRs de forks tampoco reciben secretos. Se usa `pull_request`, no
 `pull_request_target`. El checkout no persiste credenciales.
 
+`.gitattributes` fija LF salvo los scripts Windows y cinco entradas de auditorías
+históricas medidas en CRLF. Las medidas actuales de bytes corresponden a un
+checkout limpio, no a archivos con finales de línea mezclados. El informe público
+`artifacts/android/BETA-1.0.0-beta41.md` se versiona porque una prueba lo usa;
+los binarios y demás artefactos siguen excluidos.
+
 El repositorio debe permitir a GitHub Actions crear PRs. El workflow de TDLib
 tiene permisos de escritura solo para crear una rama nueva/PR y despachar CI;
 no contiene aprobaciones ni merges. Los PRs creados con `GITHUB_TOKEN` no

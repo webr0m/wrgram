@@ -222,7 +222,7 @@ describe('la tienda del gateway: oye, absorbe y publica', () => {
 describe('el fotograma: entra el aviso y salen los huecos', () => {
   it('`tdlib.ts` no cambia de renglón y estrena el caso del aviso', () => {
     expect(mapa.length - 1, 'tdlib.ts cambió de renglón').toBe(2_423);
-    expect(bytes(`${apiDir}tdlib.ts`), 'el mapa pesa lo que mide el árbol hoy').toBe(158_868); // Progreso: contadores por archivo en el fotograma.
+    expect(bytes(`${apiDir}tdlib.ts`), 'el mapa pesa lo que mide el árbol hoy').toBe(158_883); // Progreso: contadores por archivo en el fotograma.
     expect(veces(mapa.join('\n'), "case 'updateDefaultBackground'"), 'un solo caso para un solo aviso').toBe(1);
     const fila = linea(mapa, 1_434, "case 'updateDefaultBackground': this.backgrounds().note(update); void this.backgrounds().absorb(this.meId).then(() => this.pushState()); break;");
     expect(fila, ':318: el aviso entra por el mapa de avisos').toContain('`TdSession.java:318`');
