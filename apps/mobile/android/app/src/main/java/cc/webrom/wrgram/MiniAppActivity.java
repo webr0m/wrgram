@@ -187,7 +187,7 @@ public final class MiniAppActivity extends AccessActivity {
         try{emit("orientation_locked",new JSONObject().put("orientation",orientation));}catch(Exception ignored){}
     }
     private void emitOrientationFailed(String error){try{emit("orientation_failed",new JSONObject().put("error",error));}catch(Exception ignored){}}
-    private void checkHomeScreen(){if(!allowed())return;String status="unknown";try{android.content.pm.ShortcutManager manager=(android.content.pm.ShortcutManager)getSystemService(SHORTCUT_SERVICE);String id=MiniAppShortcuts.id(((WrgramApplication)getApplication()).currentSlot(),launch.botUserId());if(manager!=null)for(android.content.pm.ShortcutInfo shortcut:manager.getPinnedShortcuts())if(shortcut.getId().equals(id)){status="added";break;}}catch(RuntimeException ignored){}try{emit("home_screen_checked",new JSONObject().put("status",status));}catch(Exception ignored){}}
+    private boolean homeScreenPending;private void checkHomeScreen(){if(!allowed()||homeScreenPending)return;homeScreenPending=true;MiniAppLaunch.Launch requested=launch;WrgramApplication app=(WrgramApplication)getApplication();String id=MiniAppShortcuts.id(app.currentSlot(),launch.botUserId());app.storage().execute(()->{String status="unknown";try{android.content.pm.ShortcutManager manager=(android.content.pm.ShortcutManager)getSystemService(SHORTCUT_SERVICE);if(manager!=null)for(android.content.pm.ShortcutInfo shortcut:manager.getPinnedShortcuts())if(shortcut.getId().equals(id)){status="added";break;}}catch(RuntimeException ignored){}final String result=status;runOnUiThread(()->{homeScreenPending=false;if(!allowed()||launch!=requested)return;try{emit("home_screen_checked",new JSONObject().put("status",result));}catch(Exception ignored){}});});}
     private void addToHomeScreen(){
         if(!allowed()||launch.botUserId()<=0||!consumeUserGesture(10_000)){unsupportedNotice("Añadir a la pantalla de inicio requiere una acción tuya en la Mini App.");return;}
         android.content.pm.ShortcutManager manager=(android.content.pm.ShortcutManager)getSystemService(SHORTCUT_SERVICE);
@@ -195,7 +195,7 @@ public final class MiniAppActivity extends AccessActivity {
         String id=MiniAppShortcuts.put(this,((WrgramApplication)getApplication()).currentSlot(),launch.botUserId(),launch.title());
         if(id==null){unsupportedNotice("No se pudo guardar el acceso directo.");return;}
         android.content.pm.ShortcutInfo shortcut=new android.content.pm.ShortcutInfo.Builder(this,id).setShortLabel(NativeSnapshot.limit(launch.title(),40)).setLongLabel(NativeSnapshot.limit(launch.title(),80)).setIcon(android.graphics.drawable.Icon.createWithResource(this,R.drawable.brand_foreground)).setIntent(new Intent(this,ShellActivity.class).setAction(ShellActivity.ACTION_MINIAPP_SHORTCUT).putExtra(ShellActivity.EXTRA_MINIAPP_SHORTCUT,id)).build();
-        try{manager.requestPinShortcut(shortcut,null);}catch(RuntimeException ignored){unsupportedNotice("El lanzador no aceptó el acceso directo.");}
+        MiniAppLaunch.Launch requested=launch;((WrgramApplication)getApplication()).storage().execute(()->{try{manager.requestPinShortcut(shortcut,null);}catch(RuntimeException ignored){runOnUiThread(()->{if(allowed()&&launch==requested)unsupportedNotice("El lanzador no aceptó el acceso directo.");});}});
     }
     private void requestEmojiStatusAccess(){
         if(!allowed()||launch.botUserId()<=0||!allowOutbound()){emitStatus("emoji_status_access_requested","cancelled");return;}
