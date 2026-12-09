@@ -127,7 +127,7 @@ describe('ronda CG · la rama muerta de TdSession.unsupported() no vuelve a ment
     // incrementos históricos se explican en sus propias pruebas; aquí solo se fija el tamaño actual de cada capa.
     expect(bridge.split('\n').length - 1).toBe(5613);
     expect(session.split('\n').length - 1).toBe(1435);
-    expect(snapshot.split('\n').length - 1).toBe(553);
+    expect(snapshot.split('\n').length - 1).toBe(562); // Auditoría TDLib: detección de bloques parciales al final; anclas anteriores intactas.
     expect(activity).toContain('updateCaptureProtection()'); // Capturas por conversación, bloqueo y reanudación.
     expect(read('./desktopScope.ts')).toContain("'notes.write', 'notes.read', 'notes.clear'");
     // Los tres huecos que CG encontró siguen existiendo en la biblioteca vendada, pero ninguno está vacío ya: la CK

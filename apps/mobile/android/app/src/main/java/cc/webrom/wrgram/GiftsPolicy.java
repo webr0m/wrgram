@@ -129,7 +129,7 @@ final class GiftsPolicy {
             .put("sellStarCount",value.sellStarCount).put("prepaidUpgradeStarCount",value.prepaidUpgradeStarCount)
             .put("upgradeSeparate",value.isUpgradeSeparate).put("transferStarCount",value.transferStarCount)
             .put("dropOriginalDetailsStarCount",value.dropOriginalDetailsStarCount)
-            .put("nextTransferDate",value.nextTransferDate).put("nextResaleDate",value.nextResaleDate).put("exportDate",0);
+            .put("nextTransferDate",value.nextTransferDate).put("nextResaleDate",value.nextResaleDate).put("exportDate",value.mintDate);
         JSONArray collections=new JSONArray();
         if(value.collectionIds!=null)for(int id:value.collectionIds)collections.put(id);
         item.put("collections",collections);

@@ -32,23 +32,31 @@ export async function prepareRuntime(lock, directory, validateElf) {
 }
 
 /**
- * The strip executable sits in the same pinned archive as the runtimes, so removing
- * symbols costs 2 MB instead of installing the whole NDK. An archive hash does not
- * vouch for one entry, so the executable is hashed on its own before it is ever run.
+ * The strip executable and its host DLLs come from the same pinned NDK. Every entry
+ * is hashed before execution, including cached files. DLLs live beside the executable,
+ * so this works without another NDK or Git installation supplying them through PATH.
  */
 export async function ensureStripTool(runtime, directory) {
-  const { name, sha256 } = runtime.strip;
+  const { name, sha256, dependencies = {} } = runtime.strip;
+  let archive;
+  for (const [file, expected] of [[name, sha256], ...Object.entries(dependencies)]) {
+    if (!/^[A-Za-z0-9_-][A-Za-z0-9_.-]*$/.test(file) || !/^[a-f0-9]{64}$/.test(expected)) {
+      throw new Error('Invalid NDK strip tool pin');
+    }
+    const destination = path.join(directory, 'build', file);
+    try {
+      if (hash(await readFile(destination)) === expected) continue;
+    } catch { /* Fetch below. */ }
+    archive ??= await openArchive(runtime);
+    const bytes = await archive.read(`/bin/${file}`);
+    if (hash(bytes) !== expected) throw new Error(`NDK strip tool SHA-256 mismatch: ${file}`);
+    await mkdir(path.dirname(destination), { recursive: true });
+    await writeFile(`${destination}.part`, bytes);
+    await rename(`${destination}.part`, destination);
+    console.log(`Verified ${file}`);
+  }
   const destination = path.join(directory, 'build', name);
-  try {
-    if (hash(await readFile(destination)) === sha256) return destination;
-  } catch { /* Fetch below. */ }
-  const bytes = await (await openArchive(runtime)).read(`bin/${name}`);
-  if (hash(bytes) !== sha256) throw new Error(`NDK strip tool SHA-256 mismatch: ${name}`);
-  await mkdir(path.dirname(destination), { recursive: true });
-  await writeFile(`${destination}.part`, bytes);
-  await rename(`${destination}.part`, destination);
   execFileSync(destination, ['--version'], { stdio: 'ignore' });
-  console.log(`Verified ${name}`);
   return destination;
 }
 

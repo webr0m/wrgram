@@ -159,7 +159,7 @@ export function giftReceivedItem(value: TdValue | undefined, sender: string, sti
     upgradeSeparate: value.is_upgrade_separate === true, transferStarCount: Number(value.transfer_star_count) || 0,
     dropOriginalDetailsStarCount: Number(value.drop_original_details_star_count) || 0,
     nextTransferDate: Number(value.next_transfer_date) || 0, nextResaleDate: Number(value.next_resale_date) || 0,
-    exportDate: Number(value.export_date) || 0, collections: (value.collection_ids ?? []).map((id: number) => Number(id) || 0),
+    exportDate: Number(value.mint_date ?? value.export_date) || 0, collections: (value.collection_ids ?? []).map((id: number) => Number(id) || 0),
   };
   if (sender) item.sender = recorta(sender, 180);
   const senderId = value.sender_id?._ === 'messageSenderUser' ? String(value.sender_id.user_id ?? '')
@@ -223,7 +223,7 @@ export function giftUpgradeResult(value: TdValue | undefined, sticker?: TdValue)
     canTransfer: value.can_be_transferred === true, transferStarCount: Number(value.transfer_star_count) || 0,
     dropOriginalDetailsStarCount: Number(value.drop_original_details_star_count) || 0,
     nextTransferDate: Number(value.next_transfer_date) || 0, nextResaleDate: Number(value.next_resale_date) || 0,
-    exportDate: Number(value.export_date) || 0, unique: giftUnique(value.gift, sticker),
+    exportDate: Number(value.mint_date ?? value.export_date) || 0, unique: giftUnique(value.gift, sticker),
   };
 }
 

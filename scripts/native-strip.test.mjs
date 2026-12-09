@@ -92,6 +92,7 @@ describe('bibliotecas despojadas que se empaquetan', () => {
   it('pinta llvm-strip con su propio hash, sacado de la fijación del NDK', () => {
     expect(lock.runtime.strip.name).toBe('llvm-strip.exe');
     expect(lock.runtime.strip.sha256).toMatch(/^[0-9a-f]{64}$/);
+    expect(lock.runtime.strip.dependencies['libwinpthread-1.dll']).toMatch(/^[0-9a-f]{64}$/);
   });
 
   it('empaqueta el árbol despojado, nunca vendor/jni', () => {

@@ -100,3 +100,11 @@ La propuesta posterior de TypeScript 7 requiere declarar los tipos Node de
 la auditoría AST conserva la API JavaScript de TypeScript 5.9.3 mediante el
 alias `ts-ast-api`, ya que TypeScript 7 no expone esa API. No se sustituye la
 auditoría por expresiones regulares ni se elimina la comprobación de campos.
+
+## Auditoría posterior de la integración
+
+El [informe del 9 de diciembre](audit-tdlib-2026-12-09.md) registra las
+regresiones funcionales corregidas tras PR #8: `mintDate`, citas con bloques
+y formato, estados on-chain y dependencias Windows de `llvm-strip`.
+TypeScript 7.0.2 y la TDLib `13dc0eb1222c` están integrados; los párrafos
+anteriores sobre sus propuestas describen la secuencia histórica.
