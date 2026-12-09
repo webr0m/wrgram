@@ -2,6 +2,12 @@
 * text=auto eol=lf
 *.bat text eol=crlf
 *.cmd text eol=crlf
+# These existing audits deliberately measure the historical CRLF representation.
+apps/api/src/telegram/tdlib.ts text eol=crlf
+apps/mobile-ui/src/App.tsx text eol=crlf
+apps/mobile-ui/src/MediaView.tsx text eol=crlf
+apps/mobile-ui/src/rondaEG.test.ts text eol=crlf
+apps/mobile/android-contract.test.ts text eol=crlf
 *.jar binary
 *.png binary
 *.jpg binary

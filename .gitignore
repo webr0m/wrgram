@@ -18,7 +18,11 @@ apps/api/.tdlib/
 **/local.properties
 *.jks
 *.keystore
-artifacts/
+# Keep build outputs private; this public historical report is a test input.
+/artifacts/*
+!/artifacts/android/
+/artifacts/android/*
+!/artifacts/android/BETA-1.0.0-beta41.md
 apps/mobile/android/app/src/main/assets/ui/
 
 # SDK y herramientas instaladas en este equipo
