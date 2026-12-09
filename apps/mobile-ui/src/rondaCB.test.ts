@@ -435,7 +435,7 @@ describe('ronda CB · lo que limita la familia es la biblioteca, no el gusto', (
   it('TDLib admite el periodo, el rumbo y el radio que el puente copia', () => {
     expect(tdlib[35709 - 1]).toContain('between 60 and 86400');
     expect(tdlib[35709 - 1]).toContain('0x7FFFFFFF for permanent');
-    expect(tdlib[46978 - 1]).toContain('1-360; 0 if unknown');
+    expect(tdlib[49006 - 1]).toContain('1-360; 0 if unknown');
     expect(tdlib[46982 - 1]).toContain('in meters (0-100000)');
     expect(tdlib[49115 - 1]).toContain('updateMessageContent is not sent');
     // Las cotas del puente salen de esas líneas: la frase de la cota y el tope del rumbo.
@@ -565,7 +565,7 @@ describe('ronda CB · las citas de los archivos de la ronda', () => {
     'MainWindow.xaml.cs:134': 'Web.CoreWebView2.Environment',
     'TelegramService.cs:3418': 'Outgoing = (message.flags & TL.Message.Flags.out_) != 0,',
     'TdApi.java:35709': 'between 60 and 86400',
-    'TdApi.java:46978': '1-360; 0 if unknown',
+    'TdApi.java:49006': '1-360; 0 if unknown',
     'WRGram.Desktop.csproj:6': '<TargetFramework>net8.0-windows</TargetFramework>',
     // Las dos que trajo la CH-B: su comentario del andamio vive entre las dos agujas de `preview.ts` que esta ronda
     // vigila, así que la cita es escrita y aquí tiene que estar anclada.
@@ -591,7 +591,7 @@ describe('ronda CB · las citas de los archivos de la ronda', () => {
     'LiveLocationPolicy.java:61': 'public static boolean validPeriod(',
     'LiveLocationPolicy.java:63': '}',
     'TdApi.java:35709': 'between 60 and 86400',
-    'TdApi.java:46978': '1-360; 0 if unknown',
+    'TdApi.java:49006': '1-360; 0 if unknown',
     'TdApi.java:46982': 'in meters (0-100000)',
     'TdApi.java:49115': 'updateMessageContent is not sent',
   };

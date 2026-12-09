@@ -14,6 +14,11 @@ final class RichMessages {
         return text.length()>400?text.substring(0,400)+"…":text;
     }
 
+    static String plainBlocks(TdApi.PageBlock[] blocks){
+        if(blocks==null)return "";
+        StringBuilder out=new StringBuilder();collect(blocks,out,0);return out.toString();
+    }
+
     static String plain(TdApi.RichText text){
         if(text==null)return "";
         if(text instanceof TdApi.RichTextPlain)return value(((TdApi.RichTextPlain)text).text);
@@ -72,7 +77,7 @@ final class RichMessages {
         else if(block instanceof TdApi.PageBlockFooter)append(((TdApi.PageBlockFooter)block).footer,out);
         else if(block instanceof TdApi.PageBlockThinking)append(((TdApi.PageBlockThinking)block).text,out);
         else if(block instanceof TdApi.PageBlockPullQuote)append(((TdApi.PageBlockPullQuote)block).text,out);
-        else if(block instanceof TdApi.PageBlockExpandableBlockQuote)append(((TdApi.PageBlockExpandableBlockQuote)block).text,out);
+        else if(block instanceof TdApi.PageBlockExpandableBlockQuote)collect(((TdApi.PageBlockExpandableBlockQuote)block).blocks,out,depth+1);
         else if(block instanceof TdApi.PageBlockAuthorDate)append(((TdApi.PageBlockAuthorDate)block).author,out);
         else if(block instanceof TdApi.PageBlockBlockQuote)collect(((TdApi.PageBlockBlockQuote)block).blocks,out,depth+1);
         else if(block instanceof TdApi.PageBlockList){TdApi.PageBlockListItem[] items=((TdApi.PageBlockList)block).items;if(items!=null)for(TdApi.PageBlockListItem item:items)if(item!=null)collect(item.blocks,out,depth+1);}

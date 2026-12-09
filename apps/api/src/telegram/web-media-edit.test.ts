@@ -127,8 +127,8 @@ describe('lo que la web no copia del teléfono', () => {
   it('el puente pregunta el permiso con `getMessageProperties`, y la web también', () => {
     expect(brazo[4715], 'el `perform` de `:4716`').toContain('TdApi.GetMessageProperties(chatId,messageId)');
     expect(brazo[4716], 'la llamada a `problem` de `:4717`').toContain('props.canEditMedia');
-    expect(esquema[54712], 'el campo del esquema de `:54713`').toContain('canEditMedia');
-    expect(esquema[120728], 'la función de `:120729`').toContain('class EditMessageMedia');
+    expect(esquema[56965], 'el campo del esquema de `:56966`').toContain('canEditMedia');
+    expect(esquema[126237], 'la función de `:126238`').toContain('class EditMessageMedia');
   });
   it('la web clasifica cualquier imagen como foto al construir, y la guarda usa la regla estricta', () => {
     expect(wantedKindOf('image/heic')).toBe(MEDIA_DOCUMENT);

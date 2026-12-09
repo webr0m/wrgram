@@ -449,7 +449,7 @@ describe('ronda CH-B · las citas de los archivos de la ronda', () => {
     'AccountBackgrounds.java:113': 'static String putSlot(',
     'AccountBackgrounds.java:212': 'return String.format(Locale.ROOT, "#%06x", color & 0xffffff);',
     // La marca que TDLib sí trae y MTProto no, en la clase del documento de la librería.
-    'TdApi.java:4982': 'public static class Background extends Object {',
+    'TdApi.java:5045': 'public static class Background extends Object {',
     // El puente de Android: las dos órdenes y las dos frases que el host reproduce.
     'NativeBridge.java:757': 'case "backgrounds.list":backgroundsList(p,a);break;',
     'NativeBridge.java:758': 'case "background.set":backgroundSet(p,a);break;',
@@ -477,7 +477,7 @@ describe('ronda CH-B · las citas de los archivos de la ronda', () => {
 
   /** Las anclas que solo se citan como rango, con la línea donde terminan y lo que dice. */
   const ends: Record<string, [number, string]> = {
-    'TdApi.java:4982': [4990, 'public boolean isDefault;'],
+    'TdApi.java:5045': [5053, 'public boolean isDefault;'],
     'AccountBackgrounds.java:72': [75, 'return null;'],
     'DesktopBackgroundsFlow.cs:70': [85, 'return after.Find(row => row.Id == raw)'],
     'DesktopBackgroundsFlow.cs:88': [91, 'private void PublishCloudSlots('],

@@ -9,7 +9,7 @@ import { indice as indiceDe } from './agujas';
  * CH-A dejó dicho el hueco y no lo cerró: ninguna función de TDLib devuelve cuál está puesto
  * (`GetInstalledBackgrounds` solo ordena, `SearchBackground` pide un nombre y el setter responde por su
  * cuenta), de modo que la única fuente viva es el aviso `UpdateDefaultBackground`
- * (`TdApi.java:99598-99606`), que trae el modo en `forDarkTheme` (`TdApi.java:99602`) y el `Background`
+ * (`TdApi.java:103898-103906`), que trae el modo en `forDarkTheme` (`TdApi.java:103902`) y el `Background`
  * nuevo —que puede ser nulo: «The default background has changed» con `background` null significa «sin
  * fondo puesto», así que vacío y desconocido no pueden ser el mismo valor—. Desde esta ronda la rama existe
  * en `TdSession.java`, lo avisado se guarda en las preferencias y `selected` deja de ser el recuerdo de una
@@ -44,12 +44,12 @@ import { indice as indiceDe } from './agujas';
  * (`CloudBackgrounds.tsx:65`).
  *
  * **Lo que CH-B cambió del contrato.** La marca de serie pasa a poder ser `null`, porque el cable de Windows no
- * trae el `isDefault` de TDLib (`TdApi.java:4982-4990`) en ninguna de sus dos hojas y aproximarla sería afirmar.
+ * trae el `isDefault` de TDLib (`TdApi.java:5045-5053`) en ninguna de sus dos hojas y aproximarla sería afirmar.
  * Android la sigue mandando como booleano; lo que mide esa ronda es la omisión en la fila, no esta.
  *
  * **Lo que sigue abierto.** El aviso no se reenvía: lo cambiado con WRGram cerrado se desconoce hasta el
  * siguiente aviso o hasta el siguiente puesto desde aquí. Borrar el puesto sí tiene función propia
- * (`TdApi.java:117060`) y no hace falta para esto. La cara de Windows es la ronda CH-B.
+ * (`TdApi.java:122401`) y no hace falta para esto. La cara de Windows es la ronda CH-B.
  *
  * Como en CH-A, CF, CL, CM, CN, CJ, CK y CW: la última prueba mide las citas.
  */
@@ -382,9 +382,9 @@ describe('ronda CH-A2 · la prueba de la JVM', () => {
 describe('ronda CH-A2 · las citas', () => {
   /** Lo que tiene que decir hoy la primera línea de cada cita. Medido, línea por línea. */
   const anchors: Record<string, string> = {
-    'TdApi.java:99598': 'public static class UpdateDefaultBackground extends Update {',
-    'TdApi.java:99602': 'public boolean forDarkTheme;',
-    'TdApi.java:117060': 'public static class DeleteDefaultBackground extends Function<Ok> {',
+    'TdApi.java:103898': 'public static class UpdateDefaultBackground extends Update {',
+    'TdApi.java:103902': 'public boolean forDarkTheme;',
+    'TdApi.java:122401': 'public static class DeleteDefaultBackground extends Function<Ok> {',
     'TdSession.java:54': 'private final Map<Boolean,TdApi.Background> defaultBackgrounds',
     'TdSession.java:55': 'private static final TdApi.Background NO_DEFAULT_BACKGROUND',
     'TdSession.java:158': 'TdApi.Background defaultBackground(boolean dark){',
@@ -413,7 +413,7 @@ describe('ronda CH-A2 · las citas', () => {
     'backgrounds.ts:79': 'export function cloudBackgroundFor(',
     'CloudBackgrounds.tsx:96': "dark ? 'Modo oscuro' : 'Modo claro'",
     'CloudBackgrounds.tsx:65': 'load(isPaintable(answer)',
-    'TdApi.java:4982': 'public static class Background extends Object {',
+    'TdApi.java:5045': 'public static class Background extends Object {',
     'AccountBackgroundsTest.java:214': 'theStoreKeepsOneRowPerModeAndNamesItsOwner',
     'AccountBackgroundsTest.java:232': 'aSlotPutToNullFreesItsModeAndKeepsTheOther',
     'AccountBackgroundsTest.java:251': 'anotherAccountDoesNotGetTheRowsOfThisOne',
@@ -423,7 +423,7 @@ describe('ronda CH-A2 · las citas', () => {
 
   /** La última línea de cada rango citado, con lo que dice. */
   const ends: Record<string, [number, string]> = {
-    'TdApi.java:99598': [99606, '@Nullable public Background background;'],
+    'TdApi.java:103898': [103906, '@Nullable public Background background;'],
     'AccountBackgrounds.java:113': [125, '}'],
     'AccountBackgrounds.java:128': [131, '}'],
     'AccountBackgrounds.java:134': [138, '}'],
@@ -433,7 +433,7 @@ describe('ronda CH-A2 · las citas', () => {
     'NativeSnapshot.java:539': [551, '}'],
     'backgrounds.ts:79': [81, '}'],
     'CloudBackgrounds.tsx:96': [98, "dark ? 'Modo oscuro' : 'Modo claro'"],
-    'TdApi.java:4982': [4990, 'public boolean isDefault;'],
+    'TdApi.java:5045': [5053, 'public boolean isDefault;'],
   };
 
   const lineOf = (file: string, at: number): string => {

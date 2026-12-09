@@ -26,8 +26,9 @@ const mensaje = (content: unknown, over: Record<string, unknown> = {}): TdObject
 const ficha = (content: unknown, over: Record<string, unknown> = {}) => serviceInfo(mensaje(content, over), YO, nombre);
 const frase = (content: unknown, over: Record<string, unknown> = {}) => serviceText(mensaje(content, over), YO, nombre);
 
-/** El `kind` que `ServiceMessages.info` elige para cada uno de los ochenta y tres descriptores. */
+/** El `kind` que `ServiceMessages.info` elige para cada uno de los ochenta y seis descriptores. */
 const KINDS: Record<string, string> = {
+  messageWidget: 'widget',
   messageBasicGroupChatCreate: 'members', messageSupergroupChatCreate: 'members', messageChatChangeTitle: 'title',
   messageChatChangePhoto: 'photo', messageChatDeletePhoto: 'photo', messageChatOwnerLeft: 'members',
   messageChatOwnerChanged: 'members', messageChatHasProtectedContentToggled: 'security',
@@ -39,13 +40,13 @@ const KINDS: Record<string, string> = {
   messageChatBoost: 'boost', messageForumTopicCreated: 'topic', messageForumTopicEdited: 'topic',
   messageForumTopicIsClosedToggled: 'topic', messageForumTopicIsHiddenToggled: 'topic', messageSuggestProfilePhoto: 'photo',
   messageSuggestBirthdate: 'profile', messageCustomServiceAction: 'system', messageGameScore: 'game',
-  messageManagedBotCreated: 'bot', messagePaymentSuccessful: 'payment', messagePaymentSuccessfulBot: 'payment',
+  messageManagedBotCreated: 'bot', messageBotInvite: 'bot', messagePaymentSuccessful: 'payment', messagePaymentSuccessfulBot: 'payment',
   messagePaymentRefunded: 'payment', messageGiftedPremium: 'gift', messagePremiumGiftCode: 'gift',
   messageGiveawayCreated: 'giveaway', messageGiveaway: 'giveaway', messageGiveawayCompleted: 'giveaway',
   messageGiveawayWinners: 'giveaway', messageGiftedStars: 'gift', messageGiftedGrams: 'gift',
   messageGiveawayPrizeStars: 'giveaway', messageTonWalletTransfer: 'ton', messageTonConnectRequest: 'ton',
   messageUpgradedGift: 'gift', messageRefundedUpgradedGift: 'gift', messageUpgradedGiftPurchaseOffer: 'gift',
-  messageUpgradedGiftPurchaseOfferRejected: 'gift', messagePaidMessagesRefunded: 'payment',
+  messageUpgradedGiftPurchaseOfferRejected: 'gift', messageUpgradedGiftOnChainPurchaseOffer: 'gift', messagePaidMessagesRefunded: 'payment',
   messagePaidMessagePriceChanged: 'payment', messageDirectMessagePriceChanged: 'payment',
   messageUnpaidMessagesAllowedByLink: 'payment', messageChecklistTasksDone: 'checklist', messageChecklistTasksAdded: 'checklist',
   messageSuggestedPostApprovalFailed: 'post', messageSuggestedPostApproved: 'post', messageSuggestedPostDeclined: 'post',
@@ -59,10 +60,10 @@ const KINDS: Record<string, string> = {
 };
 
 describe('el conjunto de servicio', () => {
-  it('reconoce los ochenta y tres descriptores de Android, en su orden', () => {
-    expect(SERVICE_TYPES).toHaveLength(83);
-    expect(new Set(SERVICE_TYPES).size).toBe(83);
-    expect(Object.keys(KINDS)).toHaveLength(83);
+  it('reconoce los ochenta y seis descriptores de Android, en su orden', () => {
+    expect(SERVICE_TYPES).toHaveLength(86);
+    expect(new Set(SERVICE_TYPES).size).toBe(86);
+    expect(Object.keys(KINDS)).toHaveLength(86);
     expect([...SERVICE_TYPES].sort()).toEqual(Object.keys(KINDS).sort());
   });
 

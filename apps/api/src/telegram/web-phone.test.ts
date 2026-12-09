@@ -18,7 +18,7 @@ import { executeWebOperation, type WebOperationContext } from './web-operations'
  * cliente web». Android, en cambio, cambia el número con la cuenta dentro.
  *
  * **Qué se prueba aquí.** Que las nueve frases del medio son las nueve filas de `describe` en su orden, y que lo que
- * el puente no nombra —el `AuthenticationCodeTypeFirebaseIos` de `TdApi.java:3832`, que sí trae `length`— cae en la
+ * el puente no nombra —el `AuthenticationCodeTypeFirebaseIos` de `TdApi.java:3895`, que sí trae `length`— cae en la
  * frase genérica igual que cae allí; que los seis medios que dicen cuántos caracteres tiene el código y los cinco
  * que traen pista son los suyos, y que el campo de la pista existe en la schema con el nombre snake_case que viaja
  * en JSON; que el número se limpia y se ancla como en `number` (`PhoneChange.java:22-26`) y que la forma del campo
@@ -90,7 +90,7 @@ describe('la proyección del `AuthenticationCodeInfo`, campo por campo', () => {
     linea(cambio, 39, `return "${CODE_TYPE_FALLBACK}"`);
   });
   it('los medios que la schema conoce y el puente no nombra, todos a la frase genérica', () => {
-    linea(schema, 3832, 'public static class AuthenticationCodeTypeFirebaseIos extends AuthenticationCodeType {');
+    linea(schema, 3895, 'public static class AuthenticationCodeTypeFirebaseIos extends AuthenticationCodeType {');
     expect(describeCodeType({ _: 'authenticationCodeTypeFirebaseIos', length: 6 })).toBe(CODE_TYPE_FALLBACK);
     expect(describeCodeType({ _: 'authenticationCodeTypeEmailCode' })).toBe(CODE_TYPE_FALLBACK);
     expect(describeCodeType(undefined)).toBe(CODE_TYPE_FALLBACK);
@@ -114,11 +114,11 @@ describe('la proyección del `AuthenticationCodeInfo`, campo por campo', () => {
     });
     expect(CODE_HINT_FIELDS).toHaveLength(5);
     const clases: Record<string, [number, string]> = {
-      pattern: [3666, 'public String pattern;'],
-      phone_number_prefix: [3704, 'public String phoneNumberPrefix;'],
-      url: [3748, 'public String url;'],
-      first_word: [3590, 'public String firstWord;'],
-      first_letter: [3552, 'public String firstLetter;'],
+      pattern: [3729, 'public String pattern;'],
+      phone_number_prefix: [3767, 'public String phoneNumberPrefix;'],
+      url: [3811, 'public String url;'],
+      first_word: [3653, 'public String firstWord;'],
+      first_letter: [3615, 'public String firstLetter;'],
     };
     for (const [, campo] of CODE_HINT_FIELDS) {
       const [fila, texto] = clases[campo];
@@ -158,8 +158,8 @@ describe('la proyección del `AuthenticationCodeInfo`, campo por campo', () => {
   });
   it('el motivo del reenvío es el que distingue Telegram', () => {
     linea(cambio, 70, 'return verificationFailed ? new TdApi.ResendCodeReasonVerificationFailed() : new TdApi.ResendCodeReasonUserRequest();');
-    linea(schema, 73284, 'public static class ResendCodeReasonUserRequest extends ResendCodeReason {');
-    linea(schema, 73309, 'public static class ResendCodeReasonVerificationFailed extends ResendCodeReason {');
+    linea(schema, 76279, 'public static class ResendCodeReasonUserRequest extends ResendCodeReason {');
+    linea(schema, 76304, 'public static class ResendCodeReasonVerificationFailed extends ResendCodeReason {');
     expect(resendReason(true)).toEqual({ _: 'resendCodeReasonVerificationFailed' });
     expect(resendReason(false)).toEqual({ _: 'resendCodeReasonUserRequest' });
   });
@@ -217,13 +217,13 @@ describe('los tres brazos', () => {
   const dueno = { accountId: '9' };
 
   it('los tres query son los tres `perform` del puente', () => {
-    linea(schema, 148644, 'public static class SendPhoneNumberCode extends Function<AuthenticationCodeInfo> {');
-    linea(schema, 148652, 'public PhoneNumberAuthenticationSettings settings;');
-    linea(schema, 148656, 'public PhoneNumberCodeType type;');
-    linea(schema, 63859, 'public static class PhoneNumberCodeTypeChange extends PhoneNumberCodeType {');
-    linea(schema, 112596, 'public static class CheckPhoneNumberCode extends Function<Ok> {');
-    linea(schema, 144644, 'public static class ResendPhoneNumberCode extends Function<AuthenticationCodeInfo> {');
-    linea(schema, 3380, 'public static class AuthenticationCodeInfo extends Object {');
+    linea(schema, 156363, 'public static class SendPhoneNumberCode extends Function<AuthenticationCodeInfo> {');
+    linea(schema, 156371, 'public PhoneNumberAuthenticationSettings settings;');
+    linea(schema, 156375, 'public PhoneNumberCodeType type;');
+    linea(schema, 66854, 'public static class PhoneNumberCodeTypeChange extends PhoneNumberCodeType {');
+    linea(schema, 117837, 'public static class CheckPhoneNumberCode extends Function<Ok> {');
+    linea(schema, 152147, 'public static class ResendPhoneNumberCode extends Function<AuthenticationCodeInfo> {');
+    linea(schema, 3443, 'public static class AuthenticationCodeInfo extends Object {');
     expect(sendPhoneCodeQuery('+34600123456')).toEqual({ _: 'sendPhoneNumberCode', phone_number: '+34600123456', type: { _: 'phoneNumberCodeTypeChange' } });
     expect(checkPhoneCodeQuery('12345')).toEqual({ _: 'checkPhoneNumberCode', code: '12345' });
     expect(resendPhoneCodeQuery(true)).toEqual({ _: 'resendPhoneNumberCode', reason: { _: 'resendCodeReasonVerificationFailed' } });

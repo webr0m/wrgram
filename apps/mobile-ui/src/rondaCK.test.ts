@@ -5,13 +5,13 @@ import { desktopGapRefusal } from './desktopGap';
 /**
  * Ronda CK — sustituir el medio de un mensaje que ya salió.
  *
- * TDLib cambia el contenido de un mensaje con `EditMessageMedia` (`TdApi.java:120729`) y admite **cinco** tipos:
- * animación, audio, documento, foto y vídeo (`TdApi.java:120743`). Las otras dos funciones que editan medio —
- * `EditBusinessMessageMedia` (`TdApi.java:119433`) y `EditInlineMessageMedia` (`TdApi.java:120375`)— repiten la misma
+ * TDLib cambia el contenido de un mensaje con `EditMessageMedia` (`TdApi.java:126233-126238`) y admite **cinco** tipos:
+ * animación, audio, documento, foto y vídeo (`TdApi.java:126252`). Las otras dos funciones que editan medio —
+ * `EditBusinessMessageMedia` (`TdApi.java:124874`) y `EditInlineMessageMedia` (`TdApi.java:125816`)— repiten la misma
  * lista, así que la nota de voz y el videomensaje no se pueden ni meter ni sacar editando: no es un recorte de esta
  * ronda, es lo que hay. Si el mensaje admite el cambio lo decide Telegram con `MessageProperties.canEditMedia`
- * (`TdApi.java:54711`, campo en `TdApi.java:54713`), y dentro de un álbum solo caben los cambios de foto a vídeo y
- * vice versa, frase que la propia librería escribe en `TdApi.java:120725`.
+ * (`TdApi.java:56964`, campo en `TdApi.java:56966`), y dentro de un álbum solo caben los cambios de foto a vídeo y
+ * vice versa, frase que la propia librería escribe en `TdApi.java:126234`.
  *
  * **Dónde vive cada regla.** Las tres reglas están dichas una sola vez, en `MessageMediaEdit.java`: los tipos
  * (`MessageMediaEdit.java:53` y `MessageMediaEdit.java:67`), el orden en que se niega
@@ -20,7 +20,7 @@ import { desktopGapRefusal } from './desktopGap';
  * `MessageMediaEdit.java:43`, `MessageMediaEdit.java:45` y `MessageMediaEdit.java:47`), y en el puente no se repite
  * ninguna: `NativeBridge.java` las oye por referencia. Lo que sí hace el puente es armar el contenido
  * (`NativeBridge.java:4727-4742`) conservando el pie y las dos banderas del contenido viejo, porque
- * `EditMessageMedia` edita «including message caption» (`TdApi.java:120725`) y mandarlo vacío borraría un texto que
+ * `EditMessageMedia` edita «including message caption» (`TdApi.java:126234`) y mandarlo vacío borraría un texto que
  * nadie pidió borrar.
  *
  * **El orden del brazo, que es lo que esta vez se midió.** `message.edit.media` entra justo detrás de la familia de
@@ -280,16 +280,16 @@ describe('ronda CK · la pantalla y el aviso', () => {
 describe('ronda CK · las citas', () => {
   /** Lo que tiene que decir hoy la primera línea de cada cita. Medido, línea por línea. */
   const anchors: Record<string, string> = {
-    'TdApi.java:120729': 'public static class EditMessageMedia extends Function<Message> {',
-    'TdApi.java:120743': 'New content of the message. Must be one of the following types:',
-    'TdApi.java:119433': 'public static class EditBusinessMessageMedia extends Function<BusinessMessage> {',
-    'TdApi.java:120375': 'public static class EditInlineMessageMedia extends Function<Ok> {',
-    'TdApi.java:120725': "The type of message content in an album can't be changed with exception",
+    'TdApi.java:126238': 'public static class EditMessageMedia extends Function<Message> {',
+    'TdApi.java:126252': 'New content of the message. Must be one of the following types:',
+    'TdApi.java:124874': 'public static class EditBusinessMessageMedia extends Function<BusinessMessage> {',
+    'TdApi.java:125816': 'public static class EditInlineMessageMedia extends Function<Ok> {',
+    'TdApi.java:126234': "The type of message content in an album can't be changed with the exception",
     // El rango que el barrido CITA-D escribió para la nota del álbum: abre el bloque de documentación de la clase, y el
     // dueño por cabecera es la propia `EditMessageMedia`, que es donde cierra (véase `ends`).
-    'TdApi.java:120724': '/**',
-    'TdApi.java:54711': 'True, if the message can be edited using the method editMessageMedia.',
-    'TdApi.java:54713': 'public boolean canEditMedia;',
+    'TdApi.java:126233': '/**',
+    'TdApi.java:56964': 'True, if the message can be edited using the method editMessageMedia.',
+    'TdApi.java:56966': 'public boolean canEditMedia;',
     'BridgePolicy.java:53': 'static { METHODS.add("message.edit.media"); }',
     'NativeBridge.java:835': 'case "message.edit.media":editMessageMedia(p,a);break;',
     'NativeBridge.java:4417': '"editMedia",props.canEditMedia&&!MessageMediaEdit.currentKind(message.content).isEmpty()',
@@ -322,7 +322,7 @@ describe('ronda CK · las citas', () => {
   const ends: Record<string, [number, string]> = {
     'NativeBridge.java:4707': [4725, '}'],
     'NativeBridge.java:4727': [4742, '}'],
-    'TdApi.java:120724': [120729, 'public static class EditMessageMedia extends Function<Message> {'],
+    'TdApi.java:126233': [126238, 'public static class EditMessageMedia extends Function<Message> {'],
   };
 
   const lineOf = (file: string, at: number): string => {

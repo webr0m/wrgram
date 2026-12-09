@@ -129,7 +129,7 @@ final class GiftsPolicy {
             .put("sellStarCount",value.sellStarCount).put("prepaidUpgradeStarCount",value.prepaidUpgradeStarCount)
             .put("upgradeSeparate",value.isUpgradeSeparate).put("transferStarCount",value.transferStarCount)
             .put("dropOriginalDetailsStarCount",value.dropOriginalDetailsStarCount)
-            .put("nextTransferDate",value.nextTransferDate).put("nextResaleDate",value.nextResaleDate).put("exportDate",value.exportDate);
+            .put("nextTransferDate",value.nextTransferDate).put("nextResaleDate",value.nextResaleDate).put("exportDate",0);
         JSONArray collections=new JSONArray();
         if(value.collectionIds!=null)for(int id:value.collectionIds)collections.put(id);
         item.put("collections",collections);
@@ -214,7 +214,7 @@ final class GiftsPolicy {
         JSONObject item=new JSONObject().put("id",NativeSnapshot.limit(value.receivedGiftId==null?"":value.receivedGiftId,64))
             .put("saved",value.isSaved).put("canTransfer",value.canBeTransferred)
             .put("transferStarCount",value.transferStarCount).put("dropOriginalDetailsStarCount",value.dropOriginalDetailsStarCount)
-            .put("nextTransferDate",value.nextTransferDate).put("nextResaleDate",value.nextResaleDate).put("exportDate",value.exportDate)
+            .put("nextTransferDate",value.nextTransferDate).put("nextResaleDate",value.nextResaleDate).put("exportDate",value.mintDate)
             .put("unique",unique(value.gift,sticker));
         return item;
     }

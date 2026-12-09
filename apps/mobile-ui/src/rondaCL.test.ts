@@ -11,12 +11,12 @@ import type { CallLogEntry } from './contract';
 /**
  * Ronda CL — el registro de llamadas.
  *
- * La premisa de la cola era falsa, y toda la ronda gira alrededor de eso: `SearchCallMessages` (`TdApi.java:145268`)
- * tiene **tres** campos —`offset` (`TdApi.java:145272`), `limit` (`TdApi.java:145276`) y `onlyMissed`
- * (`TdApi.java:145280`)— y ninguno se llama `query`. Lo que escribe la persona no puede viajar a Telegram, así que el
- * nombre solo recorta lo que ya bajó. Responde `FoundMessages` (`TdApi.java:27093`) con `totalCount`
- * (`TdApi.java:27097`, aproximado y -1 cuando Telegram no lo sabe), `messages` (`TdApi.java:27101`) y `nextOffset`
- * (`TdApi.java:27105`), y la librería avisa del techo de la página en `TdApi.java:145274` («up to 100»). Con ese
+ * La premisa de la cola era falsa, y toda la ronda gira alrededor de eso: `SearchCallMessages` (`TdApi.java:152771`)
+ * tiene **tres** campos —`offset` (`TdApi.java:152775`), `limit` (`TdApi.java:152779`) y `onlyMissed`
+ * (`TdApi.java:152783`)— y ninguno se llama `query`. Lo que escribe la persona no puede viajar a Telegram, así que el
+ * nombre solo recorta lo que ya bajó. Responde `FoundMessages` (`TdApi.java:28466`) con `totalCount`
+ * (`TdApi.java:28470`, aproximado y -1 cuando Telegram no lo sabe), `messages` (`TdApi.java:28474`) y `nextOffset`
+ * (`TdApi.java:28478`), y la librería avisa del techo de la página en `TdApi.java:152777` («up to 100»). Con ese
  * hueco por escrito, la pantalla no puede prometer «sin resultados»: puede prometer «esto es lo que hay descargado».
  *
  * **Dónde vive cada regla.** Una sola vez, en `CallLog.java`: el tamaño de página (`CallLog.java:20`), el techo del
@@ -33,7 +33,7 @@ import type { CallLogEntry } from './contract';
  * (`NativeBridge.java:5414`), descarta lo que no es llamada (`NativeBridge.java:5418`), apunta los chats que faltan sin
  * pasar de veinte (`NativeBridge.java:5420`), comprueba que la cuenta sigue siendo la misma (`NativeBridge.java:5423`)
  * y **solo entonces** recorta por nombre (`NativeBridge.java:5428`) y arma la fila (`NativeBridge.java:5429`). La frase
- * de cada fila la pone la rama de `MessageCall` (`ServiceMessages.java:125`), para que el registro no invente otra manera de
+ * de cada fila la pone la rama de `MessageCall` (`ServiceMessages.java:128`), para que el registro no invente otra manera de
  * decir lo que ya se lee dentro del chat. El cursor que se recuerda es el que se repartió (`NativeBridge.java:5431`) y
  * la página sale con las dos cifras (`NativeBridge.java:5432`): `fetched` antes del recorte, `shown` después.
  *
@@ -45,13 +45,13 @@ import type { CallLogEntry } from './contract';
  *
  * **Las cuatro casas de las palabras.** La clave la declara `BridgePolicy.java:55`, al lado de la llamada que ya vivía
  * aquí (`BridgePolicy.java:41`), y el brazo la recoge entre la búsqueda de mensajes (`NativeBridge.java:755`) y los
- * hilos. La fila la arma `CallLog.java:97` y la frase se la presta `ServiceMessages.java:125-126`, con la duración de
- * `ServiceMessages.java:186-191`; por eso el registro y la burbuja no pueden decir dos cosas distintas de la misma
+ * hilos. La fila la arma `CallLog.java:97` y la frase se la presta `ServiceMessages.java:128-129`, con la duración de
+ * `ServiceMessages.java:189-194`; por eso el registro y la burbuja no pueden decir dos cosas distintas de la misma
  * llamada. El espejo de TypeScript arma la página en `callLogModel.ts:113` y el contrato con las dos cifras está en
  * `contract.ts:255-256`. La pantalla manda el nombre vacío —`CallLogPanel.tsx:36`—, recorta en memoria con la regla de
  * la clase —`CallLogPanel.tsx:59`— y avisa del recorte —`CallLogPanel.tsx:77`— antes de ofrecer más llamadas. El
  * andamio pagina de cinco (`preview.ts:3456`), recuerda el cursor que repartió (`preview.ts:3476`) y toma los títulos
- * de la bandeja real (`preview.ts:3494`), y la librería ordena la lista de arriba abajo (`TdApi.java:145264`).
+ * de la bandeja real (`preview.ts:3494`), y la librería ordena la lista de arriba abajo (`TdApi.java:152767`).
  *
  * Como en CF, CM, CN, CI, CJ y CK: la última prueba mide las citas.
  */
@@ -192,7 +192,7 @@ describe('ronda CL · la clase pura y su prueba JVM', () => {
     const techo = Number(/static final int MAX_OFFSET = (\d+);/.exec(pure[atPure('static final int MAX_OFFSET =') - 1])?.[1]);
     expect(limite).toBe(CALL_LOG_LIMIT);
     expect(techo).toBe(CALL_LOG_MAX_OFFSET);
-    // TDLib admite hasta cien (`TdApi.java:145274`); cincuenta es de aquí, y el espejo lo repite.
+    // TDLib admite hasta cien (`TdApi.java:152777`); cincuenta es de aquí, y el espejo lo repite.
     expect(CALL_LOG_LIMIT).toBeLessThanOrEqual(100);
     expect(pure[atPure('static final String BAD_OFFSET =') - 1]).not.toBe('');
     expect(citaJava(pure[atPure('static final String BAD_OFFSET =') - 1])).toBe(CALL_LOG_REFUSALS.badOffset);
@@ -416,16 +416,16 @@ function atPreview(needle: string): number {
 describe('ronda CL · las citas', () => {
   /** Lo que tiene que decir hoy la primera línea de cada cita. Medido, línea por línea. */
   const anchors: Record<string, string> = {
-    'TdApi.java:145264': 'Searches for call and group call messages. Returns the results in reverse chronological order',
-    'TdApi.java:145268': 'public static class SearchCallMessages extends Function<FoundMessages> {',
-    'TdApi.java:145272': 'public String offset;',
-    'TdApi.java:145274': 'The maximum number of messages to be returned; up to 100',
-    'TdApi.java:145276': 'public int limit;',
-    'TdApi.java:145280': 'public boolean onlyMissed;',
-    'TdApi.java:27093': 'public static class FoundMessages extends Object {',
-    'TdApi.java:27097': 'public int totalCount;',
-    'TdApi.java:27101': 'public Message[] messages;',
-    'TdApi.java:27105': 'public String nextOffset;',
+    'TdApi.java:152767': 'Searches for call and group call messages. Returns the results in reverse chronological order',
+    'TdApi.java:152771': 'public static class SearchCallMessages extends Function<FoundMessages> {',
+    'TdApi.java:152775': 'public String offset;',
+    'TdApi.java:152777': 'The maximum number of messages to be returned; up to 100',
+    'TdApi.java:152779': 'public int limit;',
+    'TdApi.java:152783': 'public boolean onlyMissed;',
+    'TdApi.java:28466': 'public static class FoundMessages extends Object {',
+    'TdApi.java:28470': 'public int totalCount;',
+    'TdApi.java:28474': 'public Message[] messages;',
+    'TdApi.java:28478': 'public String nextOffset;',
     'BridgePolicy.java:41': 'static { METHODS.add("call.open"); }',
     'BridgePolicy.java:55': 'static { METHODS.add("calls.list"); }',
     'NativeBridge.java:755': 'case "messages.search.more":searchMore(p,a);break;',
@@ -457,8 +457,8 @@ describe('ronda CL · las citas', () => {
     'CallLog.java:80': 'static String normalize(String value) {',
     'CallLog.java:86': 'static boolean matches(String title, String query) {',
     'CallLog.java:97': 'static JSONObject row(TdApi.Message message, String title, String label) throws Exception {',
-    'ServiceMessages.java:125': 'String type=a.isVideo?"Videollamada":"Llamada";',
-    'ServiceMessages.java:186': 'static String duration(int seconds){',
+    'ServiceMessages.java:128': 'String type=a.isVideo?"Videollamada":"Llamada";',
+    'ServiceMessages.java:189': 'static String duration(int seconds){',
     'callLogModel.ts:113': 'export function callLogPage(',
     'CallLogPanel.tsx:36': "run<CallLogPage>('calls.list',{offset:cursor,query:'',onlyMissed:missed})",
     'CallLogPanel.tsx:59': 'matchesCallName(row.title,query)',
@@ -486,8 +486,8 @@ describe('ronda CL · las citas', () => {
     'CallLog.java:75': [77, '}'],
     'CallLog.java:80': [83, '}'],
     'CallLog.java:86': [90, '}'],
-    'ServiceMessages.java:125': [126, 'kind="call"'],
-    'ServiceMessages.java:186': [191, '}'],
+    'ServiceMessages.java:128': [129, 'kind="call"'],
+    'ServiceMessages.java:189': [194, '}'],
     'contract.ts:255': [256, 'export interface CallLogPage'],
     'preview.ts:3483': [3502, '}'],
   };

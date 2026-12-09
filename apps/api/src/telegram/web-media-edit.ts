@@ -32,13 +32,13 @@ import { type TdValue } from './web-text';
  * álbum ninguna de las dos reglas corta nada y el contenido se construye con la clase que ya eligió el navegador.
  *
  * **Dónde se separa la web del teléfono.** La pregunta de `can_edit_media` sigue siendo la pregunta de
- * `canEditMedia` (`TdApi.java:54713`), y aquí se hace después de leer el mensaje y antes de escribir, que es el orden inverso al
+ * `canEditMedia` (`TdApi.java:56966`), y aquí se hace después de leer el mensaje y antes de escribir, que es el orden inverso al
  * del puente: Android arma el contenido nuevo antes de preguntar y por eso su `:4712` va delante de `:4715`, mientras
  * que la web ya tiene el contenido construido dentro de la llamada de `:3157` y no necesita el archivo para decidir.
  * No hay reintento ni cola: si alguna de las cuatro falla, el brazo lanza `TelegramGatewayError` en 400, `run`
  * (`App.tsx:230`) lo coge y `report` (`App.tsx:177`) lo deja como aviso en pantalla, que es exactamente como se ve la
  * frase en el teléfono. Y ninguna de las cuatro toca el mensaje: la negativa se responde antes de que
- * `EditMessageMedia` (`TdApi.java:120729`) llegue a Telegram.
+ * `EditMessageMedia` (`TdApi.java:126238`) llegue a Telegram.
  */
 
 /** Los cinco medios de `MessageMediaEdit.java:32-36`, más el vacío de `:38`. */
