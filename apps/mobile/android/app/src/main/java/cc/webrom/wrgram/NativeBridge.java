@@ -469,7 +469,7 @@ final class NativeBridge implements TdSession.Listener {
             TdApi.InputStoryContent content=video?new TdApi.InputStoryContentVideo(new TdApi.InputFileLocal(storyVideoFile.getAbsolutePath()),new int[0],storyVideoDuration,0.5,storyVideoSilent):new TdApi.InputStoryContentPhoto(new TdApi.InputFileLocal(storyPhotoFile.getAbsolutePath()),new int[0]);
             TdApi.InputStoryAreas areas=null;
             if(!url.isEmpty())areas=new TdApi.InputStoryAreas(new TdApi.InputStoryArea[]{new TdApi.InputStoryArea(new TdApi.AreaPosition(50,84,72,8,0,2),new TdApi.InputStoryAreaTypeLink(url))});
-            TdApi.PostStory post=new TdApi.PostStory(savedChatId,content,areas,new TdApi.FormattedText(text,new TdApi.TextEntity[0]),privacy,null,86400,null,false,false);
+            TdApi.PostStory post=new TdApi.PostStory(savedChatId,content,areas,new TdApi.FormattedText(text,new TdApi.TextEntity[0]),null,privacy,null,86400,null,false,false);
             dialog.getButton(AlertDialog.BUTTON_POSITIVE).setEnabled(false);
             session.perform(post,story->{
                 if(!currentAccount()||session.selfId!=owner){dialog.setOnCancelListener(null);dialog.dismiss();deferStoryFiles();finishStoryDraft(answer,false,"La cuenta cambió. No se confirmó la publicación.");return;}
@@ -2348,7 +2348,7 @@ final class NativeBridge implements TdSession.Listener {
     }
     private void forumTopics(JSONObject params,Answer answer)throws Exception{
         TdApi.Chat chat=forumChat(params);
-        perform(new TdApi.GetForumTopics(chat.id,params.has("query")?BridgePolicy.text(params,"query",100):"",Math.max(0,params.optInt("offsetDate",0)),Math.max(0,params.optLong("offsetMessage",0)),Math.max(0,params.optInt("offsetTopic",0)),Math.max(1,Math.min(100,params.optInt("limit",50)))),answer,result->{
+        perform(new TdApi.GetForumTopics(chat.id,params.has("query")?BridgePolicy.text(params,"query",100):"",0,false,false,Math.max(0,params.optInt("offsetDate",0)),Math.max(0,params.optLong("offsetMessage",0)),Math.max(0,params.optInt("offsetTopic",0)),Math.max(1,Math.min(100,params.optInt("limit",50)))),answer,result->{
             try{JSONArray values=new JSONArray();if(result.topics!=null)for(TdApi.ForumTopic topic:result.topics){if(topic==null||topic.info==null||topic.info.isHidden)continue;JSONObject item=object("id",topic.info.forumTopicId,"name",topic.info.name==null||topic.info.name.isBlank()?"Tema general":topic.info.name,"closed",topic.info.isClosed,"general",topic.info.isGeneral,"pinned",topic.isPinned,"unread",topic.unreadCount,"readInbox",Long.toString(topic.lastReadInboxMessageId));if(topic.info.icon!=null){item.put("iconColor",topic.info.icon.color);if(topic.info.icon.customEmojiId!=0)item.put("iconEmoji",Long.toString(topic.info.icon.customEmojiId));}if(topic.lastMessage!=null){item.put("lastText",NativeSnapshot.limit(dto.caption(topic.lastMessage),120));item.put("date",topic.lastMessage.date);item.put("lastSender",topic.lastMessage.isOutgoing?"Tú":session.senderName(topic.lastMessage.senderId));}values.put(item);}answer.ok(params.optBoolean("page",false)?forumPage(chat,result,values,Math.max(1,Math.min(100,params.optInt("limit",50)))):values);}catch(Exception ignored){answer.fail("No se pudieron preparar los temas del foro.");}
         });
     }

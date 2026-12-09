@@ -5,9 +5,9 @@ import org.json.JSONObject;
 import java.text.Normalizer;
 
 /**
- * El registro de llamadas no se puede buscar en el servidor. `SearchCallMessages` (TdApi.java:145268)
+ * El registro de llamadas no se puede buscar en el servidor. `SearchCallMessages` (TdApi.java:152771)
  * tiene tres campos —un cursor opaco, un tamaño de página de hasta cien y `onlyMissed`— y devuelve
- * `FoundMessages` (TdApi.java:27093) con un total aproximado, las filas y el cursor siguiente: no hay
+ * `FoundMessages` (TdApi.java:28466) con un total aproximado, las filas y el cursor siguiente: no hay
  * `query`. Lo que escribe la persona solo puede compararse aquí, sobre lo que ya bajó, y eso cambia lo
  * que la pantalla puede prometer: un filtro por nombre nunca ve las filas que todavía no se pidieron.
  * `onlyMissed` tampoco es «perdidas» a secas —TDLib mete dentro las rechazadas—, y una página puede

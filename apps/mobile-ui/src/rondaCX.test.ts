@@ -98,7 +98,7 @@ describe('ronda CX · las tres capas dicen las mismas cuatro frases', () => {
       'LiveLocationPolicy.java:48': 'ALREADY =', 'LiveLocationPolicy.java:52': 'BAD_PERIOD =',
       'NativeBridge.java:4830': 'a.fail(LiveLocationPolicy.ALREADY)',
       'NativeBridge.java:4831': 'liveAnswer!=null||locationAnswer!=null',
-      'TdApi.java:46978': '1-360; 0 if unknown',
+      'TdApi.java:49006': '1-360; 0 if unknown',
       'MessageExtras.card:37': 'boolean protect) throws Exception',
       'MessageExtras.card:42': 'live.location == null ? 0', 'MessageExtras.card:44': 'message.isOutgoing && live.expiresIn > 0',
       'MessageExtras.temporary:10': 'static boolean temporary(', 'MessageExtras.temporary:12': '}',

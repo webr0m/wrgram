@@ -77,7 +77,7 @@ describe('la petición, medida sobre la fila del puente', () => {
   it('las quince casillas son las del constructor, en su orden', () => {
     linea(puente, 1913, `new TdApi.ChatEventLogFilters(${ADMIN_FILTER_FIELDS.map(() => 'true').join(',')})`);
     expect(ADMIN_FILTER_FIELDS).toHaveLength(15);
-    const firma = schema[15256] ?? '';
+    const firma = schema[16215] ?? '';
     const parametros = [...firma.matchAll(/boolean ([a-zA-Z]+)/g)].map(match => match[1]);
     expect(parametros).toHaveLength(15);
     expect(parametros.map(nombre => nombre.replace(/[A-Z]/g, letra => `_${letra.toLowerCase()}`))).toEqual([...ADMIN_FILTER_FIELDS]);

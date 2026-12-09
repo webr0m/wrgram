@@ -57,8 +57,8 @@ public class MessageMediaEditTest {
     }
 
     @Test public void textVoiceNotesAndEverythingElseHaveNoMediaToReplace() {
-        // La nota de voz y el videomensaje son el hueco real de la función: `TdApi.java:120743` lista cinco tipos y
-        // ahí no están, y las otras dos funciones que editan medio (`TdApi.java:119433` y `TdApi.java:120375`) repiten
+        // La nota de voz y el videomensaje son el hueco real de la función: `TdApi.java:126252` lista cinco tipos y
+        // ahí no están, y las otras dos funciones que editan medio (`TdApi.java:124874` y `TdApi.java:125816`) repiten
         // la misma lista de cinco: editar un mensaje propio no puede dejarlo en nota de voz ni sacarlo de una.
         TdApi.MessageText text = new TdApi.MessageText();
         text.text = caption("hola");
@@ -114,7 +114,7 @@ public class MessageMediaEditTest {
         assertNull(MessageMediaEdit.problem(true, MessageMediaEdit.VIDEO, MessageMediaEdit.PHOTO, 42));
         assertNull(MessageMediaEdit.problem(true, MessageMediaEdit.PHOTO, MessageMediaEdit.PHOTO, 42));
         // Fuera del álbum un audio admite otro audio y un documento otro documento; dentro, la frase del álbum
-        // manda también sobre ellos porque la librería no admite otro tipo que foto y vídeo (`TdApi.java:120725`).
+        // manda también sobre ellos porque la librería no admite otro tipo que foto y vídeo (`TdApi.java:126234`).
         assertNull(MessageMediaEdit.problem(true, MessageMediaEdit.AUDIO, MessageMediaEdit.AUDIO, 0));
         assertEquals(MessageMediaEdit.ALBUM_TYPE, MessageMediaEdit.problem(true, MessageMediaEdit.AUDIO, MessageMediaEdit.DOCUMENT, 42));
     }
@@ -131,7 +131,7 @@ public class MessageMediaEditTest {
     }
 
     @Test public void theExistingCaptionTravelsWithTheNewMedia() {
-        // `EditMessageMedia` edita «including message caption» (`TdApi.java:120725`): si el contenido nuevo se arma
+        // `EditMessageMedia` edita «including message caption» (`TdApi.java:126234`): si el contenido nuevo se arma
         // con un pie vacío, el texto que ya estaba escrito desaparece sin que nadie lo pidiera.
         TdApi.MessagePhoto with = photo("hola", false, false);
         assertSame(with.caption, MessageMediaEdit.captionOf(with));

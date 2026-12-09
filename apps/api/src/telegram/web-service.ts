@@ -23,17 +23,18 @@ import { recorta, type TdValue } from './web-text';
 
 /** Los ochenta y tres descriptores que `ServiceMessages.isService:26` reconoce como línea de servicio. */
 export const SERVICE_TYPES: readonly string[] = [
+  'messageWidget',
   'messageBasicGroupChatCreate', 'messageSupergroupChatCreate', 'messageChatChangeTitle', 'messageChatChangePhoto', 'messageChatDeletePhoto',
   'messageChatOwnerLeft', 'messageChatOwnerChanged', 'messageChatHasProtectedContentToggled', 'messageChatHasProtectedContentDisableRequested',
   'messageChatAddMembers', 'messageChatJoinByLink', 'messageChatJoinByRequest', 'messageChatJoinFromCommunity', 'messageChatDeleteMember',
   'messageChatAddedToCommunity', 'messageChatRemovedFromCommunity', 'messageChatUpgradeTo', 'messageChatUpgradeFrom', 'messagePinMessage',
   'messageScreenshotTaken', 'messageChatSetBackground', 'messageChatSetTheme', 'messageChatSetMessageAutoDeleteTime', 'messageChatBoost',
   'messageForumTopicCreated', 'messageForumTopicEdited', 'messageForumTopicIsClosedToggled', 'messageForumTopicIsHiddenToggled',
-  'messageSuggestProfilePhoto', 'messageSuggestBirthdate', 'messageCustomServiceAction', 'messageGameScore', 'messageManagedBotCreated',
+  'messageSuggestProfilePhoto', 'messageSuggestBirthdate', 'messageCustomServiceAction', 'messageGameScore', 'messageManagedBotCreated', 'messageBotInvite',
   'messagePaymentSuccessful', 'messagePaymentSuccessfulBot', 'messagePaymentRefunded', 'messageGiftedPremium', 'messagePremiumGiftCode',
   'messageGiveawayCreated', 'messageGiveaway', 'messageGiveawayCompleted', 'messageGiveawayWinners', 'messageGiftedStars', 'messageGiftedGrams',
   'messageGiveawayPrizeStars', 'messageTonWalletTransfer', 'messageTonConnectRequest', 'messageUpgradedGift', 'messageRefundedUpgradedGift',
-  'messageUpgradedGiftPurchaseOffer', 'messageUpgradedGiftPurchaseOfferRejected', 'messagePaidMessagesRefunded', 'messagePaidMessagePriceChanged',
+  'messageUpgradedGiftPurchaseOffer', 'messageUpgradedGiftPurchaseOfferRejected', 'messageUpgradedGiftOnChainPurchaseOffer', 'messagePaidMessagesRefunded', 'messagePaidMessagePriceChanged',
   'messageDirectMessagePriceChanged', 'messageUnpaidMessagesAllowedByLink', 'messageChecklistTasksDone', 'messageChecklistTasksAdded',
   'messageSuggestedPostApprovalFailed', 'messageSuggestedPostApproved', 'messageSuggestedPostDeclined', 'messageSuggestedPostPaid',
   'messageSuggestedPostRefunded', 'messageContactRegistered', 'messageUsersShared', 'messageChatShared', 'messageBotWriteAccessAllowed',
@@ -161,6 +162,10 @@ function info(message: TdValue, meId: string, names?: ServiceNames): Nota | unde
     return note(kind, text, value > 0 ? { messageId: plain(messageId) } : {});
   };
 
+  if (c._ === 'messageWidget') {
+    const caption = typeof c.caption?.text === 'string' ? c.caption.text.trim() : '';
+    return note('widget', caption ? `${caption} · Widget HTML no compatible.` : 'Widget HTML no compatible.');
+  }
   if (c._ === 'messageBasicGroupChatCreate') return note('members', blank(c.title) ? 'Se creó un grupo' : `Se creó el grupo «${c.title}»`);
   if (c._ === 'messageSupergroupChatCreate') return note('members', blank(c.title) ? 'Se creó un grupo o canal' : `Se creó «${c.title}»`);
   if (c._ === 'messageChatChangeTitle') return note('title', blank(c.title) ? 'Se eliminó el título del chat' : `El título del chat cambió a «${c.title}»`);
@@ -232,6 +237,7 @@ function info(message: TdValue, meId: string, names?: ServiceNames): Nota | unde
   if (c._ === 'messageCustomServiceAction') return note('system', blank(c.text) ? 'Mensaje de servicio' : c.text);
   if (c._ === 'messageGameScore') return id('game', `Nueva puntuación del juego: ${num(c.score)}`, c.game_message_id);
   if (c._ === 'messageManagedBotCreated') return note('bot', 'Se creó un bot gestionado');
+  if (c._ === 'messageBotInvite') return note('bot', `${nameOf(num(c.inviter_user_id))} invitó a un usuario al chat privado del bot`);
   if (c._ === 'messagePaymentSuccessful') {
     const recurring = c.is_recurring === true ? (c.is_first_recurring === true ? ' · primera renovación' : ' · renovación') : '';
     return id('payment', `Pago completado · ${dinero(c.currency, c.total_amount)}${recurring}`, c.invoice_message_id);
@@ -285,6 +291,16 @@ function info(message: TdValue, meId: string, names?: ServiceNames): Nota | unde
   }
   if (c._ === 'messageUpgradedGiftPurchaseOfferRejected') {
     return id('gift', c.was_expired === true ? 'La oferta de compra de un regalo caducó' : 'Se rechazó la oferta de compra de un regalo', c.offer_message_id);
+  }
+  if (c._ === 'messageUpgradedGiftOnChainPurchaseOffer') {
+    const stateName = typeof c.state?._ === 'string' ? c.state._ : '';
+    const state = stateName === 'giftOnChainPurchaseOfferStateAccepted' || stateName === 'giftOnChainPurchaseOfferStateSettled' ? 'aceptada'
+      : stateName === 'giftOnChainPurchaseOfferStateDeclined' || stateName === 'giftOnChainPurchaseOfferStateCanceled' ? 'rechazada'
+        : stateName === 'giftOnChainPurchaseOfferStateCanceling' ? 'cancelándose'
+          : stateName === 'giftOnChainPurchaseOfferStateExpired' ? 'caducada' : 'pendiente';
+    const expiration = num(c.expiration_date);
+    const expirationDate = expiration > 0 ? ` · ${fecha(expiration)}` : '';
+    return id('gift', `${c.is_buyer === true ? 'Enviaste' : 'Recibiste'} una oferta on-chain de compra de un regalo · ${gramos(c.gram_amount)} · fee ${num(c.fee_basis_points) / 100}% · ${state}${expirationDate}`, c.offer_message_id);
   }
   if (c._ === 'messagePaidMessagesRefunded') {
     const count = num(c.message_count);

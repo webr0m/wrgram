@@ -41,7 +41,7 @@ describe('contrato de la beta Android', () => {
     const lock = JSON.parse(read('tdlib/native-lock.json'));
     expect(lock.commit).toMatch(/^[a-f0-9]{40}$/);
     expect(lock.tdlibCommit).toMatch(/^[a-f0-9]{40}$/);
-    expect(lock.opensslVersion).toBe('3.5.9');
+    expect(lock.opensslVersion).toBe('3.5.10');
     expect(Object.keys(lock.abis).sort()).toEqual(['arm64-v8a', 'armeabi-v7a', 'x86', 'x86_64']);
     for (const [abi, files] of Object.entries(lock.abis)) {
       expect(Object.keys(files as object)).toHaveLength(3);

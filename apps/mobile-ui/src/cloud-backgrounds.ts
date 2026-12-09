@@ -3,7 +3,7 @@ export type CloudBackground = {
   name: string;
   dark: boolean;
   /**
-   * La marca de «de serie» de TDLib es el `isDefault` de `Background` (`TdApi.java:4982-4990`). Android la manda
+   * La marca de «de serie» de TDLib es el `isDefault` de `Background` (`TdApi.java:5045-5053`). Android la manda
    * siempre como booleano; el cable de Windows la manda nula porque MTProto no tiene esa marca en ninguna de sus
    * dos hojas, y decir «de la cuenta» donde no se sabe sería afirmarlo.
    */

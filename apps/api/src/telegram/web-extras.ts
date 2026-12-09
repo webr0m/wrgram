@@ -134,7 +134,7 @@ export const LIVE_MIN_PERIOD = 60;
 export const LIVE_MAX_PERIOD = 86_400;
 /** El `Integer.MAX_VALUE` con el que la librería entiende «sin límite» (`:26`), y con el que la pantalla pinta 0. */
 export const LIVE_PERMANENT = 2147483647;
-/** `:32`, medido sobre `TdApi.java:46978`: «1-360; 0 if unknown». */
+/** `:32`, medido sobre `TdApi.java:49006`: «1-360; 0 if unknown». */
 export const LIVE_MAX_HEADING = 360;
 
 /** `LiveLocationPolicy.java:48`: la compartida que ya está abierta, dicha antes de mirar el periodo (`NativeBridge.java:4830`). */

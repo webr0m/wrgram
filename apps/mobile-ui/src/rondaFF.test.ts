@@ -7,7 +7,7 @@ import { indice as indiceDe } from './agujas';
  *
  * **Qué faltaba.** `NativeBridge.editMessageMedia:4706-4724` no escribe nada hasta haber respondido cuatro cosas: que
  * el vale sea de esta conversación (`:4711`), que el mensaje guarde uno de los cinco medios de `currentKind`
- * (`MessageMediaEdit.java:53-60`), que Telegram conceda el cambio (`canEditMedia`, `TdApi.java:54713`, leído en `:4715`)
+ * (`MessageMediaEdit.java:53-60`), que Telegram conceda el cambio (`canEditMedia`, `TdApi.java:56966`, leído en `:4715`)
  * y que dentro de un álbum la pareja sea foto↔vídeo (`exchangeableInAlbum`, `:89-91`). Las tres últimas salen de
  * `problem` (`:81-86`) y la primera de `CHANGED` (`:47`). El brazo web existía desde siempre —`message.edit.media` en
  * `web-operations.ts:3149`, despachado por `rpc.ts:373`— pero leía el mensaje, sacaba el pie y escribía: las guardas
@@ -52,8 +52,8 @@ const numero = (n: number) => n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.')
 
 describe('los cinco medios y las cuatro frases, donde los escribe el puente', () => {
   it('la lista de `EditMessageMedia` son cinco tipos y ningún otro', () => {
-    linea(esquema, 120729, 'public static class EditMessageMedia extends Function<Message> {');
-    linea(esquema, 120743, 'Must be one of the following types: inputMessageAnimation, inputMessageAudio');
+    linea(esquema, 126238, 'public static class EditMessageMedia extends Function<Message> {');
+    linea(esquema, 126252, 'Must be one of the following types: inputMessageAnimation, inputMessageAudio');
     for (const [at, nombre] of [[32, 'PHOTO'], [33, 'VIDEO'], [34, 'ANIMATION'], [35, 'AUDIO'], [36, 'DOCUMENT']] as [number, string][]) {
       linea(reglas, at, `static final String ${nombre} =`);
     }
@@ -61,7 +61,7 @@ describe('los cinco medios y las cuatro frases, donde los escribe el puente', ()
   });
 
   it('el permiso lo decide Telegram, no la clase', () => {
-    linea(esquema, 54713, 'public boolean canEditMedia;');
+    linea(esquema, 56966, 'public boolean canEditMedia;');
     expect(tramo(reglas, 40, 41)).toContain('no esta clase');
   });
 
@@ -74,7 +74,7 @@ describe('los cinco medios y las cuatro frases, donde los escribe el puente', ()
 
   it('la restricción del álbum viene traducida de la frase de TDLib', () => {
     expect(tramo(reglas, 17, 18)).toContain("an album can't be changed with exception of replacing a photo with a video");
-    linea(esquema, 120743, 'Must be one of the following types');
+    linea(esquema, 126252, 'Must be one of the following types');
   });
 });
 
@@ -375,8 +375,8 @@ describe('las pruebas de módulo y de brazo', () => {
     expect(pruebaModulo).toContain('NativeBridge.java');
     expect(pruebaModulo).toContain('org/drinkless/tdlib/TdApi.java');
     expect(pruebaModulo).toContain('puente[81');
-    expect(pruebaModulo).toContain('esquema[54712');
-    expect(pruebaModulo).toContain('esquema[120728');
+    expect(pruebaModulo).toContain('esquema[56965');
+    expect(pruebaModulo).toContain('esquema[126237');
   });
 
   it('el brazo prueba las cuatro negativas y las dos aceptaciones', () => {

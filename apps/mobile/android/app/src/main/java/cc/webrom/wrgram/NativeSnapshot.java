@@ -272,7 +272,7 @@ final class NativeSnapshot {
         if(block instanceof TdApi.PageBlockFooter)return richTextBlock("footer",((TdApi.PageBlockFooter)block).footer);
         if(block instanceof TdApi.PageBlockThinking)return richTextBlock("thinking",((TdApi.PageBlockThinking)block).text);
         if(block instanceof TdApi.PageBlockPullQuote)return richTextBlock("pullQuote",((TdApi.PageBlockPullQuote)block).text);
-        if(block instanceof TdApi.PageBlockExpandableBlockQuote){TdApi.RichText credit=((TdApi.PageBlockExpandableBlockQuote)block).credit;JSONObject item=richTextBlock("expandableBlockquote",((TdApi.PageBlockExpandableBlockQuote)block).text);String value=RichMessages.plain(credit);if(!value.isBlank())item.put("credit",limit(value,200));return item;}
+        if(block instanceof TdApi.PageBlockExpandableBlockQuote){TdApi.RichText credit=((TdApi.PageBlockExpandableBlockQuote)block).credit;JSONObject item=richTextBlock("expandableBlockquote",new TdApi.RichTextPlain(RichMessages.plainBlocks(((TdApi.PageBlockExpandableBlockQuote)block).blocks)));String value=RichMessages.plain(credit);if(!value.isBlank())item.put("credit",limit(value,200));return item;}
         if(block instanceof TdApi.PageBlockAuthorDate){TdApi.PageBlockAuthorDate value=(TdApi.PageBlockAuthorDate)block;return richTextBlock("authorDate",value.author).put("date",value.publishDate);}
         if(block instanceof TdApi.PageBlockDivider)return new JSONObject().put("type","divider");
         if(block instanceof TdApi.PageBlockMathematicalExpression)return new JSONObject().put("type","math").put("text",limit(((TdApi.PageBlockMathematicalExpression)block).expression,2000));

@@ -67,9 +67,9 @@ function clasesWeb(): string[] {
 describe('el catálogo de Android', () => {
   it('vive en un solo renglón del puente', () => {
     linea(puente, 25, 'static boolean isService(TdApi.MessageContent c){');
-    expect(tiposJava()).toHaveLength(83);
+    expect(tiposJava()).toHaveLength(86);
     // Ochenta y tres `instanceof` y ochenta y tres descriptores: ninguno se añade ni se cae.
-    expect(linea(puente, 26, 'c!=null&&(').match(/instanceof/g)).toHaveLength(83);
+    expect(linea(puente, 26, 'c!=null&&(').match(/instanceof/g)).toHaveLength(86);
   });
 
   it('el gateway lista exactamente los mismos descriptores, en el mismo orden', () => {
@@ -83,11 +83,11 @@ describe('el catálogo de Android', () => {
     for (const tipo of tiposWeb()) {
       expect(cuerpo, `el gateway no tiene rama para ${tipo}`).toContain(`c._ === '${tipo}'`);
     }
-    expect([...cuerpo.matchAll(/c\._ === '(message\w+)'/g)]).toHaveLength(83);
+    expect([...cuerpo.matchAll(/c\._ === '(message\w+)'/g)]).toHaveLength(86);
   });
 
   it('la tabla de clases y frases está también en las pruebas unitarias', () => {
-    expect(pruebas).toContain('reconoce los ochenta y tres descriptores de Android, en su orden');
+    expect(pruebas).toContain('reconoce los ochenta y seis descriptores de Android, en su orden');
     for (const tipo of ['messageChatSetMessageAutoDeleteTime', 'messageGiveawayCompleted', 'messageTonWalletTransfer']) {
       expect(pruebas).toContain(tipo);
     }
@@ -119,14 +119,14 @@ describe('la ficha que Android pone bajo `service`', () => {
     const java = [...`${bruto(39)},${bruto(40)}`.matchAll(/"([a-zA-Z]+)"/g)].map(m => m[1]);
     expect(java).toEqual(['messageId', 'currency', 'amount', 'date', 'duration', 'count', 'chatId', 'userId']);
     // Las cuatro cifras van en un `for` y los dos identificadores en otro, igual que en el puente.
-    linea(modulo, 406, "'amount', 'date', 'duration', 'count'");
-    linea(modulo, 407, "'chatId', 'userId'");
-    linea(modulo, 404, 'cifra.messageId !== undefined');
-    linea(modulo, 405, 'cifra.currency !== undefined');
+    linea(modulo, 422, "'amount', 'date', 'duration', 'count'");
+    linea(modulo, 423, "'chatId', 'userId'");
+    linea(modulo, 420, 'cifra.messageId !== undefined');
+    linea(modulo, 421, 'cifra.currency !== undefined');
     // `Info.put:22` calla los nulos y `Info.id:21` solo escribe el identificador cuando existe.
     linea(puente, 21, 'Info id(long value){if(value>0)');
     linea(puente, 22, 'Info put(String key,Object value){if(value!=null)');
-    const cuerpo = tramo(modulo, 399, 411);
+    const cuerpo = tramo(modulo, 419, 423);
     const enListas = [...cuerpo.matchAll(/for \(const key of \[([^\]]+)\]/g)].flatMap(m => [...m[1].matchAll(/'(\w+)'/g)].map(x => x[1]));
     const directas = [...cuerpo.matchAll(/if \(cifra\.(\w+) !== undefined\)/g)].map(m => m[1]);
     expect([...enListas, ...directas].sort()).toEqual([...java].sort());
@@ -150,7 +150,7 @@ describe('la ficha que Android pone bajo `service`', () => {
     expect(iconos()).toHaveLength(23);
     const pinta = iconos();
     const sinIcono = clasesWeb().filter(kind => !pinta.includes(kind));
-    expect(sinIcono).toEqual(['profile', 'system']);
+    expect(sinIcono).toEqual(['widget', 'profile', 'system']);
     for (const kind of clasesWeb()) if (!pinta.includes(kind)) linea(pastilla, 11, 'icons[service.kind]??Info');
     expect(clasesWeb().sort()).toEqual([...new Set(iconos().concat(sinIcono))].sort());
   });

@@ -3,7 +3,7 @@ import type { CallLogEntry, CallLogPage } from './contract';
 /**
  * El espejo de `CallLog.java` (ronda CL): el tamaño de página, el techo del cursor, las dos negaciones y el recorte
  * de nombres que hace Android. Son las palabras copiadas carácter a carácter de `CallLog.java:20-24` y de
- * `ServiceMessages.java:125-126`; `rondaCL.test.ts` las compara con el Java para que el andamio no enseñe nunca una
+ * `ServiceMessages.java:128-129`; `rondaCL.test.ts` las compara con el Java para que el andamio no enseñe nunca una
  * frase que el puente no diría.
  *
  * La asimetría que hay que dejar escrita es el filtro por nombre: `SearchCallMessages` no tiene `query`, así que el
@@ -28,7 +28,7 @@ export const CALL_LOG_REFUSALS = {
 /**
  * Las frases que `ServiceMessages` ya usa para la misma llamada, para que el registro no invente otra manera de
  * decirla. `finished`, `videoFinished` y `voiceFinished` reciben el detalle (`' · 2 min 5 s'` o la cadena vacía), que
- * es exactamente la forma de `ServiceMessages.java:125-126`: sin duración no va ni el punto medio.
+ * es exactamente la forma de `ServiceMessages.java:128-129`: sin duración no va ni el punto medio.
  */
 export const CALL_LOG_LABELS = {
   missed: 'Llamada perdida',
@@ -52,7 +52,7 @@ export type CallReason = 'missed' | 'declined' | 'disconnected' | 'ended';
 export const isMissedReason = (reason: CallReason): boolean => reason === 'missed' || reason === 'declined';
 
 /**
- * La frase que `ServiceMessages` escribiría en la burbuja de esa llamada, copiada de `ServiceMessages.java:125-126`
+ * La frase que `ServiceMessages` escribiría en la burbuja de esa llamada, copiada de `ServiceMessages.java:128-129`
  * con sus tres detalles: el sustantivo lo decide `isVideo` en las dos familias —un chat de grupo sin vídeo es una
  * «Llamada de voz», no una videollamada—, una llamada de grupo no tiene motivo suelto, porque perdidas y rechazadas
  * son la misma bandera, y una en curso se nombra con su propia frase, sin duración.
@@ -70,7 +70,7 @@ export function callRowLabel(reason: CallReason, video: boolean, group: boolean,
   return video ? CALL_LOG_LABELS.videoFinished(detail) : CALL_LOG_LABELS.finished(detail);
 }
 
-/** El `duration(int)` de `ServiceMessages.java:186-191`, con sus tres formas. */
+/** El `duration(int)` de `ServiceMessages.java:189-194`, con sus tres formas. */
 export function callDurationText(seconds: number): string {
   const total = Math.max(0, seconds), hours = Math.floor(total / 3600), minutes = Math.floor((total % 3600) / 60), secs = total % 60;
   if (hours > 0) return `${hours} h ${minutes} min`;

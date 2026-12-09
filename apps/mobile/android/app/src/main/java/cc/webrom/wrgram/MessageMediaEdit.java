@@ -7,20 +7,20 @@ import org.drinkless.tdlib.TdApi;
  * Las reglas de sustituir el medio de un mensaje que ya salió, medidas sobre la TDLib empaquetada.
  *
  * <p>
- * La librería cambia el contenido de un mensaje con <c>EditMessageMedia</c> (<c>TdApi.java:120729</c>) y admite
- * <b>cinco</b> tipos, ni uno más: animación, audio, documento, foto o vídeo (<c>TdApi.java:120743</c>). La nota de
+ * La librería cambia el contenido de un mensaje con <c>EditMessageMedia</c> (<c>TdApi.java:126238</c>) y admite
+ * <b>cinco</b> tipos, ni uno más: animación, audio, documento, foto o vídeo (<c>TdApi.java:126252</c>). La nota de
  * voz y el videomensaje no están ahí, y no es un descuido de esta función: las otras dos que editan medio —
- * <c>EditBusinessMessageMedia</c> (<c>TdApi.java:119433</c>) y <c>EditInlineMessageMedia</c>
- * (<c>TdApi.java:120375</c>)— repiten la misma lista de cinco. Editar un mensaje propio no puede convertirlo en
+ * <c>EditBusinessMessageMedia</c> (<c>TdApi.java:124874</c>) y <c>EditInlineMessageMedia</c>
+ * (<c>TdApi.java:125816</c>)— repiten la misma lista de cinco. Editar un mensaje propio no puede convertirlo en
  * nota de voz ni dejarlo en una. La pregunta de si el mensaje admite el cambio la decide Telegram con el
- * <c>canEditMedia</c> (<c>TdApi.java:54713</c>) de las propiedades del mensaje, y la restricción del álbum está escrita
- * en la documentación de <c>EditMessageMedia</c> (<c>TdApi.java:120724-120729</c>): «The type of message content in
+ * <c>canEditMedia</c> (<c>TdApi.java:56966</c>) de las propiedades del mensaje, y la restricción del álbum está escrita
+ * en la documentación de <c>EditMessageMedia</c> (<c>TdApi.java:126233-126238</c>): «The type of message content in
  * an album can't be changed with exception of replacing a photo with a video or vice versa».
  * </p>
  *
  * <p>
  * Lo que <c>EditMessageMedia</c> hace con el pie es otra consecuencia de la misma línea: la función edita «including
- * message caption» (<c>TdApi.java:120725</c>), así que el contenido nuevo lleva el pie consigo. Mandarlo vacío borraría el
+ * message caption» (<c>TdApi.java:126234</c>), así que el contenido nuevo lleva el pie consigo. Mandarlo vacío borraría el
  * texto que la persona escribió, y mandarlo editado por aquí sería pisar el camino que ya tiene su propio
  * <c>message.edit.caption</c>. Esta clase conserva el pie y las dos banderas de presentación del contenido viejo.
  * </p>
@@ -28,7 +28,7 @@ import org.drinkless.tdlib.TdApi;
 final class MessageMediaEdit {
     private MessageMediaEdit() {}
 
-    /** Los cinco tipos que admite <c>EditMessageMedia</c>, medidos en <c>TdApi.java:120743</c>. */
+    /** Los cinco tipos que admite <c>EditMessageMedia</c>, medidos en <c>TdApi.java:126252</c>. */
     static final String PHOTO = "photo";
     static final String VIDEO = "video";
     static final String ANIMATION = "animation";
@@ -41,7 +41,7 @@ final class MessageMediaEdit {
     static final String REFUSED = "Telegram no permite cambiar el medio de este mensaje.";
     /** La negativa cuando el contenido no es uno de los cinco tipos que admite la función. */
     static final String NOT_MEDIA = "Este mensaje no tiene un medio que se pueda sustituir.";
-    /** La restricción del álbum, traducida de la frase que <c>TdApi.java:120725</c> escribe en inglés. */
+    /** La restricción del álbum, traducida de la frase que <c>TdApi.java:126234</c> escribe en inglés. */
     static final String ALBUM_TYPE = "Dentro de un álbum solo se puede cambiar una foto por un vídeo, o un vídeo por una foto.";
     /** El archivo elegido ya no es de esta conversación: la misma guarda que tiene el envío suelto. */
     static final String CHANGED = "La conversación cambió. Vuelve a elegir el archivo.";
@@ -92,7 +92,7 @@ final class MessageMediaEdit {
 
     /**
      * El pie que ya trae el mensaje, o un pie vacío cuando no trae. Se conserva tal cual, con sus entidades, porque
-     * la función escribe el pie junto al medio (<c>TdApi.java:120725</c>).
+     * la función escribe el pie junto al medio (<c>TdApi.java:126234</c>).
      */
     static TdApi.FormattedText captionOf(TdApi.MessageContent content) {
         TdApi.FormattedText caption = null;
