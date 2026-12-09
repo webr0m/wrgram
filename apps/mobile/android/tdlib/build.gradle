@@ -1,12 +1,12 @@
 plugins { id 'com.android.library' }
 android {
     namespace 'org.drinkless.tdlib'
-    compileSdk 36
+    compileSdk 37
     defaultConfig { minSdk 26; consumerProguardFiles 'consumer-rules.pro' }
     sourceSets { main { java.srcDirs = ['vendor/java']; jniLibs.srcDirs = ['vendor/jni-stripped'] } }
     compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
 }
-dependencies { implementation 'androidx.annotation:annotation:1.9.1' }
+dependencies { implementation 'androidx.annotation:annotation:1.11.0' }
 tasks.named('preBuild') {
     doFirst {
         if (!file('vendor/java/org/drinkless/tdlib/TdApi.java').exists()) throw new GradleException('Ejecuta node scripts/prepare-tdlib.mjs desde la raíz antes de compilar.')
