@@ -10,6 +10,9 @@ updates:
     open-pull-requests-limit: 8
     cooldown:
       default-days: 7
+    ignore:
+      - dependency-name: ts-ast-api
+        versions: [">=6"]
     groups:
       react:
         patterns: ["react", "react-dom", "@types/react", "@types/react-dom"]
