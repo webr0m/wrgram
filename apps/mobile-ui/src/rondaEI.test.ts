@@ -113,7 +113,7 @@ const fuente = (cita: string) => cita.startsWith('ShareInbox') ? bandejaJava
 
 describe('ronda EI · Android, renglón por renglón', () => {
   it.each(Object.entries(anclas))('%s', (cita, aguja) => {
-    expect(fuente(cita)[Number(cita.split(':')[1]) - 1], cita).toContain(aguja);
+    linea(fuente(cita), Number(cita.split(':')[1]), aguja);
   });
 
   it('diez piezas y 4096 de texto, ni una letra más', () => {
@@ -146,7 +146,7 @@ describe('ronda EI · Android, renglón por renglón', () => {
   it('la copia es del almacén privado de la app, en una carpeta nueva por compartir', () => {
     linea(actividad, 228, 'getNoBackupFilesDir(),"share-inbox"');
     linea(actividad, 231, 'UUID.randomUUID().toString()');
-    expect(linea(actividad, 234, 'folder.mkdirs()')).toContain('throw new IllegalStateException()');
+    expect(linea(actividad, 234, 'if(!folder.mkdirs())throw')).toContain('throw new IllegalStateException()');
     // Dos piezas con el mismo nombre no se pisan: la segunda se numera.
     expect(linea(actividad, 241, '"-"+name')).toContain('(i+1)');
   });
@@ -175,7 +175,7 @@ describe('ronda EI · Android, renglón por renglón', () => {
   });
 
   it('lo compartido no se suelta hasta que la interfaz está lista y desbloqueada', () => {
-    const guarda = linea(actividad, 261, '!uiReady');
+    const guarda = linea(actividad, 261, 'if(pendingShare==null||web==null||!uiReady');
     expect(guarda).toContain('!AppLock.isUnlocked()');
     expect(guarda).toContain('pendingShare==null');
     expect(linea(actividad, 260, 'private void dispatchPendingShare(){')).toBeTruthy();

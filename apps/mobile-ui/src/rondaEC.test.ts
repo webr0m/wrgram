@@ -174,10 +174,11 @@ describe('ronda EC · la interfaz que lo esperaba', () => {
   it('las tres frases del bloqueo dicen en cada capa lo que esa capa hace', () => {
     const cuerpo = ajustes.join('\n');
     // El aviso de Android no se cuela: donde la web crea el código, lo dice.
-    expect(linea(ajustes, 132, 'se guarda hecho hash en este navegador, no en un servidor')).toContain('Configura un PIN, patrón o contraseña en Android');
-    expect(linea(ajustes, 138, 'almacén de este navegador')).toContain('Android pedirá el PIN, patrón o contraseña del dispositivo');
-    expect(linea(ajustes, 139, 'no cifra el historial que el navegador ya descargó')).toContain('incluidas las Mini Apps y la vista nativa');
-    expect(cuerpo).toContain("<Section icon={<LockKeyhole/>} title=\"Bloqueo de la app\" description={state.platform==='web'?'Bloquea la app con un código que se guarda en este navegador, no en un servidor.'");
+    expect(linea(ajustes, 132, "web?'Código de 4 a 8 cifras'")).toContain('Configura un PIN, patrón o contraseña en Android');
+    const policy=text('../../web/public/android/privacy/index.html');
+    expect(policy).toContain('hash con sal en el navegador, no en el servidor');
+    expect(policy).toContain('El bloqueo cubre la app, las Mini Apps y la vista nativa');
+    expect(cuerpo).toContain("description={state.platform==='web'?'Código local':'Autenticación de Android'}");
   });
 
   it('la pantalla de bloqueo se monta sobre la app y no se cierra con el atrás', () => {

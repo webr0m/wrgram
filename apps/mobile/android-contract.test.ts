@@ -112,8 +112,8 @@ describe('contrato de la beta Android', () => {
     expect(engine).toContain('historyQuery(id, read.cursor, true)');
     expect(engine).toContain('historyQuery(id, read.cursor, false)');
     expect(engine).toContain('12_000');
-    expect(read('version.properties')).toContain('versionCode=74');
-    expect(read('version.properties')).toContain('versionName=1.0.0-beta46');
+    expect(read('version.properties')).toContain('versionCode=76');
+    expect(read('version.properties')).toContain('versionName=1.0.0-beta48');
     expect(read('app/build.gradle')).toContain('dependsOn syncMobileUiAssets');
   });
 
@@ -233,7 +233,10 @@ describe('contrato de la beta Android', () => {
     expect(push).toContain('new TdApi.GetPushReceiverId(payload)');
     expect(push).toContain('Notification.VISIBILITY_SECRET');
     const activity=read('app/src/main/java/cc/webrom/wrgram/MainActivity.java');
-    expect(activity).toContain('BuildConfig.FCM_CONFIGURED ? "Las notificaciones push son opcionales y usan Firebase Cloud Messaging');
+    expect(activity).toContain('https://wrgram.webrom.cc/android/privacy/');
+    const privacy=readFileSync(new URL('../web/public/android/privacy/index.html',import.meta.url),'utf8');
+    expect(privacy).toContain('Las notificaciones son opcionales');
+    expect(privacy).toContain('Firebase Cloud Messaging (FCM)');
     expect(activity).not.toMatch(/gestionan\. Las notificaciones push no est/);
   });
 });

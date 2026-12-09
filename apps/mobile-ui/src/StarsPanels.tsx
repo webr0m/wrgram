@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { ArrowDownLeft, ArrowRight, ArrowUpRight, Ban, Coins, ExternalLink, Landmark, LoaderCircle, Megaphone, RefreshCw, RotateCcw, Star, TriangleAlert } from 'lucide-react';
+import { ArrowDownLeft, ArrowRight, ArrowUpRight, Ban, Coins, Landmark, LoaderCircle, Megaphone, RefreshCw, RotateCcw, Star, TriangleAlert } from 'lucide-react';
 import { request, snapshot } from './bridge';
 import type { StarPaymentOptions, StarRevenue, StarSubscription, StarSubscriptions, StarTransaction, StarTransactions, State } from './contract';
 import { mergeTransactions, money, revenueUsd, starAmountText, starCount, starDate, starPeriod, subscriptionActions, transactionAmount, type SubscriptionAction } from './starsModel';
@@ -50,7 +50,6 @@ function StarsMovements(){
     {!loaded&&!error&&<p className="settings-note">{busy?'Consultando tu historial en Telegram…':'Sin movimientos cargados.'}</p>}
     <More offset={offset} busy={busy} load={()=>void load(false)}/>
     <div className="settings-actions"><button type="button" className="secondary" disabled={busy} onClick={()=>void load(true)}><RefreshCw size={16}/>Actualizar</button></div>
-    <p className="settings-note">Importes con signo: Telegram resta Stars en las salidas y los suma en las entradas. WRGram no puede reembolsar operaciones; los reembolsos los emite el vendedor o Telegram.</p>
   </div>;
 }
 
@@ -107,7 +106,6 @@ function StarsSubscriptions({openUrl}:{openUrl?(url:string):void}){
     {!loaded&&!error&&<p className="settings-note">{busy?'Consultando tus suscripciones en Telegram…':'Sin suscripciones cargadas.'}</p>}
     <More offset={offset} busy={busy} load={()=>void load(false)}/>
     <div className="settings-actions"><button type="button" className="secondary" disabled={busy} onClick={()=>void load(true)}><RefreshCw size={16}/>Actualizar</button></div>
-    <p className="settings-note">Cancelar deja de renovar y conserva el acceso ya pagado. Reanudar vuelve a cobrar con tu saldo en cada renovación. «Volver a unirme» reutiliza una suscripción de canal activa para entrar otra vez al canal, sin cargo nuevo.</p>
   </div>;
 }
 
@@ -122,7 +120,7 @@ function StarsTopUp(){
     {value&&!value.options.length&&<p className="settings-note">Telegram no ofrece paquetes de recarga para esta cuenta en este momento.</p>}
     {!value&&!error&&<p className="settings-note">{busy?'Consultando los paquetes de Telegram…':'Sin paquetes cargados.'}</p>}
     <div className="settings-actions"><button type="button" className="secondary" disabled={busy} onClick={()=>void load()}><RefreshCw size={16}/>Actualizar paquetes</button></div>
-    <p className="settings-note">Lista informativa de los paquetes que Telegram publica para tu cuenta. WRGram no inicia cobros con dinero real: la compra se hace en Telegram oficial y el saldo llega aquí solo. Sí puedes usar ese saldo para facturas, suscripciones de canales, reacciones y regalos en WRGram.</p>
+    <p className="settings-note">Paquetes informativos · recarga en Telegram oficial.</p>
   </div>;
 }
 
@@ -164,8 +162,7 @@ export function StarsRevenue({chatId,openUrl}:{chatId?:string;openUrl?(url:strin
       {amount!==''&&!valid&&available>0&&<p className="settings-note settings-error" role="alert">El importe debe ser un número entero entre 1 y {starCount(available)} Stars.</p>}
     </div>}
     <div className="settings-actions"><button type="button" className="secondary" disabled={busy||working} onClick={()=>void load()}><RefreshCw size={16}/>Actualizar ingresos</button></div>
-    <p className="settings-note">{asksPassword?'La retirada exige la contraseña de verificación en dos pasos de tu cuenta de Telegram: escríbela aquí, WRGram la entrega a Telegram solo para esta operación y no la guarda.':'La retirada abre Fragment con tu cuenta y exige la contraseña de verificación en dos pasos en un diálogo nativo: WRGram la entrega a TDLib y no la guarda.'} El tipo de cambio a dólares es el que publica Telegram y solo se muestra como referencia.</p>
-    <p className="settings-note"><ExternalLink size={13}/> Fragment y la cuenta de anuncios se abren fuera de WRGram, tras la confirmación nativa de enlace.</p>
+    <p className="settings-note">Retirada en Fragment · requiere verificación en dos pasos.</p>
   </div>;
 }
 

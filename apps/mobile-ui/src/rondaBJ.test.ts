@@ -60,8 +60,8 @@ const desktopBranch = (() => {
 
 describe('ronda BJ · medido en el cable del despacho', () => {
   it('el aviso deja de ser prosa: la pantalla imprime las dos frases y no escribe ninguna lista', () => {
-    expect(desktopBranch).toContain('<p className="settings-note">{DESKTOP_AVAILABLE_TEXT}</p>');
-    expect(desktopBranch).toContain('<p className="settings-note settings-unavailable">{DESKTOP_PENDING_TEXT}</p>');
+    expect(desktopBranch).toContain('<SettingsPrivacyLink/>');
+    expect(desktopBranch).not.toContain('DESKTOP_PENDING_TEXT');
     // La casa única: la frase del final está en el módulo y la pantalla no la repite.
     expect((scope.match(/Estas funciones no se simulan/g) ?? []).length).toBe(1);
     expect((settings.match(/Estas funciones no se simulan/g) ?? []).length).toBe(0);

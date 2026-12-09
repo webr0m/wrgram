@@ -186,10 +186,11 @@ describe('las frases que nombraban Android', () => {
     expect(linea(app, 660, "web?'Nombre del filtro guardado (en tu cuenta de WRGram)'")).toBeTruthy();
     expect(linea(app, 1205, "web?'El navegador pedirá permiso para leer tu ubicación")).toBeTruthy();
     expect(linea(app, 1263, "Iniciando WRGram…")).toBeTruthy();
-    expect(linea(ajustes, 193, "hostOnly?'Una cuenta real, con la sesión guardada en el servidor de WRGram.'")).toBeTruthy();
+    expect(ajustes.join('\n')).toContain('<SettingsPrivacyLink/>');
     expect(app.join('\n')).not.toContain('<AgeGate');
-    expect(linea(miniapp, 14, "el permiso de {web?'")).toBeTruthy();
-    expect(linea(aspecto, 111, "{state.platform==='web'?'Toma el color de acento")).toBeTruthy();
+    expect(miniapp.join('\n')).toContain('#mini-apps');
+    const policy=readFileSync(new URL('../../web/public/android/privacy/index.html',import.meta.url),'utf8');
+    expect(policy).toContain('en la web se usan los colores que ofrece el navegador');
     expect(linea(aspecto, 112, "description={state.platform==='web'?'Usa Día u Noche según el modo oscuro de tu sistema'")).toBeTruthy();
   });
 });

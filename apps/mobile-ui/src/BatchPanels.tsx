@@ -226,7 +226,6 @@ export function ProxySettings({run}:{run:Run}){
       {(type==='socks5'||type==='http')&&<><label className="field-label">Usuario (opcional)<input value={username} maxLength={128} autoComplete="off" onChange={event=>setUsername(event.target.value)}/></label><label className="field-label">Contraseña (opcional)<input type="password" value={password} maxLength={128} autoComplete="new-password" onChange={event=>setPassword(event.target.value)}/></label></>}
       {type==='mtproto'&&<label className="field-label">Secreto MTProto<input type="password" value={secret} maxLength={256} autoComplete="off" placeholder="dd + 32–256 caracteres hex" onChange={event=>setSecret(event.target.value)}/></label>}
       <label className="field-label">Comentario (opcional)<input value={comment} maxLength={64} onChange={event=>setComment(event.target.value)}/></label>
-      <p className="settings-note">Las credenciales se envían solo a TDLib y nunca se devuelven a la interfaz. Un proxy no oculta que usas Telegram.</p>
       <button className="primary full" disabled={busy||!server.trim()||!port} onClick={()=>void add()}>{busy?<LoaderCircle className="spin" size={16}/>:<ShieldCheck size={16}/>}Añadir y activar</button>
     </div>
     {notice&&<p className="settings-note" role="status">{notice}</p>}
@@ -326,11 +325,9 @@ export function StorageSettings({run,ready}:{run:Run;ready:boolean}) {
     {policy&&<fieldset className="cache-controls" disabled={busy}>
       <legend>Limpieza automática</legend>
       <label>Límite de caché multimedia<select aria-label="Límite de caché multimedia" value={policy.maxGiB} onChange={event=>setPolicy({...policy,maxGiB:Number(event.target.value)})}>{[1,2,5,10,20,0].map(size=><option key={size} value={size}>{size?size+' GB':'Sin límite'}</option>)}</select></label>
-      <p className="settings-note">Al superar el límite, se liberan primero los archivos usados hace más tiempo. Los chats secretos y la base de datos quedan fuera de la limpieza.</p>
       {RETENTION.map(([id,label])=><label key={id}>{label}<select aria-label={label} value={policy[id]} onChange={event=>setPolicy({...policy,[id]:Number(event.target.value)})}>{CACHE_DAYS.map(([days,label])=><option key={days} value={days}>{label}</option>)}</select></label>)}
       <details className="cache-exceptions">
         <summary>Excepciones por chat{policy.keepChats.length?' · '+policy.keepChats.length:''}</summary>
-        <p className="settings-note">Conserva el contenido de chats concretos durante más tiempo. El límite de tamaño sigue aplicándose.</p>
         {availableChats.map(chat=><label className="cache-exception" key={chat.id}><span>{chat.title}</span><input type="checkbox" aria-label={`Conservar ${chat.title}`} checked={policy.keepChats.includes(chat.id)} onChange={()=>toggleException(chat.id)}/></label>)}
         {policy.keepChats.filter(id=>!availableChats.some(chat=>chat.id===id)).map(id=><label className="cache-exception" key={id}><span>Chat guardado fuera del listado</span><input type="checkbox" aria-label={`Quitar excepción del chat ${id}`} checked onChange={()=>toggleException(id)}/></label>)}
         {!availableChats.length&&!policy.keepChats.length&&<p className="settings-note">Aquí aparecen las conversaciones con más archivos guardados.</p>}

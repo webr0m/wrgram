@@ -178,7 +178,7 @@ describe('el gateway no se fía de lo que declara la pestaña', () => {
 
 describe('el contenido, en el orden de `sendAttachment`', () => {
   it('la rama java construye su nota con la duración y la forma del adjunto', () => {
-    linea('5070', 'content=new TdApi.InputMessageVoiceNote(new TdApi.InputVoiceNote(new TdApi.InputFileLocal(item.path.getPath()),item.voiceDuration,item.waveform)');
+    linea('5070', 'content=new TdApi.InputMessageVoiceNote(new TdApi.InputVoiceNote(attachmentInput(item,"voice"),item.voiceDuration,item.waveform)');
   });
   it('el brazo web abre la misma clase con los dos campos recortados', () => {
     expect(brazos).toContain("case 'voiceNote': return { _: 'inputMessageVoiceNote', voice_note: { _: 'inputVoiceNote', voice_note: file, duration: clamp(duration, 1, 60), waveform: upload.waveform || VOICE_SILENT_WAVEFORM }");

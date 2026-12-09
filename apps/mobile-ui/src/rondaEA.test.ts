@@ -16,7 +16,7 @@ import { describe, expect, it } from 'vitest';
  * dos lados; que los seis campos del fotograma son los de `NativeSnapshot.java:42`; que la respuesta llega por el
  * estado y nunca por la llamada, igual que en el puente.
  *
- * **Lo que no viaja.** `native.assistant` (`NativeBridge.java:886`), que en Android abre la pantalla nativa donde
+ * **Lo que no viaja.** `native.assistant` (`NativeBridge.java:886`), que en Android abre un diálogo en la interfaz actual donde
  * viven las notas personales cifradas en `getNoBackupFilesDir()` (`AssistantNotes.java:18`): no hay superficie
  * compartida para ellas y `AssistantNotes.java:17` sella con su propio `AAD`. Ninguna nota, ningún identificador de
  * Telegram y ninguna conversación entran en el pedido, que es la promesa del comentario de `AssistantController.java:17`
@@ -54,7 +54,7 @@ function linea(filas: string[], at: number, aguja: string): string {
 
 describe('la regla, copiada del archivo de Android', () => {
   it('los tres casos del despacho caen sobre su línea, y ninguno exige cuenta', () => {
-    linea(puente, 882, 'case "assistant.status":assistant.status();a.ok(true);break;');
+    linea(puente, 882, 'case "assistant.status":if(p.has("option"))assistant.select(p.getString("option"));assistant.status();a.ok(true);break;');
     linea(puente, 883, 'case "assistant.consent":if(p.getBoolean("value"))assistant.consent=true;else assistant.revoke();');
     linea(puente, 884, 'case "assistant.send":a.ok(assistant.send(BridgePolicy.text(p,"text",4000)));break;');
     // Las tres ramas se saltan `requireAccount()`: el servicio no es de Telegram, sino de la app.
@@ -68,15 +68,15 @@ describe('la regla, copiada del archivo de Android', () => {
   it('el estado arranca sin comprobar y las cuatro palabras son las cuatro', () => {
     linea(control, 28, 'String model = "", state = "Sin comprobar", error = "";');
     linea(control, 45, 'remoteState.equals("model-missing") || remoteState.equals("offline")');
-    linea(control, 45, '!provider.equals("groq") || remoteModel.length() > 200');
+    linea(control, 45, '!provider.equals(expectedProvider) || remoteModel.length() > 200');
     linea(asistente, 41, "const SIN_COMPROBAR = 'Sin comprobar';");
     linea(asistente, 61, "const ESTADOS = ['ready', 'not-configured', 'model-missing', 'offline'];");
     linea(asistente, 55, 'const MODELO_MAX = 200;');
-    linea(asistente, 164, "dato.model.length > MODELO_MAX || dato.provider !== 'groq'");
+    linea(asistente, 164, "dato.model.length > MODELO_MAX || dato.provider !== wriaOptionProvider(option)");
   });
 
   it('los cinco rótulos los escribe el controlador, no la pantalla', () => {
-    linea(control, 47, '"Proveedor Groq disponible" : remoteState.equals("not-configured") ? "WR IA todavía no está configurada"');
+    linea(control, 47, '"Proveedor Groq disponible") : remoteState.equals("not-configured") ? "WR IA todavía no está configurada"');
     linea(control, 48, 'state = "Sin conexión al servicio de IA"');
     linea(control, 59, 'error = "Revisa el consentimiento y la instrucción propia."');
     linea(control, 79, 'error = "La generación no se confirmó. Tu instrucción no se ha borrado; no se reintentó ni se cambió de proveedor automáticamente."');
@@ -119,7 +119,7 @@ describe('la regla, copiada del archivo de Android', () => {
 
   it('el viaje es el mismo viaje: sin redirecciones, con su plazo y su techo de bytes', () => {
     linea(control, 19, 'BASE = "https://wrgram.webrom.cc/api/v1/assistant"');
-    linea(control, 100, 'new URL(BASE + path).openConnection()');
+    linea(control, 100, 'new URL(BASE + (option.equals("free-pool") ? "/free-pool" : option.equals("qoder-efficient") ? "/qoder/efficient" : option.equals("qoder") ? "/qoder" : "") + path).openConnection()');
     linea(control, 101, 'setConnectTimeout(5000); request.setReadTimeout(15_000); request.setInstanceFollowRedirects(false)');
     linea(control, 102, 'setRequestProperty("Accept", "application/json"); request.setRequestProperty("Cache-Control", "no-store")');
     linea(control, 106, 'setRequestMethod("POST"); request.setDoOutput(true); request.setRequestProperty("Content-Type", "application/json")');
@@ -176,7 +176,7 @@ describe('el transporte web y lo que se queda en el aparato', () => {
   it('la pantalla sigue pidiendo los tres nombres y la puerta de `busy` es la del controlador', () => {
     linea(control, 37, 'if (busy) return;');
     linea(cascara, 162, 'if (page.equals("assistant")) assistant.status();');
-    linea(pantalla, 33, 'ui.button("Actualizar estado del proveedor", false, assistant::status)');
+    linea(pantalla, 33, 'ui.button("Actualizar estado de WRIA", false, assistant::status)');
     linea(pantalla, 36, 'if (!checked) assistant.revoke()');
     linea(pantalla, 43, 'if (assistant.send(prompt.getText().toString()))');
     linea(pantalla, 48, 'assistant.clear(); ui.screen.assistantDraft = "";');
@@ -191,7 +191,7 @@ describe('el transporte web y lo que se queda en el aparato', () => {
   });
 
   it('las notas personales, `native.assistant` y el almacenamiento del aparato no viajan', () => {
-    linea(puente, 886, 'case "native.assistant":activity.startActivity(new Intent(activity,MainActivity.class).putExtra("page","assistant"))');
+    linea(puente, 886, 'case "native.assistant":AssistantNotesDialog.show(activity,assistant)');
     expect(politica[11]).toContain('"native.assistant"');
     linea(notas, 17, 'AAD = "wrgram.assistant.notes.v1"');
     linea(notas, 18, 'context.getNoBackupFilesDir(), "assistant-notes.v1.enc"');

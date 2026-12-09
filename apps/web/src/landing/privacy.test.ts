@@ -23,6 +23,15 @@ describe('política pública de Android aprobada', () => {
     expect(policy).toContain('consentimiento explícito');
     expect(policy).toContain('https://console.groq.com/docs/your-data');
   });
+  it('describe la alternancia de cuota gratuita, el límite diario y la retención de Workers AI', () => {
+    expect(policy).toContain('Conjunto gratuito · Alternancia automática');
+    expect(policy).toContain('Groq Free');
+    expect(policy).toContain('10.000 Neurons diarios compartidos por cuenta');
+    expect(policy).toContain('en Workers Free el exceso detiene solicitudes');
+    expect(policy).toContain('no reintenta con el otro si uno falla');
+    expect(policy).toContain('Cloudflare Workers AI y Z.ai');
+    expect(policy).toContain('https://developers.cloudflare.com/workers-ai/platform/data-usage/');
+  });
   it('ofrece instrucciones de eliminación sin confundirlas con borrar Telegram', () => {
     expect(policy).toContain('id="eliminar-datos"');
     expect(policy).toContain('90 días');
@@ -98,6 +107,9 @@ describe('política pública de Android aprobada', () => {
     expect(versionName).toMatch(/^\d+\.\d+\.\d+/);
     expect(policy).toContain(`${versionName} (código ${versionCode})`);
     expect(policy).not.toMatch(/código (?:[12]?\d|3[0-3])\)/);
+    expect(policy).not.toContain('32 MB');
+    expect(policy).toContain('4 GB con Telegram Premium');
+    expect(policy).toContain('cerrar el diálogo no cancela un envío ya iniciado');
   });
   it('no vende la pantalla de Complementos como un cartel sin función', () => {
     expect(policy).toContain('abre Mini Apps reales');

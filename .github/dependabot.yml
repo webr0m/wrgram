@@ -1,0 +1,47 @@
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: "08:00"
+      timezone: Etc/UTC
+    open-pull-requests-limit: 8
+    cooldown:
+      default-days: 7
+    groups:
+      react:
+        patterns: ["react", "react-dom", "@types/react", "@types/react-dom"]
+      telegram-node:
+        patterns: ["tdl", "prebuilt-tdlib", "@prebuilt-tdlib/types"]
+      mtcute:
+        patterns: ["@mtcute/*"]
+      vite:
+        patterns: ["vite", "@vitejs/plugin-react"]
+    commit-message:
+      prefix: "deps"
+  - package-ecosystem: gradle
+    directory: /apps/mobile/android
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 5
+    groups:
+      android-gradle-plugin:
+        patterns: ["com.android.application", "com.android.library"]
+  - package-ecosystem: nuget
+    directories:
+      - /apps/desktop/src/WRGram.Desktop
+      - /apps/desktop/tests/WRGram.Desktop.PolicyTests
+      - /apps/desktop/tests/WRGram.Desktop.SmokeTests
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 3
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 3

@@ -214,7 +214,7 @@ describe('ronda GA · la llamada de la FX', () => {
 
   it('los renglones de la FX no se movieron: su `-1` crudo sigue en el 224', () => {
     expect(filasFX.length - 1, 'renglones actuales de la FX').toBe(366);
-    expect(Buffer.byteLength(fx, 'utf8'), 'los bytes sí subieron con el resolutor').toBe(25417); // GB: la FX re-ancló su bullet y las cuatro cuentas del censo con la ronda encima. // GC: y la GC le sumó el `GC_EN_HEAD` de las cinco cuentas y del censo de `HEAD`. // GD: y el `GD_EN_HEAD` en las cuatro. // GE: y la FX re-ancleó su bullet de orden con el despliegue encima: cincuenta y dos bytes más.
+    expect(Buffer.byteLength(fx, 'utf8'), 'los bytes sí subieron con el resolutor').toBe(25475); // Pool gratuito repartido entre Workers AI y Groq.
     expect(filasFX[223], 'la línea que la FZ dejó cruda').toContain('menu.' + BUSCAR_CRUDA + 'crlf(boton))');
     expect(filasFX[222]).toContain('FZ:');
   });
@@ -238,8 +238,8 @@ describe('ronda GA · las rutas que el resolutor viejo no veía', () => {
 
 describe('ronda GA · el censo de agujas no se movió', () => {
   it('dieciocho agujas en quince pruebas con los dos resolutores', () => {
-    expect(DOS_MEDIAS.carpeta, JSON.stringify(DOS_MEDIAS.carpeta)).toEqual({ pool: 2112, agujas: 18, conAgujas: 15, muertas: 0, resucitadas: 2 });
-    expect(DOS_MEDIAS.union, JSON.stringify(DOS_MEDIAS.union)).toEqual({ pool: 2221, agujas: 18, conAgujas: 15, muertas: 0, resucitadas: 2 }); // GD: la prueba que la FZ nombra en su lote entra por la raíz y sube el pool union. // GB: una cita de raíz más en la FZ sube el pool union; el de la carpeta no se entera. // GC: y la FZ suma la prueba de la ronda a su propio lote.
+    expect(DOS_MEDIAS.carpeta, JSON.stringify(DOS_MEDIAS.carpeta)).toEqual({ pool: 2123, agujas: 18, conAgujas: 15, muertas: 0, resucitadas: 2 });
+    expect(DOS_MEDIAS.union, JSON.stringify(DOS_MEDIAS.union)).toEqual({ pool: 2232, agujas: 18, conAgujas: 15, muertas: 0, resucitadas: 2 }); // Nuevas referencias a la política.
   });
 
   it('el pool crece ciento nueve entradas y ni una prueba cambia de cuenta', () => {
@@ -269,7 +269,7 @@ describe('ronda GA · cero líneas de app', () => {
   it('los cuatro pesos de siempre no se movieron', () => {
     expect(peso('apps/api/src/telegram/rpc.ts')).toEqual([537, 46658]);
     expect(peso('apps/api/src/telegram/web-operations.ts')).toEqual([5542, 374001]);
-    expect(peso('apps/edge/src/index.ts')).toEqual([228, 15043]);
+    expect(peso('apps/edge/src/index.ts')).toEqual([248, 16157]); // Workers AI Free y pool aleatorio de motores gratuitos.
     expect(peso('scripts/check-web-parity.mjs')).toEqual([172, 11928]);
   });
 

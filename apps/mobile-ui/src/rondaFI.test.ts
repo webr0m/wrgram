@@ -148,9 +148,9 @@ describe('la pantalla: ya sabía pedir y ya sabía reproducir', () => {
 
   it('el visor conserva sus líneas y registra el ajuste de calidad de las miniaturas', () => {
     expect(visor.length - 1).toBe(242);
-    expect(bytes('./MediaView.tsx')).toBe(22_508); // Progreso: contador configurable y aislamiento por cuenta/archivo.
+    expect(bytes('./MediaView.tsx')).toBe(22_517); // Progreso: contador configurable y aislamiento por cuenta/archivo.
     expect(contrato.length - 1).toBe(256);
-    expect(bytes('./contract.ts')).toBe(35_893); // Progreso: contadores seguros por archivo.
+    expect(bytes('./contract.ts')).toBe(35_957); // Progreso y selección independiente del motor de WRIA.
   });
 
   it('la orden la sigue mandando `App.tsx` con el id de la conversación y el número de historia', () => {

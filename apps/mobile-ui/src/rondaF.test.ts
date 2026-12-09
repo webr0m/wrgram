@@ -40,8 +40,9 @@ describe('Ronda F en el puente', () => {
     expect(bridge).toContain('setPositiveButton("Publicar por "+price+" ⭐"');
     expect(bridge).toContain('TdApi.InputMessagePaidMedia content=new TdApi.InputMessagePaidMedia();');
     expect(bridge).toContain('content.starCount=price;content.paidMedia=media;content.caption=formatted;content.payload="";');
-    expect(bridge).toContain('piece.media=new TdApi.InputFileLocal(item.path.getPath())');
-    expect(bridge).toContain('if(sent)for(String token:tokens){Attachment item=attachments.remove(token);');
+    expect(bridge).toContain('piece.media=attachmentInput(item,video?"videos":"photos")');
+    expect(bridge).toContain('if(sent)for(String token:tokens)attachments.remove(token)');
+    expect(bridge).toContain('for(Attachment item:items)item.submitted();session.sendContent(content,');
   });
 
   it('los mensajes de pago leen y fijan el precio real del supergrupo', () => {

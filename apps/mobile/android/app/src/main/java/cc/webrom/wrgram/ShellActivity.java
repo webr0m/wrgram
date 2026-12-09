@@ -77,7 +77,7 @@ public final class ShellActivity extends AccessActivity {
     void openPlayStore(){if(updateController!=null)updateController.openPlayStore();}
     void updateChanged(){if(bridge!=null)bridge.updateChanged();}
     void showSettingsSupport(){
-        String[] actions={"Privacidad y límites","Condiciones de Telegram","Estado y ayuda de conexión","Contactar con @webrom_bot"};
+        String[] actions={"Política de privacidad","Condiciones de Telegram","Estado y ayuda de conexión","Contactar con @webrom_bot"};
         Dialogs.builder(this).setTitle("Privacidad y soporte · WRGram "+BuildConfig.VERSION_NAME).setItems(actions,(dialog,which)->{
             if(which==0)showPrivacyInformation();
             else if(which==1)ExternalLinks.open(this,"https://telegram.org/tos",()->{},()->{});
@@ -86,9 +86,7 @@ public final class ShellActivity extends AccessActivity {
         }).setNegativeButton("Cerrar",null).show();
     }
     private void showPrivacyInformation(){
-        String message="TDLib conecta esta beta directamente con Telegram. Los chats en la nube no son E2EE; los chats secretos sí usan el cifrado de Telegram. La app puede guardar notas locales cifradas y hasta tres cuentas separadas.\n\nLas Mini Apps no reciben el historial de chats. Las solicitudes de teléfono, ubicación, portapapeles, cámara y micrófono requieren tu confirmación nativa por Mini App; cámara y micrófono se conceden solo mientras esa Mini App está abierta y tras una acción tuya. La ubicación y el portapapeles pueden llegar al sitio de la Mini App. Compartir en historias descarga el contenido del servidor indicado por la Mini App y solo se publica después de tu confirmación.\n\nEsta compilación no incluye todas las funciones del cliente oficial. Consulta la política pública para más información.";
-        Dialogs.builder(this).setTitle("Privacidad y límites · "+BuildConfig.VERSION_NAME).setMessage(message)
-            .setNegativeButton("Cerrar",null).setPositiveButton("Política de privacidad",(dialog,which)->ExternalLinks.open(this,"https://wrgram.webrom.cc/android/privacy/",()->{},()->{})).show();
+        ExternalLinks.open(this,"https://wrgram.webrom.cc/android/privacy/",()->{},()->{});
     }
 
 
@@ -101,7 +99,7 @@ public final class ShellActivity extends AccessActivity {
         TdSession session=((WrgramApplication)getApplication()).telegram();
         String sending=session.activeChat==0?"selecciona una conversación":session.canSend()?"disponible":!session.connected()?"esperando conexión con Telegram":"el chat no permite enviar o tiene permisos restringidos";
         String status="WRGram "+BuildConfig.VERSION_NAME+"\n"+session.connection+"\nSesión: "+(session.ready()?"autenticada":"sin autenticar")+"\nEnvío: "+sending;
-        Dialogs.builder(this).setTitle("Estado y ayuda de conexión").setMessage(status+"\n\nAl volver a primer plano se vuelve a notificar a TDLib el tipo de red. No reenvíes mensajes que quedaron sin confirmar; revisa primero el historial.")
+        Dialogs.builder(this).setTitle("Estado y ayuda de conexión").setMessage(status+"\n\nRevisa el historial antes de repetir un envío pendiente.")
             .setNegativeButton("Cerrar",null).setPositiveButton("Reintentar conexión",(dialog,which)->session.retry()).show();
     }
     void requestBotLocationPermission(){if(androidx.core.content.ContextCompat.checkSelfPermission(this,android.Manifest.permission.ACCESS_FINE_LOCATION)==android.content.pm.PackageManager.PERMISSION_GRANTED||androidx.core.content.ContextCompat.checkSelfPermission(this,android.Manifest.permission.ACCESS_COARSE_LOCATION)==android.content.pm.PackageManager.PERMISSION_GRANTED){if(bridge!=null)bridge.botLocationPermissionResult(true);return;}botLocationPermission.launch(new String[]{android.Manifest.permission.ACCESS_FINE_LOCATION,android.Manifest.permission.ACCESS_COARSE_LOCATION});}

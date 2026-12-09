@@ -145,7 +145,6 @@ function QuickReplyAdmin({run,shortcuts,reload}:{run:Run;shortcuts:QuickReplySho
     <label className="field-label">Nombre (máx. 32)<input maxLength={32} value={name} onChange={event=>setName(event.target.value)}/></label>
     <label className="field-label">Texto del primer mensaje<input maxLength={4096} value={text} onChange={event=>setText(event.target.value)}/></label>
     <div className="settings-actions"><button className="secondary" disabled={busy||!name.trim()||!text.trim()} onClick={add}>{busy?<LoaderCircle className="spin" size={16}/>:<Plus size={16}/>}Crear respuesta rápida</button><button type="button" className="text-button" disabled={busy} onClick={reload}><RefreshCw size={16}/>Actualizar</button></div>
-    <p className="settings-note">Las respuestas rápidas las guarda Telegram, no WRGram. La lista llega por actualizaciones y puede tardar unos segundos tras crear o borrar.</p>
   </div>;
 }
 
@@ -172,7 +171,7 @@ function GreetingForm({run,shortcuts,prefill}:{run:Run;shortcuts:QuickReplyShort
     </label>
     <RecipientChecks value={recipients} change={setRecipients}/>
     <div className="settings-actions"><button className="primary" disabled={busy||!shortcutId} onClick={save}>{busy?<LoaderCircle className="spin" size={16}/>:null}Guardar saludo</button></div>
-    <p className="settings-note">{prefill?`Telegram tiene un saludo tras ${prefill.inactivityDays} días de inactividad.`:'Telegram no tiene saludo configurado; crea una respuesta rápida arriba y guárdalo aquí.'} Para quitarlo por completo, Telegram oficial sigue siendo el camino; aquí puedes reemplazar sus valores.</p>
+    <p className="settings-note">{prefill?`Saludo activo · ${prefill.inactivityDays} días de inactividad`:'Sin saludo configurado'}</p>
   </div>;
 }
 
@@ -217,7 +216,6 @@ function AwayForm({run,shortcuts,prefill}:{run:Run;shortcuts:QuickReplyShortcutI
     <RecipientChecks value={recipients} change={setRecipients}/>
     <label className="toggle-row"><span><strong>Solo con la app cerrada</strong><small>Telegram envía la ausencia únicamente cuando no hay sesión activa.</small></span><input type="checkbox" checked={offlineOnly} onChange={event=>setOfflineOnly(event.target.checked)}/><span className="switch" aria-hidden="true"/></label>
     <div className="settings-actions"><button className="primary" disabled={busy||!shortcutId} onClick={save}>{busy?<LoaderCircle className="spin" size={16}/>:null}Guardar ausencia</button></div>
-    <p className="settings-note">Reemplaza los valores en Telegram; para desactivarlo del todo, Telegram oficial sigue siendo el camino.</p>
   </div>;
 }
 
@@ -260,7 +258,6 @@ function HoursForm({run,prefill}:{run:Run;prefill?:AccountBusiness}){
       <input type="time" aria-label={`Cierre del ${DAY_LABELS[day].toLowerCase()}`} value={row.close} disabled={!row.enabled} onChange={event=>setRows(list=>list.map((item,index)=>index===day?{...item,close:event.target.value}:item))}/>
     </div>)}</div>
     <div className="settings-actions"><button className="primary" disabled={busy||!zone.trim()} onClick={save}>{busy?<LoaderCircle className="spin" size={16}/>:null}Guardar horario</button></div>
-    <p className="settings-note">Este panel guarda una franja por día; los tramos más finos se editan en Telegram oficial. Telegram divide y guarda el horario por semana completa.</p>
   </div>;
 }
 
@@ -278,7 +275,6 @@ function LocationForm({run,prefill}:{run:Run;prefill?:string}){
     <Note error={error} status={status}/>
     <label className="field-label">Dirección visible en tu perfil<input maxLength={64} value={address} onChange={event=>setAddress(event.target.value)}/></label>
     <div className="settings-actions"><button className="primary" disabled={busy||!address.trim()} onClick={save}>{busy?<LoaderCircle className="spin" size={16}/>:null}Guardar ubicación</button></div>
-    <p className="settings-note">La dirección se muestra en tu perfil de Telegram Business. La coordenada exacta la fija Telegram oficial.</p>
   </div>;
 }
 
@@ -298,7 +294,6 @@ function StartPageForm({run,prefill}:{run:Run;prefill?:{title:string;message:str
     <label className="field-label">Título (máx. 64)<input maxLength={64} value={title} onChange={event=>setTitle(event.target.value)}/></label>
     <label className="field-label">Mensaje de bienvenida<input maxLength={4096} value={message} onChange={event=>setMessage(event.target.value)}/></label>
     <div className="settings-actions"><button className="primary" disabled={busy||!title.trim()} onClick={save}>{busy?<LoaderCircle className="spin" size={16}/>:null}Guardar página de inicio</button></div>
-    <p className="settings-note">Se muestra al abrir el chat contigo en Telegram Business. El sticker decorativo no se elige desde aquí.</p>
   </div>;
 }
 
@@ -341,7 +336,6 @@ function LinksAdmin({run}:{run:Run}){
       <button className="primary" disabled={busy||!title.trim()} onClick={save}>{busy?<LoaderCircle className="spin" size={16}/>:<Plus size={16}/>}{editing?'Guardar cambios':'Crear enlace'}</button>
       {editing&&<button className="secondary" disabled={busy} onClick={()=>{setEditing('');setTitle('');setText('');}}><X size={16}/>Cancelar edición</button>}
     </div>
-    <p className="settings-note">Un enlace de chat abre una conversación privada contigo con un texto de bienvenida; WRGram muestra las vistas que informa Telegram.</p>
   </div>;
 }
 
@@ -381,7 +375,7 @@ function BotAdmin({run}:{run:Run}){
       <RecipientChecks value={recipients} change={setRecipients}/>
       <div className="business-rights">{RIGHTS.map(([key,label])=><label key={key} className="folder-toggle"><input type="checkbox" checked={!!rights[key]} onChange={event=>setRights(current=>({...current,[key]:event.target.checked}))}/><span>{label}</span></label>)}</div>
       <div className="settings-actions"><button className="primary" disabled={busy} onClick={()=>save(bot.botUserId||'0')}>{busy?<LoaderCircle className="spin" size={16}/>:null}Guardar permisos</button><button className="secondary" disabled={busy} onClick={remove}>Desconectar bot</button></div>
-      <p className="settings-note">El bot podrá actuar en los chats privados que marques. Pausarlo por conversación se hace desde el chat, en Telegram oficial.</p>
+      <p className="settings-note">El bot accede a los chats privados seleccionados.</p>
     </div>}
     {!bot?.configured&&<>
       <p className="settings-note">{bot?'No hay bot conectado a esta cuenta.':'Consultando el estado del bot conectado…'}</p>
@@ -419,6 +413,5 @@ export function BusinessSettings({run,ready}:{run:Run;ready:boolean}){
     <StartPageForm run={run} prefill={profile?.business?.startPage}/>
     <LinksAdmin run={run}/>
     <BotAdmin run={run}/>
-    <p className="settings-note">Todo lo que veas aquí se aplica en tu cuenta real de Telegram mediante TDLib: los cambios se ven también en Telegram oficial y al revés.</p>
   </div>;
 }

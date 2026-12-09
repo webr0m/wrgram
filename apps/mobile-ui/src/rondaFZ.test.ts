@@ -63,7 +63,7 @@ const REPARTO: Fila[] = [
   ['phoneChange.test.ts', 2], ['rondaAH.test.ts', 2], ['rondaAI.test.ts', 2], ['rondaAJ.test.ts', 2],
   ['rondaAT.test.ts', 2], ['rondaAU.test.ts', 2], ['rondaBH.test.ts', 2], ['rondaCB.test.ts', 2],
   ['rondaCHA2.test.ts', 2], ['rondaDP.test.ts', 2], ['rondaFG.test.ts', 2], ['rondaY.test.ts', 2],
-  ['stars.test.ts', 2], ['webScope.test.ts', 2], ['api:web-stars.test.ts', 1, 1], ['business.test.ts', 1, 1],
+  ['stars.test.ts', 2], ['webScope.test.ts', 4], ['api:web-stars.test.ts', 1, 1], ['business.test.ts', 1, 1],
   ['checklist.test.ts', 1, 1], ['rondaAA.test.ts', 1], ['rondaAG.test.ts', 2], ['rondaBJ.test.ts', 1],
   ['rondaBK.test.ts', 1], ['rondaCKB.test.ts', 1], ['rondaDF.test.ts', 1], ['rondaDH.test.ts', 1],
   ['rondaDL.test.ts', 1], ['rondaEP.test.ts', 1], ['rondaFX.test.ts', 3], // GD: los dos índices del párrafo de la torre pasan por el ayudante.
@@ -210,7 +210,7 @@ describe('ronda FZ · los sesenta y siete envueltos', () => {
       return real === i && realUltimo === (u ?? 0) ? null : `${rutaDe(nombre)}: ${real}/${realUltimo}`;
     }).filter(Boolean);
     expect(desvio, `llamadas que se movieron:\n${desvio.join('\n')}`).toEqual([]);
-    expect(REPARTO.reduce((n, f) => n + f[1], 0)).toBe(252); // Retirada del formulario: se elimina un recorte de su prueba. GD: cinco llamadas más, una por cada cota que deja de nacer sin guarda.
+    expect(REPARTO.reduce((n, f) => n + f[1], 0)).toBe(254); // Se anclan secciones multilínea de Ajustes.
     expect(REPARTO.reduce((n, f) => n + (f[2] ?? 0), 0)).toBe(5);
     expect(new Set(LAS_RUTAS).size).toBe(67);
   });
@@ -367,7 +367,7 @@ describe('ronda FZ · cero líneas de app', () => {
     };
     expect(peso('apps/api/src/telegram/rpc.ts')).toEqual([537, 46658]);
     expect(peso('apps/api/src/telegram/web-operations.ts')).toEqual([5542, 374001]);
-    expect(peso('apps/edge/src/index.ts')).toEqual([228, 15043]);
+    expect(peso('apps/edge/src/index.ts')).toEqual([248, 16157]); // Workers AI Free y pool aleatorio de motores gratuitos.
     expect(peso('scripts/check-web-parity.mjs')).toEqual([172, 11928]);
   });
 

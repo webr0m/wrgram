@@ -194,7 +194,6 @@ export function NotificationScopesPanel({ close }: { close(): void }) {
   const first = busy && !data;
 
   return <Modal title={t('Notificaciones por tipo de chat')} close={close} className="notification-scopes">
-    <p className="settings-note">{t('Son los ajustes que Telegram guarda para los chats sin preferencia propia. Silenciar un chat concreto no se toca aquí, y nada se aplica a la inversa.')}</p>
 
     {first && <p className="scope-state" role="status"><LoaderCircle size={14} className="spin"/><span>{t('Consultando los ajustes en Telegram…')}</span></p>}
     {busy && data && <p className="scope-state" role="status"><LoaderCircle size={14} className="spin"/><span>{t('Actualizando desde Telegram…')}</span></p>}
@@ -222,7 +221,6 @@ export function NotificationScopesPanel({ close }: { close(): void }) {
       {t('Faltan ajustes devueltos por Telegram; no se rellenan con valores de WRGram.')}
     </p>}
 
-    <p className="settings-note">{t('El silencio «indefinido» lo administra Telegram: si alguien desilencia el alcance desde otro dispositivo, aquí aparece al actualizar.')}</p>
 
     <div className="scope-actions">
       <button type="button" className="text-button" disabled={busy} onClick={() => void load()}>

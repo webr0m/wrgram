@@ -30,6 +30,13 @@ public class AttachmentSendPolicyTest {
         assertFalse(AttachmentSendPolicy.canSendAsPhoto("image/jpeg",1024,2100,100));
     }
 
+    @Test public void photoDimensionLimitAppliesToTheSumAndCannotOverflow(){
+        assertTrue(AttachmentSendPolicy.canSendAsPhoto("image/jpeg",1024,6000,4000));
+        assertFalse(AttachmentSendPolicy.canSendAsPhoto("image/jpeg",1024,6000,4001));
+        assertFalse(AttachmentSendPolicy.canSendAsPhoto("image/jpeg",1024,8000,6000));
+        assertFalse(AttachmentSendPolicy.canSendAsPhoto("image/jpeg",1024,Integer.MAX_VALUE,Integer.MAX_VALUE));
+    }
+
     @Test public void channelPublisherCanSendPhotosDespiteDefaultMemberPermissions(){
         TdApi.Chat chat=chat(true,permissions(false,false));
         TdApi.Supergroup channel=new TdApi.Supergroup();

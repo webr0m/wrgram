@@ -1,6 +1,6 @@
 import { transferSize } from './transferSize'; import { DownloadProgress } from './DownloadProgress'; import { useDownloadDisplay } from './downloadPreferences';
 import { useEffect, useRef, useState } from 'react';
-import { Ban, Check, Download, LoaderCircle, Pause, Play, RefreshCw, Search, X } from 'lucide-react';
+import { Ban, Download, LoaderCircle, Pause, Play, RefreshCw, Search, X } from 'lucide-react';
 
 export type Run=<T=unknown>(method:string,params?:Record<string,unknown>)=>Promise<T|undefined>;
 
@@ -93,7 +93,6 @@ export function DownloadsQueue({run,ready,web=false}:{run:Run;ready:boolean;web?
     {loaded&&!items.length&&!error&&<p className="settings-note">Telegram no tiene descargas con este filtro.</p>}
     {!loaded&&!error&&<p className="settings-note">{busy?'Consultando la cola de descargas…':'Sin descargas cargadas.'}</p>}
     <div className="settings-actions">{nextOffset&&<button type="button" className="secondary" disabled={busy} onClick={()=>void load(false)}>Cargar más</button>}{(paged||error)&&<button type="button" className="text-button" disabled={busy} onClick={()=>void load(true)}><RefreshCw size={16}/>Actualizar cola</button>}</div>
-    <p className="settings-note">La cola la mantiene Telegram: la pausa y la cancelación sobreviven al cierre de la app. «Quitar» saca el archivo de la lista sin borrar la copia ya descargada.</p>
   </div>;
 }
 
@@ -143,6 +142,5 @@ export function DownloadRules({run,ready}:{run:Run;ready:boolean}){
       </div>;
     })}
     <div className="settings-actions"><button type="button" className="text-button" disabled={busy} onClick={()=>void refresh()}>{busy?<LoaderCircle className="spin" size={16}/>:<RefreshCw size={16}/>}Actualizar</button></div>
-    <p className="settings-note"><Check size={13}/> Telegram no deja leer estas reglas una vez fijadas, así que WRGram recuerda aquí la última opción que guardaste desde esta app. Cada nivel copia los límites que define Telegram para esa red.</p>
   </div>;
 }

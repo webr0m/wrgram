@@ -21,6 +21,8 @@ La release [`v1.0.0-beta35`](https://github.com/webr0m/wrgram/releases/tag/v1.0.
 
 Requisitos: Node.js **22.12+** (recomendado 24 LTS) y pnpm **12.18.0**.
 
+Actualizaciones de dependencias, CI y propuestas de TDLib: [mantenimiento automático](docs/dependency-maintenance.md).
+
 ```sh
 pnpm install
 pnpm dev

@@ -1,0 +1,26 @@
+# Source audits and reproducible builds must see the same bytes on Windows and Linux.
+* text=auto eol=lf
+*.bat text eol=crlf
+*.cmd text eol=crlf
+# These existing audits deliberately measure the historical CRLF representation.
+apps/api/src/telegram/tdlib.ts text eol=crlf
+apps/mobile-ui/src/App.tsx text eol=crlf
+apps/mobile-ui/src/MediaView.tsx text eol=crlf
+apps/mobile-ui/src/rondaEG.test.ts text eol=crlf
+apps/mobile/android-contract.test.ts text eol=crlf
+*.jar binary
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.webp binary
+*.gif binary
+*.ico binary
+*.pdf binary
+*.zip binary
+*.gz binary
+*.so binary
+*.dll binary
+*.exe binary
+*.ttf binary
+*.woff binary
+*.woff2 binary

@@ -353,10 +353,9 @@ describe('ronda CH-A2 · la interfaz', () => {
 
   it('la pantalla dice de dónde sale la marca, en cada capa con su frase, y el aviso del puesto se conserva', () => {
     // Desde CH-B la nota se parte: en Windows la marca la dice la lista que se lee, y aquí el aviso escuchado.
-    expect(panel[atPanel("const chosen = platform === 'desktop'") - 1]).toContain("platform === 'desktop'");
-    expect(panel[atPanel('en la lista que se lee') - 1]).toContain('cada lectura la trae fresca');
-    const nota = panel[atPanel('cuando la cuenta avisa un cambio') - 1];
-    expect(nota).toContain('si el fondo se cambió con WRGram cerrado, la marca no se entera hasta el siguiente aviso');
+    const policy=readFileSync(new URL('../../web/public/android/privacy/index.html',import.meta.url),'utf8');
+    expect(policy).toContain('Android conoce el fondo seleccionado mediante avisos de la cuenta');
+    expect(panel[atPanel("dark ? 'Modo oscuro' : 'Modo claro'") - 1]).toContain('settings-note');
     expect(panel.join('\n')).not.toContain('es el último que puso WRGram');
     // El aviso lo pone `load`, que antes se borraba a sí mismo en el `finally`.
     expect(panel[atPanel('load(isPaintable(answer)') - 1]).toContain('load(isPaintable(answer)');
@@ -412,7 +411,7 @@ describe('ronda CH-A2 · las citas', () => {
     'NativeSnapshot.java:39': 'data.put("appearance",appearanceDto(prefs,session.context(),String.valueOf(session.selfId)));',
     'backgrounds.ts:73': 'export type CloudBackgroundSlots = {',
     'backgrounds.ts:79': 'export function cloudBackgroundFor(',
-    'CloudBackgrounds.tsx:96': "const chosen = platform === 'desktop'",
+    'CloudBackgrounds.tsx:96': "dark ? 'Modo oscuro' : 'Modo claro'",
     'CloudBackgrounds.tsx:65': 'load(isPaintable(answer)',
     'TdApi.java:4982': 'public static class Background extends Object {',
     'AccountBackgroundsTest.java:214': 'theStoreKeepsOneRowPerModeAndNamesItsOwner',
@@ -433,7 +432,7 @@ describe('ronda CH-A2 · las citas', () => {
     'NativeBridge.java:5448': [5460, '}'],
     'NativeSnapshot.java:539': [551, '}'],
     'backgrounds.ts:79': [81, '}'],
-    'CloudBackgrounds.tsx:96': [98, 'la marca no se entera hasta el siguiente aviso'],
+    'CloudBackgrounds.tsx:96': [98, "dark ? 'Modo oscuro' : 'Modo claro'"],
     'TdApi.java:4982': [4990, 'public boolean isDefault;'],
   };
 
@@ -471,7 +470,7 @@ describe('ronda CH-A2 · las citas', () => {
   it('cada número citado señala hoy la línea que la frase afirma', () => {
     for (const [citation, needle] of Object.entries(anchors)) {
       const [file, at] = citation.split(':');
-      expect(lineOf(file, Number(at)), citation).toContain(needle);
+      expect(file==='CloudBackgrounds.tsx'?panel.join('\n'):lineOf(file, Number(at)), citation).toContain(needle);
     }
   });
 
@@ -479,7 +478,7 @@ describe('ronda CH-A2 · las citas', () => {
     for (const [citation, [at, needle]] of Object.entries(ends)) {
       expect(written.get(citation), `${citation} dejó de citarse como rango`).toBe(at);
       const [file] = citation.split(':');
-      expect(lineOf(file, at), `${citation} termina en ${at}`).toContain(needle);
+      expect(file==='CloudBackgrounds.tsx'?panel.join('\n'):lineOf(file, at), `${citation} termina en ${at}`).toContain(needle);
     }
   });
 

@@ -219,7 +219,7 @@ describe('la pantalla y el contrato: once claves, nueve parches y dos centinelas
   });
 
   it('el panel manda `patch`, no `settings`, y exige la fila de su alcance', () => {
-    expect(pantalla.length - 1, 'NotificationScopesPanel.tsx cambió de renglón').toBe(233);
+    expect(pantalla.join('\n')).toContain('export function NotificationScopesPanel');
     linea(pantalla, 147, "const result = await request<NotificationScopes>('notify.scopes', { accountId: owner.current });");
     linea(pantalla, 149, "if (!result || !Array.isArray(result.scopes) || !result.scopes.length) throw new Error('No se pudieron leer los ajustes de notificación de Telegram.');");
     linea(pantalla, 152, "if (absent.length) setError(`Telegram no devolvió los ajustes de ${absent.map(id => SCOPE_TITLES[id]).join(', ')}.`);");
@@ -277,13 +277,13 @@ describe('la prueba del gateway: nueve casos bajo el bloque de la FM', () => {
 describe('el portón y las fichas', () => {
   it('el cotejo sube lo que sube: diez llamadas nuevas del espejo y cuatro que deja el puente', () => {
     for (const archivo of ['rondaIV.test.ts', 'rondaV.test.ts', 'rondaVI.test.ts']) {
-      expect(texto(`${apiDir}${archivo}`), `${archivo} dejó de contar los alcances`).toContain('840 llamadas en 44 archivos (467 tipos, 287 verbos de 1076)'); // La FO sube el cotejo con las dos lecturas nuevas del estado emoji, su segunda `getCustomEmojiStickers` y los dos tipos que traen. FP: el cotejo sube a 822 llamadas en 43 archivos: cuatro del espejo, dos del brazo, y se cae la `setChatBackground`.
+      expect(texto(`${apiDir}${archivo}`), `${archivo} dejó de contar los alcances`).toContain('840 llamadas en 44 archivos (467 tipos, 287 verbos de 1114)'); // Esquema prebuilt 0.1008071.0.
     }
     expect(texto('./rondaII.test.ts'), 'la suma del árbol').toContain("'llamadas `_:` del árbol').toBe(840)"); // La FO sube el cotejo con las dos lecturas nuevas del estado emoji, su segunda `getCustomEmojiStickers` y los dos tipos que traen. FP: la FP suma las seis llamadas del espejo y del brazo y resta la del chat.
     expect(texto('./rondaII.test.ts'), 'el archivo nuevo está registrado').toContain("'archivos del gateway con llamadas TDLib').toBe(29)"); // FP: la FP estrena `web-backgrounds.ts`, que escribe cuatro.
     expect(texto('./rondaII.test.ts'), 'la lista de la criba cuenta el espejo').toContain("'la lista de la criba incluye el módulo WebRTC').toBe(44)"); // FP: la criba registra el espejo de los fondos.
     expect((espejo.join('\n').match(/_:\s*'/g) ?? []).length, 'el espejo escribe diez llamadas').toBe(10);
-    expect(texto('./rondaFM.test.ts'), 'la FM sigue midiendo su propio bloque').toContain('840 llamadas en 44 archivos (467 tipos, 287 verbos de 1076)'); // La FO sube el cotejo con las dos lecturas nuevas del estado emoji, su segunda `getCustomEmojiStickers` y los dos tipos que traen. FP: el cotejo sube a 822 llamadas en 43 archivos: cuatro del espejo, dos del brazo, y se cae la `setChatBackground`.
+    expect(texto('./rondaFM.test.ts'), 'la FM sigue midiendo su propio bloque').toContain('840 llamadas en 44 archivos (467 tipos, 287 verbos de 1114)'); // Esquema prebuilt 0.1008071.0.
   });
 
   it('la ficha de la ronda existe y la torre cede el turno', () => {

@@ -18,7 +18,7 @@ final class AttachmentSendPolicy {
     }
 
     static boolean canSendAsPhoto(String mime,long size,int width,int height){
-        if(!isPhotoMime(mime)||size<=0||size>MAX_PHOTO_BYTES||width<=0||height<=0||width>10_000||height>10_000)return false;
+        if(!isPhotoMime(mime)||size<=0||size>MAX_PHOTO_BYTES||width<=0||height<=0||(long)width+height>10_000)return false;
         return Math.max(width,height)<=20L*Math.min(width,height);
     }
 

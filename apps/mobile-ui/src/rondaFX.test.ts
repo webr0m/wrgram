@@ -310,7 +310,7 @@ describe('ronda FX · cero líneas de app', () => {
   it('los cuatro pesos de siempre no se movieron', () => {
     expect([crudo(`${API}rpc.ts`).split('\n').length - 1, Buffer.byteLength(crudo(`${API}rpc.ts`), 'utf8')]).toEqual([537, 46_658]);
     expect([crudo(`${API}web-operations.ts`).split('\n').length - 1, Buffer.byteLength(crudo(`${API}web-operations.ts`), 'utf8')]).toEqual([5_542, 374_001]);
-    expect([crudo('apps/edge/src/index.ts').split('\n').length - 1, Buffer.byteLength(crudo('apps/edge/src/index.ts'), 'utf8')]).toEqual([228, 15_043]);
+    expect([crudo('apps/edge/src/index.ts').split('\n').length - 1, Buffer.byteLength(crudo('apps/edge/src/index.ts'), 'utf8')]).toEqual([248, 16_157]); // Workers AI Free y pool aleatorio de motores gratuitos.
     expect([crudo('scripts/check-web-parity.mjs').split('\n').length - 1, Buffer.byteLength(crudo('scripts/check-web-parity.mjs'), 'utf8')]).toEqual([172, 11_928]);
   });
 

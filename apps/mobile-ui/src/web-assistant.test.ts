@@ -32,9 +32,9 @@ const marcos = (): { list: Marco[]; notify: (state: Marco) => void } => {
 };
 
 describe('WR IA en el navegador', () => {
-  it('la pantalla pide seis campos, ni uno más', async () => {
+  it('la pantalla recibe el motor seleccionado además de los seis campos originales', async () => {
     const asistente = await carga();
-    expect(Object.keys(asistente.assistantFrame()).sort()).toEqual(['busy', 'consent', 'error', 'ready', 'state', 'turns']);
+    expect(Object.keys(asistente.assistantFrame()).sort()).toEqual(['busy', 'consent', 'error', 'option', 'ready', 'state', 'turns']);
     expect(asistente.assistantFrame().state).toBe('Sin comprobar');
     expect(asistente.assistantFrame().turns).toEqual([]);
   });
@@ -44,7 +44,7 @@ describe('WR IA en el navegador', () => {
     const red = servicio({ status: { body: { state: 'ready', provider: 'groq', model: 'openai/gpt-oss-20b', pricing: 'free-tier' } } });
     const { list, notify } = marcos();
     expect(await asistente.assistantOperation('assistant.status', {}, notify)).toBe(true);
-    expect(list[0]).toEqual({ assistant: { state: 'Sin comprobar', ready: false, busy: true, consent: false, error: '', turns: [] } });
+    expect(list[0]).toEqual({ assistant: { state: 'Sin comprobar', ready: false, busy: true, consent: false, error: '', turns: [], option: 'primary' } });
     await vi.waitFor(() => expect(list.at(-1)?.assistant).toMatchObject({ state: 'Proveedor Groq disponible', ready: true }));
     expect(red.llamadas[0].url).toBe('/api/v1/assistant/status');
     expect(red.llamadas[0].init).toMatchObject({ method: 'GET', credentials: 'omit', redirect: 'error' });
@@ -224,7 +224,7 @@ describe('WR IA en el navegador', () => {
     await asistente.assistantOperation('assistant.send', { text: 'dame notas' }, notify);
     await vi.waitFor(() => expect(list.at(-1)?.assistant).toMatchObject({ busy: false }));
     expect(list.at(-1)?.assistant).toMatchObject({ turns: [{ role: 'user', content: 'dame notas' }], error: '' });
-    expect(Object.keys(list.at(-1)!.assistant as Record<string, unknown>).sort()).toEqual(['busy', 'consent', 'error', 'ready', 'state', 'turns']);
+    expect(Object.keys(list.at(-1)!.assistant as Record<string, unknown>).sort()).toEqual(['busy', 'consent', 'error', 'option', 'ready', 'state', 'turns']);
   });
 
   it('a los veinte segundos se corta la espera y se dice, sin reintentar', async () => {
@@ -294,6 +294,64 @@ describe('WR IA en el navegador', () => {
     await port.postMessage(JSON.stringify({ id: '3', method: 'logout', params: {} }));
     await vi.waitFor(() => expect(heard.some(frame => frame.id === '3' && frame.result === true)).toBe(true));
     expect(asistente.assistantFrame()).toMatchObject({ state: 'Proveedor Groq disponible', ready: true, turns: [], consent: false, busy: false });
+  });
+});
+
+describe('selección independiente del motor alternativo', () => {
+  it('borra historial y consentimiento al cambiar y nunca envía consultas alternativas a Groq', async () => {
+    const assistant = await carga();
+    const calls: { url: string; body?: Record<string, unknown> }[] = [];
+    vi.stubGlobal('fetch', vi.fn(async (url: string, init: RequestInit = {}) => {
+      const provider = url.includes('/qoder/') ? 'qoder' : 'groq';
+      calls.push({ url, body: init.body ? JSON.parse(String(init.body)) : undefined });
+      const body = url.endsWith('/status') ? { state: 'ready', provider, model: 'specific-model' } : { provider, message: 'Respuesta', proposals: [] };
+      return { ok: true, arrayBuffer: async () => new Uint8Array(Buffer.from(JSON.stringify(body))) };
+    }));
+    await assistant.assistantOperation('assistant.status', {});
+    await vi.waitFor(() => expect(assistant.assistantFrame().ready).toBe(true));
+    await assistant.assistantOperation('assistant.consent', { value: true });
+    await assistant.assistantOperation('assistant.send', { text: 'Solo principal' });
+    await vi.waitFor(() => expect(assistant.assistantFrame().turns.length).toBe(2));
+    await assistant.assistantOperation('assistant.status', { option: 'qoder' });
+    expect(assistant.assistantFrame()).toMatchObject({ option: 'qoder', turns: [], consent: false });
+    expect(await assistant.assistantOperation('assistant.send', { text: 'Sin consentimiento' })).toBe(false);
+    await vi.waitFor(() => expect(assistant.assistantFrame().ready).toBe(true));
+    await assistant.assistantOperation('assistant.consent', { value: true });
+    await assistant.assistantOperation('assistant.send', { text: 'Solo alternativo' });
+    await vi.waitFor(() => expect(assistant.assistantFrame().busy).toBe(false));
+    expect(calls.at(-1)).toEqual({ url: '/api/v1/assistant/qoder/chat', body: { provider: 'qoder', consent: true, messages: [{ role: 'user', content: 'Solo alternativo' }] } });
+    await assistant.assistantOperation('assistant.status', { option: 'qoder-efficient' });
+    expect(assistant.assistantFrame()).toMatchObject({ turns: [], consent: false, option: 'qoder-efficient' });
+    expect(await assistant.assistantOperation('assistant.send', { text: 'Sin consentimiento eficiente' })).toBe(false);
+    await vi.waitFor(() => expect(assistant.assistantFrame().ready).toBe(true));
+    await assistant.assistantOperation('assistant.consent', { value: true });
+    await assistant.assistantOperation('assistant.send', { text: 'Solo eficiente' });
+    await vi.waitFor(() => expect(assistant.assistantFrame().busy).toBe(false));
+    expect(calls.at(-1)).toEqual({ url: '/api/v1/assistant/qoder/efficient/chat', body: { provider: 'qoder', consent: true, messages: [{ role: 'user', content: 'Solo eficiente' }] } });
+    await assistant.assistantOperation('assistant.status', { option: 'primary' });
+    expect(assistant.assistantFrame()).toMatchObject({ turns: [], consent: false, option: 'primary' });
+  });
+  it('selecciona el conjunto gratuito por su ruta propia y no cambia a Groq si no está habilitado', async () => {
+    const assistant = await carga();
+    const calls: { url: string; body?: Record<string, unknown> }[] = [];
+    vi.stubGlobal('fetch', vi.fn(async (url: string, init: RequestInit = {}) => {
+      calls.push({ url, body: init.body ? JSON.parse(String(init.body)) : undefined });
+      if (url.endsWith('/status')) return { ok: true, arrayBuffer: async () => new Uint8Array(Buffer.from(JSON.stringify({ state: 'not-configured', provider: 'wria-free-pool', model: 'Groq + GLM-4.7 Flash', pricing: 'free-tier' }))) };
+      return { ok: false, arrayBuffer: async () => new Uint8Array(Buffer.from(JSON.stringify({ message: 'No habilitado' }))) };
+    }));
+    await assistant.assistantOperation('assistant.status', { option: 'free-pool' });
+    await vi.waitFor(() => expect(assistant.assistantFrame()).toMatchObject({ option: 'free-pool', ready: false, state: 'WR IA todavía no está configurada' }));
+    await assistant.assistantOperation('assistant.consent', { value: true });
+    expect(await assistant.assistantOperation('assistant.send', { text: 'Una idea propia' })).toBe(false);
+    expect(calls.map(call => call.url)).toEqual(['/api/v1/assistant/free-pool/status']);
+    expect(calls.some(call => call.url.includes('/chat'))).toBe(false);
+    expect(assistant.assistantFrame()).toMatchObject({ option: 'free-pool', ready: false, consent: true });
+  });
+  it('rechaza opciones desconocidas antes de consultar la red', async () => {
+    const assistant = await carga();
+    const network = vi.fn(); vi.stubGlobal('fetch', network);
+    await expect(assistant.assistantOperation('assistant.status', { option: 'unknown' })).rejects.toThrow();
+    expect(network).not.toHaveBeenCalled();
   });
 });
 

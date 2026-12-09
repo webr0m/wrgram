@@ -1,6 +1,9 @@
 import { ASSISTANT_LIMITS, validateAssistantRequest, type AssistantStatus } from '@wrgram/assistant';
-import { GroqProvider, ProviderError } from '@wrgram/ai-providers';
+import { GroqProvider, ProviderError } from '@wrgram/ai-providers'; import { FREE_ASSISTANT_PATH, freeAssistantOption } from './assistant-options';
 import { BUILTIN_PLUGINS } from '@wrgram/plugin-sdk';
+import { qoderProxy } from './qoder-proxy';
+import { cloudflareAssistant } from './cloudflare-assistant';
+import { freeAiPool } from './free-ai-pool';
 
 export interface Env {
   ASSETS: { fetch(request: Request): Promise<Response> };
@@ -9,6 +12,20 @@ export interface Env {
   GROQ_API_KEY?: string;
   WRGRAM_GROQ_MODEL?: string; WRGRAM_GROQ_STT_MODEL?: string; // Ronda EE: el modelo que oye el dictado, si es que alguien lo configura.
   WRGRAM_AI_ENABLED?: string;
+  WRGRAM_QODER_ENABLED?: string;
+  WRGRAM_CLOUDFLARE_AI_ENABLED?: string;
+  WRGRAM_CLOUDFLARE_AI_DIRECT_ENABLED?: string;
+  WRGRAM_CF_AI_FREE_PLAN_CONFIRMED?: string;
+  WRGRAM_GROQ_FREE_PLAN_CONFIRMED?: string;
+  WRGRAM_FREE_AI_POOL_ENABLED?: string;
+  AI?: {
+    run(model: string, input: {
+      messages: { role: 'system' | 'user' | 'assistant'; content: string }[];
+      max_tokens: number;
+      temperature: number;
+      stream: false;
+    }): Promise<unknown>;
+  };
   GIPHY_API_KEY?: string;
   TG_TUNNEL_URL?: string;
   CF_ACCESS_CLIENT_ID?: string;
@@ -160,7 +177,10 @@ export default {
     // Giphy se consulta desde aquí: la clave y el origen de Giphy nunca aparecen en el cliente.
     if (path === '/api/v1/gifs/search') return request.method === 'GET' ? await gifSearch(request, url, env) : json({ message: 'Método no permitido.' }, 405);
     if (path.startsWith(GIF_MEDIA)) return request.method === 'GET' ? await gifMedia(url) : json({ message: 'Método no permitido.' }, 405);
-    if (!['/api/v1/assistant/status', '/api/v1/assistant/chat', '/api/v1/assistant/transcribe'].includes(path)) return json({ message: 'Ruta no disponible.' }, 404); // Ronda EE: la tercera ruta es el dictado del modo duplex.
+    if (path.startsWith('/api/v1/assistant/qoder/')) return qoderProxy(request, url, env, readBody);
+    if (path.startsWith('/api/v1/assistant/cloudflare-ai/')) return cloudflareAssistant(request, url, env, readBody);
+    if (path.startsWith('/api/v1/assistant/free-pool/')) return freeAiPool(request, url, env, readBody);
+    if (path.startsWith(FREE_ASSISTANT_PATH)) return freeAssistantOption(request, url); if (!['/api/v1/assistant/status', '/api/v1/assistant/chat', '/api/v1/assistant/transcribe'].includes(path)) return json({ message: 'Ruta no disponible.' }, 404); // Ronda EE: la tercera ruta es el dictado del modo duplex.
 
     const provider = new GroqProvider({ apiKey: env.GROQ_API_KEY ?? '', model: env.WRGRAM_GROQ_MODEL ?? 'openai/gpt-oss-20b', sttModel: env.WRGRAM_GROQ_STT_MODEL });
     const enabled = env.WRGRAM_AI_ENABLED === 'true' && Boolean(env.GROQ_API_KEY);

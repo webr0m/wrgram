@@ -91,15 +91,9 @@ export function CloudBackgroundSettings({ dark, accent, canvas, platform, run }:
     }
   }
 
-  // Windows escribe el puesto con el bit `default_` de la propia lista, así que su marca no depende de ningún aviso;
-  // Android no lo recibe en `GetInstalledBackgrounds` y lo saca del `UpdateDefaultBackground` que guardó.
-  const chosen = platform === 'desktop'
-    ? 'La marca de elegido la pone Telegram en la lista que se lee: cada lectura la trae fresca, también si el fondo se cambió en otro aparato o con WRGram cerrado.'
-    : 'La marca de elegido la pone Telegram cuando la cuenta avisa un cambio; si el fondo se cambió con WRGram cerrado, la marca no se entera hasta el siguiente aviso o hasta el siguiente puesto desde aquí.';
-
   return <section className="cloud-backgrounds">
     <h3>{t('Fondos de tu cuenta')}</h3>
-    <p className="settings-note">{t('A diferencia del fondo del chat, estos se guardan en tu cuenta de Telegram y los cambia solo aquí. Se ponen para el modo ' + (dark ? 'oscuro' : 'claro') + ' activo. ' + chosen)}</p>
+    <p className="settings-note">{t(dark ? 'Modo oscuro' : 'Modo claro')}</p>
     <div className="settings-actions">
       <button type="button" className="secondary" disabled={busy} onClick={() => load()}><RefreshCw size={16}/>{t('Leer fondos')}</button>
     </div>
@@ -133,10 +127,8 @@ export function CloudBackgroundSettings({ dark, accent, canvas, platform, run }:
           onChange={event => setDraft({ ...draft, angle: Number(event.target.value) })}>{BACKGROUND_ANGLES.map(angle => <option key={angle} value={angle}>{angle}°</option>)}</select></label>}
         <button type="button" className="primary" disabled={busy} onClick={create}>{t('Ponerlo en la cuenta')}</button>
       </div>
-      <p className="settings-note">{t('Sin degradado se crea un fondo de un solo color; con él, el giro que Telegram admite: múltiplos de 45 grados.')}</p>
     </>}
     {/* La rama de colores del `background.set` de Windows se niega por su nombre, así que el formulario no se ofrece. */}
-    {platform === 'desktop' && <p className="settings-note">{t('Windows solo pone fondos que la cuenta ya tiene: escribir uno nuevo por color exige subir una imagen, y ese paso no existe aquí. Elige uno de la lista.')}</p>}
     {notice && <p className="settings-note" role="status">{t(notice)}</p>}
     {error && <p className="settings-note settings-error" role="alert">{t(error)}</p>}
   </section>;

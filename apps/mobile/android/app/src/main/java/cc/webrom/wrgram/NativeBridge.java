@@ -112,7 +112,7 @@ final class NativeBridge implements TdSession.Listener {
     private Bitmap storyVideoPreview;
     private double storyVideoDuration;
     private boolean storyVideoSilent,storyVideoPicking;
-    private static final class Attachment {File path;String name,mime;long size,account,chat;boolean voice,videoNote;int voiceDuration,videoLength;byte[] waveform;}
+    private static final class Attachment extends OutgoingAttachment {String name,mime;long size,account,chat;boolean voice,videoNote;int voiceDuration,videoLength;byte[] waveform;}
     private static final class PreparedPhoto {final File file;final Bitmap preview;PreparedPhoto(File file,Bitmap preview){this.file=file;this.preview=preview;}}
     private static final class PendingStarsPayment {final long owner,chatId,messageId,formId,amount,expiresAt;final String title,description,seller;final boolean test,subscription;final int period;PendingStarsPayment(long owner,long chatId,long messageId,long formId,long amount,String title,String description,String seller,boolean test,boolean subscription,int period){this.owner=owner;this.chatId=chatId;this.messageId=messageId;this.formId=formId;this.amount=amount;this.title=title;this.description=description;this.seller=seller;this.test=test;this.subscription=subscription;this.period=period;this.expiresAt=SystemClock.elapsedRealtime()+120_000;}}
     private static final class InlineBatch {final long owner,originChatId,chatId,botId;final TdApi.MessageTopic topic;final TdApi.TargetChatTypes allowedTypes;final String botName,targetChat,query;long queryId,expiresAt;String nextOffset;final ArrayList<TdApi.InlineQueryResult> results=new ArrayList<>();InlineBatch(long owner,long originChatId,long chatId,long botId,TdApi.MessageTopic topic,TdApi.TargetChatTypes allowedTypes,String botName,String targetChat,String query,TdApi.InlineQueryResults values){this.owner=owner;this.originChatId=originChatId;this.chatId=chatId;this.botId=botId;this.topic=topic;this.allowedTypes=allowedTypes;this.botName=botName;this.targetChat=targetChat;this.query=query;append(values);}void append(TdApi.InlineQueryResults values){queryId=values.inlineQueryId;nextOffset=values.nextOffset;expiresAt=SystemClock.elapsedRealtime()+60_000;if(values.results!=null)for(TdApi.InlineQueryResult item:values.results)if(results.size()<30)results.add(item);if(results.size()>=30)nextOffset="";}}
@@ -150,8 +150,8 @@ final class NativeBridge implements TdSession.Listener {
     }
     private static JSONObject object(Object...pairs){try{JSONObject value=new JSONObject();for(int i=0;i<pairs.length;i+=2)value.put((String)pairs[i],pairs[i+1]);return value;}catch(Exception ignored){throw new IllegalArgumentException("Invalid DTO");}}
     private final class Answer {
-        final String id;final JavaScriptReplyProxy proxy;boolean finished;final long owner;
-        Answer(String id,JavaScriptReplyProxy proxy){this.id=id;this.proxy=proxy;owner=session.selfId;}
+        final String id;final JavaScriptReplyProxy proxy;boolean finished;final long owner,chat;final int topic;
+        Answer(String id,JavaScriptReplyProxy proxy){this.id=id;this.proxy=proxy;owner=session.selfId;chat=session.activeChat;topic=session.activeTopic;}
         void ok(Object result){finish(result,null);}
         void fail(String error){finish(null,error);}
         void finish(Object result,String error){if(finished)return;finished=true;pending.release(id);if(destroyed||!currentAccount())return;try{post(proxy,object("id",id,"result",result==null?JSONObject.NULL:result,"error",error==null?JSONObject.NULL:error).toString());}catch(Exception ignored){}}
@@ -845,11 +845,11 @@ final class NativeBridge implements TdSession.Listener {
             case "media.play":playDownloadedMedia(p,a);break;
             case "media.retry":requireAccount();JSONArray failedMedia=media.failedIds();int retriedMedia=0;for(int i=0;i<failedMedia.length();i++){int mediaId=failedMedia.getInt(i);media.load(mediaId,ignored->{},ignored->{});retriedMedia++;}schedule();a.ok(retriedMedia);break;
             case "media.export":requireAccount();if(exporting!=null)throw new IllegalArgumentException();if(media.protectedFile(p.getInt("id"))){a.fail("Telegram protege este contenido. No se puede guardar fuera del chat.");break;}exportFile=media.exportFile(p.getInt("id"));if(exportFile==null){a.fail("Descarga primero el archivo.");break;}exporting=a;activity.export.launch(exportFile.getName());break;
-            case "attachment.pick":requireAccount();if(picking!=null)throw new IllegalArgumentException();clearUnsent();picking=a;try{activity.picker.launch("gif".equals(p.optString("kind"))?new String[]{"image/gif"}:"photo".equals(p.optString("kind"))?new String[]{"image/*"}:new String[]{"*/*"});}catch(RuntimeException error){picking=null;throw new IllegalArgumentException("No hay un selector de archivos disponible.");}break;
-            case "attachment.camera":requireAccount();if(picking!=null)throw new IllegalArgumentException();clearUnsent();picking=a;if(!activity.capturePhoto()){picking=null;throw new IllegalArgumentException("No hay una aplicación de cámara disponible.");}break;
-            case "attachment.discard":{Attachment item=attachments.remove(BridgePolicy.text(p,"token",80));if(item!=null)Files.deleteIfExists(item.path.toPath());a.ok(true);break;}
+            case "attachment.pick":requireAccount();if(picking!=null)throw new IllegalArgumentException();picking=a;try{activity.picker.launch("gif".equals(p.optString("kind"))?new String[]{"image/gif"}:"photo".equals(p.optString("kind"))?new String[]{"image/*"}:new String[]{"*/*"});}catch(RuntimeException error){picking=null;throw new IllegalArgumentException("No hay un selector de archivos disponible.");}break;
+            case "attachment.camera":requireAccount();if(picking!=null)throw new IllegalArgumentException();picking=a;if(!activity.capturePhoto()){picking=null;throw new IllegalArgumentException("No hay una aplicación de cámara disponible.");}break;
+            case "attachment.discard":{Attachment item=attachments.remove(BridgePolicy.text(p,"token",80));if(item!=null)item.discard();a.ok(true);break;}
             case "send.attachment":sendAttachment(p,a);break;
-            case "attachment.album":requireAccount();if(albumPicking!=null)throw new IllegalArgumentException("Ya hay un selector de álbum abierto.");clearUnsent();albumPicking=a;try{activity.chooseAlbum();}catch(RuntimeException error){albumPicking=null;throw new IllegalArgumentException("No hay un selector de fotos disponible.");}break;
+            case "attachment.album":requireAccount();if(albumPicking!=null)throw new IllegalArgumentException("Ya hay un selector de álbum abierto.");albumPicking=a;try{activity.chooseAlbum();}catch(RuntimeException error){albumPicking=null;throw new IllegalArgumentException("No hay un selector de fotos disponible.");}break;
             case "send.album":sendAlbum(p,a);break;
             case "send.paidMedia":sendPaidMedia(p,a);break;
             case "poll.send":sendPoll(p,a);break;
@@ -879,11 +879,11 @@ final class NativeBridge implements TdSession.Listener {
             case "storage.optimize":optimizeStorage(p,a);break;
             case "plugin.permission":requireAccount();String plugin=BridgePolicy.text(p,"plugin",20);if(!plugin.equals("notes")&&!plugin.equals("replies"))throw new IllegalArgumentException();prefs.edit().putBoolean("plugin."+session.selfId+"."+plugin,p.getBoolean("value")).apply();schedule();a.ok(true);break;
             case "notes.read":case "notes.write":case "notes.clear":notes(method,p,a);break;
-            case "screen.context":a.ok(activity.captureContext(BridgePolicy.id(p,"accountId"),BridgePolicy.id(p,"chatId"),p.getBoolean("chatVisible"),p.getInt("epoch")));break; case "assistant.status":assistant.status();a.ok(true);break;
+            case "screen.context":a.ok(activity.captureContext(BridgePolicy.id(p,"accountId"),BridgePolicy.id(p,"chatId"),p.getBoolean("chatVisible"),p.getInt("epoch")));break; case "assistant.status":if(p.has("option"))assistant.select(p.getString("option"));assistant.status();a.ok(true);break;
             case "assistant.consent":if(p.getBoolean("value"))assistant.consent=true;else assistant.revoke();schedule();a.ok(true);break;
             case "assistant.send":a.ok(assistant.send(BridgePolicy.text(p,"text",4000)));break;
              case "native.settings":activity.showSettingsSupport();a.ok(true);break;
-             case "native.assistant":activity.startActivity(new Intent(activity,MainActivity.class).putExtra("page","assistant"));a.ok(true);break;
+             case "native.assistant":AssistantNotesDialog.show(activity,assistant);a.ok(true);break;
             case "attachment.recents":case "attachment.photos.permission":case "attachment.photo":case "attachment.recents.close":deviceGallery(method,p,a);break; case "composer.focus":composerFocus(p.optBoolean("active"));a.ok(true);break; case "groups.stats":{TdApi.Chat statsChat=target(p);if(!(statsChat.type instanceof TdApi.ChatTypeSupergroup)){a.fail(GroupChatStats.NOT_A_COMMUNITY);break;}final long statsOwner=a.owner;session.perform(new TdApi.GetChatStatistics(statsChat.id,false),stats->{if(destroyed||!currentAccount()||statsOwner!=session.selfId){a.fail(GroupChatStats.CHANGED);return;}try{JSONObject statsValue=GroupChatStats.dto(stats,id->{TdApi.User statsUser=session.user(id);if(statsUser==null)session.requestUser(id);String statsName=PersonName.of(statsUser);return statsName==null?"Usuario de Telegram":statsName;});if(statsValue==null){a.fail(GroupChatStats.BROKEN);return;}a.ok(statsValue);}catch(Exception ignored){a.fail(GroupChatStats.BROKEN);}},text->a.fail(GroupChatStats.explain(text)));}break; case "share.import":shareImport(p,a);break; default:dispatchBotComposer(method,p,a);
         }
     }
@@ -4716,9 +4716,9 @@ final class NativeBridge implements TdSession.Listener {
         perform(new TdApi.GetMessageProperties(chatId,messageId),a,props->{
             String problem=MessageMediaEdit.problem(props.canEditMedia,current,wanted,albumId);
             if(problem!=null){a.fail(problem);return;}
-            perform(new TdApi.EditMessageMedia(chatId,messageId,null,content),a,edited->{
+            if(!attachmentContext(a)||attachments.get(token)!=item){a.fail("La selección o conversación cambió.");return;}item.submitted();perform(new TdApi.EditMessageMedia(chatId,messageId,null,content),a,edited->{
                 attachments.remove(token);
-                try{Files.deleteIfExists(item.path.toPath());}catch(Exception ignored){}
+                // TDLib may still be uploading the replacement media.
                 schedule();a.ok(true);
             });
         });
@@ -4743,7 +4743,7 @@ final class NativeBridge implements TdSession.Listener {
     /** Vídeo: la misma terna de medidas que saca el GIF y emisión continua solo si el contenedor la admite. */
     private TdApi.InputMessageContent videoContent(Attachment item){
         TdApi.InputVideo video=new TdApi.InputVideo();
-        video.video=new TdApi.InputFileLocal(item.path.getPath());
+        video.video=attachmentInput(item,"videos");
         int[] box=animationBox(item.path.getPath());
         video.width=box[0];video.height=box[1];video.duration=box[2];
         video.supportsStreaming=MessageMediaEdit.streams(item.mime);
@@ -4752,14 +4752,14 @@ final class NativeBridge implements TdSession.Listener {
     /** Audio: la duración la mide el reproductor del sistema; título e intérprete los pone Telegram. */
     private TdApi.InputMessageContent audioContent(Attachment item){
         TdApi.InputAudio audio=new TdApi.InputAudio();
-        audio.audio=new TdApi.InputFileLocal(item.path.getPath());
+        audio.audio=attachmentInput(item,"music");
         audio.duration=mediaSeconds(item.path.getPath());
         return new TdApi.InputMessageAudio(audio,new TdApi.FormattedText("",new TdApi.TextEntity[0]));
     }
     /** Documento: la construcción que antes estaba escrita dentro del propio envío suelto. */
     private TdApi.InputMessageContent documentContent(Attachment item){
         TdApi.InputDocument document=new TdApi.InputDocument();
-        document.document=new TdApi.InputFileLocal(item.path.getPath());
+        document.document=attachmentInput(item,"documents");
         return new TdApi.InputMessageDocument(document,new TdApi.FormattedText("",new TdApi.TextEntity[0]));
     }
     /** Segundos de un archivo de audio, o cero si el sistema no los lee: la librería deja que el servidor los corrija. */
@@ -4772,7 +4772,7 @@ final class NativeBridge implements TdSession.Listener {
         finally{try{probe.release();}catch(Exception ignored){}}
     }
     private void notes(String method,JSONObject p,Answer a){requireAccount();long user=session.selfId,chat=session.activeChat;if(!method.equals("notes.clear")&&(!dto.granted("notes")||chat==0)){a.fail("Activa notes:read y notes:write en Complementos antes de usar esta nota.");return;}String text=method.equals("notes.write")?BridgePolicy.text(p,"text",10000):"";((WrgramApplication)activity.getApplication()).storage().execute(()->{try{Object value;if(method.equals("notes.read"))value=object("text",PrivateNotes.read(activity,user,chat));else if(method.equals("notes.clear"))value=PrivateNotes.clearAccount(activity,user);else{if(!prefs.getBoolean("plugin."+user+".notes",false))throw new IllegalArgumentException();PrivateNotes.write(activity,user,chat,text);value=true;}main.post(()->{if(session.selfId==user)a.ok(value);else a.fail("La cuenta cambió.");});}catch(Exception ignored){main.post(()->a.fail("No se pudo abrir o guardar la nota cifrada."));}});}
-    void picked(Uri uri){if(storyPicking!=null){if(storyVideoPicking)pickedStoryVideo(uri,storyPicking);else pickedStoryPhoto(uri,storyPicking);return;}Answer answer=picking;picking=null;if(answer==null)return;if(uri==null){answer.ok(null);return;}long user=session.selfId,chat=session.activeChat;boolean premium=UploadPolicy.premium(session.user(user));((WrgramApplication)activity.getApplication()).storage().execute(()->{File output=null;try{String name="archivo";try(Cursor cursor=activity.getContentResolver().query(uri,new String[]{OpenableColumns.DISPLAY_NAME},null,null,null)){if(cursor!=null&&cursor.moveToFirst())name=cursor.getString(0);}name=name.replaceAll("[^\\p{L}\\p{N}._ -]","_");if(name.length()>90)name=name.substring(name.length()-90);if(name.isBlank()||name.startsWith("."))name="archivo";File folder=new File(activity.getNoBackupFilesDir(),"outbox/"+UUID.randomUUID());if(!folder.mkdirs())throw new IllegalStateException();output=new File(folder,name);long size=0;try(InputStream input=activity.getContentResolver().openInputStream(uri);OutputStream stream=Files.newOutputStream(output.toPath())){if(input==null)throw new IllegalArgumentException();byte[] buffer=new byte[32768];int count;while((count=input.read(buffer))!=-1){size+=count;if(size>UploadPolicy.maxBytes(premium))throw new IllegalArgumentException();stream.write(buffer,0,count);}}Attachment item=new Attachment();item.path=output;item.name=name;item.size=size;item.mime=activity.getContentResolver().getType(uri);item.account=user;item.chat=chat;main.post(()->{if(session.selfId!=user||session.activeChat!=chat){try{Files.deleteIfExists(item.path.toPath());}catch(Exception ignored){}answer.fail("La cuenta o conversación cambió.");return;}String token=UUID.randomUUID().toString();attachments.put(token,item);answer.ok(object("token",token,"name",item.name,"size",item.size));});}catch(Exception ignored){if(output!=null)try{Files.deleteIfExists(output.toPath());}catch(Exception skipped){}main.post(()->answer.fail(UploadPolicy.tooBig(premium)));}});} private void shareImport(JSONObject p,Answer a){requireAccount();long chat=BridgePolicy.id(p,"chat");if(session.chat(chat)==null)throw new IllegalArgumentException("La conversación ya no está disponible.");JSONArray values=p.optJSONArray("items");if(values==null||values.length()<1||values.length()>ShareInbox.MAX_ITEMS)throw new IllegalArgumentException("Comparte entre 1 y 10 archivos.");boolean premium=UploadPolicy.premium(session.user(session.selfId));File base=new File(activity.getNoBackupFilesDir(),"share-inbox");String root;try{root=base.getCanonicalPath()+File.separator;}catch(Exception ignored){throw new IllegalArgumentException("La ruta compartida no es válida.");}ArrayList<Attachment> moved=new ArrayList<>();JSONArray result=new JSONArray();try{for(int i=0;i<values.length();i++){JSONObject entry=values.getJSONObject(i);File source=new File(BridgePolicy.text(entry,"path",400));if(!source.getCanonicalPath().startsWith(root)||!source.isFile())throw new IllegalArgumentException("El archivo compartido ya no está disponible.");long size=source.length();if(size>UploadPolicy.maxBytes(premium))throw new IllegalArgumentException(UploadPolicy.tooBig(premium));String mime=entry.optString("mime","application/octet-stream");if(mime.isEmpty()||mime.length()>100)throw new IllegalArgumentException("El tipo del archivo compartido no es válido.");File folder=new File(activity.getNoBackupFilesDir(),"outbox/"+UUID.randomUUID());if(!folder.mkdirs())throw new IllegalStateException();File output=new File(folder,source.getName());Files.move(source.toPath(),output.toPath());Attachment item=new Attachment();item.path=output;item.name=source.getName();item.size=size;item.mime=mime;item.account=session.selfId;item.chat=chat;moved.add(item);String token=UUID.randomUUID().toString();attachments.put(token,item);result.put(object("token",token,"name",item.name,"size",item.size,"mime",mime));}a.ok(result);}catch(Exception error){for(Attachment item:moved){attachments.values().remove(item);try{Files.deleteIfExists(item.path.toPath());}catch(Exception ignored){}}a.fail(error instanceof IllegalArgumentException&&error.getMessage()!=null?error.getMessage():"No se pudieron importar los archivos compartidos.");}}
+    void picked(Uri uri){if(storyPicking!=null){if(storyVideoPicking)pickedStoryVideo(uri,storyPicking);else pickedStoryPhoto(uri,storyPicking);return;}Answer answer=picking;picking=null;if(answer==null)return;if(uri==null){answer.ok(null);return;}if(!attachmentContext(answer)){answer.fail("La cuenta o conversación cambió.");return;}long user=answer.owner,chat=answer.chat;boolean premium=UploadPolicy.premium(session.user(user));((WrgramApplication)activity.getApplication()).storage().execute(()->{File output=null;try{String name="archivo";try(Cursor cursor=activity.getContentResolver().query(uri,new String[]{OpenableColumns.DISPLAY_NAME},null,null,null)){if(cursor!=null&&cursor.moveToFirst())name=cursor.getString(0);}name=OutgoingAttachment.safeName(name,"archivo");File folder=new File(activity.getNoBackupFilesDir(),"outbox/"+UUID.randomUUID());if(!folder.mkdirs())throw new IllegalStateException();output=new File(folder,name);long size=0;try(InputStream input=activity.getContentResolver().openInputStream(uri);OutputStream stream=Files.newOutputStream(output.toPath())){if(input==null)throw new IllegalArgumentException();byte[] buffer=new byte[32768];int count;while((count=input.read(buffer))!=-1){size+=count;if(size>UploadPolicy.maxBytes(premium))throw new IllegalArgumentException();stream.write(buffer,0,count);}}Attachment item=new Attachment();item.path=output;item.name=name;item.size=size;item.mime=activity.getContentResolver().getType(uri);item.account=user;item.chat=chat;main.post(()->{if(!attachmentContext(answer)){item.discard();answer.fail("La cuenta o conversación cambió.");return;}String token=UUID.randomUUID().toString();attachments.put(token,item);answer.ok(object("token",token,"name",item.name,"size",item.size));});}catch(Exception ignored){if(output!=null)try{Files.deleteIfExists(output.toPath());}catch(Exception skipped){}main.post(()->answer.fail(UploadPolicy.tooBig(premium)));}});} private void shareImport(JSONObject p,Answer a){requireAccount();long chat=BridgePolicy.id(p,"chat");if(session.chat(chat)==null)throw new IllegalArgumentException("La conversación ya no está disponible.");JSONArray values=p.optJSONArray("items");if(values==null||values.length()<1||values.length()>ShareInbox.MAX_ITEMS)throw new IllegalArgumentException("Comparte entre 1 y 10 archivos.");boolean premium=UploadPolicy.premium(session.user(session.selfId));File base=new File(activity.getNoBackupFilesDir(),"share-inbox");String root;try{root=base.getCanonicalPath()+File.separator;}catch(Exception ignored){throw new IllegalArgumentException("La ruta compartida no es válida.");}ArrayList<Attachment> moved=new ArrayList<>();JSONArray result=new JSONArray();try{for(int i=0;i<values.length();i++){JSONObject entry=values.getJSONObject(i);File source=new File(BridgePolicy.text(entry,"path",400));if(!source.getCanonicalPath().startsWith(root)||!source.isFile())throw new IllegalArgumentException("El archivo compartido ya no está disponible.");long size=source.length();if(size>UploadPolicy.maxBytes(premium))throw new IllegalArgumentException(UploadPolicy.tooBig(premium));String mime=entry.optString("mime","application/octet-stream");if(mime.isEmpty()||mime.length()>100)throw new IllegalArgumentException("El tipo del archivo compartido no es válido.");File folder=new File(activity.getNoBackupFilesDir(),"outbox/"+UUID.randomUUID());if(!folder.mkdirs())throw new IllegalStateException();File output=new File(folder,source.getName());Files.move(source.toPath(),output.toPath());Attachment item=new Attachment();item.path=output;item.name=source.getName();item.size=size;item.mime=mime;item.account=session.selfId;item.chat=chat;moved.add(item);String token=UUID.randomUUID().toString();attachments.put(token,item);result.put(object("token",token,"name",item.name,"size",item.size,"mime",mime));}a.ok(result);}catch(Exception error){for(Attachment item:moved){attachments.values().remove(item);try{Files.deleteIfExists(item.path.toPath());}catch(Exception ignored){}}a.fail(error instanceof IllegalArgumentException&&error.getMessage()!=null?error.getMessage():"No se pudieron importar los archivos compartidos.");}}
     private void sendPoll(JSONObject p,Answer a)throws Exception{
         requireAccount();if(!session.canSend())throw new IllegalArgumentException("No puedes enviar mensajes en este chat.");
         TdApi.Chat chat=session.chat(session.activeChat);if(chat==null)throw new IllegalArgumentException();
@@ -4791,7 +4791,7 @@ final class NativeBridge implements TdSession.Listener {
         else poll.type=new TdApi.InputPollTypeRegular();
         int period=p.optInt("duration",0);if(period<0||(period>0&&period<5)||period>2628000)throw new IllegalArgumentException("La encuesta debe cerrarse entre 5 segundos y 30 días y 1 hora después de enviarse.");
         poll.openPeriod=period;
-        session.sendContent(poll,BridgePolicy.id(p,"reply"),p.optBoolean("silent"),sent->{for(String token:images){Attachment item=attachments.remove(token);if(item!=null)try{Files.deleteIfExists(item.path.toPath());}catch(Exception ignored){}}a.ok(sent);});
+        for(String token:images)attachments.get(token).submitted();session.sendContent(poll,BridgePolicy.id(p,"reply"),p.optBoolean("silent"),sent->{if(sent)for(String token:images)attachments.remove(token);a.ok(sent);});
     }
     private void answerPoll(JSONObject p,Answer a)throws Exception{
         TdApi.Message message=message(p);if(!(message.content instanceof TdApi.MessagePoll))throw new IllegalArgumentException("Este mensaje no contiene una encuesta.");
@@ -5064,18 +5064,18 @@ final class NativeBridge implements TdSession.Listener {
     private void searchStickers(JSONObject p,Answer a)throws Exception{requireAccount();String name=BridgePolicy.text(p,"name",80).trim();if(name.contains("/"))name=name.substring(name.lastIndexOf('/')+1);if(!name.matches("[A-Za-z0-9_]{1,64}"))throw new IllegalArgumentException("Escribe el nombre corto del pack (por ejemplo, Animals).");perform(new TdApi.SearchStickerSet(name,false),a,set->{try{a.ok(stickerInfo(set));}catch(Exception ignored){a.fail("No se pudo preparar el pack.");}});}
     private void stickerSet(JSONObject p,Answer a)throws Exception{requireAccount();long id=BridgePolicy.id(p,"id");perform(new TdApi.GetStickerSet(id),a,set->{try{JSONObject value=stickerInfo(set);JSONArray stickers=new JSONArray();if(set.stickers!=null)for(int i=0;i<set.stickers.length&&i<24;i++){JSONObject media=dto.sticker(set.stickers[i]);if(media!=null)stickers.put(media);}value.put("stickers",stickers);a.ok(value);}catch(Exception ignored){a.fail("No se pudo cargar el pack de stickers.");}});}
     private void changeStickerSet(JSONObject p,Answer a)throws Exception{requireAccount();long id=BridgePolicy.id(p,"id");boolean installed=p.getBoolean("installed");perform(new TdApi.ChangeStickerSet(id,installed,false),a,ignored->{schedule();a.ok(true);});}
-    private TdApi.InputPhoto photoInput(Attachment item){if(!AttachmentSendPolicy.isPhotoMime(item.mime)||item.size<=0||item.size>AttachmentSendPolicy.MAX_PHOTO_BYTES)return null;BitmapFactory.Options dimensions=new BitmapFactory.Options();dimensions.inJustDecodeBounds=true;BitmapFactory.decodeFile(item.path.getPath(),dimensions);if(!AttachmentSendPolicy.canSendAsPhoto(item.mime,item.size,dimensions.outWidth,dimensions.outHeight))return null;TdApi.InputPhoto photo=new TdApi.InputPhoto();photo.photo=new TdApi.InputFileLocal(item.path.getPath());photo.addedStickerFileIds=new int[0];photo.width=dimensions.outWidth;photo.height=dimensions.outHeight;return photo;}
+    private TdApi.InputPhoto photoInput(Attachment item){if(!AttachmentSendPolicy.isPhotoMime(item.mime)||item.size<=0||item.size>AttachmentSendPolicy.MAX_PHOTO_BYTES)return null;BitmapFactory.Options dimensions=new BitmapFactory.Options();dimensions.inJustDecodeBounds=true;BitmapFactory.decodeFile(item.path.getPath(),dimensions);if(!AttachmentSendPolicy.canSendAsPhoto(item.mime,item.size,dimensions.outWidth,dimensions.outHeight))return null;TdApi.InputPhoto photo=new TdApi.InputPhoto();photo.photo=attachmentInput(item,"photos");photo.addedStickerFileIds=new int[0];photo.width=dimensions.outWidth;photo.height=dimensions.outHeight;return photo;}
     private TdApi.InputMessageContent photoContent(Attachment item){TdApi.InputPhoto photo=photoInput(item);if(photo==null)throw new IllegalArgumentException("La foto supera los límites de Telegram; envíala como archivo.");return new TdApi.InputMessagePhoto(photo,new TdApi.FormattedText("",new TdApi.TextEntity[0]),false,null,false);} private TdApi.InputMessageContent photoOrDocument(Attachment item,TdApi.Chat chat,TdApi.Supergroup group,Answer answer){TdApi.InputPhoto photo=photoInput(item);AttachmentSendPolicy.Media kind=photo==null?AttachmentSendPolicy.Media.DOCUMENT:AttachmentSendPolicy.Media.PHOTO;if(!AttachmentSendPolicy.canSendMedia(chat,group,kind)){answer.fail(kind==AttachmentSendPolicy.Media.PHOTO?"Este chat no permite enviar fotos.":"Este chat no permite enviar archivos.");return null;}return photo==null?documentContent(item):new TdApi.InputMessagePhoto(photo,new TdApi.FormattedText("",new TdApi.TextEntity[0]),false,null,false);}
     private void sendAttachment(JSONObject p,Answer a){requireAccount();String token=BridgePolicy.text(p,"token",80);Attachment item=attachments.get(token);if(item==null||item.account!=session.selfId||item.chat!=session.activeChat||!session.canSend())throw new IllegalArgumentException();if(session.uncertain(session.activeChat)){a.fail("Revisa el envío anterior en el historial antes de enviar otro archivo.");return;}TdApi.Chat chat=session.chat(session.activeChat);TdApi.Supergroup group=chat.type instanceof TdApi.ChatTypeSupergroup?session.supergroup(((TdApi.ChatTypeSupergroup)chat.type).supergroupId):null;TdApi.InputMessageContent content;
-        if(item.voice){if(!AttachmentSendPolicy.canSendMedia(chat,group,AttachmentSendPolicy.Media.VOICE_NOTE))throw new IllegalArgumentException("Este chat no permite notas de voz.");content=new TdApi.InputMessageVoiceNote(new TdApi.InputVoiceNote(new TdApi.InputFileLocal(item.path.getPath()),item.voiceDuration,item.waveform),new TdApi.FormattedText("",new TdApi.TextEntity[0]),null);}
-        else if(item.videoNote){if(!AttachmentSendPolicy.canSendMedia(chat,group,AttachmentSendPolicy.Media.VIDEO_NOTE))throw new IllegalArgumentException("Este chat no permite videomensajes.");content=new TdApi.InputMessageVideoNote(new TdApi.InputVideoNote(new TdApi.InputFileLocal(item.path.getPath()),null,item.voiceDuration,item.videoLength),null);}
+        if(item.voice){if(!AttachmentSendPolicy.canSendMedia(chat,group,AttachmentSendPolicy.Media.VOICE_NOTE))throw new IllegalArgumentException("Este chat no permite notas de voz.");content=new TdApi.InputMessageVoiceNote(new TdApi.InputVoiceNote(attachmentInput(item,"voice"),item.voiceDuration,item.waveform),new TdApi.FormattedText("",new TdApi.TextEntity[0]),null);}
+        else if(item.videoNote){if(!AttachmentSendPolicy.canSendMedia(chat,group,AttachmentSendPolicy.Media.VIDEO_NOTE))throw new IllegalArgumentException("Este chat no permite videomensajes.");content=new TdApi.InputMessageVideoNote(new TdApi.InputVideoNote(attachmentInput(item,"video_notes"),null,item.voiceDuration,item.videoLength),null);}
         else if(AttachmentSendPolicy.isPhotoMime(item.mime)){content=photoOrDocument(item,chat,group,a);if(content==null)return;}
         else if("image/gif".equals(item.mime)){if(!AttachmentSendPolicy.canSendMedia(chat,group,AttachmentSendPolicy.Media.ANIMATION))throw new IllegalArgumentException("Este chat no permite enviar GIF o stickers.");content=animationContent(item);}else{if(!AttachmentSendPolicy.canSendMedia(chat,group,AttachmentSendPolicy.Media.DOCUMENT))throw new IllegalArgumentException("Este chat no permite enviar archivos.");content=documentContent(item);}
-        session.sendContent(content,BridgePolicy.id(p,"reply"),p.optBoolean("silent"),sent->{if(sent){attachments.remove(token);try{Files.deleteIfExists(item.path.toPath());}catch(Exception ignored){}}a.ok(sent);});
+        item.submitted();session.sendContent(content,BridgePolicy.id(p,"reply"),p.optBoolean("silent"),sent->{if(sent)attachments.remove(token);a.ok(sent);});
     }
     private void sendAlbum(JSONObject p,Answer a)throws Exception{requireAccount();JSONArray values=p.getJSONArray("tokens");if(values.length()<2||values.length()>10)throw new IllegalArgumentException("Elige entre 2 y 10 fotos.");if(session.uncertain(session.activeChat)){a.fail("Revisa el envío anterior en el historial antes de enviar un álbum.");return;}TdApi.Chat chat=session.chat(session.activeChat);TdApi.Supergroup group=chat.type instanceof TdApi.ChatTypeSupergroup?session.supergroup(((TdApi.ChatTypeSupergroup)chat.type).supergroupId):null;if(!AttachmentSendPolicy.canSendMedia(chat,group,AttachmentSendPolicy.Media.PHOTO)){a.fail("Este chat no permite enviar fotos.");return;}ArrayList<Attachment> items=new ArrayList<>();ArrayList<TdApi.InputMessageContent> contents=new ArrayList<>();
         for(int i=0;i<values.length();i++){String token=values.getString(i);Attachment item=attachments.get(token);if(item==null||item.account!=session.selfId||item.chat!=session.activeChat)throw new IllegalArgumentException("El álbum cambió de conversación.");TdApi.InputPhoto photo=photoInput(item);if(photo==null){a.fail("Cada foto del álbum debe tener 10 MB o menos y dimensiones compatibles. Envía las imágenes grandes como archivos individuales.");return;}items.add(item);contents.add(new TdApi.InputMessagePhoto(photo,new TdApi.FormattedText("",new TdApi.TextEntity[0]),false,null,false));}
-        session.sendAlbum(contents,BridgePolicy.id(p,"reply"),p.optBoolean("silent"),0,sent->{if(sent)for(int i=0;i<items.size();i++){attachments.remove(values.optString(i));try{Files.deleteIfExists(items.get(i).path.toPath());}catch(Exception ignored){}}a.ok(sent);});
+        for(Attachment item:items)item.submitted();session.sendAlbum(contents,BridgePolicy.id(p,"reply"),p.optBoolean("silent"),0,sent->{if(sent)for(int i=0;i<items.size();i++)attachments.remove(values.optString(i));a.ok(sent);});
     }
     private void sendPaidMedia(JSONObject p,Answer a)throws Exception{
         requireAccount();
@@ -5094,7 +5094,7 @@ final class NativeBridge implements TdSession.Listener {
             boolean photo=item.mime!=null&&(item.mime.equals("image/jpeg")||item.mime.equals("image/png")||item.mime.equals("image/webp"));
             if(!video&&!photo)throw new IllegalArgumentException("La multimedia de pago solo admite fotos JPEG, PNG o WebP y vídeos.");
             TdApi.InputPaidMedia piece=new TdApi.InputPaidMedia();
-            piece.media=new TdApi.InputFileLocal(item.path.getPath());
+            piece.media=attachmentInput(item,video?"videos":"photos");
             if(video){TdApi.InputPaidMediaTypeVideo type=new TdApi.InputPaidMediaTypeVideo();type.supportsStreaming=true;piece.type=type;}
             else piece.type=new TdApi.InputPaidMediaTypePhoto();
             media[i]=piece;items.add(item);
@@ -5111,10 +5111,10 @@ final class NativeBridge implements TdSession.Listener {
                 long price;
                 try{price=StarsPolicy.stars(p,"starCount",max);}catch(Exception invalid){a.fail(invalid.getMessage());return;}
                 Dialogs.builder(activity).setTitle("Publicar contenido de pago").setMessage("Se publicará "+(items.size()==1?"1 archivo":items.size()+" archivos")+" en este canal con un precio de "+price+" Stars por desbloquear. Cada persona que quiera verlo paga con Telegram Stars; el cobro lo procesa Telegram y el contenido queda guardado en el canal.").setNegativeButton("Cancelar",(d,w)->a.ok(false)).setPositiveButton("Publicar por "+price+" ⭐",(d,w)->{
-                    if(!currentAccount()||session.selfId!=ownerId||session.activeChat!=chatId){a.fail("La cuenta o conversación cambió. No se publicó nada.");return;}
+                    if(!attachmentContext(a)){a.fail("La cuenta o conversación cambió. No se publicó nada.");return;}for(int i=0;i<tokens.length;i++)if(attachments.get(tokens[i])!=items.get(i)){a.fail("La selección de archivos cambió.");return;}
                     TdApi.InputMessagePaidMedia content=new TdApi.InputMessagePaidMedia();
                     content.starCount=price;content.paidMedia=media;content.caption=formatted;content.payload="";
-                    session.sendContent(content,BridgePolicy.id(p,"reply"),p.optBoolean("silent"),sent->{if(sent)for(String token:tokens){Attachment item=attachments.remove(token);if(item!=null)try{Files.deleteIfExists(item.path.toPath());}catch(Exception ignored){}}a.ok(sent);});
+                    for(Attachment item:items)item.submitted();session.sendContent(content,BridgePolicy.id(p,"reply"),p.optBoolean("silent"),sent->{if(sent)for(String token:tokens)attachments.remove(token);a.ok(sent);});
                 }).setOnCancelListener(d->a.ok(false)).show();
             });
         });
@@ -5124,7 +5124,7 @@ final class NativeBridge implements TdSession.Listener {
         if(uris==null||uris.isEmpty()){answer.ok(null);return;}
         if(uris.size()<2){answer.fail("Elige al menos 2 fotos para crear un álbum.");return;}
         if(uris.size()>10){answer.fail("Puedes elegir hasta 10 fotos por álbum.");return;}
-        long owner=answer.owner,chat=session.activeChat;boolean premium=UploadPolicy.premium(session.user(owner));
+        if(!attachmentContext(answer)){answer.fail("La cuenta o conversación cambió.");return;}long owner=answer.owner,chat=answer.chat;boolean premium=UploadPolicy.premium(session.user(owner));
         ((WrgramApplication)activity.getApplication()).storage().execute(()->{
             ArrayList<Attachment> items=new ArrayList<>();File folder=null;
             try{
@@ -5132,7 +5132,7 @@ final class NativeBridge implements TdSession.Listener {
                 for(Uri uri:uris)items.add(importPhoto(uri,owner,chat,folder,UploadPolicy.maxBytes(premium)));
                 File created=folder;
                 main.post(()->{
-                    if(destroyed||!currentAccount()||session.selfId!=owner||session.activeChat!=chat){for(Attachment item:items)try{Files.deleteIfExists(item.path.toPath());}catch(Exception ignored){}answer.fail("La cuenta o conversación cambió.");return;}
+                    if(!attachmentContext(answer)){for(Attachment item:items)item.discard();answer.fail("La cuenta o conversación cambió.");return;}
                     try{JSONArray result=new JSONArray();for(Attachment item:items){String token=UUID.randomUUID().toString();attachments.put(token,item);result.put(object("token",token,"name",item.name,"size",item.size));}answer.ok(result);}catch(Exception ignored){answer.fail("No se pudo preparar el álbum.");}
                 });
             }catch(Exception ignored){for(Attachment item:items)try{Files.deleteIfExists(item.path.toPath());}catch(Exception skipped){}if(folder!=null){File[] left=folder.listFiles();if(left!=null)for(File file:left)file.delete();folder.delete();}main.post(()->answer.fail(UploadPolicy.albumTooBig(premium)));}
@@ -5141,7 +5141,7 @@ final class NativeBridge implements TdSession.Listener {
     private Attachment importPhoto(Uri uri,long owner,long chat,File folder,long maxBytes)throws Exception{
         String mime=activity.getContentResolver().getType(uri);String name="foto";
         try(Cursor cursor=activity.getContentResolver().query(uri,new String[]{OpenableColumns.DISPLAY_NAME},null,null,null)){if(cursor!=null&&cursor.moveToFirst())name=cursor.getString(0);}
-        name=name==null?"foto":name.replaceAll("[^\\p{L}\\p{N}._ -]","_");if(name.length()>90)name=name.substring(name.length()-90);if(name.isBlank()||name.startsWith("."))name="foto";
+        name=OutgoingAttachment.safeName(name,"foto");
         if(mime==null||!mime.startsWith("image/"))throw new IllegalArgumentException();
         File output=new File(folder,UUID.randomUUID().toString().replace("-","")+"-"+name);long size=0;
         try(InputStream input=activity.getContentResolver().openInputStream(uri);OutputStream stream=Files.newOutputStream(output.toPath())){if(input==null)throw new IllegalArgumentException();byte[] buffer=new byte[32768];int count;while((count=input.read(buffer))!=-1){size+=count;if(size>maxBytes)throw new IllegalArgumentException();stream.write(buffer,0,count);}}
@@ -5153,7 +5153,7 @@ final class NativeBridge implements TdSession.Listener {
     }
     void pickedVideoNote(Uri uri){
         Answer answer=videoNotePicking;videoNotePicking=null;if(answer==null)return;
-        if(uri==null){answer.ok(null);return;}        long owner=session.selfId,chat=session.activeChat;
+        if(uri==null){answer.ok(null);return;}if(!attachmentContext(answer)){answer.fail("La cuenta o conversación cambió.");return;}long owner=answer.owner,chat=answer.chat;
         ((WrgramApplication)activity.getApplication()).storage().execute(()->{
             File output=null;
             try{
@@ -5178,7 +5178,7 @@ final class NativeBridge implements TdSession.Listener {
                 if(width<=0||height<=0||Math.max(width,height)>640)throw new IllegalArgumentException("El vídeo debe ser de 640 px como máximo por lado. Graba con la cámara de la app o reduce su resolución.");
                 Attachment item=new Attachment();item.path=output;item.name="videomensaje.mp4";item.size=size;item.mime=mime;item.account=owner;item.chat=chat;item.videoNote=true;item.voiceDuration=duration;item.videoLength=Math.max(width,height);
                 main.post(()->{
-                    if(destroyed||!currentAccount()||session.selfId!=owner||session.activeChat!=chat){try{Files.deleteIfExists(item.path.toPath());}catch(Exception ignored){}answer.fail("La cuenta o conversación cambió.");return;}
+                    if(!attachmentContext(answer)){item.discard();answer.fail("La cuenta o conversación cambió.");return;}
                     try{String token=UUID.randomUUID().toString();attachments.put(token,item);answer.ok(object("token",token,"name",item.name,"size",item.size,"duration",item.voiceDuration,"length",item.videoLength));}catch(Exception ignored){answer.fail("No se pudo preparar el videomensaje.");}
                 });
             }catch(IllegalArgumentException error){if(output!=null)try{Files.deleteIfExists(output.toPath());}catch(Exception skipped){}String message=error.getMessage();main.post(()->answer.fail(message==null||message.isBlank()?"No se pudo preparar el videomensaje.":message));}
@@ -5258,7 +5258,7 @@ final class NativeBridge implements TdSession.Listener {
     }
 
     void exported(Uri uri){Answer a=exporting;File source=exportFile;exporting=null;exportFile=null;if(a==null)return;if(uri==null||source==null){a.ok(false);return;}if(!currentAccount()||a.owner!=session.selfId){a.fail("La cuenta cambió. No se guardó el archivo.");return;}((WrgramApplication)activity.getApplication()).storage().execute(()->{try(InputStream input=Files.newInputStream(source.toPath());OutputStream output=activity.getContentResolver().openOutputStream(uri)){if(output==null)throw new IllegalArgumentException();byte[] buffer=new byte[32768];int count;while((count=input.read(buffer))!=-1)output.write(buffer,0,count);main.post(()->a.ok(true));}catch(Exception ignored){main.post(()->a.fail("No se pudo guardar el archivo seleccionado."));}});}
-    private void clearUnsent(){for(Attachment item:attachments.values())try{Files.deleteIfExists(item.path.toPath());}catch(Exception ignored){}attachments.clear();}
+    private void clearUnsent(){for(Attachment item:attachments.values())item.discard();attachments.clear();} private TdApi.InputFileLocal attachmentInput(Attachment item,String type){TdApi.Chat chat=session.chat(item.chat);boolean secret=chat!=null&&chat.type instanceof TdApi.ChatTypeSecret;return new TdApi.InputFileLocal(item.prepare(activity.getNoBackupFilesDir(),session.slot,type,secret));} private boolean attachmentContext(Answer answer){return !destroyed&&!answer.finished&&currentAccount()&&session.selfId==answer.owner&&session.activeChat==answer.chat&&session.activeTopic==answer.topic;}
     WebResourceResponse mediaResponse(String path){return mediaResponse(path,null);}
     WebResourceResponse mediaResponse(String path,String range){return currentAccount()&&((WrgramApplication)activity.getApplication()).ageAccess().allowed()?media.response(path,range):ShellActivity.blocked();}
     /**
@@ -5270,7 +5270,7 @@ final class NativeBridge implements TdSession.Listener {
      */
     private TdApi.InputMessageContent animationContent(Attachment item){
         TdApi.InputAnimation animation=new TdApi.InputAnimation();
-        animation.animation=new TdApi.InputFileLocal(item.path.getPath());
+        animation.animation=attachmentInput(item,"animations");
         int[] box=animationBox(item.path.getPath());
         animation.width=box[0];animation.height=box[1];animation.duration=box[2];
         return new TdApi.InputMessageAnimation(animation,new TdApi.FormattedText("",new TdApi.TextEntity[0]),false,false);
@@ -5343,7 +5343,7 @@ final class NativeBridge implements TdSession.Listener {
         if(method.equals("attachment.photo")){
             if(!scope.equals(galleryScope)||recentPhotos==null||picking!=null||galleryTopic!=session.activeTopic)throw new IllegalArgumentException("Vuelve a abrir la galería.");
             Uri uri=recentPhotos.selected(params.optString("batch"),params.optString("id"),answer.owner,session.activeChat);
-            clearUnsent();picking=answer;picked(uri);return;
+            picking=answer;picked(uri);return;
         }
         if(galleryPermissionAnswer!=null)throw new IllegalArgumentException("Espera al permiso de fotos.");
         galleryScope=scope;galleryChat=session.activeChat;galleryTopic=session.activeTopic;
