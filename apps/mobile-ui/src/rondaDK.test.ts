@@ -184,7 +184,7 @@ describe('el contenido, en el orden de `sendAttachment`', () => {
     expect(brazos).toContain("case 'voiceNote': return { _: 'inputMessageVoiceNote', voice_note: { _: 'inputVoiceNote', voice_note: file, duration: clamp(duration, 1, 60), waveform: upload.waveform || VOICE_SILENT_WAVEFORM }");
   });
   it('la guarda de permisos va antes de construir el contenido y lee el chat de la sesión', () => {
-    linea('5070', 'if(permissions!=null&&!permissions.canSendVoiceNotes)');
+    linea('5070', 'AttachmentSendPolicy.canSendMedia(chat,group,AttachmentSendPolicy.Media.VOICE_NOTE)');
     const envio = brazos.slice(indiceDe(brazos, "case 'send.attachment':"));
     const guarda = envio.indexOf('await noteGuard'), llamar = envio.indexOf('await invoke(');
     expect(guarda).toBeGreaterThan(-1);

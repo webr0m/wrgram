@@ -149,8 +149,10 @@ describe('ronda CK · el puente de Android', () => {
       .toContain('return new TdApi.InputMessageDocument(document,new TdApi.FormattedText("",new TdApi.TextEntity[0]));');
     // El documento está dicho una sola vez: el envío suelto dejó de escribirlo a mano.
     expect(count('new TdApi.InputMessageDocument(document,new TdApi.FormattedText("",new TdApi.TextEntity[0]));', bridge)).toBe(1);
-    expect(count('documentContent(', bridge)).toBe(3);
-    expect(bridge[atJava('else{if(permissions!=null&&!permissions.canSendDocuments)throw new IllegalArgumentException();content=documentContent(item);}') - 1])
+    expect(count('documentContent(', bridge)).toBe(4);
+    expect(bridge[atJava('else if(AttachmentSendPolicy.isPhotoMime(item.mime)){content=photoOrDocument(item,chat,group,a);if(content==null)return;}') - 1])
+      .toContain('photoOrDocument(item,chat,group,a)');
+    expect(bridge[atJava('else{if(!AttachmentSendPolicy.canSendMedia(chat,group,AttachmentSendPolicy.Media.DOCUMENT))') - 1])
       .toContain('content=documentContent(item);');
   });
 

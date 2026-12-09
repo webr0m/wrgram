@@ -73,5 +73,6 @@ const NOTES:Record<number,string>={
   71:'WRGram 1.0.0 beta43 añade progreso dinámico a las descargas manuales de archivos, audio, vídeo y otros medios en Android, PWA y Windows. Elige porcentaje, tamaño descargado o ambos en Ajustes. Usa bytes reales, distingue los totales desconocidos y conserva la reproducción, las vistas previas y los reintentos. No cambia las reglas de descarga automática.',
   72:'WRGram 1.0.0 beta44 aplica permisos de Telegram al compositor y al gateway, incluidos la publicación autorizada en canales y los temas de foro cerrados. La PWA puede ajustar las notificaciones por tipo de chat. Google Play no está incluido.',
   73:'WRGram 1.0.0 beta45 aplica permisos de Telegram al compositor y al gateway: permite publicar solo con autorización, respeta los temas de foro cerrados y configura las notificaciones por tipo de chat en la PWA.',
+  74:'WRGram 1.0.0 beta46 corrige el envío de imágenes: las fotos grandes se mandan como archivos y los permisos de canales y grupos se aplican correctamente.',
 };
 export const releaseNotesFor=(versionCode:number)=>NOTES[versionCode]||'';
