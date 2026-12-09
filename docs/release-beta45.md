@@ -1,4 +1,4 @@
-# WRGram beta45 · prueba interna de Google Play
+# WRGram beta45 · prueba interna y promoción a prueba cerrada
 
 Android `1.0.0-beta45`, código **73**, paquete `cc.webrom.wrgram`.
 Fuente: commit `fc7581e` (`prepare beta45 internal Play build`).
@@ -16,7 +16,10 @@ Fuente: commit `fc7581e` (`prepare beta45 internal Play build`).
 
 ## Google Play
 
-- Pista: **Prueba interna**, track ID `4700393140236754107`, release ID `5`.
+- Prueba interna: track ID `4700393140236754107`, release ID `5`, **Disponible
+  para verificadores internos** desde el 8 de diciembre de 2026.
+- Prueba cerrada Alpha: track ID `4700288648811573105`, release ID `56`,
+  promoción al **100 %** enviada a revisión.
 - Nombre: `73 (1.0.0-beta45)`.
 - Notas `es-419`: canales publican solo con permiso de Telegram; los temas
   cerrados respetan al creador y a administradores autorizados; el compositor
@@ -24,12 +27,15 @@ Fuente: commit `fc7581e` (`prepare beta45 internal Play build`).
 - Resultado: **Disponible para verificadores internos**, mostrado por la
   consola tras «Guardar y publicar», el 8 de diciembre de 2026 a las
   `9:27 p.m.` según el reloj de la consola.
-- No se modificaron Producción ni la pista cerrada Alpha; esta versión no es
-  pública ni está disponible en producción.
-- Play informó dos advertencias no bloqueantes: 20 dispositivos perdieron
+- La promoción a prueba cerrada aparece en **«Cambios en la etapa de revisión»**,
+  con verificaciones rápidas en curso. No se afirma todavía aprobación ni
+  disponibilidad para los verificadores de Alpha. Producción no se modificó.
+- En la interna, Play avisó que 20 dispositivos perderían
   compatibilidad por los requisitos `android.hardware.location` y
   `android.hardware.microphone` (0 instalaciones afectadas en ese momento), y
-  faltan símbolos nativos de depuración. El mapeo ReTrace sí quedó adjunto.
+  faltan símbolos nativos de depuración. En la promoción a Alpha no se mostró
+  pérdida de dispositivos; siguió la advertencia de símbolos nativos. El mapeo
+  ReTrace sí quedó adjunto.
 
 La política Android pública se actualizó a beta45 en el Worker
 `c1b36d08-4b06-4f8d-988d-e7f76fe863cf` y se verificó byte a byte. El bundle PWA
