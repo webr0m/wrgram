@@ -6,4 +6,5 @@
 - El compositor y el gateway vuelven a comprobar los permisos antes de enviar.
 - La PWA puede ajustar las notificaciones por tipo de chat.
 
-**Android:** código 73. Destino previsto: prueba interna de Google Play.
+**Android:** código 73. Disponible para verificadores en la prueba interna
+de Google Play; no es una publicación de producción.

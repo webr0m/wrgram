@@ -1,5 +1,7 @@
 # Android: beta cerrada y Google Play
 
+> **beta45 (código 73), publicada en Prueba interna el 8 de diciembre de 2026.** La consola muestra «Disponible para verificadores internos»; no se cambió Producción ni la pista cerrada Alpha. El AAB `WRGram-1.0.0-beta45.aab` mide **83.123.769 bytes**, SHA-256 `0ea41390fc0a89504696c284d682da62898221a20935bd9af3ffe7ddf588e0db`; Play adjuntó su mapeo ReTrace. La ficha quedó como `73 (1.0.0-beta45)` con notas `es-419`. Suite: **5.884 Vitest / 299 archivos**, pruebas Android, `lintRelease`, firma, alineación 16 KB y validación del bundle correctas. Play mostró dos advertencias no bloqueantes: 20 dispositivos sin compatibilidad por `android.hardware.location` / `android.hardware.microphone` (0 instalaciones afectadas en ese momento) y falta de símbolos nativos de depuración. Release ID interno `5`; fecha de lanzamiento en la consola: «8 dic 9:27 p.m.» (la interfaz no indica zona horaria). Evidencia: [release-beta45.md](release-beta45.md).
+
 > **beta42 (código 70), paquetes recompilados tras la auditoría.** Release completo
 > con 5.845 Vitest y 577 JUnit verdes, lintRelease sin errores; firma, AAB/APK y
 > Windows validados. El propietario autorizó el envío a revisión en Alpha.
