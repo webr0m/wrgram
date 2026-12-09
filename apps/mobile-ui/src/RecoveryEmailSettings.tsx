@@ -45,7 +45,6 @@ export function RecoveryEmailSettings({run,ready}:{run:Run;ready:boolean}) {
       <label className="field-label">Nuevo correo de recuperación<input type="email" autoComplete="email" maxLength={254} value={email} disabled={busy||!value?.hasPassword} onChange={event=>setEmail(event.target.value)}/></label>
       <div className="settings-actions"><button type="submit" className="primary" disabled={busy||!value?.hasPassword||!password||!email.trim()}>Enviar código de verificación</button></div>
     </form>}
-    <p className="settings-note">La contraseña y el código se envían directamente a Telegram y no se guardan en WRGram. Este panel no quita la contraseña ni elimina un correo ya confirmado.</p>
     {busy&&<p className="settings-note" role="status"><LoaderCircle className="spin" size={15}/>Consultando Telegram…</p>}
     {notice&&<p className="settings-note" role="status">{notice}</p>}
     {error&&<p className="settings-note settings-error" role="alert">{error}</p>}

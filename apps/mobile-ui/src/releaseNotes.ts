@@ -74,5 +74,7 @@ const NOTES:Record<number,string>={
   72:'WRGram 1.0.0 beta44 aplica permisos de Telegram al compositor y al gateway, incluidos la publicación autorizada en canales y los temas de foro cerrados. La PWA puede ajustar las notificaciones por tipo de chat. Google Play no está incluido.',
   73:'WRGram 1.0.0 beta45 aplica permisos de Telegram al compositor y al gateway: permite publicar solo con autorización, respeta los temas de foro cerrados y configura las notificaciones por tipo de chat en la PWA.',
   74:'WRGram 1.0.0 beta46 corrige el envío de imágenes: las fotos grandes se mandan como archivos y los permisos de canales y grupos se aplican correctamente.',
+  75:'WRGram 1.0.0 beta47 corrige el error al enviar imágenes en Android: conserva el archivo mientras Telegram lo sube, incluso al cerrar el diálogo. Mantiene las imágenes elegidas al añadir otras y evita usar selecciones de otra cuenta, chat o tema. Corrige nombres de archivo vacíos y límites de dimensiones.',
+  76:'WRGram 1.0.0 beta48 corrige las notas de WR IA: se abren sobre la interfaz actual, sin iniciar la pantalla antigua. Conserva las notas cifradas y permite crear notas y revisar propuestas antes de guardarlas. Añade el conjunto gratuito con selección automática entre Groq y Cloudflare Workers AI, con consentimiento y sin cambiar de proveedor si falla. Simplifica menús de Ajustes y Mini Apps.',
 };
 export const releaseNotesFor=(versionCode:number)=>NOTES[versionCode]||'';

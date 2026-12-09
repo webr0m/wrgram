@@ -250,8 +250,8 @@ describe('ronda I (N02): Telegram guarda los ajustes por tipo de chat y WRGram s
     expect(page).not.toContain('{(hostOnly||(!native&&!import.meta.env.DEV))?');
     expect(page).toMatch('onClick={()=>setScopes(true)}');
     expect(page).toMatch('{scopes&&<NotificationScopesPanel close={()=>setScopes(false)}/>}');
-    expect(page).toMatch('Conecta una sesión real de Telegram para leer y escribir estos ajustes.');
-    expect(page).toMatch('cada guardado se confirma antes de escribir en Telegram');
+    expect(page).toMatch('Inicia sesión para cambiar estos ajustes.');
+    expect(readFileSync(new URL('../../web/public/android/privacy/index.html',import.meta.url),'utf8')).toContain('Los cambios se confirman antes de escribir en Telegram');
   });
 
   it('la maqueta enseña los tres estados reales de Telegram y obedece al puente', () => {

@@ -4,6 +4,7 @@
   "main": "apps/edge/src/index.ts",
   "compatibility_date": "2026-11-05",
   "compatibility_flags": ["nodejs_compat"],
+  "ai": { "binding": "AI" },
   "workers_dev": false,
   "preview_urls": false,
   "send_metrics": false,
@@ -16,7 +17,13 @@
   },
   "vars": {
     "WRGRAM_GROQ_MODEL": "openai/gpt-oss-20b",
-    "WRGRAM_AI_ENABLED": "true"
+    "WRGRAM_AI_ENABLED": "true",
+    "WRGRAM_QODER_ENABLED": "false",
+    "WRGRAM_CLOUDFLARE_AI_ENABLED": "true",
+    "WRGRAM_CLOUDFLARE_AI_DIRECT_ENABLED": "false",
+    "WRGRAM_CF_AI_FREE_PLAN_CONFIRMED": "true",
+    "WRGRAM_GROQ_FREE_PLAN_CONFIRMED": "true",
+    "WRGRAM_FREE_AI_POOL_ENABLED": "true"
   },
   "ratelimits": [{
     "name": "WRGRAM_AI_LIMITER",

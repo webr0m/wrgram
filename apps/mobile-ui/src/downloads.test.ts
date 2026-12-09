@@ -87,7 +87,7 @@ describe('panel de descargas en Ajustes', () => {
   });
 
   it('la UI declara que Telegram no permite leer las reglas ya fijadas', () => {
-    expect(panel).toContain('Telegram no deja leer estas reglas una vez fijadas');
+    expect(readFileSync(new URL('../../web/public/android/privacy/index.html',import.meta.url),'utf8')).toContain('TDLib no devuelve esas reglas después');
     expect(panel).toContain('Sin establecer en esta app');
   });
 

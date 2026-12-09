@@ -3,7 +3,7 @@
     <string name="age_gate_save_error">No se pudo guardar la comprobación local. No se ha concedido acceso. Vuelve a abrir la app para revisar su estado.</string>
     <string name="age_gate_invalid_input">Selecciona tu país e introduce una fecha de nacimiento real y completa.</string>
 
-    <string name="assistant_consent">Acepto enviar mi instrucción propia a Groq a través del servidor de WRGram. No escribiré datos sensibles.</string>
+    <string name="assistant_consent">Acepto enviar mi instrucción y este historial al servicio externo de WRIA descrito en la política de privacidad. No escribiré datos sensibles.</string>
     <string name="assistant_suggestion_prompt">Ayúdame a organizar una idea en un objetivo y tres primeros pasos.</string>
     <string name="assistant_status_model">%1$s · %2$s</string>
     <string name="assistant_status_busy">%1$s · Procesando…</string>

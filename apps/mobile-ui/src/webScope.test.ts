@@ -7,6 +7,11 @@ const settings = ui('SettingsPage.tsx');
 const app = ui('App.tsx');
 const auth = app.slice(indiceDe(app, 'function Auth('));
 const line = (title: string) => settings.split('\n').filter(row => row.includes(`title="${title}"`));
+const section = (title: string) => {
+  const start = indiceDe(settings, `title="${title}"`);
+  const end = indiceDe(settings, '</Section>', start);
+  return settings.slice(start, end);
+};
 
 // Cuatro, no cinco: la ronda EH devolvió «Notificaciones push» porque el permiso y la suscripción los sabe el
 // navegador y la firma del sobre el gateway —no le queda nada que preguntar al almacén de preferencias de Android—.
@@ -26,7 +31,7 @@ describe('alcance del cliente web en Ajustes', () => {
   });
   // `notify.scopes` y `notify.scope.save` son las órdenes existentes; solo falta transporte si no hay puente.
   it('el aviso pide transporte solo cuando no está disponible', () => {
-    expect(line('Ajustes por tipo de chat')[0]).toContain('Conecta una sesión real de Telegram para leer y escribir estos ajustes.');
+    expect(line('Ajustes por tipo de chat')[0]).toContain('Inicia sesión para cambiar estos ajustes.');
   });
 });
 
@@ -79,12 +84,12 @@ describe('la cola de descargas vuelve a la web', () => {
     expect(fila()[0].trimStart().startsWith('<Section icon={<Download/>} title="Descargas multimedia"')).toBe(true);
   });
   it('deja en Android la rejilla de techos y su frase', () => {
-    expect(fila()[0]).toContain('{!hostOnly&&<div className="settings-data-grid"><div><strong>Fotos pequeñas</strong>');
-    expect(fila()[0]).toContain("Hasta 32 MB en esta versión</small></div></div>}");
-    expect(fila()[0]).toContain("!hostOnly?'El tamaño indicado arriba es el límite de esta versión, no el tamaño de tu cuenta de Telegram.':'El tamaño de cada descarga automática lo decide Telegram");
+    expect(section('Descargas multimedia')).toContain('{!hostOnly&&<div className="settings-data-grid"><div><strong>Fotos y audios</strong>');
+    expect(section('Descargas multimedia')).toContain("Hasta 32 MB en esta versión</small></div></div>}");
+    expect(readFileSync(new URL('../../web/public/android/privacy/index.html',import.meta.url),'utf8')).toContain('Los límites de descarga mostrados pertenecen a esta edición');
   });
   it('monta los dos paneles con la misma condición de listo', () => {
-    expect(fila()[0]).toContain('<DownloadsQueue run={run} ready={!!native&&state.ready} web={hostOnly}/><DownloadRules run={run} ready={!!native&&state.ready}/>'); // FU: la cola recibe la marca de la plataforma (`web`), que es lo que el lote de transferencias usa para ofrecer bloques de 16 MiB en vez del viaje entero.
+    expect(section('Descargas multimedia')).toContain('<DownloadsQueue run={run} ready={!!native&&state.ready} web={hostOnly}/><DownloadRules run={run} ready={!!native&&state.ready}/>'); // FU: la cola recibe la marca de la plataforma (`web`).
   });
   it.each([
     'downloads.status', 'downloads.pause', 'downloads.queue', 'downloads.presets', 'downloads.rules', 'downloads.rules.set',
@@ -106,20 +111,20 @@ describe('el push vuelve a la web', () => {
     expect(fila()[0].trimStart().startsWith('<Section icon={<Bell/>} title="Notificaciones push"')).toBe(true);
   });
   it('cambia el proveedor por el navegador en la frase y en los botones', () => {
-    expect(fila()[0]).toContain("hostOnly?'Avisos entregados por el navegador mediante Web Push.':'Notificaciones entregadas por Telegram mediante Firebase.'");
-    expect(fila()[0]).toContain("hostOnly?'Activar avisos con permiso':'Activar push con permiso'");
-    expect(fila()[0]).toContain('El aviso solo avisa: sus frases son fijas y nunca lleva el texto ni el remitente del mensaje.');
+    expect(section('Notificaciones push')).toContain('Avisos opcionales');
+    expect(section('Notificaciones push')).toContain("hostOnly?'Activar avisos con permiso':'Activar push con permiso'");
+    expect(readFileSync(new URL('../../web/public/android/privacy/index.html',import.meta.url),'utf8')).toContain('Web Push con frases fijas sin texto ni remitente');
   });
   it.each([
-    'Esta compilación no incluye proveedor de notificaciones, así que Telegram no registra este dispositivo para push.',
-    'Opcionales; Android y Telegram controlan su entrega.',
-    'No se muestran textos de mensajes en la pantalla de bloqueo.',
+    'Push no disponible en esta instalación.',
+    'Permiso pendiente',
+    'Activas · dispositivo registrado',
   ])('deja en Android la frase «%s»', frase => {
-    expect(fila()[0]).toContain(`'${frase}'`);
+    expect(section('Notificaciones push')).toContain(`'${frase}'`);
   });
   it('manda la orden con el mismo botón en los dos aparatos', () => {
-    expect(fila()[0]).toContain('disabled={!native||working||!state.ready} onClick={()=>notificationAction(!notification.enabled)}');
-    expect(fila()[0]).toContain('{hostOnly&&notification&&<p className="settings-note">{notification.provider||\'Web Push\'}');
+    expect(section('Notificaciones push')).toContain('disabled={!native||working||!state.ready} onClick={()=>notificationAction(!notification.enabled)}');
+    expect(section('Notificaciones push')).toContain('notification?.status');
   });
   it('los tres nombres tienen un solo brazo y no están en la lista del host', () => {
     const rpc = readFileSync(new URL('../../api/src/telegram/rpc.ts', import.meta.url), 'utf8');

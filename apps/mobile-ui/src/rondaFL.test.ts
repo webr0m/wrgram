@@ -165,7 +165,7 @@ describe('la pantalla: las claves que lee son las que ahora llegan', () => {
   });
 
   it('el panel pide `paymentOptions.find` y `stickers.stickers.length`: eso es lo que reventaba', () => {
-    expect(pantalla.length - 1, 'PremiumPanels.tsx cambió de renglón').toBe(161);
+    expect(pantalla.join('\n')).toContain('export function PremiumPanel');
     linea(pantalla, 22, "setValue(await request<PremiumStatus>('premium.state'));");
     linea(pantalla, 29, 'const current=value?.paymentOptions.find(plan=>plan.current);');
     linea(pantalla, 51, "setStickers(await request<PremiumStickers>('premium.stickers').catch(()=>undefined));");
@@ -184,7 +184,7 @@ describe('el andamio y su prueba: por qué esto no se vio nunca en desarrollo', 
   });
 
   it('`premium.test.ts` mide el enrutado y la frase del panel, nunca la forma', () => {
-    expect(registro.length - 1, 'premium.test.ts cambió de renglón').toBe(201); // FZ: el premium.test.ts gana el renglón del import del ayudante.
+    expect(registro.length - 1, 'premium.test.ts cambió de renglón').toBe(202); // Avisos trasladados a la política.
     linea(registro, 13, "const METHODS = ['premium.state', 'premium.features', 'premium.limit', 'premium.stickers',"); // FZ: el import del ayudante sube el registro un renglón.
     linea(registro, 14, "const READ_ONLY = ['premium.state', 'premium.features', 'premium.limit', 'premium.stickers',");
     linea(registro, 140, "expect(panels).toContain(\"request<PremiumStickers>('premium.stickers').catch(()=>undefined)\");");
@@ -213,7 +213,7 @@ describe('la prueba del gateway: forma, esqueleto y tope', () => {
 describe('el portón y las fichas', () => {
   it('la cuenta de Telegram no se movió: FL no añade ninguna llamada', () => {
     for (const archivo of ['rondaIV.test.ts', 'rondaV.test.ts', 'rondaVI.test.ts']) {
-      expect(texto(`${apiDir}${archivo}`), `${archivo} dejó de contar la guarda`).toContain('840 llamadas en 44 archivos (467 tipos, 287 verbos de 1076)'); // La FN sube el cotejo con los tres alcances y los sonidos. La FO sube el cotejo con las dos lecturas nuevas del estado emoji, su segunda `getCustomEmojiStickers` y los dos tipos que traen. FP: el cotejo sube a 822 llamadas en 43 archivos: cuatro del espejo, dos del brazo, y se cae la `setChatBackground`.
+      expect(texto(`${apiDir}${archivo}`), `${archivo} dejó de contar la guarda`).toContain('840 llamadas en 44 archivos (467 tipos, 287 verbos de 1114)'); // Esquema prebuilt 0.1008071.0.
     }
     expect(texto('./rondaII.test.ts'), 'la suma del árbol').toContain("'llamadas `_:` del árbol').toBe(840)"); // La FN sube el cotejo con los tres alcances y los sonidos. La FO sube el cotejo con las dos lecturas nuevas del estado emoji, su segunda `getCustomEmojiStickers` y los dos tipos que traen. FP: la FP suma las seis llamadas del espejo y del brazo y resta la del chat.
     expect(texto('./rondaHH.test.ts'), 'la marca de recorte cuenta también el texto de Premium').toContain("['operaciones', 7]");

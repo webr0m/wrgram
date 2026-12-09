@@ -1,6 +1,7 @@
 /** Contrato portable: sin DOM de interfaz, Telegram ni acceso a sus sesiones. */
+export { WRIA_FREE_OPTION, WRIA_CLOUDFLARE_FREE_MODEL, wriaStatusLabel, wriaOptionPath, wriaOptionProvider, type WriaOption } from './options';
 export const ASSISTANT_LIMITS = { prompt: 4000, history: 10, response: 12000, notes: 50, audio: 4194304 } as const;
-export type AssistantProviderId = 'groq' | 'ollama';
+export type AssistantProviderId = 'groq' | 'ollama' | 'qoder' | 'cloudflare-ai' | 'wria-free-pool';
 
 export interface AssistantMessage {
   role: 'user' | 'assistant';
@@ -30,7 +31,7 @@ export interface AssistantStatus {
   state: 'ready' | 'not-configured' | 'model-missing' | 'offline';
   provider: AssistantProviderId;
   model: string;
-  pricing: 'free-tier' | 'local';
+   pricing: 'free-tier' | 'local' | 'account-quota';
   deployment?: 'public-alpha';
 }
 
@@ -73,7 +74,7 @@ export function validateAssistantRequest(value: unknown): value is AssistantRequ
   if (!value || typeof value !== 'object') return false;
   const request = value as Record<string, unknown>;
   if (request.consent !== true || !Array.isArray(request.messages) || !request.messages.length || request.messages.length > ASSISTANT_LIMITS.history) return false;
-  if (request.provider !== 'groq' && request.provider !== 'ollama') return false;
+  if (request.provider !== 'groq' && request.provider !== 'ollama' && request.provider !== 'qoder' && request.provider !== 'cloudflare-ai' && request.provider !== 'wria-free-pool') return false;
   if (Object.keys(request).some((key) => !['messages', 'consent', 'provider'].includes(key))) return false;
   if (!request.messages.every((item: unknown) => {
     if (!item || typeof item !== 'object') return false;
@@ -91,12 +92,12 @@ export class AssistantClientError extends Error {
 }
 
 /** Web: baseURL '/api'. Android/iOS: URL HTTPS de la misma API propia. */
-export function createAssistantClient(baseURL: string, transport: typeof fetch = fetch) {
+export function createAssistantClient(baseURL: string, transport: typeof fetch = fetch, option?: 'qoder' | 'qoder/efficient' | 'cloudflare-ai' | 'free-pool') {
   const base = baseURL.replace(/\/$/, '');
 
   async function call(path: string, init: RequestInit = {}): Promise<unknown> {
     let response: Response;
-    try { response = await transport(`${base}/v1/assistant${path}`, init); }
+    try { response = await transport(`${base}/v1/assistant${option ? `/${option}` : ''}${path}`, { credentials: 'omit', redirect: 'error', ...init }); }
     catch (error) {
       if (init.signal?.aborted) throw error;
       throw new AssistantClientError('No se pudo conectar con la API de WRGram. Inicia el servicio de IA.', 0);
@@ -117,8 +118,11 @@ export function createAssistantClient(baseURL: string, transport: typeof fetch =
       if (!data || typeof data !== 'object') throw new AssistantClientError('Estado de IA inválido.', 502);
       const status = data as Record<string, unknown>;
       if (!['ready', 'not-configured', 'model-missing', 'offline'].includes(String(status.state)) ||
-        !['ollama', 'groq'].includes(String(status.provider)) || typeof status.model !== 'string' ||
-        !['free-tier', 'local'].includes(String(status.pricing)) ||
+        !['ollama', 'groq', 'qoder', 'cloudflare-ai', 'wria-free-pool'].includes(String(status.provider)) ||
+        ((option === 'qoder' || option === 'qoder/efficient') && status.provider !== 'qoder') ||
+        (option === 'cloudflare-ai' && status.provider !== 'cloudflare-ai') ||
+        (option === 'free-pool' && status.provider !== 'wria-free-pool') || typeof status.model !== 'string' ||
+        !['free-tier', 'local', 'account-quota'].includes(String(status.pricing)) ||
         (status.deployment !== undefined && status.deployment !== 'public-alpha')) {
         throw new AssistantClientError('Estado de IA inválido.', 502);
       }

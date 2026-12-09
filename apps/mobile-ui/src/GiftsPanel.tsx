@@ -73,7 +73,7 @@ function GiftSendTab({ chat }: { chat: Chat }) {
         {gift.upgradeStarCount > 0 && <label className="consent-check"><input type="checkbox" checked={upgrade} onChange={event => setUpgrade(event.target.checked)}/><span>Mejorarlo antes de enviarlo, con los Stars que pago yo ({giftPrice(gift.upgradeStarCount)}).</span></label>}
         {options && options.options.length > 0 && <p className="settings-note">Si te quedas sin Stars, Telegram ofrece recargarlas: {options.options.slice(0, 3).map(option => `${giftPrice(option.starCount)} por ${money(option.amount, option.currency)}`).join(' · ')}. {options.notice}</p>}
         <div className="settings-actions"><button type="button" className="primary" disabled={working || !!blocked || !!check && !check.allowed} onClick={() => void send()}><Busy busy={working} label={`Enviar por ${giftPrice(sendCost(gift, upgrade))}`}/></button></div>
-        <p className="settings-note">El precio real lo vuelve a consultar Telegram antes de abrir el diálogo de confirmación: WRGram no usa el importe que muestra esta lista. Un regalo enviado no se puede devolver.</p>
+        <p className="settings-note">Un regalo enviado no se puede devolver.</p>
       </div>}
     </li>)}</ul>
     <div className="settings-actions"><button type="button" className="secondary" disabled={busy} onClick={() => void load()}><RefreshCw size={16}/>Actualizar catálogo</button></div>
@@ -198,7 +198,6 @@ function GiftReceivedTab({ owner, recipient, title }: { owner?: Chat; recipient?
       {offset && <button type="button" className="secondary" disabled={busy} onClick={() => void load(false, view, true)}><Busy busy={busy} label="Cargar más"/></button>}
       <button type="button" className="secondary" disabled={busy} onClick={() => void load(true)}><RefreshCw size={16}/>Actualizar regalos</button>
     </div>
-    <p className="settings-note">WRGram no inventa regalos ni precios: cada lista, cada número de serie y cada coste de mejora los devuelve Telegram para esta cuenta.</p>
   </div>;
 }
 
@@ -213,6 +212,5 @@ export function GiftsPanel({ chat, initial = 'received' }: { chat?: Chat; initia
     {chat && !chat.supported && <p className="settings-note"><TriangleAlert size={15}/>WRGram no abre este chat, pero Telegram sí permite enviarle regalos.</p>}
     <nav className="settings-subnav" aria-label="Regalos">{tabs.map(([id, label]) => <button type="button" key={id} aria-pressed={tab === id} onClick={() => setTab(id)}>{label}</button>)}</nav>
     {tab === 'received' ? <GiftReceivedTab owner={owner} recipient={recipient} title={title}/> : <GiftSendTab chat={recipient!}/>}
-    <p className="settings-note gift-foot">Los regalos se pagan con los Stars reales de tu cuenta. Telegram decide quién puede enviar, mejorar, cambiar o transferir cada regalo, y WRGram le pide confirmación antes de gastar Stars.</p>
   </div>;
 }

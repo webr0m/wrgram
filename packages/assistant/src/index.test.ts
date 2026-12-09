@@ -29,4 +29,14 @@ describe('contrato portable de WR IA', () => {
     const transport = vi.fn<typeof fetch>().mockResolvedValue(new Response(JSON.stringify({ message: 'Modelo no disponible.' }), { status: 503 }));
     await expect(createAssistantClient('/api', transport).chat({ messages: [{ role: 'user', content: 'Hola' }], consent: true, provider: 'groq' })).rejects.toThrow('Modelo no disponible.');
   });
+  it('el cliente reserva una ruta propia para el pool gratuito', async () => {
+    const transport = vi.fn<typeof fetch>().mockResolvedValue(new Response(JSON.stringify({ state: 'ready', provider: 'wria-free-pool', model: 'Groq + GLM-4.7 Flash', pricing: 'free-tier' })));
+    const client = createAssistantClient('/api', transport, 'free-pool');
+    expect((await client.status()).provider).toBe('wria-free-pool');
+    expect(transport.mock.calls[0][0]).toBe('/api/v1/assistant/free-pool/status');
+    const chatTransport = vi.fn<typeof fetch>().mockResolvedValue(new Response(JSON.stringify({ provider: 'wria-free-pool', model: 'openai/gpt-oss-20b', message: 'OK', proposals: [] })));
+    const pool = createAssistantClient('/api', chatTransport, 'free-pool');
+    expect((await pool.chat({ messages: [{ role: 'user', content: 'Idea' }], consent: true, provider: 'wria-free-pool' })).provider).toBe('wria-free-pool');
+    expect(chatTransport.mock.calls[0][0]).toBe('/api/v1/assistant/free-pool/chat');
+  });
 });

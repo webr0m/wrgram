@@ -32,7 +32,6 @@ export function SponsoredSettings({run,ready}:{run:Run;ready:boolean}) {
       <span><strong>Desactivar mensajes patrocinados</strong><small>{value?.canDisable?'Usa el ajuste oficial de tu cuenta Premium.':'Telegram exige Premium para desactivar los patrocinados.'}</small></span>
       <input type="checkbox" checked={!!value&&!value.enabled} disabled={!value?.canDisable||busy} onChange={event=>void load(!event.target.checked)}/><span className="switch" aria-hidden="true"/>
     </label>
-    <p className="settings-note">Este ajuste se guarda en Telegram, no es un filtro local. No bloquea las publicaciones comerciales que envían los propios canales ni los anuncios dentro de Mini Apps. WRGram no activa ni cobra Premium.</p>
     {busy&&<p className="settings-note" role="status"><LoaderCircle className="spin" size={15}/>Consultando Telegram…</p>}
     {notice&&<p className="settings-note" role="status">{notice}</p>}
     {error&&<p className="settings-note settings-error" role="alert">{error}</p>}

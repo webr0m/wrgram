@@ -108,7 +108,6 @@ export function AppearanceSettings({ state, run }: { state: State; run: Run }) {
     })}</div>
     {state.platform!=='desktop'&&<div className="setting-row"><span>Color dinámico del sistema</span><button type="button" className="secondary" onClick={applySystemPalette}><Palette size={16} />Aplicar paleta</button></div>}
     {paletteNotice && <p className="settings-note" role="status">{paletteNotice}</p>}
-    {state.platform!=='desktop'&&<p className="settings-note">{state.platform==='web'?'Toma el color de acento, el fondo y el texto que el sistema le presta al navegador y los aplica como tema personalizado, sin tocar tu cuenta de Telegram. Si cambias el fondo o el modo oscuro, vuelve a aplicar la paleta.':'Toma la paleta Material You de tu fondo de pantalla (Android 12 o superior) y la aplica como tema personalizado «Sistema · Material You», sin tocar tu cuenta de Telegram. Si cambias el fondo o el modo oscuro, vuelve a aplicar la paleta.'}</p>}
     <Toggle label="Seguir al sistema" description={state.platform==='web'?'Usa Día u Noche según el modo oscuro de tu sistema':state.platform==='desktop'?'Usa Día u Noche según el modo oscuro de Windows':'Usa Día u Noche según el modo oscuro de Android'} checked={state.appearance.auto === true} change={(auto) => void run('appearance', { auto })} />
     <div className="setting-row"><span>Tamaño del texto</span><div className="segmented" role="group" aria-label="Tamaño del texto">{[14, 16, 18, 21].map((font) => <button type="button" aria-pressed={state.appearance.font === font} className={state.appearance.font === font ? 'selected' : ''} key={font} onClick={() => void run('appearance', { font })}>{font === 14 ? 'Pequeño' : font === 16 ? 'Normal' : font === 18 ? 'Grande' : 'Enorme'}</button>)}</div></div>
     <p className="font-preview" style={{ fontSize: 'var(--font-size)' }}>Aa · Así se verán tus chats, menús y ajustes.</p>
@@ -116,7 +115,6 @@ export function AppearanceSettings({ state, run }: { state: State; run: Run }) {
     <WallpaperSettings owner={state.selfId} pattern={active.style?.wallpaper ?? state.appearance.wallpaper}/>
     {(state.platform === 'android' || state.platform === 'desktop') && <CloudBackgroundSettings dark={active.scheme === 'dark'} accent={active.palette.accent} canvas={active.palette.canvas} platform={state.platform} run={run}/>}
     <div className="setting-row"><span>Navegación</span><div className="segmented" role="group" aria-label="Navegación">{NAVIGATIONS.map(([id, label]) => <button type="button" aria-pressed={(state.appearance.navigation || 'bar') === id} className={(state.appearance.navigation || 'bar') === id ? 'selected' : ''} key={id} onClick={() => void run('appearance', { navigation: id })}>{label}</button>)}</div></div>
-    <p className="settings-note">La navegación lateral mueve el menú inferior a una columna en el borde izquierdo de la pantalla; el resto de la interfaz se adapta. Independiente del tema activo.</p>
     <Toggle label="Listas compactas" description="Más conversaciones de un vistazo" checked={state.appearance.compact} change={(compact) => void run('appearance', { compact })} />
     <Toggle label="Mostrar que estoy escribiendo" description="Comparte el estado de escritura con Telegram" checked={state.appearance.typing} change={(typing) => void run('appearance', { typing })} />
     <Toggle label="Enter para enviar" description="Si está desactivado, usa Ctrl + Enter" checked={state.appearance.enter} change={(enter) => void run('appearance', { enter })} />
@@ -124,9 +122,6 @@ export function AppearanceSettings({ state, run }: { state: State; run: Run }) {
       <label className="field-label">Hacia la derecha<select aria-label="Acción del gesto hacia la derecha" value={state.appearance.gestures?.right || 'menu'} onChange={(event) => void run('appearance', { gestures: { left: state.appearance.gestures?.left || 'reply', right: event.target.value } })}>{GESTURE_ACTIONS.map(([id, label]) => <option key={id} value={id}>{label}</option>)}</select></label>
       <label className="field-label">Hacia la izquierda<select aria-label="Acción del gesto hacia la izquierda" value={state.appearance.gestures?.left || 'reply'} onChange={(event) => void run('appearance', { gestures: { left: event.target.value, right: state.appearance.gestures?.right || 'menu' } })}>{GESTURE_ACTIONS.map(([id, label]) => <option key={id} value={id}>{label}</option>)}</select></label>
     </div></div>
-    <p className="settings-note">Los gestos de burbuja se ejecutan deslizando una burbuja unos 70 px en horizontal, en pantallas táctiles. Por defecto, a la izquierda respondes al mensaje y a la derecha abres su menú.</p>
-    <p className="settings-note">En la lista de conversaciones, deslizar a la izquierda o a la derecha salta a la pestaña siguiente o anterior.</p>
-    <p className="settings-note">Los cambios se aplican al instante y se guardan en este dispositivo; no modifican tu cuenta de Telegram.</p>
     {manager && <ThemeManager state={state} run={run} close={() => setManager(false)} />}
   </>;
 }
@@ -300,7 +295,6 @@ function ThemeManager({ state, run, close }: { state: State; run: Run; close(): 
               </button>;
             })}</div>
           </section>)}
-          <p className="theme-disclaimer">Paletas originales inspiradas en el estilo de otros clientes. WRGram no está afiliado a Telegram, TGX, Nekogram, Plus Messenger ni al resto, y no incluye su código ni sus recursos.</p>
         </>}
         {tab === 'wallpapers' && <WallpaperSettings owner={state.selfId} pattern={active.style?.wallpaper ?? state.appearance.wallpaper}/>}
         {tab === 'create' && <div className="theme-editor">
@@ -328,17 +322,15 @@ function ThemeManager({ state, run, close }: { state: State; run: Run; close(): 
             <button type="button" className="secondary" onClick={() => applyDraft(false)}><RefreshCw size={16} />Aplicar vista previa</button>
             <button type="button" className="text-button" onClick={() => { const current = draftFromCurrent(state); setDraft({ ...current, id: draft.id, name: draft.name }); }}>Restablecer colores</button>
           </div>
-          <p className="settings-note">El editor guarda colores, tipografía, fondo y nombre en este dispositivo. No envía el tema a Telegram ni a servidores de WRGram.</p>
         </div>}
         {tab === 'community' && <div className="theme-community">
-          <div className="premium-inline"><Crown size={20} /><div><strong>{THEME_PREMIUM.badge}</strong><p>{THEME_PREMIUM.note}</p></div></div>
+          <div className="premium-inline"><Crown size={20} /><div><strong>{THEME_PREMIUM.badge}</strong><p>Incluido sin costo.</p></div></div>
           <label className="field-label">Importar un tema<textarea className="theme-code" rows={5} maxLength={8192} value={code} onChange={(event) => setCode(event.target.value)} placeholder="Pega un código de WRGram, un enlace wrgram://theme/… o colores de un tema .attheme…" /></label>
           <label className="secondary theme-file-button"><Upload size={16} />Importar archivo .attheme, .tdesktop-theme o .json<input type="file" accept=".attheme,.tdesktop-theme,.palette,.json,.txt" onChange={(event) => { void importFile(event.target.files?.[0]); event.target.value = ''; }} /></label>
           <div className="settings-actions"><button type="button" className="primary" disabled={!code.trim()} onClick={importTheme}><Upload size={16} />Importar y aplicar</button><button type="button" className="secondary" disabled={!code.trim()} onClick={() => { setCode(''); clean(); }}>Limpiar</button></div>
           {warnings.length > 0 && <ul className="theme-warnings">{warnings.map((warning) => <li key={warning}>{warning}</li>)}</ul>}
           <section className="theme-share">
             <strong>Compartir un tema</strong>
-            <p className="settings-note">“{active.name}” se comparte como código o enlace. Solo contiene nombre, esquema, colores y estilo; nunca mensajes, cuenta ni tokens.</p>
             <div className="settings-actions">
               <button type="button" className="secondary" onClick={() => { const item = themeForShare(); if (item) void copyCode(item); }}><Copy size={16} />Copiar código</button>
               <button type="button" className="secondary" onClick={() => { const item = themeForShare(); if (item) void copyLink(item); }}><Link2 size={16} />Copiar enlace</button>
@@ -347,7 +339,6 @@ function ThemeManager({ state, run, close }: { state: State; run: Run; close(): 
               {!active.custom && <button type="button" className="text-button" onClick={() => { setDraft(draftFromCurrent(state)); setTab('create'); }}><Plus size={16} />Personalizar copia</button>}
             </div>
           </section>
-          <p className="settings-note">Los códigos, enlaces y archivos se validan antes de aplicarse. Se guardan hasta {MAX_CUSTOM_THEMES} temas propios; el resto se descarta.</p>
         </div>}
         {tab === 'saved' && <div className="theme-saved">
           {customThemes.length === 0 ? <div className="theme-empty"><Crown size={26} /><strong>Aún no tienes temas propios</strong><p>Crea uno desde “Crear” o importa un código desde “Comunidad”.</p><button type="button" className="secondary" onClick={() => { setDraft(draftFromCurrent(state)); setTab('create'); }}><Plus size={16} />Crear tema</button></div> : customThemes.map((theme) => {
@@ -365,7 +356,6 @@ function ThemeManager({ state, run, close }: { state: State; run: Run; close(): 
               </div>
             </article>;
           })}
-          <p className="theme-disclaimer">Los temas propios son archivos de apariencia locales. No incluyen mensajes, cuentas, tokens ni datos de Telegram.</p>
         </div>}
       </div>
       <footer className="theme-manager-foot">

@@ -114,7 +114,7 @@ describe('ronda EK · el esquema de TDLib autoriza los tres nombres', () => {
   });
   it('la caché es sin conexión y la otra va al servidor, dice el esquema', () => {
     expect(campos('searchChats')).toContain('This is an offline method.');
-    expect(campos('searchChatsOnServer')).toContain('via request to the server.');
+    expect(campos('searchChatsOnServer')).toContain('via a request to the server.');
   });
 });
 

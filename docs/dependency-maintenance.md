@@ -1,0 +1,90 @@
+# Dependencias y TDLib
+
+## Política acordada
+
+- Actualizaciones por PR, con pruebas y revisión humana; sin autofusión.
+- No se incrementa automáticamente el `versionCode` de Android, ni se firma,
+  despliega en Cloudflare o publica en Google Play desde estos workflows.
+- No se habilitan motores/modelos de pago ni servicios de programación externos.
+- Los cambios previos de beta47/beta48 se publican por autorización del propietario.
+
+## GitHub
+
+`.github/dependabot.yml` revisa semanalmente npm/pnpm, Gradle, NuGet y
+GitHub Actions. Agrupa React, mtcute y las parejas JavaScript de TDLib.
+Las acciones se fijan a commits completos; Dependabot propone sus siguientes pins.
+
+`Validation` ejecuta en Windows: instalación congelada, hashes de TDLib,
+11 typechecks, suite Vitest, builds web/PWA, pruebas y lint Android con
+credenciales ficticias, compilación de la shell Windows y sus pruebas de política.
+No se dan claves reales, firma de Android ni acceso a Telegram a los PRs.
+Los PRs de forks tampoco reciben secretos. Se usa `pull_request`, no
+`pull_request_target`. El checkout no persiste credenciales.
+
+El repositorio debe permitir a GitHub Actions crear PRs. El workflow de TDLib
+tiene permisos de escritura solo para crear una rama nueva/PR y despachar CI;
+no contiene aprobaciones ni merges. Los PRs creados con `GITHUB_TOKEN` no
+disparan otro evento `pull_request`: por eso se despacha `Validation` explícitamente
+sobre la rama del candidato. Las ramas existentes no se fuerzan ni sobrescriben.
+GitHub Actions y Dependabot están sujetos a sus límites y condiciones de uso.
+
+## TDLib: dos integraciones distintas
+
+- Node usa `tdl`, `prebuilt-tdlib` y `@prebuilt-tdlib/types`; los dos paquetes
+  prebuilt deben seguir emparejados y Dependabot los agrupa.
+- Android usa `TGX-Android/tdlib`, fijado en
+  `apps/mobile/android/tdlib/native-lock.json`. No es una dependencia Maven
+  que Dependabot pueda actualizar por sí solo.
+
+`TDLib update proposal` consulta los commits oficiales de `tdlib/td` y los
+builds de `TGX-Android/tdlib` los lunes y bajo demanda. Si hay un build nuevo:
+
+1. Comprueba el submódulo oficial contra `version.txt`.
+2. Descarga Java y las 12 bibliotecas de las cuatro ABI del **mismo commit**.
+3. Verifica ELF, alineación 16 KB y ausencia de símbolos tras usar el
+   `llvm-strip` ya fijado. Calcula SHA-256 originales y empaquetados.
+4. Solo entonces escribe el lock candidato y abre un **PR en borrador**.
+5. Despacha la validación completa; los cambios de API que no compilen requieren
+   adaptar el cliente y revisión humana. No se promete reescritura automática
+   correcta del código de WRGram.
+
+No mezcla Java nuevo con binarios viejos, no cambia NDK/runtime automáticamente
+y no ejecuta scripts descargados de TGX. Un cambio de layout/NDK, archivo
+faltante o descarga inválida detiene el workflow y exige intervención.
+El código fuente oficial puede avanzar antes de que haya binarios compatibles:
+esa situación se informa, no se sustituye la biblioteca con un build arbitrario.
+
+**Riesgo existente:** el README de TGX dice que sus binarios están destinados
+a Telegram X y pueden incluir cambios inestables. La automatización conserva la
+fuente actual, no la convierte en una distribución oficial. Una migración a
+builds propios de TDLib debe revisarse aparte.
+
+## Equipo local
+
+```powershell
+corepack pnpm deps:check
+corepack pnpm deps:update
+corepack pnpm tdlib:check
+```
+
+`deps:update` propone/aplica solo versiones estables del mismo major, manteniendo
+pins exactos, y ejecuta tipos y pruebas. Un minor de un paquete 0.x puede ser
+incompatible: CI y revisión siguen siendo obligatorios. No cambia pnpm,
+TypeScript de major, Gradle, NDK ni el lock nativo. Si una prueba falla, conserva
+el diff para revisarlo; no descarta trabajo previo del usuario.
+
+Después de integrar un PR y traer sus cambios mediante Git, sincroniza la
+instalación con `corepack pnpm deps:sync`; para un lock nativo revisado ejecuta
+`node scripts/prepare-tdlib.mjs`. No se instala una tarea que haga `git pull`
+o sobrescriba el árbol con cambios locales de forma desatendida.
+
+La actualización local inicial no modifica los artefactos beta48 ya enviados
+a Play, ni redepliega los builds publicados. Una nueva distribución necesita
+su propio ciclo de release.
+
+Actualización del 9 de diciembre de 2026: mtcute 0.32.9, Vite 8.4.2,
+plugin React 6.3.1, lucide-react 1.89.0, rate-limit 11.3.0,
+tipos Node 26.6.11/React 19.3.3, Vitest 5.1.2, Wrangler 4.171.1 y
+prebuilt TDLib/tipos 0.1008071.0 instalados localmente. El esquema Node
+pasa de 1076 a 1114 verbos; se conservan las mediciones históricas de la
+documentación. TypeScript 7 es un salto mayor y no se aplicó.

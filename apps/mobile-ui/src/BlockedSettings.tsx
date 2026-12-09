@@ -65,7 +65,6 @@ export function BlockedSettings({run,ready}:{run:Run;ready:boolean}) {
 
   if(!ready)return <p className="settings-note">Inicia sesión para administrar los bloqueos de Telegram.</p>;
   return <div className="blocked-settings">
-    <p className="settings-note">Personas, bots y chats bloqueados en esta cuenta. Desbloquear requiere confirmación y no envía mensajes. Puedes añadir bloqueos desde el perfil de una persona o bot.</p>
     <div className="settings-actions"><button type="button" className="secondary" disabled={busy} onClick={()=>void load()}><RefreshCw size={16}/>Actualizar lista</button></div>
     {page&&<p className="settings-note">{page.total} bloqueados en Telegram · {page.items.length} cargados</p>}
     <ul className="blocked-list" aria-label="Remitentes bloqueados">{page?.items.map(sender=><li key={blockedSenderKey(sender)}>

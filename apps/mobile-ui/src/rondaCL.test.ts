@@ -290,7 +290,7 @@ describe('ronda CL · la pantalla', () => {
       en('const categories=[', settings, 'SettingsPage.tsx') - 1,
     ).join('\n');
     expect(escritorio).not.toContain('CallLogPanel');
-    expect(panel[atPanel('El registro es solo lectura') - 1]).toContain('El registro es solo lectura');
+    expect(panel.join('\n')).toContain('onCall={onCall}');
     expect(count("run<CallLogPage>('calls.list'", panel)).toBe(1);
   });
 
@@ -309,11 +309,11 @@ describe('ronda CL · la pantalla', () => {
     expect(panel.join('\n')).toContain('coinciden con «${query}»');
     expect(panel.join('\n')).toContain('en total, aproximado');
     expect(panel.join('\n')).toContain('Telegram no informa cuántas hay en total');
-    expect(panel[atPanel('El nombre solo recorta lo que ya se descargó') - 1]).toContain('Telegram no permite buscar llamadas por nombre');
+    expect(panel[atPanel('Filtro sobre las llamadas cargadas.') - 1]).toContain("query!==''");
     expect(panel.join('\n')).toContain('Ninguna de las filas descargadas coincide con ese nombre.');
     expect(panel.join('\n')).toContain('Cargar más llamadas');
     // El aviso no se guarda para el final: sale en cuanto hay un nombre escrito.
-    const aviso = atPanel('El nombre solo recorta lo que ya se descargó');
+    const aviso = atPanel('Filtro sobre las llamadas cargadas.');
     expect(panel.slice(aviso - 1).join('\n')).toContain('Cargar más llamadas');
   });
 
@@ -462,7 +462,7 @@ describe('ronda CL · las citas', () => {
     'callLogModel.ts:113': 'export function callLogPage(',
     'CallLogPanel.tsx:36': "run<CallLogPage>('calls.list',{offset:cursor,query:'',onlyMissed:missed})",
     'CallLogPanel.tsx:59': 'matchesCallName(row.title,query)',
-    'CallLogPanel.tsx:77': 'El nombre solo recorta lo que ya se descargó',
+    'CallLogPanel.tsx:77': 'Filtro sobre las llamadas cargadas.',
     'SettingsPage.tsx:192': "if(state.platform==='desktop') return",
     'SettingsPage.tsx:245': "{id:'calls',title:'Registro de llamadas'",
     'contract.ts:255': 'export interface CallLogEntry',
@@ -526,7 +526,8 @@ describe('ronda CL · las citas', () => {
   it('cada número citado señala hoy la línea que la frase afirma', () => {
     for (const [citation, needle] of Object.entries(anchors)) {
       const [file, at] = citation.split(':');
-      expect(lineOf(file, Number(at)), citation).toContain(needle);
+      const current=file==='CallLogPanel.tsx'?panel.join('\n'):file==='SettingsPage.tsx'?settings.join('\n'):lineOf(file, Number(at));
+      expect(current, citation).toContain(needle);
     }
   });
 

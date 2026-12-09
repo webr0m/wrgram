@@ -15,6 +15,15 @@ public class AssistantPayloadTest {
     }
     @Test(expected = IllegalArgumentException.class) public void refusesWithoutConsent() throws Exception { AssistantPayload.build(Collections.singletonList(new AssistantPayload.Turn("user", "Idea")), false, "groq"); }
     @Test(expected = IllegalArgumentException.class) public void noAutomaticProviderFallback() throws Exception { AssistantPayload.build(Collections.singletonList(new AssistantPayload.Turn("user", "Idea")), true, "ollama"); }
+    @Test public void qoderRequiresItsOwnExplicitProvider() throws Exception {
+        JSONObject request = AssistantPayload.build(Collections.singletonList(new AssistantPayload.Turn("user", "Solo alternativo")), true, "qoder");
+        assertEquals("qoder", request.getString("provider")); assertEquals(3, request.length());
+    }
+    @Test public void cloudflareFreeRequiresItsOwnExplicitProvider() throws Exception {
+        JSONObject request = AssistantPayload.build(Collections.singletonList(new AssistantPayload.Turn("user", "Solo gratuito")), true, "wria-free-pool");
+        assertEquals("wria-free-pool", request.getString("provider")); assertEquals(3, request.length());
+    }
+    @Test(expected = IllegalArgumentException.class) public void qoderAlsoRequiresConsent() throws Exception { AssistantPayload.build(Collections.singletonList(new AssistantPayload.Turn("user", "Idea")), false, "qoder"); }
     @Test(expected = IllegalArgumentException.class) public void rejectsSystemRoleAndOverlongOwnText() throws Exception { AssistantPayload.build(Collections.singletonList(new AssistantPayload.Turn("system", "private context")), true, "groq"); }
     @Test(expected = IllegalArgumentException.class) public void rejectsOversizedPrompt() throws Exception { AssistantPayload.build(Collections.singletonList(new AssistantPayload.Turn("user", new String(new char[4001]).replace('\0', 'a'))), true, "groq"); }
     @Test(expected = IllegalArgumentException.class) public void requestMustEndWithUserInstruction() throws Exception { AssistantPayload.build(Arrays.asList(new AssistantPayload.Turn("user", "Idea"), new AssistantPayload.Turn("assistant", "Reply")), true, "groq"); }

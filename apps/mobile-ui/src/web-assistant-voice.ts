@@ -145,6 +145,8 @@ function sintetiza(texto: string): Promise<void> {
 
 /** El turno dictado viaja al servicio propio y vuelve como texto; el techo de bytes es el del contrato. */
 async function oir(blob: Blob): Promise<string> {
+  const selected = assistantFrame();
+  if (!selected.ready || !selected.consent || (selected.option && selected.option !== 'primary')) throw new Error(SIN_ASISTENTE);
   const control = new AbortController();
   cancelador = control;
   const plazo = setTimeout(() => control.abort(), RESPUESTA_MS);
@@ -276,7 +278,7 @@ function mira(): void {
 async function abrir(pideDuplex: boolean): Promise<true> {
   if (vivo) { duplex = pideDuplex; di(duplex ? 'Escuchando · duplex' : 'Escuchando'); return true; }
   const marco = assistantFrame();
-  if (!marco.ready || !marco.consent) throw new Error(SIN_ASISTENTE);
+  if (!marco.ready || !marco.consent || (marco.option && marco.option !== 'primary')) throw new Error(SIN_ASISTENTE);
   if (typeof navigator === 'undefined' || !navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === 'undefined') throw new Error(SIN_NAVEGADOR);
   const mime = eligeMime();
   if (!mime) throw new Error(SIN_FORMATO);
@@ -284,6 +286,11 @@ async function abrir(pideDuplex: boolean): Promise<true> {
   try {
     stream = await navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true } });
   } catch { throw new Error(SIN_PERMISO); }
+  const current = assistantFrame();
+  if (!current.ready || !current.consent || (current.option && current.option !== 'primary')) {
+    stream.getTracks().forEach(track => track.stop());
+    throw new Error(SIN_ASISTENTE);
+  }
   medio = stream;
   duplex = pideDuplex;
   voz = typeof speechSynthesis !== 'undefined' && typeof SpeechSynthesisUtterance !== 'undefined';

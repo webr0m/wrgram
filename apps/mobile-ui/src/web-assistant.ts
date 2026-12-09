@@ -1,4 +1,5 @@
 import { EMPTY } from './contract';
+import { wriaOptionPath, wriaOptionProvider, type WriaOption } from '../../../packages/assistant/src/options';
 
 /**
  * Ronda EA: WR IA en el navegador.
@@ -75,6 +76,7 @@ export const ASSISTANT_REJECTED = 'Solicitud no válida o función no disponible
  */
 let turns: Turno[] = [];
 let consent = false;
+let option: WriaOption = 'primary';
 let busy = false;
 let ready = false;
 let estado = SIN_COMPROBAR;
@@ -87,7 +89,7 @@ let pintaEn: ((state: Record<string, unknown>) => void) | undefined;
 
 /** `NativeSnapshot.java:41`: la copia defensiva de los turnos, para que nadie cambie el historial por detrás. */
 const proyeccion = (): Asistente => ({
-  state: estado, ready, busy, consent, error,
+  state: estado, ready, busy, consent, error, option,
   turns: turns.map(turno => ({ role: turno.role, content: turno.content })),
 });
 
@@ -124,7 +126,7 @@ function vale(turnos: Turno[]): boolean {
  * `:113` antes de parsear. Cualquier código que no sea el 200 se descarta: `:110` no mira el cuerpo del error.
  */
 async function llamar(path: string, cuerpo?: string, senal?: AbortSignal): Promise<unknown> {
-  const respuesta = await fetch(`${RAIZ}${path}`, {
+  const respuesta = await fetch(`${RAIZ}${wriaOptionPath(option)}${path}`, {
     method: cuerpo ? 'POST' : 'GET',
     headers: cuerpo
       ? { accept: 'application/json', 'cache-control': 'no-store', 'content-type': 'application/json' }
@@ -161,11 +163,11 @@ function comprobar(): void {
     try {
       const dato = await llamar('/status', undefined, control.signal) as Record<string, unknown>;
       if (typeof dato.state !== 'string' || !ESTADOS.includes(dato.state) || typeof dato.model !== 'string'
-        || dato.model.length > MODELO_MAX || dato.provider !== 'groq') throw new Error('Invalid status');
+        || dato.model.length > MODELO_MAX || dato.provider !== wriaOptionProvider(option)) throw new Error('Invalid status');
       cancela();
       if (generacion !== token) return;
       busy = false; ready = dato.state === 'ready';
-      estado = ready ? 'Proveedor Groq disponible'
+      estado = ready ? (option === 'free-pool' ? 'Conjunto gratuito de WRIA disponible' : option === 'qoder-efficient' ? 'Motor eficiente de WRIA disponible' : option === 'qoder' ? 'Motor alternativo de WRIA disponible' : 'Proveedor Groq disponible')
         : dato.state === 'not-configured' ? 'WR IA todavía no está configurada' : 'Proveedor no disponible';
       pinta();
     } catch {
@@ -190,13 +192,13 @@ function enviar(texto: string): boolean {
   enVuelo = control;
   const cancela = plazo(token, control);
   const cuerpo = JSON.stringify({
-    messages: pedido.map(turno => ({ role: turno.role, content: turno.content })), consent: true, provider: 'groq',
+    messages: pedido.map(turno => ({ role: turno.role, content: turno.content })), consent: true, provider: wriaOptionProvider(option),
   });
   void (async () => {
     try {
       const dato = await llamar('/chat', cuerpo, control.signal) as Record<string, unknown>;
       const mensaje = typeof dato.message === 'string' ? dato.message : null;
-      if (dato.provider !== 'groq' || mensaje === null || mensaje.length > RESPUESTA_MAX
+      if (dato.provider !== wriaOptionProvider(option) || mensaje === null || mensaje.length > RESPUESTA_MAX
         || !Array.isArray(dato.proposals)) throw new Error('Invalid response');
       const validas: { title: string; text: string }[] = [];
       for (const item of (dato.proposals as unknown[]).slice(0, PROPUESTAS_MAX)) {
@@ -236,6 +238,10 @@ export async function assistantOperation(
   notify?: (state: Record<string, unknown>) => void,
 ): Promise<unknown> {
   pintaEn = notify;
+  if (method === 'assistant.status' && params.option !== undefined) {
+    if (params.option !== 'primary' && params.option !== 'qoder' && params.option !== 'qoder-efficient' && params.option !== 'free-pool') throw new Error(ASSISTANT_REJECTED);
+    if (params.option !== option) { clearAssistant(); option = params.option; ready = false; estado = SIN_COMPROBAR; }
+  }
   if (method === 'assistant.status') { comprobar(); return true; }
   if (method === 'assistant.consent') {
     if (params.value === true) { consent = true; pinta(); } else clearAssistant();

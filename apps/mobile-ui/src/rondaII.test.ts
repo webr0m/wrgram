@@ -183,13 +183,13 @@ describe('ronda II · los números que la criba ahora ve', () => {
     for (const ruta of llaman) expect(lista, `${ruta} no está en la lista`).toContain(ruta);
   });
 
-  it('$Function son los verbos, y son mil setenta y seis', () => {
+  it('$Function contiene los 1114 verbos del esquema prebuilt 0.1008071.0', () => {
     const renglones = schema.split('\n');
     const cabecera = renglones.findIndex(renglon => renglon.startsWith('  export type $Function ='));
     const verbos = new Set<string>();
     for (let i = cabecera + 1; i < renglones.length && /^\s*\|/.test(renglones[i]); i++) verbos.add(renglones[i].trim().slice(1).trim());
     expect(cabecera).toBeGreaterThan(-1);
-    expect(verbos.size).toBe(1_076);
+    expect(verbos.size).toBe(1_114);
     expect(verbos.has('getChatMember')).toBe(true);
     expect(verbos.has('chatPermissions')).toBe(false);
   });

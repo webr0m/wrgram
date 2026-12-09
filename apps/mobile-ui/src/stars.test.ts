@@ -165,7 +165,8 @@ describe('cartera de Stars en la interfaz', () => {
   });
 
   it('no ofrece reembolsar ni volver a unirte cuando TDLib no lo permite', () => {
-    expect(panels).toContain('WRGram no puede reembolsar operaciones');
+    expect(panels).not.toMatch(/request.*stars\.refund/);
+    expect(readFileSync(new URL('../../web/public/android/privacy/index.html',import.meta.url),'utf8')).toContain('Los reembolsos los gestiona Telegram o el vendedor');
     expect(panels).toContain('subscriptionActions(item,now)');
     expect(ui('starsModel.ts')).toContain("if (item.kind === 'channel' && item.canReuse) actions.push('reuse');");
     expect(ui('starsModel.ts')).toContain("if (expired && item.kind === 'channel' && item.inviteLink) actions.push('renew');");

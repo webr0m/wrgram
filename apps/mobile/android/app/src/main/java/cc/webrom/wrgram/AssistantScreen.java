@@ -30,8 +30,15 @@ final class AssistantScreen {
         body.addView(ui.text("Un impulso para tus propias ideas.", 25, ui.palette.ink)); ui.gap(body, 12);
         body.addView(ui.text("Este asistente es independiente de Telegram. No recibe tus chats, tus notas privadas ni datos de tu cuenta. Solo se envía el texto que escribas aquí tras aceptar el consentimiento.", 14, ui.palette.muted)); ui.gap(body, 14);
         status = ui.text("", 14, ui.palette.accent); body.addView(status);
-        body.addView(ui.button("Actualizar estado del proveedor", false, assistant::status)); ui.gap(body, 10);
-        body.addView(ui.text("Groq online, sujeto a cuotas y condiciones. No se incluye una clave en Android ni se activa un plan de pago. Ollama es una alternativa de la API local web; no está conectado a este servidor público.", 12, ui.palette.muted)); ui.gap(body, 14);
+        body.addView(ui.button("Actualizar estado de WRIA", false, assistant::status)); ui.gap(body, 10);
+        body.addView(ui.text("Modelos de WRIA", 20, ui.palette.ink));
+        body.addView(ui.button("Motor principal", false, () -> select("primary")));
+        body.addView(ui.button("Motor alternativo · WRIA M4", false, () -> select("qoder")));
+        body.addView(ui.button("WRIA eficiente", false, () -> select("qoder-efficient")));
+        body.addView(ui.button("Conjunto gratuito de WRIA · Alternancia automática", false, () -> select("free-pool")));
+        Button free = ui.button("Conjunto gratuito de WRIA · No disponible", false, () -> {});
+        free.setEnabled(false); body.addView(free);
+        body.addView(ui.button("Política de privacidad", false, () -> ExternalLinks.open(ui, "https://wrgram.webrom.cc/android/privacy/index.html#ia", () -> {}, () -> {}))); ui.gap(body, 14);
         consent = new CheckBox(ui); consent.setText(R.string.assistant_consent); consent.setTextColor(ui.palette.ink); consent.setChecked(assistant.consent);
         consent.setOnCheckedChangeListener((button, checked) -> { if (!checked) assistant.revoke(); else assistant.consent = true; update(); }); body.addView(consent);
         prompt = ui.input("Escribe tu propia instrucción, sin contenido privado", InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_MULTI_LINE, 4000);
@@ -60,11 +67,10 @@ final class AssistantScreen {
     }
     void update() {
         if (status == null) return;
-        String label = assistant.state;
-        if (!assistant.model.isEmpty()) label = ui.getString(R.string.assistant_status_model, label, assistant.model);
+        String label = productStatus(assistant.state);
         if (assistant.busy) label = ui.getString(R.string.assistant_status_busy, label);
         status.setText(label);
-        error.setText(assistant.error); error.setVisibility(assistant.error.isEmpty() ? View.GONE : View.VISIBLE);
+        error.setText(productStatus(assistant.error)); error.setVisibility(assistant.error.isEmpty() ? View.GONE : View.VISIBLE);
         if (consent.isChecked() != assistant.consent) consent.setChecked(assistant.consent);
         if (assistant.history().size() != renderedTurns || renderedBusy != assistant.busy) {
             renderedTurns = assistant.history().size(); renderedBusy = assistant.busy; history.removeAllViews();
@@ -79,6 +85,11 @@ final class AssistantScreen {
             }
         }
         refreshSend();
+    }
+    private static String productStatus(String value) { return value.replaceAll("(?i)\\bGroq\\b", "WRIA").replaceAll("(?i)\\bOpenCode\\b", "WRIA").replaceAll("(?i)\\bOllama\\b", "WRIA local"); }
+    private void select(String option) {
+        if (assistant.busy || assistant.option.equals(option)) return;
+        assistant.select(option); ui.screen.assistantDraft = ""; prompt.setText(""); assistant.status(); update();
     }
     private void refreshSend() { if (send != null && prompt != null) send.setEnabled(assistant.ready && assistant.consent && !assistant.busy && !prompt.getText().toString().trim().isEmpty()); }
     private void save(String title, String text) {

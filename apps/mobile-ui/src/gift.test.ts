@@ -171,7 +171,7 @@ describe('regalos en la interfaz', () => {
   it('envía con el coste real y avisa de lo irreversible', () => {
     expect(panel).toContain("request<boolean>('gifts.send', { id: chat.id, gift: chosen.id, text, private: isPrivate, upgrade })");
     expect(panel).toContain("'Cancelado. No se gastó ningún Star.'");
-    expect(panel).toContain('El precio real lo vuelve a consultar Telegram antes de abrir el diálogo de confirmación');
+    expect(panel).toContain('Un regalo enviado no se puede devolver.');
     expect(panel).toContain('disabled={working || !!blocked || !!check && !check.allowed}');
     expect(panel).toContain('maxLength={500}');
   });

@@ -145,7 +145,7 @@ describe('ronda FV · los dos brazos bajan al gateway', () => {
 
   it('el borde no promete una cifra que el servidor ya no tiene', () => {
     linea(borde, 117, 'const TG_METODOS = 363;');
-    expect(Number(/const TG_METODOS = (\d+);/.exec(borde[116])?.[1]), 'la promesa de `/api/health`').toBe(lista.length);
+    expect(Number(/const TG_METODOS = (\d+);/.exec(borde.join('\n'))?.[1]), 'la promesa de `/api/health`').toBe(lista.length);
   });
 });
 
@@ -215,8 +215,8 @@ describe('ronda FV · lo que pesa el lote', () => {
     expect(despacho.length - 1, 'renglones del despacho').toBe(5_542);
     expect(bytes('apps/api/src/telegram/web-operations.test.ts'), 'la prueba del gateway').toBe(402663);
     expect(gateway.length - 1, 'renglones de la prueba del gateway').toBe(5497);
-    expect(bytes('apps/edge/src/index.ts'), 'el borde').toBe(15_043);
-    expect(borde.length - 1, 'el borde no cambió de renglón').toBe(228);
+    expect(bytes('apps/edge/src/index.ts'), 'el borde con opciones gratuita y alternativa separadas').toBe(16_157);
+    expect(borde.length - 1, 'el borde añade el motor gratuito alternativo').toBe(248);
   });
 
   it('nada de la interfaz se movió: la pantalla del bot sigue con sus tres brazos', () => {
@@ -227,6 +227,6 @@ describe('ronda FV · lo que pesa el lote', () => {
     const cuerpo = paneles.join('\n');
     expect(cuerpo, 'FV no estrenó botón').not.toContain("'business.bot.pause'");
     expect(cuerpo).not.toContain("'business.bot.remove'");
-    expect(bytes('apps/mobile-ui/src/BusinessPanels.tsx'), 'la pantalla del bot no pesa un byte más que al cerrar la FU').toBe(31_475);
+    expect(bytes('apps/mobile-ui/src/BusinessPanels.tsx'), 'pantalla sin explicaciones trasladadas a la política').toBe(30_072);
   });
 });

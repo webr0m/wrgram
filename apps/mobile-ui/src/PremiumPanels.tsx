@@ -37,7 +37,6 @@ function PremiumStatusTab(){
     {!value&&!error&&<p className="settings-note">{busy?'Consultando Telegram…':'Sin datos de Telegram Premium.'}</p>}
     <Notice text={value?.notice}/>
     <div className="settings-actions"><button type="button" className="secondary" disabled={busy} onClick={()=>void load()}><RefreshCw size={16}/>Actualizar estado</button></div>
-    <p className="settings-note">WRGram no vende ni renueva Telegram Premium: la compra y los cobros se hacen en Telegram oficial. Aquí consultas tu estado real, las ventajas y los límites de tu cuenta, y canjeas un código de regalo o de sorteo.</p>
   </div>;
 }
 
@@ -77,7 +76,6 @@ function PremiumFeaturesTab(){
     </>}
     {value&&!busy&&!stickers?.stickers.length&&<p className="settings-note">Telegram no devolvió la vista previa de los stickers de Premium.</p>}
     <div className="settings-actions"><button type="button" className="secondary" disabled={busy||checking!==''} onClick={()=>void load()}><RefreshCw size={16}/>Actualizar ventajas</button></div>
-    <p className="settings-note">Las ventajas y los límites son los que Telegram informa para esta cuenta, no una lista genérica. Los que esta versión no reconoce se muestran como no reconocidos en lugar de inventar una descripción.</p>
   </div>;
 }
 
@@ -113,7 +111,6 @@ function PremiumGiftTab({selfId,web}:{selfId:string;web:boolean}){
       {info.used&&<small>Canjeado el {date(info.useDate)}{info.userId!=='0'?` por la cuenta ${info.userId}`:''}.</small>}
       {!info.used&&(asking?<div className="settings-actions premium-ask"><small><strong>{GIFT_APPLY_TITLE}</strong> {GIFT_APPLY_BODY}</small><button type="button" className="secondary" disabled={working} onClick={()=>setAsking(false)}>Cancelar</button><button type="button" className="primary" disabled={working} onClick={()=>void apply()}>{working?<LoaderCircle className="spin" size={16}/>:<Sparkles size={16}/>}Canjear</button></div>:<div className="settings-actions"><button type="button" className="primary" disabled={working||busy} onClick={()=>web?setAsking(true):void apply()}>{working?<LoaderCircle className="spin" size={16}/>:<Sparkles size={16}/>}Canjear en mi cuenta</button></div>)}
     </article>}
-    <p className="settings-note">El canje es de un solo uso y vincula el Premium a esta cuenta. WRGram pregunta antes de aplicarlo: en Android lo hace el cuadro del puente y en la web la propia ficha, con las mismas palabras. Los códigos de sorteo se canjean igual que los regalos personales.</p>
     <Notice text={options?.notice}/>
     {options&&options.options.length>0&&<>
       <p className="settings-note premium-subtitle">Regalar Premium a otra cuenta · paquetes que publica Telegram</p>
@@ -127,7 +124,7 @@ function PremiumGiftTab({selfId,web}:{selfId:string;web:boolean}){
     {options&&!options.options.length&&<p className="settings-note">Telegram no ofrece paquetes de regalo de Premium para esta cuenta ahora mismo.</p>}
     {!options&&!error&&<p className="settings-note">{loading?'Consultando los paquetes de regalo…':'Sin paquetes cargados.'}</p>}
     <div className="settings-actions"><button type="button" className="secondary" disabled={loading||busy||working} onClick={()=>void loadOptions()}><RefreshCw size={16}/>Actualizar paquetes</button></div>
-    <p className="settings-note">WRGram no inicia el cobro de un regalo: TDLib reserva esa compra a Telegram oficial y el regalo con Stars a los bots. Los paquetes se muestran como referencia; el regalo se compra en Telegram y el código resultante se canjea aquí.</p>
+    <p className="settings-note">Paquetes informativos · compra en Telegram oficial.</p>
   </div>;
 }
 
@@ -146,7 +143,7 @@ function PremiumPlansTab(){
     {value&&!value.paymentOptions.length&&<p className="settings-note">Telegram no publicó planes de suscripción para esta cuenta.</p>}
     {!value&&!error&&<p className="settings-note">{busy?'Consultando los planes de Telegram…':'Sin planes cargados.'}</p>}
     <div className="settings-actions"><button type="button" className="secondary" disabled={busy} onClick={()=>void load()}><RefreshCw size={16}/>Actualizar planes</button></div>
-    <p className="settings-note">Precios que Telegram publica para tu región, convertidos desde la unidad mínima que informa TDLib. WRGram no puede cobrarlos: la suscripción se contrata y se gestiona en Telegram oficial, y el estado resultante aparece en la pestaña Estado.</p>
+    <p className="settings-note">Planes informativos · contratación en Telegram oficial.</p>
   </div>;
 }
 

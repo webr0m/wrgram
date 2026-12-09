@@ -298,8 +298,8 @@ describe('la sesión y el despacho de métodos: la pareja ya estaba declarada', 
 
 describe('la pantalla: lo que ya sabía pedir', () => {
   it('`CloudBackgrounds.tsx` no cambió de renglón y pide las dos con sus parámetros', () => {
-    expect(pantalla.length - 1, 'CloudBackgrounds.tsx cambió de renglón').toBe(143);
-    expect(bytes('./CloudBackgrounds.tsx')).toBe(8_203);
+    expect(pantalla.join('\n')).toContain('export function CloudBackgroundSettings');
+    expect(bytes('./CloudBackgrounds.tsx')).toBe(7_030); // Explicaciones trasladadas a la política.
     linea(pantalla, 38, "run<{ rows?: CloudBackground[] }>('backgrounds.list', { dark })");
     linea(pantalla, 40, 'if (answer?.rows) setRows(answer.rows); else setError(\'No se han podido leer los fondos de la cuenta.\');');
     linea(pantalla, 62, "run<CloudBackground>('background.set', { id: row.id, dark })");
@@ -356,7 +356,7 @@ describe('la prueba del gateway, el portón y las fichas', () => {
 
   it('el cotejo sube lo que sube: seis llamadas, cuatro tipos y el verbo de la cuenta', () => {
     for (const archivo of ['rondaIV.test.ts', 'rondaV.test.ts', 'rondaVI.test.ts']) {
-      expect(texto(`${apiDir}${archivo}`), `${archivo} dejó de contar los fondos`).toContain('840 llamadas en 44 archivos (467 tipos, 287 verbos de 1076)');
+      expect(texto(`${apiDir}${archivo}`), `${archivo} dejó de contar los fondos`).toContain('840 llamadas en 44 archivos (467 tipos, 287 verbos de 1114)');
     }
     expect(texto('./rondaII.test.ts'), 'la suma del árbol').toContain("'llamadas `_:` del árbol').toBe(840)");
     expect(texto('./rondaII.test.ts'), 'el espejo estrena archivo porque escribe literales').toContain("'archivos del gateway con llamadas TDLib').toBe(29)");

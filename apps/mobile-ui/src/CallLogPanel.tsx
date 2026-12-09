@@ -60,7 +60,6 @@ export function CallLogPanel({run,ready,onCall,calling=false,chats=[]}:{run:Run;
 
   if(!ready)return <p className="settings-note">Inicia sesión para ver tu registro de llamadas.</p>;
   return <div className="call-log">
-    <p className="settings-note">Las llamadas y videollamadas que Telegram guarda en tu cuenta, de la más reciente a la más antigua. {onCall?'Pulsa el teléfono para volver a llamar por voz.':'El registro es solo lectura: desde aquí no se llama a nadie.'}</p>
     <div className="call-log-tools">
       <label className="call-log-search"><Search size={15}/>
         <input value={typed} onChange={event=>setTyped(event.target.value)} placeholder="Buscar por nombre de chat" aria-label="Buscar por nombre de chat"/>
@@ -74,7 +73,7 @@ export function CallLogPanel({run,ready,onCall,calling=false,chats=[]}:{run:Run;
       {query!==''?` · ${visible.length} coinciden con «${query}»`:''}
       {' · '}{register.total>0?`${register.total} en total, aproximado`:'Telegram no informa cuántas hay en total'}
     </p>}
-    {query!==''&&<p className="settings-note settings-unavailable">El nombre solo recorta lo que ya se descargó: Telegram no permite buscar llamadas por nombre, así que una fila que aún no está aquí no puede aparecer.</p>}
+    {query!==''&&<p className="settings-note">Filtro sobre las llamadas cargadas.</p>}
     <ul className="call-log-list" aria-label="Registro de llamadas">
       {visible.map(row=><CallLogRow key={row.chatId+':'+row.messageId} row={row} photo={chats.find(chat=>chat.id===row.chatId)?.photo} onCall={onCall} calling={calling}/>)}
     </ul>

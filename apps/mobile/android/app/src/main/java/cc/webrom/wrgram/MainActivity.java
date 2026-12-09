@@ -564,18 +564,15 @@ public final class MainActivity extends AccessActivity implements TdSession.List
     private void diagnostics() {
         HistoryWindow current = telegram.currentWindow();
         showInfo("WRGram " + BuildConfig.VERSION_NAME + "\n" + telegram.connection + "\nSesión: " + (telegram.ready() ? "autenticada" : "sin autenticar") + "\nHistorial visible: " + (current == null ? "ninguno" : current.size() + " mensajes") +
-            "\n\nLas lecturas de historial y listas tienen un máximo de 12 segundos. Se muestra primero la caché local y puedes reintentar sin reiniciar la aplicación. No se reenvían mensajes automáticamente.\n\nSi el estado sigue sincronizando, revisa tu red o cambia entre Wi-Fi y datos. Evita borrar los datos de la app: eso elimina el acceso a la sesión local. No compartas códigos, contraseñas ni conversaciones con soporte.");
+            "\n\nRevisa el historial antes de repetir un envío pendiente.");
     }
     private void privacy() {
-        Dialogs.builder(this).setTitle("Privacidad y l\u00edmites")
-            .setMessage("WRGram " + BuildConfig.VERSION_NAME + ": TDLib conecta directamente con Telegram. No registramos c\u00f3digos de acceso ni contrase\u00f1as 2FA. Hasta tres cuentas tienen bases cifradas separadas y claves protegidas por Android Keystore; no se incluyen en copias de seguridad. Las capturas y las grabaciones de pantalla est\u00e1n deshabilitadas en las conversaciones, el bloqueo, las Mini Apps y el reproductor de v\u00eddeo."
-                + "\n\nLos chats en la nube de Telegram no son E2EE. Los chats secretos s\u00ed usan el cifrado de Telegram; compara la huella con la otra persona. Algunos contenidos temporales no se abren. Puedes cambiar o eliminar tu foto de perfil y editar el nombre, la biograf\u00eda y el username. La agenda del tel\u00e9fono solo se importa si lo activas: hasta 200 contactos y un repaso cada 24 horas. Las herramientas de moderaci\u00f3n \u2014restricciones, baneos y ascensos\u2014 requieren permiso de Telegram."
-                + "\n\nLas Mini Apps reciben datos de lanzamiento de Telegram y pueden recibir tu IP. No reciben tu historial de chats ni tus notas. Cada solicitud compatible requiere consentimiento: el tel\u00e9fono se env\u00eda al bot como contacto; la ubicaci\u00f3n puede compartirse con el sitio tras permiso local por bot y permiso Android; el portapapeles requiere bot a\u00f1adido al men\u00fa, gesto reciente y confirmaci\u00f3n con vista previa. DeviceStorage es local y separado por cuenta y bot. La c\u00e1mara y el micr\u00f3fono para una Mini App se piden aparte, con el permiso de Android."
-                + "\n\nAlgunas facturas digitales Telegram Stars XTR admiten un solo pago tras dos confirmaciones y las suscripciones de Stars usan el mismo formulario; no se guardan tarjetas. Hay stickers WebP, WebM y TGS. Las historias de foto y de v\u00eddeo de hasta 60 segundos se publican y sus \u00e1lbumes se gestionan. "
-                + (BuildConfig.FCM_CONFIGURED ? "Las notificaciones push son opcionales y usan Firebase Cloud Messaging: solo se activan si las habilitas y concedes el permiso de Android. No se ha verificado la entrega real en esta beta." : "Las notificaciones push no est\u00e1n configuradas en esta compilaci\u00f3n.")
-                + " Las notas son locales y cifradas. WR IA est\u00e1 separada y su generaci\u00f3n p\u00fablica sigue deshabilitada."
-                + "\n\nFaltan llamadas de voz y video y otras funciones del cliente oficial. Cerrar sesi\u00f3n solicita revocar el acceso en Telegram; desinstalar no garantiza esa revocaci\u00f3n. Si no se confirma, revisa Dispositivos en Telegram oficial.")
-            .setPositiveButton("Entendido", null).setNeutralButton("Licencias", (dialog, which) -> licenses()).setNegativeButton("Privacidad de Telegram", (dialog, which) -> openLink("https://telegram.org/privacy")).show();
+        Dialogs.builder(this).setTitle("Privacidad y licencias")
+            .setItems(new String[]{"Política de privacidad", "Privacidad de Telegram", "Licencias"}, (dialog, which) -> {
+                if (which == 0) openLink("https://wrgram.webrom.cc/android/privacy/");
+                else if (which == 1) openLink("https://telegram.org/privacy");
+                else licenses();
+            }).setNegativeButton("Cerrar", null).show();
     }
     private void licenses() {
         storageTask(() -> {

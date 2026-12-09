@@ -2,8 +2,10 @@ import Fastify from 'fastify';
 import rateLimit from '@fastify/rate-limit';
 import { BUILTIN_PLUGINS } from '@wrgram/plugin-sdk';
 import { ASSISTANT_LIMITS, validateAssistantRequest, type AssistantProvider } from '@wrgram/assistant';
-import { createAssistantProvider, ProviderError } from '@wrgram/ai-providers';
+import { createAssistantProvider, ProviderError } from '@wrgram/ai-providers'; import { registerAssistantOptions } from './assistant/options';
 import { createTelegramWebGateway, registerTelegramWebRoutes, type TelegramWebGateway } from './telegram/routes';
+import { QoderProvider } from './assistant/qoder';
+import { registerQoderRoutes } from './assistant/qoder-routes';
 
 const DISABLED_TELEGRAM: TelegramWebGateway = {
   enabled: false,
@@ -15,6 +17,8 @@ const DISABLED_TELEGRAM: TelegramWebGateway = {
 
 export function buildApp(options: {
   assistant?: AssistantProvider;
+  qoder?: AssistantProvider;
+  qoderEfficient?: AssistantProvider;
   logger?: boolean;
   telegram?: TelegramWebGateway | false;
 } = {}) {
@@ -24,6 +28,10 @@ export function buildApp(options: {
     trustProxy: process.env.WRGRAM_TRUST_PROXY === '1',
   });
   const assistant = options.assistant ?? createAssistantProvider();
+  const qoder = options.qoder ?? new QoderProvider();
+  const qoderEfficient = options.qoderEfficient ?? new QoderProvider({ model: 'efficient' });
+  if (qoder instanceof QoderProvider) app.addHook('onClose', async () => qoder.close());
+  if (qoderEfficient instanceof QoderProvider) app.addHook('onClose', async () => qoderEfficient.close());
   const telegram = options.telegram === false ? DISABLED_TELEGRAM : options.telegram ?? createTelegramWebGateway();
   let inFlight = 0;
   // El hook onRoute del limitador debe estar registrado antes de declarar las rutas.
@@ -31,7 +39,9 @@ export function buildApp(options: {
     await routes.register(rateLimit, { global: false });
     await registerTelegramWebRoutes(routes, telegram);
     routes.get('/health', async () => ({ status: 'ok', service: 'wrgram-api', version: '0.1.0' }));
-    routes.get('/v1/plugins', async () => ({ plugins: BUILTIN_PLUGINS }));
+    routes.get('/v1/plugins', async () => ({ plugins: BUILTIN_PLUGINS })); registerAssistantOptions(routes);
+    registerQoderRoutes(routes, qoder, qoder instanceof QoderProvider && qoder.personalOnly);
+    registerQoderRoutes(routes, qoderEfficient, qoderEfficient instanceof QoderProvider && qoderEfficient.personalOnly, '/v1/assistant/qoder/efficient');
     routes.get('/v1/assistant/status', { config: { rateLimit: { max: 30, timeWindow: '1 minute' } } }, async (_request, reply) => {
       reply.header('Cache-Control', 'no-store');
       return assistant.status();

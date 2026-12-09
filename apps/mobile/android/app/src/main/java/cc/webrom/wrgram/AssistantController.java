@@ -26,6 +26,13 @@ final class AssistantController {
     private volatile long generation;
     boolean busy, consent, ready;
     String model = "", state = "Sin comprobar", error = "";
+    String option = "primary";
+    private String provider() { return option.equals("primary") ? "groq" : option.equals("free-pool") ? "wria-free-pool" : "qoder"; }
+    void select(String value) {
+        if (!(value.equals("primary") || value.equals("qoder") || value.equals("qoder-efficient") || value.equals("free-pool"))) throw new IllegalArgumentException("Invalid assistant option");
+        if (value.equals(option)) return;
+        clear(); option = value; ready = false; model = ""; state = "Sin comprobar"; changed();
+    }
 
     void observe(Runnable value) { listener = value; }
     void unobserve(Runnable value) { if (listener == value) listener = null; }
@@ -35,16 +42,16 @@ final class AssistantController {
 
     void status() {
         if (busy) return;
-        busy = true; error = ""; final long token = ++generation; deadline(token); changed();
+        busy = true; error = ""; final long token = ++generation; final String expectedProvider = provider(); deadline(token); changed();
         io.execute(() -> {
             if (generation != token) return;
             try {
                 JSONObject result = call("/status", null);
                 String remoteState = result.optString("state"), provider = result.optString("provider"), remoteModel = result.optString("model");
                 if (!(result.opt("state") instanceof String) || !(result.opt("model") instanceof String) ||
-                    !(remoteState.equals("ready") || remoteState.equals("not-configured") || remoteState.equals("model-missing") || remoteState.equals("offline")) || !provider.equals("groq") || remoteModel.length() > 200) throw new IllegalStateException("Invalid status");
+                    !(remoteState.equals("ready") || remoteState.equals("not-configured") || remoteState.equals("model-missing") || remoteState.equals("offline")) || !provider.equals(expectedProvider) || remoteModel.length() > 200) throw new IllegalStateException("Invalid status");
                 main.post(() -> { if (generation != token) return; busy = false; ready = remoteState.equals("ready"); model = remoteModel;
-                    state = ready ? "Proveedor Groq disponible" : remoteState.equals("not-configured") ? "WR IA todavía no está configurada" : "Proveedor no disponible"; changed(); });
+                    state = ready ? (expectedProvider.equals("wria-free-pool") ? "Conjunto gratuito de WRIA disponible" : expectedProvider.equals("qoder") ? (option.equals("qoder-efficient") ? "Motor eficiente de WRIA disponible" : "Motor alternativo de WRIA disponible") : "Proveedor Groq disponible") : remoteState.equals("not-configured") ? "WR IA todavía no está configurada" : "Proveedor no disponible"; changed(); });
             } catch (Exception ignored) { main.post(() -> { if (generation != token) return; busy = false; ready = false; state = "Sin conexión al servicio de IA"; error = "No se pudo comprobar el servicio. Puedes volver a intentarlo."; changed(); }); }
         });
     }
@@ -55,7 +62,8 @@ final class AssistantController {
         while (requestTurns.size() > 8) requestTurns.remove(0);
         requestTurns.add(new AssistantPayload.Turn("user", prompt));
         final JSONObject payload;
-        try { payload = AssistantPayload.build(requestTurns, consent, "groq"); }
+        final String expectedProvider = provider();
+        try { payload = AssistantPayload.build(requestTurns, consent, expectedProvider); }
         catch (Exception ignored) { error = "Revisa el consentimiento y la instrucción propia."; changed(); return false; }
         busy = true; error = ""; final long token = ++generation; deadline(token); changed();
         io.execute(() -> {
@@ -63,7 +71,7 @@ final class AssistantController {
             try {
                 JSONObject result = call("/chat", payload);
                 String message = result.optString("message");
-                if (!result.optString("provider").equals("groq") || !(result.opt("message") instanceof String) || message.length() > 12000 || !(result.opt("proposals") instanceof JSONArray)) throw new IllegalStateException("Invalid response");
+                if (!result.optString("provider").equals(expectedProvider) || !(result.opt("message") instanceof String) || message.length() > 12000 || !(result.opt("proposals") instanceof JSONArray)) throw new IllegalStateException("Invalid response");
                 List<JSONObject> safeProposals = new ArrayList<>();
                 JSONArray candidates = result.getJSONArray("proposals");
                 for (int i = 0; i < Math.min(3, candidates.length()); i++) {
@@ -97,7 +105,7 @@ final class AssistantController {
     }
 
     private JSONObject call(String path, JSONObject body) throws Exception {
-        HttpURLConnection request = (HttpURLConnection) new URL(BASE + path).openConnection(); connection = request;
+        HttpURLConnection request = (HttpURLConnection) new URL(BASE + (option.equals("free-pool") ? "/free-pool" : option.equals("qoder-efficient") ? "/qoder/efficient" : option.equals("qoder") ? "/qoder" : "") + path).openConnection(); connection = request;
         request.setConnectTimeout(5000); request.setReadTimeout(15_000); request.setInstanceFollowRedirects(false);
         request.setRequestProperty("Accept", "application/json"); request.setRequestProperty("Cache-Control", "no-store");
         try {

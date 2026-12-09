@@ -40,7 +40,7 @@ describe('llamadas desde la pestaña Android',()=>{
   it('ofrece nueva llamada al iniciar sesión y no permite llamar sin cuenta',()=>{
     const run=vi.fn();
     const signedIn=renderToStaticMarkup(createElement(AndroidCallsPage,{run,ready:true,selfId:'1'}));
-    expect(signedIn).toContain('Nueva llamada');expect(signedIn).toContain('volver a llamar por voz');
+    expect(signedIn).toContain('Nueva llamada');expect(signedIn).toContain('Buscar por nombre de chat');
     const signedOut=renderToStaticMarkup(createElement(AndroidCallsPage,{run,ready:false,selfId:'0'}));
     expect(signedOut).not.toContain('Nueva llamada');expect(signedOut).toContain('Inicia sesión');
     expect(run).not.toHaveBeenCalled();

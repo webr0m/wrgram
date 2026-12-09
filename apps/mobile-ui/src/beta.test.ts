@@ -158,9 +158,9 @@ describe('lote de encuestas, voz, stickers, proxy y almacenamiento',()=>{
     expect(settings).toContain('<StorageSettings');
   });
   it('actualiza la versión empaquetada y la agenda en segundo plano en la documentación visible',()=>{
-    expect(contract).toContain("version: '1.0.0-beta46'");
-    expect(contract).toContain('currentVersionCode:74');
-    expect(settings).toContain('trabajo periódico de Android');
+    expect(contract).toContain("version: '1.0.0-beta48'");
+    expect(contract).toContain('currentVersionCode:76');
+    expect(readFileSync(new URL('../../web/public/android/privacy/index.html',import.meta.url),'utf8')).toContain('trabajo periódico de Android');
     expect(settings).not.toContain('no como servicio en segundo plano');
   });
   it('permite consultar bots inline desde el compositor y elegir un resultado',()=>{
@@ -223,7 +223,7 @@ describe('programados, 2FA, privacidad, filtros, historias, estado emoji y reenv
     expect(bridge).toContain('confirmRemove');
     for(const method of ['"password.state"','"password.set"'])expect(policy).toContain(method);
     expect(settings).toContain("'password.set'");
-    expect(settings).toContain('no se guarda en WRGram');
+    expect(readFileSync(new URL('../../web/public/android/privacy/index.html',import.meta.url),'utf8')).toContain('WRGram no los guarda');
     expect(bridge).not.toContain('put("password"');
     expect(contract).toContain('interface PasswordState');
   });
@@ -236,7 +236,7 @@ describe('programados, 2FA, privacidad, filtros, historias, estado emoji y reenv
     expect(bridge).toContain('"allowUsers"');
     expect(bridge).toContain('"restrictUsers"');
     expect(settings).toContain('Excepciones');
-    expect(settings).toContain('200 excepciones');
+    expect(readFileSync(new URL('../../web/public/android/privacy/index.html',import.meta.url),'utf8')).toContain('200 excepciones');
     expect(contract).toContain('interface PrivacySetting');
   });
   it('filtra búsquedas por tipo de contenido y reaplica el filtro al paginar',()=>{
@@ -321,7 +321,7 @@ describe('bloqueo de la app con autenticación del dispositivo',()=>{
     expect(settings).toContain("'security.timeout'");
     expect(settings).toContain("'security.lockNow'");
     expect(settings).toContain('Bloquear ahora');
-    expect(settings).toContain('WRGram no recibe ni guarda esos datos');
+    expect(readFileSync(new URL('../../web/public/android/privacy/index.html',import.meta.url),'utf8')).toContain('WRGram no recibe ni guarda esos datos');
     expect(contract).toContain('lockAfter:number');
   });
 });
@@ -516,11 +516,13 @@ describe('controles visibles coherentes con lo que hace el nativo',()=>{
   it('describe los permisos reales de las Mini Apps sin negar funciones ya implementadas',()=>{
     expect(panels).not.toContain('Esta beta no concede cámara, micrófono, ubicación');
     expect(panels).not.toContain('sin almacenamiento web persistente, pagos, solicitudes de teléfono');
-    expect(panels).toContain('Cámara, micrófono, ubicación y portapapeles solo se activan tras tu confirmación y el permiso de {web?\'tu navegador\':\'Android\'}');
-    expect(panels).toContain('<AppDetail app={app} web={state.platform===\'web\'}');
-    expect(panels).toContain('se envía al bot como un contacto en el chat de Telegram, nunca al sitio web');
-    expect(panels).toContain('El almacenamiento de la Mini App es persistente y está separado por cuenta y bot');
-    expect(panels).toContain('Sin pagos con factura ni exportación de descargas blob');
+    const privacy=source('../../web/public/android/privacy/index.html');
+    expect(privacy).toContain('Cámara, micrófono, ubicación y portapapeles solo se activan tras tu confirmación');
+    expect(panels).toContain('<AppDetail app={app}');
+    expect(panels).toContain('#mini-apps');
+    expect(privacy).toContain('se envía al bot como un contacto en el chat de Telegram, nunca al sitio web');
+    expect(privacy).toContain('El almacenamiento de la Mini App es persistente y está separado por cuenta y bot');
+    expect(privacy).toContain('No se exportan descargas blob');
     expect(mini).toContain('setTitle("Permitir cámara o micrófono")');
     expect(mini).toContain('setTitle("Permitir ubicación a esta Mini App")');
     expect(mini).toContain('setTitle("Compartir tu teléfono")');
@@ -531,24 +533,25 @@ describe('controles visibles coherentes con lo que hace el nativo',()=>{
   });
   it('el aviso nativo de privacidad usa la versión empaquetada y no niega funciones vivas',()=>{
     expect(main).not.toMatch(/WRGram [0-9]+\.[0-9]+\.[0-9]+-beta[0-9]+/);
-    expect(main).toContain('"WRGram " + BuildConfig.VERSION_NAME + ": TDLib conecta directamente con Telegram');
-    expect(main).toContain('hasta 200 contactos');
+    expect(main).toContain('https://wrgram.webrom.cc/android/privacy/');
+    const privacy=source('../../web/public/android/privacy/index.html');
+    expect(privacy).toContain('hasta 200 contactos');
     expect(main).not.toContain('no se importa la agenda del tel');
-    expect(main).toContain('se piden aparte');
+    expect(privacy).toContain('Cámara y micrófono requieren una acción tuya');
     expect(main).not.toContain('No se conceden c');
-    expect(main).toContain('60 segundos se publican');
+    expect(privacy).toContain('Una nota de voz puede durar hasta 60 segundos');
     expect(main).not.toContain('Las historias solo se consultan');
     expect(main).not.toContain('creaci\\u00f3n de supergrupos/canales');
     expect(main).not.toContain('funciones beta09');
-    expect(main).toContain('Faltan llamadas de voz y video');
+    expect(main).not.toContain('Faltan llamadas de voz y video');
   });
   it('no anuncia como pendiente lo que la compilación ya trae ni filtra rutas internas al usuario',()=>{
     const settings=source('./SettingsPage.tsx');
     const menu=source('./UserMenu.tsx');
     expect(settings).not.toMatch(/\.private\/firebase|google-services\.json/);
     expect(settings).not.toContain('Push no está operativo en esta compilación');
-    expect(settings).toContain("'Esta compilación no incluye proveedor de notificaciones, así que Telegram no registra este dispositivo para push.'");
-    expect(settings).toContain("'Consultando el estado del push.'");
+    expect(settings).toContain("'Push no disponible en esta instalación.'");
+    expect(settings).toContain("'Consultando estado…'");
     expect(settings).not.toContain('push FCM hasta que el propietario');
     // Cierto: session.dat lo cifra WTelegramClient; sin eso, la frase no debe volver.
     expect(menu).toContain("'WRGram Desktop · sesión local cifrada'");

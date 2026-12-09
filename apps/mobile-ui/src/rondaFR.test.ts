@@ -243,7 +243,7 @@ describe('el fotograma: entra el aviso y salen los huecos', () => {
 
   it('la interfaz no se movió: ya los leía donde el contrato los declara', () => {
     expect(contrato.length - 1, 'contract.ts cambió de renglón').toBe(256);
-    expect(bytes('./contract.ts'), 'el contrato incluye contadores por archivo').toBe(35_893);
+    expect(bytes('./contract.ts'), 'el contrato incluye progreso y selección del motor de WRIA').toBe(35_957);
     linea(contrato, 210, 'accountBackgrounds?: CloudBackgroundSlots;');
     expect(pantalla.length - 1, 'App.tsx cambió de renglón').toBe(1_620);
     expect(linea(pantalla, 469, 'state.appearance.accountBackgrounds'), ':468: el lienzo los pinta desde el bloque').toContain('--cloud-background');
@@ -336,7 +336,7 @@ describe('el portón, los pesos y las fichas', () => {
   it('la criba no cobra ni una llamada ni un archivo: la FR no habla con TDLib', () => {
     expect(texto('../../../scripts/check-web-parity.mjs').split('\n').length - 1, 'check-web-parity.mjs cambió de renglón').toBe(172); // Estado medido de la criba compartida.
     for (const archivo of ['rondaIV.test.ts', 'rondaV.test.ts', 'rondaVI.test.ts']) {
-      expect(texto(`${apiDir}${archivo}`), `${archivo} dejó de contar los huecos`).toContain('840 llamadas en 44 archivos (467 tipos, 287 verbos de 1076)');
+      expect(texto(`${apiDir}${archivo}`), `${archivo} dejó de contar los huecos`).toContain('840 llamadas en 44 archivos (467 tipos, 287 verbos de 1114)');
     }
     expect(texto('./rondaII.test.ts'), 'la suma del árbol no sube: no hay literal `_: ` nuevo').toContain("'llamadas `_:` del árbol').toBe(840)");
     expect(texto('./rondaII.test.ts'), 'la lista de la criba no crece: la FR no estrena archivo en el gateway').toContain("'la lista de la criba incluye el módulo WebRTC').toBe(44)");

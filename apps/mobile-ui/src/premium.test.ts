@@ -144,8 +144,8 @@ describe('panel de Premium en la interfaz', () => {
 
   it('no ofrece un botón de compra ni de regalo cobrado', () => {
     expect(panels).not.toMatch(/Comprar|Suscribirse|Pagar|premium\.buy|premium\.purchase|payments\./);
-    expect(panels).toContain('WRGram no puede cobrarlos');
-    expect(panels).toContain('WRGram no inicia el cobro de un regalo');
+    expect(panels).toContain('Planes informativos · contratación en Telegram oficial.');
+    expect(panels).toContain('Paquetes informativos · compra en Telegram oficial.');
   });
 
   it('se abre desde Ajustes como categoría propia y no como consulta suelta en Cuenta', () => {
@@ -154,7 +154,7 @@ describe('panel de Premium en la interfaz', () => {
     expect(settings).toContain('<PremiumPanel state={state}/>');
     expect(settings).not.toContain('PremiumSettings');
     expect(settings).not.toContain('Estado de tu suscripción');
-    expect(settings).toContain('Telegram Premium se consulta y permite canjear códigos de regalo');
+    expect(readFileSync(new URL('../../web/public/android/privacy/index.html',import.meta.url),'utf8')).toContain('El canje de un código Premium es de un solo uso');
   });
 
   it('no simula Premium en la vista previa sin cuenta', () => {

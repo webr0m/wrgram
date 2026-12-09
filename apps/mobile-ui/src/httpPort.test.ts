@@ -115,7 +115,7 @@ describe('la sesión de la pantalla de acceso', () => {
     await port.postMessage(JSON.stringify({ id: '3', method: 'state', params: {} }));
     expect(fetchImpl.mock.calls.filter(call => call[0] === '/api/v1/telegram/session')).toHaveLength(1);
     // `NativeSnapshot.java:42`: el fotograma de estado lleva también WR IA, que en el navegador arranca sin comprobar y la puerta de los complementos, que en el navegador cuelga de la cuenta; el bloqueo, medido en `rondaEC.test.ts`, es del aparato y pisa lo que venga del rpc.
-    expect(JSON.parse(heard[1]).result).toEqual({ ready: true, auth: 'code', appearance: storedAppearance(), permissions: { notes: false, replies: false }, security: securityFrame(), assistant: { state: 'Sin comprobar', ready: false, busy: false, consent: false, error: '', turns: [] } });
+    expect(JSON.parse(heard[1]).result).toEqual({ ready: true, auth: 'code', appearance: storedAppearance(), permissions: { notes: false, replies: false }, security: securityFrame(), assistant: { state: 'Sin comprobar', ready: false, busy: false, consent: false, error: '', turns: [], option: 'primary' } });
     port.close();
   });
   it('«connect» abre la sesión y enseña el paso que Telegram está pidiendo', async () => {

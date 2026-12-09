@@ -16,7 +16,7 @@ describe('tanda de seguridad y publicidad',()=>{
     expect(bridge).toContain('new TdApi.ToggleHasSponsoredMessagesEnabled(enabled)');
     expect(bridge).toContain('if(!user.isPremium)');
     expect(read('./SponsoredSettings.tsx')).toContain('disabled={!value?.canDisable||busy}');
-    expect(read('./SponsoredSettings.tsx')).toContain('no es un filtro local');
+    expect(read('../../web/public/android/privacy/index.html')).toContain('no es un filtro local');
     expect(read('./App.tsx')).toContain('(state.sponsored||[]).slice(0,1).map');
     expect(read(native+'TdSession.java')).toContain('new TdApi.GetChatSponsoredMessages(chatId)');
   });
