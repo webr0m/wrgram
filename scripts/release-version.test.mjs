@@ -21,5 +21,9 @@ describe('versiones de los componentes distribuidos de WRGram', () => {
     expect(read('apps/web/src/features/telegram/TelegramLocalView.tsx')).toContain(`appVersion: '${version}'`);
     expect(read('apps/web/public/android/privacy/index.html')).toContain(`${version} (código ${code})`);
     expect(read('README.md')).toContain(version);
+    // These files are explicitly CRLF in .gitattributes. Mixed EOLs made local byte audits differ from CI.
+    for (const file of ['apps/api/src/telegram/tdlib.ts', 'apps/mobile/android-contract.test.ts']) {
+      expect(read(file), `${file}: use the declared CRLF checkout representation`).not.toMatch(/(?<!\r)\n/);
+    }
   });
 });

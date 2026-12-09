@@ -280,7 +280,7 @@ describe('el despacho: los dos brazos delegan sin mover su renglón', () => {
 describe('la sesión y el despacho de métodos: la pareja ya estaba declarada', () => {
   it('`tdlib.ts` no cambia de renglón y estrena los cuatro trozos escritos encima', () => {
     expect(mapa.length - 1, 'tdlib.ts cambió de renglón').toBe(2423);
-    expect(bytes(`${apiDir}tdlib.ts`)).toBe(158_889); // Beta49: versión de aplicación actualizada.
+    expect(bytes(`${apiDir}tdlib.ts`)).toBe(158_890); // Beta49: versión de aplicación actualizada.
     linea(mapa, 22, "import { WebBackgroundSlotStore } from './web-backgrounds';");
     linea(mapa, 2125, 'private backgroundStore?: WebBackgroundSlotStore;');
     linea(mapa, 2127, "'backgrounds.json'");
