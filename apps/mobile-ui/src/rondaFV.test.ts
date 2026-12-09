@@ -215,7 +215,7 @@ describe('ronda FV · lo que pesa el lote', () => {
     expect(despacho.length - 1, 'renglones del despacho').toBe(5_542);
     expect(bytes('apps/api/src/telegram/web-operations.test.ts'), 'la prueba del gateway').toBe(402663);
     expect(gateway.length - 1, 'renglones de la prueba del gateway').toBe(5497);
-    expect(bytes('apps/edge/src/index.ts'), 'el borde con opciones gratuita y alternativa separadas').toBe(16_157);
+    expect(bytes('apps/edge/src/index.ts'), 'el borde con opciones gratuita y alternativa separadas').toBe(16_171); // Beta49.
     expect(borde.length - 1, 'el borde añade el motor gratuito alternativo').toBe(248);
   });
 

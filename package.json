@@ -1,6 +1,6 @@
 {
   "name": "wrgram",
-  "version": "0.1.0",
+  "version": "1.0.0-beta49",
   "private": true,
   "type": "module",
   "description": "WRGram: cliente de Telegram con complementos basados en permisos.",

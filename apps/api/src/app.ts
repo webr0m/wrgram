@@ -38,7 +38,7 @@ export function buildApp(options: {
   app.register(async (routes) => {
     await routes.register(rateLimit, { global: false });
     await registerTelegramWebRoutes(routes, telegram);
-    routes.get('/health', async () => ({ status: 'ok', service: 'wrgram-api', version: '0.1.0' }));
+    routes.get('/health', async () => ({ status: 'ok', service: 'wrgram-api', version: '1.0.0-beta49' }));
     routes.get('/v1/plugins', async () => ({ plugins: BUILTIN_PLUGINS })); registerAssistantOptions(routes);
     registerQoderRoutes(routes, qoder, qoder instanceof QoderProvider && qoder.personalOnly);
     registerQoderRoutes(routes, qoderEfficient, qoderEfficient instanceof QoderProvider && qoderEfficient.personalOnly, '/v1/assistant/qoder/efficient');

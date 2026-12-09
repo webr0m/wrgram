@@ -303,7 +303,7 @@ describe('ronda FD · las fichas', () => {
       ['web-paid.ts', '../../api/src/telegram/web-paid.ts', modulo, 100, 6421],
       // FF cambió el nombre de la foto con tallas (`web-media.ts:223`) y re-ancló esta aguja con su nota.
       ['web-paid.test.ts', '../../api/src/telegram/web-paid.test.ts', pruebas.split('\n'), 179, 10429],
-      ['tdlib.ts', '../../api/src/telegram/tdlib.ts', mapa, 2423, 158883], // Progreso: contadores por archivo en el fotograma.
+      ['tdlib.ts', '../../api/src/telegram/tdlib.ts', mapa, 2423, 158889], // Beta49: versión de aplicación actualizada.
       ['web-state.ts', '../../../packages/telegram/src/web-state.ts', estado, 326, 27366],
     ];
     for (const [nombre, ruta, filas, renglones, peso] of medidas) {
@@ -384,7 +384,7 @@ describe('ronda FD · lo que quedó escrito', () => {
     expect(cuenta(validacion, '### Despliegue de la ronda FD ·'), 'la ficha del viaje').toBe(1);
     const bloques: [string, string, number, number, number, number?][] = [
       ['apps/api/src/telegram/web-paid.ts', '../../api/src/telegram/web-paid.ts', 100, 6_421, 6_421],
-      ['apps/api/src/telegram/tdlib.ts', '../../api/src/telegram/tdlib.ts', 2362, 149_443, 149_133, 158_883], // Progreso: contadores por archivo en el fotograma.
+      ['apps/api/src/telegram/tdlib.ts', '../../api/src/telegram/tdlib.ts', 2362, 149_443, 149_133, 158_889], // Beta49: solo se actualiza la medida actual.
       ['packages/telegram/src/web-state.ts', '../../../packages/telegram/src/web-state.ts', 326, 26_302, 25_770, 27_366],
     ];
     for (const [nombre, ruta, renglones, peso, antes, raiz] of bloques) {

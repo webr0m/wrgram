@@ -1,6 +1,6 @@
 {
   "name": "@wrgram/mobile-ui",
-  "version": "0.3.0",
+  "version": "1.0.0-beta49",
   "private": true,
   "type": "module",
   "scripts": {

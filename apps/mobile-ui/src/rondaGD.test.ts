@@ -353,7 +353,7 @@ describe('ronda GD · cero líneas de app y los dos documentos', () => {
   it('los cuatro pesos de la criba no se movieron', () => {
     expect(peso('apps/api/src/telegram/rpc.ts')).toEqual([537, 46658]);
     expect(peso('apps/api/src/telegram/web-operations.ts')).toEqual([5542, 374001]);
-    expect(peso('apps/edge/src/index.ts')).toEqual([248, 16157]); // Workers AI Free y pool aleatorio de motores gratuitos.
+    expect(peso('apps/edge/src/index.ts')).toEqual([248, 16171]); // Beta49: versión del Worker.
     expect(peso('scripts/check-web-parity.mjs')).toEqual([172, 11928]);
   });
 
