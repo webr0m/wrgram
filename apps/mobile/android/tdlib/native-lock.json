@@ -1,14 +1,14 @@
 {
   "repository": "TGX-Android/tdlib",
-  "commit": "84d3ba922912382000d50e2771a1d9b7e4d14066",
-  "tdlibCommit": "4c6377aa7386c39217878a9a56d581922ad37ca4",
-  "opensslCommit": "45e844fa2a14ec92d146bd8f5778ac130b6625fb",
-  "opensslVersion": "3.5.9",
+  "commit": "5bf7455f88c4b4f854d0e79b05f389eb314319cb",
+  "tdlibCommit": "13dc0eb1222c037858df722cb0141ec436bb23b2",
+  "opensslCommit": "938b2b47eb2a7c2d12fd0f23aa14b560249883ca",
+  "opensslVersion": "3.5.10",
   "ndk": "30.0.16248370",
   "androidApi": 21,
   "java": {
     "Client.java": "644fcba4fa6dda9ceb90f52df18b74f02ce0c454b41225c4de23016f84bcc25e",
-    "TdApi.java": "7932ba4d61872f6bafe3422e1668e2712026c826c2e2ed1186c8ce57b75f4014"
+    "TdApi.java": "522eb80353cb4a1b30be48c8544f977d6043732b63a9ca1defa381a291172ca7"
   },
   "runtime": {
     "url": "https://dl.google.com/android/repository/android-ndk-r30-windows.zip",
@@ -19,58 +19,70 @@
       "sha256": "218dbc5dfed2ae740e46c84f039ed7f35973a0ce8832ae2f348a2cfe70af345b"
     },
     "files": {
-      "arm64-v8a": { "triple": "aarch64-linux-android", "sha256": "7466ed097631a564ed6bff0b47768caa76bf03270d2047b5a65c03f497b824df" },
-      "armeabi-v7a": { "triple": "arm-linux-androideabi", "sha256": "2ee592c9ba3372da027384deb1070def5ae76f3ea2246bd447360faa73ac22f4" },
-      "x86_64": { "triple": "x86_64-linux-android", "sha256": "7918ebd0b8074c312d0c610205d49760b98c008026e6b817cd92103a3e12241b" },
-      "x86": { "triple": "i686-linux-android", "sha256": "865b82bcda0b5b829614dd7a4c08aba121e53259c807898b6d0b375414187075" }
+      "arm64-v8a": {
+        "triple": "aarch64-linux-android",
+        "sha256": "7466ed097631a564ed6bff0b47768caa76bf03270d2047b5a65c03f497b824df"
+      },
+      "armeabi-v7a": {
+        "triple": "arm-linux-androideabi",
+        "sha256": "2ee592c9ba3372da027384deb1070def5ae76f3ea2246bd447360faa73ac22f4"
+      },
+      "x86_64": {
+        "triple": "x86_64-linux-android",
+        "sha256": "7918ebd0b8074c312d0c610205d49760b98c008026e6b817cd92103a3e12241b"
+      },
+      "x86": {
+        "triple": "i686-linux-android",
+        "sha256": "865b82bcda0b5b829614dd7a4c08aba121e53259c807898b6d0b375414187075"
+      }
     }
   },
   "abis": {
     "arm64-v8a": {
-      "libtdjni.so": "dcc201add379e6eb8a0df1acd57ee1f52e250d2a26140603a650e4f2fab8e63d",
-      "libcryptox.so": "81f96b6f4c8f1706d1ed292968e7ff2f941990736e6dff7d911395830217bb82",
-      "libsslx.so": "32a7fb09d372ce5a25128ce57b9d77658d858f2458ceace306b49210e92ce6de"
+      "libtdjni.so": "6e5fb7064550771e4a655dec927d3a196506b813dc44faa74e745bf85b80c4f1",
+      "libcryptox.so": "17373059f653d39e2e1d33b94e45f8c9aeaba5251eac56d4c628f8b2732b256c",
+      "libsslx.so": "68e50bce06393727e845b03c4b1f960d309d5e3c0543ad8c2cd5a922345332e5"
     },
     "armeabi-v7a": {
-      "libtdjni.so": "8e4ce64e553bbcf66497e1ce8de44e930663b4d26ca8b0d4712ccd5078719ff5",
-      "libcryptox.so": "c14a28d6e572d5c45567a34e624ee097b29fa2e262f48bf754f702302703ff47",
-      "libsslx.so": "8cd1d4419dd188fc2132004209536917ef394528f20cebbf72d081bfd755cb09"
+      "libtdjni.so": "de351ac725ab2d9e7719a64557ef37b8c05bccf6c506846a2a5c0eff5dfdfb89",
+      "libcryptox.so": "822878887955e62f89cb9bad60b5e4e356a1edca128f6512d443d87d922d9e2f",
+      "libsslx.so": "c19edce2e9899ea2221e721b69717950d75b1ed9c6d6a56ceb824279ea1a2dfb"
     },
     "x86_64": {
-      "libtdjni.so": "0294cf951282408aedc5ac0c92186c3bcd037d3e4154ec7a7788b5a338c86a4f",
-      "libcryptox.so": "ea29b63382f87ece4ea1e6772bdda3e2042215ed308cec7b4f04edaf5baf58c3",
-      "libsslx.so": "8df105851d1daa5a26ad33edd851de90318017b3a036106f1339fad0ce8a30ad"
+      "libtdjni.so": "d9c9f1961ce408d9fb1c8b583ad1ee20c73716d536e72a132492c8a149606be1",
+      "libcryptox.so": "5ecf6e21e20ee5e683346853448499c7405e7ee8834dd1f36b3fb28c8cf55c84",
+      "libsslx.so": "cece3633f9d2700229d8ce222d145b9ac58449e4285fc7bad3d4d073311e6e23"
     },
     "x86": {
-      "libtdjni.so": "c05f76d775f946520e257d1965defb6d2fb8605cbc62435134e647b28a31be6b",
-      "libcryptox.so": "a432fccb71af46f32970da53faf83b5742661a22e05eb603209224b45085121a",
-      "libsslx.so": "77e01b5000dd7ef07826b557817e2f8ee7dd1a0dbb30871be5fcd2db7c17b9b0"
+      "libtdjni.so": "7a6f95a5785e921c84240332337483f9bb993bf8965cd129e1dc29c31696806c",
+      "libcryptox.so": "d8cb94ef27ee6d3d7cc11c16ee74f04383b611177e2ea478d318d4bdaf8fb5af",
+      "libsslx.so": "f19847719dc0e0177bd44a34f0fd750a43c4e8d3c1bfed2b78aad3be5c529f0b"
     }
   },
   "shipped": {
     "arm64-v8a": {
       "libc++_shared.so": "b5d97c38a728afe28d341cda3369f512d35eaf9c680c1b0563cd6a63e395230f",
-      "libcryptox.so": "323e6760000776cd74c0327caccd4dfd19699c9f30d7362aad36ca05df47f3a5",
-      "libsslx.so": "3f00953149c674a8504dbf1f289f764997ca0cf2bfd638d76abf2292b6d7a985",
-      "libtdjni.so": "dcc201add379e6eb8a0df1acd57ee1f52e250d2a26140603a650e4f2fab8e63d"
+      "libcryptox.so": "1f2cc4f5f3be95fcf90f74947bea60b6061fd89d00e025026c20a60e828807b2",
+      "libsslx.so": "c3f18612072278855d94c57165dd74d86234d9e57edefbb7d11269b6f99a782b",
+      "libtdjni.so": "6e5fb7064550771e4a655dec927d3a196506b813dc44faa74e745bf85b80c4f1"
     },
     "armeabi-v7a": {
       "libc++_shared.so": "38331a1efcb446eb1a0db440a8db8f41fa4fb698d15c061ab8c491426531c2c0",
-      "libcryptox.so": "82968efe8adb7e805f2ed24297bf439f9745504373dd5473d592ae15362c3cfc",
-      "libsslx.so": "741308fa87b0c41fd5cb0d6dee59a5dd2d5d37f919d02215b26c89aa2f54407e",
-      "libtdjni.so": "8e4ce64e553bbcf66497e1ce8de44e930663b4d26ca8b0d4712ccd5078719ff5"
+      "libcryptox.so": "0d4e285989b9165b40f704cb58641739c50172bff5cd30e665f8bfce3972c320",
+      "libsslx.so": "04bc23b56867347bb1a31959d7cd548e796a92499009b5f00d0ac94b3c76ee0d",
+      "libtdjni.so": "de351ac725ab2d9e7719a64557ef37b8c05bccf6c506846a2a5c0eff5dfdfb89"
     },
     "x86": {
       "libc++_shared.so": "610038ed52a64e9f050ad7dce363c123cca2237542353afd8930c8d5629b47e7",
-      "libcryptox.so": "c1e9f2f3d2c8f7490eaf1198782ce657ecc41b40bb7070aab29d38e82d323d51",
-      "libsslx.so": "d24abdba3a509e65edb2c0bd77b7fd69b3212d21c98696e72e6c8b4f33a25e06",
-      "libtdjni.so": "c05f76d775f946520e257d1965defb6d2fb8605cbc62435134e647b28a31be6b"
+      "libcryptox.so": "0a5a17c9e666921769999ef98d3901b604ed845cf4e818267c36431e715bc8f3",
+      "libsslx.so": "22103b188eccab92180e54af1f9ba4d93a9cbda6d7a9623c513850e3b86f490c",
+      "libtdjni.so": "7a6f95a5785e921c84240332337483f9bb993bf8965cd129e1dc29c31696806c"
     },
     "x86_64": {
       "libc++_shared.so": "39faf2d59346e65a18980f207794fab2f1faff8a8de3f087b8319a181fa16fbd",
-      "libcryptox.so": "5ccbce3f63299ceee8a82a4bc58ed8bc5a8ab4479829891eef40a6124f621c7d",
-      "libsslx.so": "8e6148676c933d0ac990de07cee8f3f56f2a8aa2baefa0e677e103793d57a491",
-      "libtdjni.so": "0294cf951282408aedc5ac0c92186c3bcd037d3e4154ec7a7788b5a338c86a4f"
+      "libcryptox.so": "c7dbd5d9f34f45e1980d7ae177c34fbcf552c66c5fbd88a03b411da7a9074e44",
+      "libsslx.so": "925acce7e5f878268e486091dfc81b3eb5594e129d16d4541e75ccdf83a41ddb",
+      "libtdjni.so": "d9c9f1961ce408d9fb1c8b583ad1ee20c73716d536e72a132492c8a149606be1"
     }
   }
 }
