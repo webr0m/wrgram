@@ -71,8 +71,9 @@ el siguiente paquete debe usar código78. Beta48 y sus artefactos no se tocan.
 - Notas para Play `es-419`, dentro del límite de 500 caracteres.
 - No cambia Producción, países ni verificadores; no se publica en Play
   automáticamente.
-- No se afirma que ninguna sesión real de Telegram o llamada entre dos
-  dispositivos se haya probado con la build correctiva.
+- No se afirma una operación nueva contra Telegram, envío/recepción de
+  mensajes o llamada entre dos dispositivos con la build correctiva; no se
+  abrió una sesión nueva ni se envió contenido.
 
 ## Validación local
 
