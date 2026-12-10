@@ -3,24 +3,23 @@
 **Tu espacio, conectado.** Cliente no oficial de Telegram para Android, web/PWA
 y Windows, con interfaz React compartida y complementos con permisos explícitos.
 
-## Estado actual · 9 de diciembre de 2026
+## Estado actual · 10 de diciembre de 2026
 
 - **Versión actual: `1.0.0-beta50` / código Android `78`.**
   Código integrado, artefactos firmados y web/backend desplegados. Incluye
   las actualizaciones de dependencias y la auditoría de compatibilidad TDLib.
-- **Google Play:** **beta50/código78 en revisión** en **Prueba cerrada -
-  Alpha**, reemplazando la release rota 49; rollback actual **beta48/código76**.
-  El fallo de inicio release **R8** está corregido. Aprobación y disponibilidad
-  siguen pendientes; no es un lanzamiento en Producción.
+- **Google Play:** **beta50/código78 disponible para verificadores** en
+  **Prueba cerrada - Alpha**, reemplazando la release rota **60**; fallback si
+  se detiene: **beta48/código76**. El fallo de inicio release **R8** está
+  corregido. No es un lanzamiento en Producción.
   [Estado](docs/android-play.md) · [release correctiva beta50](docs/release-beta50.md).
 - **Android:** TDLib/JNI nativo y recursos locales, sin cargar una web remota.
   `minSdk 26`, `targetSdk 36`, `compileSdk 37`; cuatro ABI y bibliotecas
   empaquetadas sin símbolos, con verificación de alineación de 16 KB.
 - **Web/PWA:** cliente compartido en [wrgram.webrom.cc/app/](https://wrgram.webrom.cc/app/),
   con gateway Node/TDLib para sesiones y operaciones de Telegram. La landing
-  está en `/` y la demo sintética separada en `/demo/`. Beta49 verificada;
-  Beta50 en preparación para verificar la corrección Android. PWA build
-  `671a57803f602853`, backend y Worker saludables.
+  está en `/` y la demo sintética separada en `/demo/`. Beta50 verificada;
+  PWA build `36cf1a6913998d2b`, backend y Worker saludables.
 - **Windows:** contenedor WPF/WebView2 de la PWA. Ya **no** usa WTelegramClient
   ni incluye un cliente MTProto .NET independiente. Su paridad es con la web,
   no con las funciones exclusivas de Android.
