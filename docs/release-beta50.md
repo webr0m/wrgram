@@ -30,7 +30,7 @@ o compilar debug no basta para verificar una app release.
 ## Verificación en Android real
 
 - Primero reproducido el `FATAL EXCEPTION` en `wrgram-test`, Android emulator.
-- Con la regla, reconstruida la APK release firmada 77 para verificar el crash.
+- Con la regla, reconstruida la APK release firmada 78 para verificar el crash.
   Se instaló en el mismo emulador sin borrar datos; `ShellActivity` y `WebView`
   siguen activos y no aparece `FATAL EXCEPTION`, `WorkDatabase` ni error de
   inicio en logs. No se usó una sesión nueva ni se enviaron mensajes.
@@ -50,13 +50,15 @@ o compilar debug no basta para verificar una app release.
 
 ## Estado
 
-**Código integrado, web/backend desplegados y beta50 enviada a revisión en
-Prueba cerrada - Alpha.** Confirmada la release **61**, nombre
-`78 (1.0.0-beta50)`, AAB incluido, ReTrace adjunto, **Admite 16 KB**, API 26+,
-targetSdk 36, cuatro ABI y **18.424 dispositivos compatibles**. Notas `es-419`.
-**Aprobación y disponibilidad de beta50 pendientes.** La release rota de
-beta49 fue detenida antes de enviar la corrección; no se reanuda ni se modifica
-un paquete con código77.
+**Código integrado, web/backend desplegados y beta50 disponible para
+verificadores específicos en Prueba cerrada - Alpha.** Confirmada la release
+**61**, nombre `78 (1.0.0-beta50)`, AAB incluido, ReTrace adjunto, **Admite
+16 KB**, API 26+, targetSdk 36, cuatro ABI y **18.423 dispositivos compatibles**.
+Notas `es-419`. Play confirma **«Disponible para verificadores específicos»**,
+**«Se inició el lanzamiento en un 100% en todos los países de segmentación.»**;
+la entrega efectiva se evalúa por verificador. **No se publica en Producción.**
+La release rota **60** de beta49 fue detenida antes de enviar la corrección;
+no se reanuda ni se modifica un paquete con código77.
 
 La release anterior [beta49](release-beta49.md) queda intacta como registro
 histórico, incluido su envío original a revisión. En Play Console se detuvo
@@ -73,8 +75,9 @@ el siguiente paquete debe usar código78. Beta48 y sus artefactos no se tocan.
 - PWA, web, API Node, Worker, Windows y paquetes `@wrgram/*` versionados
   públicamente pasan a `1.0.0-beta50` donde aplican.
 - Notas para Play `es-419`, dentro del límite de 500 caracteres.
-- No cambia Producción, países ni verificadores. La subida del AAB y el envío
-  a revisión se confirmaron manualmente; no se automatiza la publicación.
+- No cambia Producción, países ni verificadores. La subida del AAB, el envío
+  y el lanzamiento inicial para verificadores se confirmaron en Play Console;
+  no se automatiza la publicación.
 - No se afirma una operación nueva contra Telegram, envío/recepción de
   mensajes o llamada entre dos dispositivos con la build correctiva; no se
   abrió una sesión nueva ni se envió contenido.
@@ -98,7 +101,7 @@ el siguiente paquete debe usar código78. Beta48 y sus artefactos no se tocan.
 | `artifacts/android/mapping-1.0.0-beta50.txt` | 31.523.076 | `f4eb4bb7ae2acefa86e2f2b7fd0561509f5328a2e44f37d079f3c1de68a7329c` |
 
 El AAB para Play es **`artifacts/android/WRGram-1.0.0-beta50.aab`**.
-Su nombre en Play debe ser `78 (1.0.0-beta50)`; notas `es-419`.
+Su nombre en Play es `78 (1.0.0-beta50)`; notas `es-419`.
 
 ## GitHub, web, Windows y backend
 
