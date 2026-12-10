@@ -5,21 +5,22 @@ y Windows, con interfaz React compartida y complementos con permisos explícitos
 
 ## Estado actual · 9 de diciembre de 2026
 
-- **Versión actual: `1.0.0-beta49` / código Android `77`.**
+- **Versión actual: `1.0.0-beta50` / código Android `78`.**
   Código integrado, artefactos firmados y web/backend desplegados. Incluye
   las actualizaciones de dependencias y la auditoría de compatibilidad TDLib.
-- **Google Play:** beta48/código76 está **disponible para verificadores
-  específicos** en **Prueba cerrada - Alpha**, comprobado en Play Console el
-  9 de diciembre. **Beta49 está enviada y en revisión en ese mismo canal**
-  (release 60); su aprobación y disponibilidad siguen pendientes. No es un
-  lanzamiento en Producción. [Estado y evidencia](docs/release-beta49.md).
+- **Google Play:** la release rota **beta49/código77 fue detenida**; rollback
+  a **beta48/código76**, que sigue disponible para verificadores. **Beta50
+  corrige el fallo de inicio**; su aprobación y disponibilidad siguen pendientes.
+  No es un lanzamiento en Producción. [Estado](docs/android-play.md) ·
+  [release correctiva beta50](docs/release-beta50.md).
 - **Android:** TDLib/JNI nativo y recursos locales, sin cargar una web remota.
   `minSdk 26`, `targetSdk 36`, `compileSdk 37`; cuatro ABI y bibliotecas
   empaquetadas sin símbolos, con verificación de alineación de 16 KB.
 - **Web/PWA:** cliente compartido en [wrgram.webrom.cc/app/](https://wrgram.webrom.cc/app/),
   con gateway Node/TDLib para sesiones y operaciones de Telegram. La landing
-  está en `/` y la demo sintética separada en `/demo/`. Beta49 verificada
-  públicamente; PWA build `671a57803f602853`, backend y Worker saludables.
+  está en `/` y la demo sintética separada en `/demo/`. Beta49 verificada;
+  Beta50 en preparación para verificar la corrección Android. PWA build
+  `671a57803f602853`, backend y Worker saludables.
 - **Windows:** contenedor WPF/WebView2 de la PWA. Ya **no** usa WTelegramClient
   ni incluye un cliente MTProto .NET independiente. Su paridad es con la web,
   no con las funciones exclusivas de Android.
@@ -132,8 +133,8 @@ Los AAB/APK nuevos no sobrescriben betas anteriores. Firma, versiones,
 hashes, mapeo R8 y estado Play se registran en las fichas de release.
 El mapeo de desofuscación no se publica como descarga pública.
 
-- [Release actual beta49](docs/release-beta49.md)
-- [Release anterior beta48](docs/release-beta48.md)
+- [Release actual beta50](docs/release-beta50.md)
+- [Release anterior beta49](docs/release-beta49.md)
 - [Google Play](docs/android-play.md)
 - [Compilación Android](apps/mobile/README.md)
 - [Contenedor Windows](docs/desktop.md)

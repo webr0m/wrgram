@@ -87,7 +87,7 @@ export default function TelegramLocalView({ onExit }: { onExit: () => void }) {
           ...credentials,
           storage: new MemoryStorage(),
           logLevel: LogManager.OFF,
-          initConnectionOptions: { deviceModel: 'WRGram Web · local alpha', appVersion: '1.0.0-beta49', langCode: 'es', systemLangCode: 'es' },
+          initConnectionOptions: { deviceModel: 'WRGram Web · local alpha', appVersion: '1.0.0-beta50', langCode: 'es', systemLangCode: 'es' },
         }).withParams({ floodSleepThreshold: 0, maxRetryCount: 0, timeout: 60_000 });
         clientRef.current = client;
       }

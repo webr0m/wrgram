@@ -1,6 +1,6 @@
 {
   "name": "@wrgram/api",
-  "version": "1.0.0-beta49",
+  "version": "1.0.0-beta50",
   "private": true,
   "type": "module",
   "scripts": {

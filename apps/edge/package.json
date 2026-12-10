@@ -1,6 +1,6 @@
 {
   "name": "@wrgram/edge",
-  "version": "1.0.0-beta49",
+  "version": "1.0.0-beta50",
   "private": true,
   "type": "module",
   "scripts": { "typecheck": "tsc -p tsconfig.json" },
