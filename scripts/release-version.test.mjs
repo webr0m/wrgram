@@ -26,4 +26,10 @@ describe('versiones de los componentes distribuidos de WRGram', () => {
       expect(read(file), `${file}: use the declared CRLF checkout representation`).not.toMatch(/(?<!\r)\n/);
     }
   });
+
+  it('keeps the reflectively constructed WorkManager database in shrunken releases', () => {
+    // Reproduced on an Android emulator: WorkManagerInitializer crashed before any activity
+    // when R8 removed androidx.work.impl.WorkDatabase_Impl's generated no-arg constructor.
+    expect(read('apps/mobile/android/app/proguard-rules.pro')).toContain('-keep class androidx.work.impl.WorkDatabase_Impl { <init>(); }');
+  });
 });

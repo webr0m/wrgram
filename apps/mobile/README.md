@@ -5,9 +5,10 @@ restringido. `ShellActivity` sirve
 `https://appassets.androidplatform.net/assets/ui/index.html`; no carga la PWA
 remota ni la demo pública.
 
-Versión fuente **`1.0.0-beta49` / `versionCode 77`**.
-Estado de compilación y publicación: [release-beta49](../../docs/release-beta49.md).
-El código76/beta48 ya figura disponible para verificadores en Alpha.
+Versión fuente **`1.0.0-beta50` / `versionCode 78`**.
+Estado de compilación y publicación: [release-beta50](../../docs/release-beta50.md).
+El código76/beta48 sigue disponible y la release rota 77/beta49 fue detenida
+en Alpha; la corrección se debe enviar con un nuevo código, no sobreescribirla.
 
 ## Requisitos
 
@@ -60,8 +61,9 @@ Cambiar fuente/NDK/runtime requiere revisión; no se hace automáticamente.
 
 La [auditoría posterior de TDLib](../../docs/audit-tdlib-2026-12-09.md)
 corrige fechas de regalos, citas con bloques y estados on-chain, con pruebas
-de regresión funcionales. La ficha beta49 registrará los resultados y hashes
-del release firmado, no los de otro paquete.
+de regresión funcionales. La [ficha beta50](../../docs/release-beta50.md)
+registra la causa del fallo de inicio release, la reproducción en Android real
+y la regla R8 mínima. Los artefactos del release se verifican por separado.
 
 No se ha probado aún una sesión real con la TDLib nueva ni llamadas entre
 dos dispositivos. Los widgets muestran caption y aviso, sin ejecutar HTML
