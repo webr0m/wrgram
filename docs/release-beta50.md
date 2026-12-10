@@ -50,9 +50,13 @@ o compilar debug no basta para verificar una app release.
 
 ## Estado
 
-**Artefactos firmados y validados; código listo para publicar.** No se afirma
-envío, aprobación ni disponibilidad de beta50 en Play. La release rota de beta49 fue detenida en Play Console antes de enviar la
-corrección. No se reanuda ni se modifica un paquete con código77.
+**Código integrado, web/backend desplegados y beta50 enviada a revisión en
+Prueba cerrada - Alpha.** Confirmada la release **61**, nombre
+`78 (1.0.0-beta50)`, AAB incluido, ReTrace adjunto, **Admite 16 KB**, API 26+,
+targetSdk 36, cuatro ABI y **18.424 dispositivos compatibles**. Notas `es-419`.
+**Aprobación y disponibilidad de beta50 pendientes.** La release rota de
+beta49 fue detenida antes de enviar la corrección; no se reanuda ni se modifica
+un paquete con código77.
 
 La release anterior [beta49](release-beta49.md) queda intacta como registro
 histórico, incluido su envío original a revisión. En Play Console se detuvo
@@ -69,8 +73,8 @@ el siguiente paquete debe usar código78. Beta48 y sus artefactos no se tocan.
 - PWA, web, API Node, Worker, Windows y paquetes `@wrgram/*` versionados
   públicamente pasan a `1.0.0-beta50` donde aplican.
 - Notas para Play `es-419`, dentro del límite de 500 caracteres.
-- No cambia Producción, países ni verificadores; no se publica en Play
-  automáticamente.
+- No cambia Producción, países ni verificadores. La subida del AAB y el envío
+  a revisión se confirmaron manualmente; no se automatiza la publicación.
 - No se afirma una operación nueva contra Telegram, envío/recepción de
   mensajes o llamada entre dos dispositivos con la build correctiva; no se
   abrió una sesión nueva ni se envió contenido.
@@ -95,3 +99,21 @@ el siguiente paquete debe usar código78. Beta48 y sus artefactos no se tocan.
 
 El AAB para Play es **`artifacts/android/WRGram-1.0.0-beta50.aab`**.
 Su nombre en Play debe ser `78 (1.0.0-beta50)`; notas `es-419`.
+
+## GitHub, web, Windows y backend
+
+- PR **#23** integrado; commit fusionado `53cb090`.
+- CI PR correcta: [Validation 48446292729](https://github.com/webr0m/wrgram/actions/runs/48446292729).
+- CI `main` correcta sobre `53cb090`:
+  [Validation 48447371918](https://github.com/webr0m/wrgram/actions/runs/48447371918).
+- Lockfile congelado, TDLib nativo verificado, checks completos y builds repetidos.
+- Android test/lint/debug + release; `bundleRelease`; `assembleRelease`.
+- Windows `43 + 11` checks correctos; ejecutable local verificado.
+- Cloudflare Worker + PWA + política publicados:
+  `75b85492-1bdc-4870-9bd2-710d0aaf2252`.
+- `/api/health` beta50; `/app/version.json` beta50,
+  build `36cf1a6913998d2b`, `index-mNaetRvR.js`; entrada pública y asset
+  coincidentes; privacidad Android beta50/código78.
+- Backend persistente `wrgram-api` beta50; TDLib `1.8.71` carga nativa
+  correcta. `.env`, claves, configuración de arranque y sesiones no se tocan.
+- About GitHub actualizado; no se cambia Producción ni Play a Producción.

@@ -8,7 +8,8 @@ remota ni la demo pública.
 Versión fuente **`1.0.0-beta50` / `versionCode 78`**.
 Estado de compilación y publicación: [release-beta50](../../docs/release-beta50.md).
 El código76/beta48 sigue disponible y la release rota 77/beta49 fue detenida
-en Alpha; la corrección se debe enviar con un nuevo código, no sobreescribirla.
+en Alpha; la corrección **78/beta50 está en revisión**, sin reutilizar el
+código77. Aprobación y disponibilidad pendientes.
 
 ## Requisitos
 
