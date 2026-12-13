@@ -5,8 +5,10 @@ y Windows, con interfaz React compartida y complementos con permisos explícitos
 
 ## Estado actual · 13 de diciembre de 2026
 
-- **Versión en preparación: `1.0.0-beta51` / código Android `79`.**
-  Animaciones con presupuesto compartido y selector visual de WR IA.
+- **Versión actual: `1.0.0-beta51` / código Android `79`.**
+  Código integrado, Android firmado y web/backend desplegados. Animaciones
+  con presupuesto compartido y selector visual de WR IA.
+  [Descargas Android y Windows](https://github.com/webr0m/wrgram/releases/tag/v1.0.0-beta51).
   [Ficha y estado de despliegue](docs/release-beta51.md).
 - **Google Play:** **beta50/código78 disponible para verificadores** en
   **Prueba cerrada - Alpha**, reemplazando la release rota **60**; fallback si
@@ -18,8 +20,8 @@ y Windows, con interfaz React compartida y complementos con permisos explícitos
   empaquetadas sin símbolos, con verificación de alineación de 16 KB.
 - **Web/PWA:** cliente compartido en [wrgram.webrom.cc/app/](https://wrgram.webrom.cc/app/),
   con gateway Node/TDLib para sesiones y operaciones de Telegram. La landing
-  está en `/` y la demo sintética separada en `/demo/`. Beta50 verificada;
-  PWA build `36cf1a6913998d2b`, backend y Worker saludables.
+  está en `/` y la demo sintética separada en `/demo/`. Beta51 verificada;
+  PWA build `33ea76a50ad8d068`, backend y Worker saludables.
 - **Windows:** contenedor WPF/WebView2 de la PWA. Ya **no** usa WTelegramClient
   ni incluye un cliente MTProto .NET independiente. Su paridad es con la web,
   no con las funciones exclusivas de Android.
@@ -138,7 +140,7 @@ El mapeo de desofuscación no se publica como descarga pública.
 - [Google Play](docs/android-play.md)
 - [Compilación Android](apps/mobile/README.md)
 - [Contenedor Windows](docs/desktop.md)
-- [Mejoras de animaciones y selector de WR IA (pendientes de publicar)](docs/animated-media-and-wria-2026-12-13.md)
+- [Mejoras de animaciones y selector de WR IA](docs/animated-media-and-wria-2026-12-13.md)
 - [Releases GitHub](https://github.com/webr0m/wrgram/releases)
 
 ## Límites y seguridad
