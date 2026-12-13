@@ -26,13 +26,14 @@ try{
   const fixtureDir=join(root,'apps/mobile-ui/.tools');await mkdir(fixtureDir,{recursive:true});
   const react=(await import(pathToFileURL(require.resolve('@vitejs/plugin-react')).href)).default;
   process.env.NODE_ENV='production'; // The SSR dev server above sets development; keep JSX and React runtimes aligned for this standalone bundle.
-  for(const name of ['composer','media']){
-  const entry=join(fixtureDir,`${name}-review.tsx`);await writeFile(entry,(await readFile(join(root,`scripts/fixtures/${name}-review.tsx`),'utf8')).replaceAll('../../apps/mobile-ui/src/','../src/'));
+  for(const name of ['composer','media','animations','agents']){
+  const source=['animations','agents'].includes(name)?`apps/mobile-ui/performance/${name}.tsx`:`scripts/fixtures/${name}-review.tsx`;
+  const entry=join(fixtureDir,`${name}-review.tsx`);await writeFile(entry,(await readFile(join(root,source),'utf8')).replaceAll('../../apps/mobile-ui/src/','../src/'));
   const built=await build({root:join(root,'apps/mobile-ui'),configFile:false,plugins:[react()],logLevel:'error',define:{'process.env.NODE_ENV':JSON.stringify('production')},build:{target:'chrome100',write:false,minify:true,sourcemap:false,lib:{entry,formats:['iife'],name:'ComposerReview'}}});
   const chunks=(Array.isArray(built)?built.flatMap(item=>item.output):built.output).filter(item=>item.type==='chunk');if(chunks.length!==1)throw new Error('Expected one isolated composer test bundle');
   const bootstrap=`window.composerRequests=[];window.WRGramNative={onmessage:null,postMessage(raw){const q=JSON.parse(raw);window.composerRequests.push(q);const result=q.method==='bot.commands'?{chatId:q.params.id,commands:[{name:'help',description:'Ayuda del grupo',botId:'5',botName:'Bot de revisión',username:'review_bot'},{name:'rules',description:'Reglas del grupo',botId:'5',botName:'Bot de revisión',username:'review_bot'}]}:true;setTimeout(()=>this.onmessage?.({data:JSON.stringify({id:q.id,result})}),0);}};`;
   const composerHtml=`<!doctype html><html lang="es"><head><meta name="viewport" content="width=device-width,initial-scale=1"><style>${css}</style></head><body><div id="root"></div><script>window.composerErrors=[];window.addEventListener('error',e=>window.composerErrors.push(e.message));window.addEventListener('unhandledrejection',e=>window.composerErrors.push(String(e.reason)));${name==='composer'?bootstrap:''}</script><script>${chunks[0].code.replaceAll('</script','<\\/script')}</script></body></html>`;
   await writeFile(join(output,`${name}-review.html`),composerHtml);
   }
-  console.log('Fixture de llamadas generado desde los componentes y el CSS reales, solo para androidTest.');
+  console.log('Fixtures de llamadas, multimedia, animaciones y agentes generadas desde los componentes reales, solo para androidTest.');
 }finally{await server.close();}

@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { ArrowRight, ArrowUpRight, Bot, Check, CircleStop, FileText, Globe, HardDrive, LoaderCircle, LockKeyhole, RefreshCw, Send, ShieldCheck, Sparkles, Trash2 } from 'lucide-react';
 import {
-  ASSISTANT_LIMITS, createAssistantClient, parsePersonalNotes, WRIA_FREE_OPTION, wriaStatusLabel,
+  ASSISTANT_LIMITS, createAssistantClient, parsePersonalNotes, wriaStatusLabel,
   type AssistantMessage, type AssistantProviderId, type AssistantResponse, type AssistantStatus, type NoteProposal,
 } from '@wrgram/assistant';
 import { readLocal, writeLocal } from '../lib/storage';
+import { AssistantModels } from '../../../mobile-ui/src/AssistantModels';
 
 const AI_NOTES_KEY = 'wrgram.assistant.notes.v1';
 const client = createAssistantClient(import.meta.env.VITE_WRGRAM_API_URL || '/api');
@@ -115,7 +116,7 @@ export function AssistantView() {
     <div className="assistant-main">
       <header className="assistant-header"><div className="assistant-identity"><span className="assistant-icon"><Sparkles size={21} /></span><div><h1 id="assistant-title">WR IA <span>Tu copiloto personal</span></h1><p>Ideas propias. Herramientas útiles. Tú al mando.</p></div></div><div className="assistant-header-buttons"><button className="icon-button assistant-mobile-notes" aria-label="Ver mis notas personales" onClick={() => setShowNotes(!showNotes)}><FileText size={18} /></button><button className="icon-button" aria-label="Nueva conversación con WR IA" title="Nueva conversación; borra el historial en memoria" disabled={busy || !messages.length} onClick={reset}><RefreshCw size={17} /></button></div></header>
       <div className="assistant-provider-bar"><span className={`assistant-state ${ready ? 'assistant-state-ready' : ''}`}><span />{checking ? 'Comprobando conexión…' : ready ? `${option === 'free-pool' ? 'Conjunto gratuito de WRIA' : option === 'qoder-efficient' ? 'Motor eficiente de WRIA' : option === 'qoder' ? 'Motor alternativo de WRIA' : cloud ? 'Motor principal de WRIA' : 'Motor local de WRIA'} · disponible` : 'Pendiente de configuración'}</span><button className="text-button" disabled={checking || busy} onClick={() => setRefreshIndex((current) => current + 1)}><RefreshCw size={12} /> Actualizar estado</button></div>
-      <section className="assistant-provider-bar" aria-label="Modelos de WRIA"><strong>Modelos de WRIA</strong><button type="button" disabled={busy} aria-pressed={option === 'primary'} onClick={() => select('primary')}>Motor principal</button><button type="button" disabled={busy} aria-pressed={option === 'qoder'} onClick={() => select('qoder')}>WRIA M4</button><button type="button" disabled={busy} aria-pressed={option === 'qoder-efficient'} onClick={() => select('qoder-efficient')}>WRIA eficiente</button><button type="button" disabled={busy} aria-pressed={option === 'free-pool'} onClick={() => select('free-pool')}>Conjunto gratuito · Alternancia automática</button><button type="button" disabled>{WRIA_FREE_OPTION.name} · No disponible</button></section>
+      <AssistantModels option={option} busy={busy} checking={checking} ready={ready} local={!cloud} select={select}/>
       <div className="assistant-scroll" ref={scrollRef}>
         {!messages.length && <div className="assistant-welcome"><div className="assistant-welcome-symbol"><Bot size={39} strokeWidth={1.3} /><span><Sparkles size={13} /></span></div><span className="eyebrow">UN PEQUEÑO IMPULSO PARA TUS IDEAS</span><h2>¿Qué vamos a crear hoy?</h2><p>Puedo ayudarte a escribir, entender y planificar.<br />Sin acceso a tus conversaciones de Telegram.</p><div className="assistant-prompts">{[
           ['Un punto de partida', 'Ayúdame a organizar un proyecto personal en cinco pasos.'],

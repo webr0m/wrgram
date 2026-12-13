@@ -59,6 +59,7 @@ function localTelegramConfiguration(mode: string): Plugin {
 export default defineConfig(({ mode }) => ({
   envDir,
   plugins: [react(), localTelegramConfiguration(mode), mobileUiBundleAtAppPath()],
+  resolve: { dedupe: ['react', 'react-dom'] },
   optimizeDeps: { exclude: ['@mtcute/wasm'] },
   server: {
     port: 5173, strictPort: true,

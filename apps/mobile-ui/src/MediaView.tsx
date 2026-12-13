@@ -1,21 +1,23 @@
-import { type ReactNode, useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { type ReactNode, useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Download, FileText, Image, LoaderCircle, Maximize2, Play, Video, X } from 'lucide-react';
 import type { Media } from './contract';
-import { mediaUrl, native, request, snapshot, subscribe } from './bridge';
+import { mediaUrl, native, request } from './bridge';
 import { useDialog } from './dialogs';
 import { loadMedia } from './mediaQueue';
 import { imageTargetWidth, largestImageVariant, pickImageVariant } from './mediaSizes';
 import { DocumentViewer, documentFormat } from './DocumentViewer';
 import { TgsSticker } from './TgsSticker';
+import { LoopingVideo } from './LoopingVideo'; import { useMediaState } from './media-state';
+import { LoopingImage } from './LoopingImage';
 import './media-viewer.css'; import { transferSize } from './transferSize'; import { DownloadProgress } from './DownloadProgress'; import { useDownloadDisplay } from './downloadPreferences';
 
 const bytes=transferSize;
 const density=()=>typeof window==='undefined'?1:window.devicePixelRatio||1;
 
 export function MediaView({media,auto=false,eager=false,fallback,passive=false,fileControls=false,playInView=false}:{media:Media;auto?:boolean;eager?:boolean;fallback?:ReactNode;passive?:boolean;fileControls?:boolean;playInView?:boolean}){
-  const state=useSyncExternalStore(subscribe,snapshot);
-  const trackVisibility=playInView||!!media.animated;
+  const state=useMediaState(media);
+  const trackVisibility=playInView||!!media.animated||media.kind==='sticker'||media.mime==='image/gif';
   const animate=trackVisibility&&(media.kind!=='image'||media.mime==='image/gif');
   const previewLimit=media.animated?24*1024*1024:8*1024*1024;
   const ref=useRef<HTMLSpanElement>(null);
@@ -187,22 +189,26 @@ export function MediaView({media,auto=false,eager=false,fallback,passive=false,f
     : undefined;
   function renderVideo(){
     if(passive||media.animated){
-      const video=<video key={`${media.id}:${retry}`} src={mediaUrl(media.id)} poster={thumbnailVideo?undefined:placeholder} muted autoPlay loop playsInline preload="metadata" onError={()=>setError(true)}/>;
+      const video=<LoopingVideo key={`${media.id}:${retry}`} src={mediaUrl(media.id)} poster={thumbnailVideo?undefined:placeholder} onError={()=>setError(true)}/>;
       return !passive&&nativePlayer?<span className="animation-player">{video}<button type="button" className="animation-enlarge" aria-label="Abrir animación a pantalla completa" onClick={startVideo}><Maximize2 size={16}/></button></span>:video;
     }
     if(!nativePlayer||nativePlayback)return <video key={`${media.id}:${retry}`} src={mediaUrl(media.id)} poster={thumbnailVideo?undefined:placeholder} controls playsInline preload="metadata" onError={()=>setError(true)}/>;
     return <span className="media-player"><video src={mediaUrl(media.id)} poster={thumbnailVideo?undefined:placeholder} muted playsInline preload="metadata" onError={()=>setNativePlayback(true)}/><button type="button" className="media-play" aria-label={`Reproducir ${media.name||'vídeo'} a pantalla completa`} onClick={startVideo}><span><Play size={26} fill="currentColor"/></span></button></span>;
   }
   function renderSticker(){
+    if(media.mime.startsWith('image/')&&(media.animated||media.mime==='image/gif'))return <LoopingImage src={mediaUrl(media.id)} alt={media.name||'Sticker de Telegram'} fallback={fallback} onError={stickerError}/>;
     if(media.mime.startsWith('image/'))return <img src={mediaUrl(media.id)} alt={media.name||'Sticker de Telegram'} loading={eager?'eager':'lazy'} decoding="async" onError={stickerError}/>;
-    return <TgsSticker key={`${media.id}:${retry}`} id={media.id} onError={stickerError}/>;
+    if(media.mime.startsWith('video/'))return <LoopingVideo key={`${media.id}:${retry}`} src={mediaUrl(media.id)} poster={placeholder} onError={stickerError}/>;
+    return <TgsSticker key={`${media.id}:${retry}`} id={media.id} onError={stickerError} fallback={fallback}/>;
   }
-  const sharpImage=(enlarge?:boolean)=>enlarge
+  const sharpImage=(enlarge?:boolean)=>media.mime==='image/gif'||media.animated
+    ? <LoopingImage src={mediaUrl(loadId)} alt={media.name||'Imagen de Telegram'} fallback={fallback} onError={stickerError}/>
+    :enlarge
     ? <span className="media-shot"><img key={`${loadId}:${retry}`} src={mediaUrl(loadId)} alt={media.name||'Imagen de Telegram'} loading={eager?'eager':'lazy'} decoding="async" onLoad={()=>setSharp(resourceKey+':'+retry)} onClick={openViewer} onError={()=>setError(true)}/><button type="button" className="media-expand" aria-label={`Ampliar ${media.name||'foto'}`} onClick={openViewer}><Maximize2 size={14}/></button></span>
     : <img key={`${loadId}:${retry}`} src={mediaUrl(loadId)} alt={media.name||'Imagen de Telegram'} loading={eager?'eager':'lazy'} decoding="async" onLoad={()=>setSharp(resourceKey+':'+retry)} onError={()=>setError(true)}/>;
-  const presentation=viewable&&!error&&(!animate||visible)?media.kind==='video'?renderVideo():media.kind==='audio'?<><span className="audio-cover">{placeholder&&<img src={placeholder} alt="Portada del audio" loading="eager" decoding="async" onError={()=>setThumbError(true)}/>}</span><audio key={`${media.id}:${retry}`} src={mediaUrl(media.id)} controls preload="metadata" onError={()=>setError(true)}/></>:media.kind==='sticker'?renderSticker():media.kind==='image'?sharpImage(expandable):<span className="file-ready">{thumbnailVideo?<video className="document-thumb" src={mediaUrl(thumb!.id)} muted autoPlay loop playsInline preload="metadata" aria-label="Vista previa animada" onError={()=>setThumbError(true)}/>:thumbnailSticker?<TgsSticker id={thumb!.id} onError={()=>setThumbError(true)}/>:placeholder?<img className="document-thumb" src={placeholder} alt="Miniatura del documento" loading="eager" decoding="async" onError={()=>setThumbError(true)}/>:<FileText/>}{media.name}</span>
-      :passive||(media.animated&&ready&&!failed)?<span className="media-passive" aria-hidden="true">{fallback&&!placeholder?fallback:thumbnailVideo&&(!trackVisibility||visible)?<video className="media-thumbnail" src={mediaUrl(thumb!.id)} muted autoPlay loop playsInline preload="metadata"/>:thumbnailSticker&&(!trackVisibility||visible)?<TgsSticker id={thumb!.id} onError={()=>setThumbError(true)}/>:placeholder&&!thumbnailVideo&&!thumbnailSticker?<img src={placeholder} alt="" loading="eager" decoding="async"/>:spinner?<LoaderCircle className="spin" size={18}/>:media.kind==='video'?<Video size={18}/>:media.kind==='image'?<Image size={18}/>:<FileText size={18}/>}</span>
-      :<button className="media-load" data-downloading={spinner} disabled={tooLarge||spinner} title={tooLarge?`Límite de descarga: ${bytes(media.downloadLimit||0)}`:undefined} onClick={media.kind==='video'&&nativePlayer?startVideo:beginLoad} aria-label={tooLarge?`Archivo demasiado grande: ${media.name}`:spinner?`Descargando ${media.name}`:`Descargar ${media.name}`}>{thumbnailVideo?<video className="media-thumbnail" src={mediaUrl(thumb!.id)} muted autoPlay loop playsInline preload="metadata" aria-label={`Vista previa de ${media.name||'archivo'}`} onError={()=>setThumbError(true)}/>:thumbnailSticker?<TgsSticker id={thumb!.id} onError={()=>setThumbError(true)}/>:placeholder&&<img className="media-thumbnail" src={placeholder} alt={`Miniatura de ${media.name||'archivo'}`} loading="eager" decoding="async" onError={()=>setThumbError(true)}/>}<span className="media-download-name">{media.name}</span>{spinner?<DownloadProgress name={media.name} mode={downloadDisplay} downloaded={progress?.downloaded} total={progress?.total??loadSize}/>:<><span>{media.kind==='video'?<Video/>:media.kind==='image'?<Image/>:<FileText/>}</span><Download size={18}/><small>{tooLarge?`Límite ${bytes(media.downloadLimit||0)}`:failed?'No se pudo cargar · toca para reintentar':bytes(media.size)}</small></>}</button>;
+  const presentation=viewable&&!error&&(!animate||visible||media.kind==='sticker'||media.kind==='video')?media.kind==='video'?renderVideo():media.kind==='audio'?<><span className="audio-cover">{placeholder&&<img src={placeholder} alt="Portada del audio" loading="eager" decoding="async" onError={()=>setThumbError(true)}/>}</span><audio key={`${media.id}:${retry}`} src={mediaUrl(media.id)} controls preload="metadata" onError={()=>setError(true)}/></>:media.kind==='sticker'?renderSticker():media.kind==='image'?sharpImage(expandable):<span className="file-ready">{thumbnailVideo?<LoopingVideo className="document-thumb" src={mediaUrl(thumb!.id)} aria-label="Vista previa animada" onError={()=>setThumbError(true)}/>:thumbnailSticker?<TgsSticker id={thumb!.id} onError={()=>setThumbError(true)}/>:placeholder?<img className="document-thumb" src={placeholder} alt="Miniatura del documento" loading="eager" decoding="async" onError={()=>setThumbError(true)}/>:<FileText/>}{media.name}</span>
+      :passive||(media.animated&&ready&&!failed)?<span className="media-passive" aria-hidden="true">{fallback&&!placeholder?fallback:thumbnailVideo&&(!trackVisibility||visible)?<LoopingVideo className="media-thumbnail" src={mediaUrl(thumb!.id)}/>:thumbnailSticker&&(!trackVisibility||visible)?<TgsSticker id={thumb!.id} onError={()=>setThumbError(true)}/>:placeholder&&!thumbnailVideo&&!thumbnailSticker?<img src={placeholder} alt="" loading="eager" decoding="async"/>:spinner?<LoaderCircle className="spin" size={18}/>:media.kind==='video'?<Video size={18}/>:media.kind==='image'?<Image size={18}/>:<FileText size={18}/>}</span>
+      :<button className="media-load" data-downloading={spinner} disabled={tooLarge||spinner} title={tooLarge?`Límite de descarga: ${bytes(media.downloadLimit||0)}`:undefined} onClick={media.kind==='video'&&nativePlayer?startVideo:beginLoad} aria-label={tooLarge?`Archivo demasiado grande: ${media.name}`:spinner?`Descargando ${media.name}`:`Descargar ${media.name}`}>{thumbnailVideo?<LoopingVideo className="media-thumbnail" src={mediaUrl(thumb!.id)} aria-label={`Vista previa de ${media.name||'archivo'}`} onError={()=>setThumbError(true)}/>:thumbnailSticker?<TgsSticker id={thumb!.id} onError={()=>setThumbError(true)}/>:placeholder&&<img className="media-thumbnail" src={placeholder} alt={`Miniatura de ${media.name||'archivo'}`} loading="eager" decoding="async" onError={()=>setThumbError(true)}/>}<span className="media-download-name">{media.name}</span>{spinner?<DownloadProgress name={media.name} mode={downloadDisplay} downloaded={progress?.downloaded} total={progress?.total??loadSize}/>:<><span>{media.kind==='video'?<Video/>:media.kind==='image'?<Image/>:<FileText/>}</span><Download size={18}/><small>{tooLarge?`Límite ${bytes(media.downloadLimit||0)}`:failed?'No se pudo cargar · toca para reintentar':bytes(media.size)}</small></>}</button>;
   // Sólo cuando lo que se pinta es la talla nítida tiene sentido el relleno debajo: en las ramas de
   // miniatura y de descarga el `<img>` que se ve es la propia miniatura y ocultarla sería dejar hueco.
   const lqip=media.kind==='image'&&viewable&&!error&&(!animate||visible)&&!!placeholder;

@@ -33,6 +33,7 @@ export default defineConfig({
   plugins: [react(), pwaRelease()],
   base: './',
   resolve: {
+    dedupe: ['react', 'react-dom'],
     // The ESM wrapper calls its runtime namespace as a function. Use the CJS entry
     // with the package's browser runtime instead.
     alias: [
@@ -40,6 +41,7 @@ export default defineConfig({
       { find: /^emscripten-wasm-loader$/, replacement: wasmLoader },
     ],
   },
+  optimizeDeps: { include: ['react', 'react-dom/client', 'lucide-react'] },
   build: { target: 'chrome100', sourcemap: false },
   server: { strictPort: true, fs: { deny: ['**/.env', '**/.env.*', '**/.private/**', '**/*.jks', '**/*.keystore', '**/upload.properties', '**/tdlib-key.v1'] } },
 });

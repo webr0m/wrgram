@@ -142,13 +142,13 @@ describe('el gateway: las dos ramas de `storyMedia` y su despacho', () => {
 describe('la pantalla: ya sabía pedir y ya sabía reproducir', () => {
   it('la clase `video` pide descarga y se monta en `<video>`', () => {
     linea(visor, 64, "const asksForDownload=native||media.kind==='file'||media.kind==='video'");
-    linea(visor, 190, 'const video=<video key={`${media.id}:${retry}`} src={mediaUrl(media.id)}');
+    linea(visor, 190, 'const video=<LoopingVideo key={`${media.id}:${retry}`} src={mediaUrl(media.id)}');
     linea(visor, 203, "media.kind==='video'?renderVideo()");
   });
 
   it('el visor conserva sus líneas y registra el ajuste de calidad de las miniaturas', () => {
-    expect(visor.length - 1).toBe(242);
-    expect(bytes('./MediaView.tsx')).toBe(22_517); // Progreso: contador configurable y aislamiento por cuenta/archivo.
+    expect(visor.length - 1).toBe(248);
+    expect(bytes('./MediaView.tsx')).toBe(23_090); // Animaciones: canvas compartido, vídeos limitados y estado multimedia selectivo.
     expect(contrato.length - 1).toBe(256);
     expect(bytes('./contract.ts')).toBe(35_957); // Progreso y selección independiente del motor de WRIA.
   });

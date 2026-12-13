@@ -331,7 +331,7 @@ describe('ronda DG · la tarjeta reproduce lo que el puente proyecta', () => {
   it('cada clase tiene su elemento, y solo el suyo', () => {
     expect(tarjeta).toContain("media.kind==='video'?renderVideo():media.kind==='audio'");
     expect(tarjeta).toContain('<audio key={`${media.id}:${retry}`} src={mediaUrl(media.id)} controls preload="metadata"');
-    expect(tarjeta).toContain('return <TgsSticker key={`${media.id}:${retry}`} id={media.id} onError={stickerError}/>;');
+    expect(tarjeta).toContain('return <TgsSticker key={`${media.id}:${retry}`} id={media.id} onError={stickerError} fallback={fallback}/>;');
     expect(tarjeta).toContain("if(media.mime.startsWith('image/'))return <img src={mediaUrl(media.id)} alt={media.name||'Sticker de Telegram'}");
     // Un `.mp4` enviado como documento deja de ir al visor de documentos: la clase manda sobre la extensión.
     expect(tarjeta).toContain("const format=media.kind==='file'?documentFormat(media):undefined;");

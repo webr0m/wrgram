@@ -36,4 +36,14 @@
 .custom-emoji-picker .chat-search input { min-inline-size:0; }
 .tgs-sticker-animation{display:block;inline-size:100%;block-size:100%;background:transparent}
 .tgs-sticker-animation svg{display:block;pointer-events:none}
+.tgs-sticker-animation,.looping-image{position:relative}
+.tgs-sticker-animation>canvas{display:block;width:100%;height:100%;object-fit:contain;pointer-events:none;visibility:hidden}
+.tgs-sticker-animation.is-ready>canvas{visibility:visible}
+.tgs-fallback{position:absolute;inset:0;display:grid;place-items:center}
+.tgs-sticker-animation.is-ready>.tgs-fallback{display:none}
+.looping-image{display:block;width:100%;height:100%;object-fit:contain}
+.looping-image>canvas,.looping-image>img{display:block;width:100%;height:100%;object-fit:contain}
+.looping-image>img{position:absolute;inset:0}
+.looping-image:not(.is-ready)>canvas{visibility:hidden}
+.looping-image.is-ready>.tgs-fallback{display:none}
 .custom-emoji .media-passive{background:transparent}
