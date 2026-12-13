@@ -4,8 +4,9 @@
 
 Correcciones en la interfaz compartida de Android, web/PWA y Windows.
 No cambian TDLib, NDK, proveedores de IA, credenciales, sesiones ni los
-artefactos publicados de beta50. Estos cambios requieren una nueva build
-para Android y publicación de la interfaz para llegar a los usuarios.
+artefactos publicados de beta50. Integrados en **beta51/código79** y en la
+interfaz web/Windows desplegada; Android requiere instalar la nueva build.
+[Estado y hashes de beta51](release-beta51.md).
 
 ## Emojis Premium, stickers y GIF
 
@@ -96,5 +97,6 @@ agente comprobado; un servicio sin configurar no se presenta como disponible.
 - `pnpm audit`: sin vulnerabilidades conocidas.
 
 Las pruebas Android se ejecutan en `cc.webrom.wrgram.dev`, no en la instalación
-release del usuario. No se sobrescribe el AAB/APK firmado de código78 ni se afirma
-una publicación nueva en Play o en Cloudflare.
+release del usuario. No se sobrescribe el AAB/APK firmado de código78.
+La publicación web/Cloudflare beta51 figura en su ficha; **Google Play
+permanece en beta50/código78**.
