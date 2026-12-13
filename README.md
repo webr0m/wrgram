@@ -3,11 +3,11 @@
 **Tu espacio, conectado.** Cliente no oficial de Telegram para Android, web/PWA
 y Windows, con interfaz React compartida y complementos con permisos explícitos.
 
-## Estado actual · 10 de diciembre de 2026
+## Estado actual · 13 de diciembre de 2026
 
-- **Versión actual: `1.0.0-beta50` / código Android `78`.**
-  Código integrado, artefactos firmados y web/backend desplegados. Incluye
-  las actualizaciones de dependencias y la auditoría de compatibilidad TDLib.
+- **Versión en preparación: `1.0.0-beta51` / código Android `79`.**
+  Animaciones con presupuesto compartido y selector visual de WR IA.
+  [Ficha y estado de despliegue](docs/release-beta51.md).
 - **Google Play:** **beta50/código78 disponible para verificadores** en
   **Prueba cerrada - Alpha**, reemplazando la release rota **60**; fallback si
   se detiene: **beta48/código76**. El fallo de inicio release **R8** está
@@ -132,7 +132,8 @@ Los AAB/APK nuevos no sobrescriben betas anteriores. Firma, versiones,
 hashes, mapeo R8 y estado Play se registran en las fichas de release.
 El mapeo de desofuscación no se publica como descarga pública.
 
-- [Release actual beta50](docs/release-beta50.md)
+- [Release beta51](docs/release-beta51.md)
+- [Release publicada en Play beta50](docs/release-beta50.md)
 - [Release anterior beta49](docs/release-beta49.md)
 - [Google Play](docs/android-play.md)
 - [Compilación Android](apps/mobile/README.md)

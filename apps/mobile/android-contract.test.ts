@@ -112,8 +112,8 @@ describe('contrato de la beta Android', () => {
     expect(engine).toContain('historyQuery(id, read.cursor, true)');
     expect(engine).toContain('historyQuery(id, read.cursor, false)');
     expect(engine).toContain('12_000');
-    expect(read('version.properties')).toContain('versionCode=78');
-    expect(read('version.properties')).toContain('versionName=1.0.0-beta50');
+    expect(read('version.properties')).toContain('versionCode=79');
+    expect(read('version.properties')).toContain('versionName=1.0.0-beta51');
     expect(read('app/build.gradle')).toContain('dependsOn syncMobileUiAssets');
   });
 

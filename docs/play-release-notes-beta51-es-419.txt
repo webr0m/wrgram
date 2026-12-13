@@ -1,0 +1,1 @@
+Mejoramos el renderizado de emojis Premium, stickers y GIF: las copias comparten reproductor y las animaciones se pausan fuera de pantalla para reducir el trabajo de la app. WR IA estrena un selector con iconos, capacidades y límites. Principal y conjunto gratuito también se pueden seleccionar en Windows, renovando el consentimiento al cambiar.
