@@ -15,6 +15,7 @@ vi.mock('./bridge', () => ({
   snapshot: () => ({ ...EMPTY, selfId: '1', platform: 'desktop', mediaReady: [7] }),
 }));
 vi.mock('./TgsSticker', () => ({ TgsSticker: () => 'TGS animation' }));
+vi.mock('./LoopingImage', () => ({ LoopingImage: () => 'Budgeted animated image' }));
 
 const { MediaView } = await import('./MediaView');
 
@@ -32,5 +33,15 @@ describe('presentación de stickers recibidos en Windows', () => {
     const html = renderToStaticMarkup(createElement(MediaView, { media, eager: true }));
     expect(html).toContain('TGS animation');
     expect(html).not.toContain('<img');
+  });
+  it('routes WebM stickers to a visibility-budgeted video, never to the TGS decoder', () => {
+    const media: Media = { id: 7, ready: true, kind: 'sticker', mime: 'video/webm', name: 'Sticker', size: 1200 };
+    const html = renderToStaticMarkup(createElement(MediaView, { media, eager: true }));
+    expect(html).toContain('<video'); expect(html).not.toContain('autoPlay');
+    expect(html).not.toContain('autoplay'); expect(html).not.toContain('TGS animation');
+  });
+  it('uses a pausable raster preview for animated GIF/WebP stickers', () => {
+    const media: Media = { id: 7, ready: true, kind: 'sticker', mime: 'image/webp', animated: true, name: 'Sticker', size: 1200 };
+    expect(renderToStaticMarkup(createElement(MediaView, { media, eager: true }))).toContain('Budgeted animated image');
   });
 });

@@ -137,6 +137,7 @@ El mapeo de desofuscación no se publica como descarga pública.
 - [Google Play](docs/android-play.md)
 - [Compilación Android](apps/mobile/README.md)
 - [Contenedor Windows](docs/desktop.md)
+- [Mejoras de animaciones y selector de WR IA (pendientes de publicar)](docs/animated-media-and-wria-2026-12-13.md)
 - [Releases GitHub](https://github.com/webr0m/wrgram/releases)
 
 ## Límites y seguridad
