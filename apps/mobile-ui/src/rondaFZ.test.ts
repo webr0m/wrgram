@@ -434,9 +434,9 @@ describe('ronda FZ · los documentos', () => {
     expect(heading).toBeGreaterThan(0);
     let i = heading + 1;
     while (filas[i].trim() === '') i++;
-    expect(filas[i], 'el primer bullet de `## Ejecutado` ya no es el de la GD').toContain('(ronda IO)'); // GD: la ronda subió su bullet por encima del de la GC, que queda segundo y deja el de la FZ quinto. // GE: y el despliegue subió el suyo por encima, con la FZ sexta. // GF: y la sesión autenticada subió el suyo, con la FZ séptima. // IJ: y AdMob subió el suyo, con la FZ octava. // IK: y la revocación subió el suyo, con la FZ novena. // IL: y las dependencias subieron el suyo, con la FZ décima.  // IM: el bullet del #33 queda delante. // IN: el bullet de la IN queda delante. // IO: el bullet del release publicado queda delante.
-    expect(filas[i + 12], 'nueve puestos abajo queda el de la FZ').toContain('(ronda FZ)');  // IM: diez puestos abajo ya. // IN: once puestos abajo ya. // IO: doce abajo.
-    expect(filas[i + 12]).toContain('**252**');  // IM: y su par. // IN: y su par. // IO: y su par, otra vez.
-    expect(filas[i + 13], 'y debajo el de la FY').toContain('(ronda FY)');  // IM: y la FY baja con ella. // IN: y la FY baja con ella. // IO: y sigue bajando.
+    expect(filas[i], 'el primer bullet de `## Ejecutado` ya no es el de la GD').toContain('(ronda IP)'); // GD: la ronda subió su bullet por encima del de la GC, que queda segundo y deja el de la FZ quinto. // GE: y el despliegue subió el suyo por encima, con la FZ sexta. // GF: y la sesión autenticada subió el suyo, con la FZ séptima. // IJ: y AdMob subió el suyo, con la FZ octava. // IK: y la revocación subió el suyo, con la FZ novena. // IL: y las dependencias subieron el suyo, con la FZ décima.  // IM: el bullet del #33 queda delante. // IN: el bullet de la IN queda delante. // IO: el bullet del release publicado queda delante. // IP: y el del despliegue en Play queda delante.
+    expect(filas[i + 13], 'nueve puestos abajo queda el de la FZ').toContain('(ronda FZ)');  // IM: diez puestos abajo ya. // IN: once puestos abajo ya. // IO: doce abajo. // IP: trece abajo.
+    expect(filas[i + 13]).toContain('**252**');  // IM: y su par. // IN: y su par. // IO: y su par, otra vez. // IP: y otra vez.
+    expect(filas[i + 14], 'y debajo el de la FY').toContain('(ronda FY)');  // IM: y la FY baja con ella. // IN: y la FY baja con ella. // IO: y sigue bajando. // IP: y sigue bajando.
   });
 });

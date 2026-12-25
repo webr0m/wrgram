@@ -7,7 +7,8 @@ y Windows, con interfaz React compartida y complementos con permisos explícitos
 
 - **Versión vigente: `1.0.0-beta52` / código Android `80`, compilada, firmada, desplegada y
   [publicada en las descargas de GitHub](https://github.com/webr0m/wrgram/releases/tag/v1.0.0-beta52)
-  como pre-release (AAB, APK y `SHA256SUMS-beta52.txt`); nada subido a Play.** El paquete —AAB, APK y el
+  como pre-release (AAB, APK y `SHA256SUMS-beta52.txt`) y **subido el mismo 25 de diciembre a Play
+  Console, donde queda en revisión con el envío 69.** El paquete —AAB, APK y el
   `WRGram.Desktop.exe` de Windows— se recompiló **dos** veces: después de integrar las trece ramas de
   Dependabot de la ronda IL y otra después de fusionar el #33, así que lleva dentro `firebase-messaging`
   26.0.3, `work-runtime` 2.12.0, `androidx.fragment` 1.9.2, `WebView2` 1.0.4402.50 y la TDLib
@@ -18,11 +19,15 @@ y Windows, con interfaz React compartida y complementos con permisos explícitos
   La línea anterior, **`1.0.0-beta51` / código `79`**, sigue integrada, firmada y
   desplegada: [Descargas Android y Windows](https://github.com/webr0m/wrgram/releases/tag/v1.0.0-beta51).
   [Ficha y estado de despliegue](docs/release-beta51.md).
-- **Google Play:** **beta50/código78 disponible para verificadores** en
-  **Prueba cerrada - Alpha**, reemplazando la release rota **60**; fallback si
-  se detiene: **beta48/código76**. El fallo de inicio release **R8** está
-  corregido. No es un lanzamiento en Producción.
-  [Estado](docs/android-play.md) · [release correctiva beta50](docs/release-beta50.md).
+- **Google Play:** **beta52/código80 en revisión** en **Prueba cerrada - Alpha**, con
+  lanzamiento completo (**100 %**) sobre los **178** países/regiones y las notas `es-419` dentro del
+  envío **69**, que trae cuatro cambios: la release, «Contiene anuncios», el ID de publicidad y la
+  Seguridad de los datos. Lo disponible mientras tanto es **beta51/código79**, publicado el 13 de
+  diciembre a las 11:23 a.m. con el envío **67**; debajo queda **beta50/código78**. **Corregido el
+  25 de diciembre de 2026:** este README decía «Play sigue en beta50/código78» y la consola muestra
+  el 79 disponible en la pista desde el 13. El fallo de inicio release **R8** está corregido. La
+  ficha pública no se tocó y no es un lanzamiento en Producción.
+  [Estado](docs/android-play.md) · [ficha beta52](docs/release-beta52.md).
 - **Anuncios:** el SDK de Google Mobile Ads y User Messaging Platform entran integrados; banner,
   intersticial y recompensado quedan siempre detrás del consentimiento, pero **ningún anuncio se ha
   visto con relleno real sobre un aparato físico** y en el emulador el formulario ni siquiera se dibuja
@@ -33,8 +38,9 @@ y Windows, con interfaz React compartida y complementos con permisos explícitos
   `app-ads.txt` están desplegados**: ambos se volvieron a leer de `wrgram.webrom.cc` con el mismo
   SHA-256 que el archivo del árbol, así que la consola cita una URL real. El ritual de release **ya
   corrió entero y sin `-SkipLegacySuite`**: AAB y APK firmados, R8 ejercitado contra el SDK y el APK
-  release arrancando limpio en el emulador. **El paquete sigue sin subirse a Play**: quedan las
-  escrituras de la consola y la autorización del dueño.
+  release arrancando limpio en el emulador. **El paquete ya está subido a Play**: el envío **69**
+  del 25 de diciembre quedó **En revisión** con la release, las tres declaraciones y las notas
+  `es-419`, por autorización explícita del titular. La ficha pública no se tocó.
 - **Android:** TDLib/JNI nativo y recursos locales, sin cargar una web remota.
   `minSdk 26`, `targetSdk 36`, `compileSdk 37`; cuatro ABI y bibliotecas
   empaquetadas sin símbolos, con verificación de alineación de 16 KB.
@@ -162,7 +168,7 @@ Los AAB/APK nuevos no sobrescriben betas anteriores. Firma, versiones,
 hashes, mapeo R8 y estado Play se registran en las fichas de release.
 El mapeo de desofuscación no se publica como descarga pública.
 
-- [Release beta52 (compilada, firmada y publicada en GitHub; nada subido a Play)](docs/release-beta52.md)
+- [Release beta52 (compilada, firmada, publicada en GitHub y en revisión en Play)](docs/release-beta52.md)
 - [Release beta51](docs/release-beta51.md)
 - [Release publicada en Play beta50](docs/release-beta50.md)
 - [Release anterior beta49](docs/release-beta49.md)
@@ -187,9 +193,10 @@ La demo `/demo/` guarda notas en localStorage sin cifrado: no usar datos sensibl
 Los anuncios no se han visto sobre un aparato físico ni con relleno real, y el `IABTCF_gdprApplies: 0`
 del emulador dice que allí el formulario ni siquiera se dibuja: el mensaje de consentimiento está
 publicado, la revocación implementada, la política y el `app-ads.txt` servidos desde
-`wrgram.webrom.cc` y el paquete release compilado, firmado y arrancando limpio, pero **no hay nada
-escrito en Play Console** —ni subida del AAB, ni «Contiene anuncios», ni cuestionario de Seguridad de
-los datos—, así que ninguna de esas condiciones puede afirmarse todavía en una ficha publicada.
+`wrgram.webrom.cc`, el paquete release compilado, firmado y arrancando limpio, y el **envío 69**
+abierto en Play Console el 25 de diciembre —subida del AAB, «Contiene anuncios», ID de publicidad y
+los dos tipos nuevos del cuestionario—, pero eso es **una revisión en curso, no una aprobación**:
+ninguna de esas condiciones puede afirmarse todavía en una ficha publicada, que no se modificó.
 
 ## Estructura y referencias
 

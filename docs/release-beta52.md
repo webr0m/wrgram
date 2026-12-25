@@ -74,13 +74,17 @@ Fecha del lote: **25 de diciembre de 2026**.
   precio conocido del método. El instrumento queda en `.tools/il-deploy.mjs`, con la lista de rutas
   en `.tools/il-api.txt` y el cotejo completo en `.tools/minipc-cotejo.mjs` —los tres locales, sin
   versionar, igual que el `.tools/ge-deploy.mjs` de la ronda GE—.
-- **Paquete compilado y firmado; nada subido a Play.** El trío vigente se recompiló **dos** veces:
+- **Paquete compilado y firmado; subido a Play al cerrar la ronda IP.** El trío vigente se recompiló **dos** veces:
   primero después de las trece fusiones de Dependabot y otra vez después de fusionar el #33, así que
   el AAB que subiría a la consola lleva dentro `firebase-messaging` 26.0.3, `work-runtime` 2.12.0,
   `androidx.fragment` 1.9.2, `org.json` 20261213, el wrapper Gradle 9.9.4 y la TDLib
   `2b4f90ae6181`. Los dos paquetes anteriores quedan junto a él como `*.pre-deps` y `*.pre-tdlib`.
   Play Console no se tocó en este lote y Google Play sigue en **beta50/código78**, Prueba cerrada -
-  Alpha. No se modifica Producción, países ni verificadores.
+  Alpha. No se modifica Producción, países ni verificadores. **Corregido al cerrar la ronda IP, el
+  25 de diciembre de 2026:** las dos frases se quedaron cortas. El AAB de la tabla **sí** entró en la
+  consola y el **envío 69** de las 5:43 p.m. está **En revisión**, y el punto de partida no era el 78:
+  la alpha tenía el **79/beta51** publicado desde el 13 dic 11:23 a.m. (envío **67**). Lo que sigue
+  siendo cierto es el límite: Producción, países y verificadores no se tocaron. El registro, abajo.
 - **[Prerelease GitHub beta52 publicada](https://github.com/webr0m/wrgram/releases/tag/v1.0.0-beta52)**
   por autorización explícita del titular, sobre `main` en `1193aea`, con la etiqueta
   `v1.0.0-beta52` y marcada como pre-release, igual que beta42/beta43/beta44/beta51. Tres assets: el
@@ -95,7 +99,9 @@ Fecha del lote: **25 de diciembre de 2026**.
   El repositorio es público, así que las dos descargas lo son
   desde este momento; el mapa R8 y el ZIP de Windows no se adjuntan y ningún release anterior
   (beta49/beta50/beta51) se sobrescribe. **Seguir sin nada en Play no cambia**: lo publicado es una
-  etiqueta de Git con dos binarios firmados, no una subida a la consola.
+  etiqueta de Git con dos binarios firmados, no una subida a la consola. **Superado el mismo 25 de
+  diciembre por la ronda IP:** la subida llegó después de esta frase y el **envío 69** está **En
+  revisión**; lo que no cambió es que el release de GitHub sea solo Android, sin mapa R8 ni ZIP.
 - **Empujado**: `cf0e7cb` sale a `origin/main` con las trece ramas de Dependabot cerradas como
   **Merged** en GitHub (`29`→`42`, salvo la `33`, que es el PR en borrador de TDLib), y la ronda IL
   sigue subiendo hasta `59edabc`, que es la cabeza desplegada; encima entran `51acde4` y `815ddaa`.
@@ -170,12 +176,36 @@ Fecha del lote: **25 de diciembre de 2026**.
   afirmaba «**no se crea el** release `v1.0.0-beta52` en GitHub», y la de artefactos, que excluía el AAB
   de las descargas. Lo que **no** se adjunta sigue siendo el mapa R8 y el ZIP de Windows, así que la
   descarga de escritorio del README queda en `v1.0.0-beta51` y Play sigue exactamente igual: **nada
-  subido**, beta50/código78. El bullet nuevo al frente del cajón se lleva otras **26** agujas —**7**
+  subido**, beta50/código78. **Las dos frases de esa cola las levantó la ronda IP el mismo 25 de
+  diciembre** —el envío **69** está **En revisión** con el 80 dentro, y la alpha arrancó este lote con
+  el **79/beta51** publicado—; el bullet de la IP, más abajo. El bullet nuevo al frente del cajón se lleva otras **26** agujas —**7**
   marcadores `(ronda IN)`→`(ronda IO)`, **13** de posición (`i + 14`/`i + 13`/`i + 12`/`i + 11` y las
   cuatro listas `filas[i + k + 3]`) y **6** de cuenta: la validación en **3.048**/**2.245.403** —un
   renglón y **2.315** bytes sobre la IN— y `rondaFX.test.ts` en **26.118**, **117** más—, y las siete
   pruebas afectadas vuelven verdes en el primer pase. La suite raíz queda **6.055** en **325** archivos
   con cero rojas. La torre no se tocó: **1.108**/**236.448**.
+- **Ronda IP: el código 80 entra en Play Console y el envío 69 queda en revisión.** Por orden y
+  autorización explícita del titular —«deploya en mi playstore», con el alcance *subir + declaraciones
+  + revisión* elegido en la misma ronda— sube el AAB de la tabla, no las dos generaciones descartadas,
+  y la release se lista `80 (1.0.0-beta52)` con **lanzamiento completo (100 %)** sobre los **178**
+  países/regiones. Las notas `es-419` se pegan del archivo canónico —**471** bytes, **468** caracteres,
+  «tú» y «→» incluidos— dentro del marcador `<es-419>` del único textarea y la consola las confirma en
+  **1** idioma. Entran tres escrituras de política: «Contiene anuncios» → **sí**, «ID de publicidad» →
+  **sí** con motivo «Publicidad o marketing», y Seguridad de los datos con **Registros de fallas** y
+  **Diagnóstico** como tipos recopilados y compartidos, opcionales y no efímeros, más Publicidad y
+  Estadísticas en «Dispositivo u otros IDs» e «Interacciones en la app» y Publicidad en «Ubicación
+  aproximada». El rastro de la consola es explícito: **envío 68** (5:17 p.m., 2 cambios) **Cancelada**
+  a las 5:43 p.m., **envío 69** (5:43 p.m., **4** cambios) **En revisión**, y la pista «Activo Versión 80
+  (1.0.0-beta52) en revisión 178 países o regiones». Con la vista encima caen dos cosas que este
+  documento afirmaba: la alpha no estaba en el 78 —**envío 67**, «79 (1.0.0-beta51) · Iniciar lanzamiento
+  completo», publicado el 13 dic 11:23 a.m.— y «Contenido de la app» cierra con **1** sola declaración
+  pendiente, **Permisos de ubicación** con límite **28 ene 2027**, más **«Ubicación precisa»** sin
+  declarar. La ficha pública no recibió una letra. El bullet nuevo al frente del cajón se lleva otras
+  **26** agujas —**7** marcadores `(ronda IO)`→`(ronda IP)`, **13** de posición (`i + 15`/`i + 14`/
+  `i + 13`/`i + 12`/`i + 11` y las cuatro listas `filas[i + k + 3]`→`filas[i + k + 4]`) y **6** de
+  cuenta: la validación en **3.049**/**2.248.528** —un renglón y **3.125** bytes sobre la IO— y
+  `rondaFX.test.ts` en **26.223**, **105** más—, y las siete pruebas afectadas vuelven verdes en el
+  primer pase. La torre no se tocó: **1.108**/**236.448**.
 - `apps/api` **83** archivos, `apps/mobile-ui` **205** de **288** recolectados, `apps/web` **5**,
   `apps/mobile` **3**: cero pruebas rojas en los cuatro proyectos.
 - **11** typechecks —`pnpm -r typecheck` otra vez con el #33 fusionado: **11** proyectos `Done`, salida
@@ -336,9 +366,16 @@ diferencia de contenido quede medible: **7.884** bytes más de AAB y **1.072** d
   publicada es el asset de **180** bytes del release.
 - **Nada contra una cuenta real**: ni anuncios pedidos con sesión iniciada, ni canje de regalo,
   ni envío de mensajes. El canje `premium.gift.apply` sigue esperando el código del titular.
-- Play Console sin escribir: la declaración de «Contiene anuncios», los dos tipos de datos nuevos
-  y la frase de monetización son del titular, y las unidades siguen en
+- **Play Console escrito el 25 de diciembre, con la autorización del titular, y solo dentro del envío
+  en revisión**: «Contiene anuncios» → **sí**, «ID de publicidad» → **sí** con motivo «Publicidad o
+  marketing» y Seguridad de los datos con los dos tipos nuevos y los fines publicitarios. Nada de eso
+  está **aprobado** ni reflejado en la ficha pública, que no se tocó, y la frase de monetización en la
+  ficha queda descartada por elección del titular. Las unidades de AdMob siguen en
   «Debe revisarse/Publicación limitada».
+- **Dos deudas de la consola quedan abiertas**: la declaración de **Permisos de ubicación**, única
+  declaración de «Contenido de la app» que requiere atención, con fecha límite **28 ene 2027** —si no
+  se envía antes, Play bloquea actualizaciones nuevas—, y **«Ubicación precisa»**, que sigue sin
+  declararse en el cuestionario desde la corrección del 9 de noviembre.
 - La guía específica del UMP para Seguridad de los datos no volvió a leerse: la URL habitual de
   Google responde 404. La tabla de datos se copió de la divulgación del SDK de Google Mobile Ads
   escrita para la 25.6.0, la misma fijada en `build.gradle`.
