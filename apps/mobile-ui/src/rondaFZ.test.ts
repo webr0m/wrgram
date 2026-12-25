@@ -434,9 +434,9 @@ describe('ronda FZ · los documentos', () => {
     expect(heading).toBeGreaterThan(0);
     let i = heading + 1;
     while (filas[i].trim() === '') i++;
-    expect(filas[i], 'el primer bullet de `## Ejecutado` ya no es el de la GD').toContain('(ronda IM)'); // GD: la ronda subió su bullet por encima del de la GC, que queda segundo y deja el de la FZ quinto. // GE: y el despliegue subió el suyo por encima, con la FZ sexta. // GF: y la sesión autenticada subió el suyo, con la FZ séptima. // IJ: y AdMob subió el suyo, con la FZ octava. // IK: y la revocación subió el suyo, con la FZ novena. // IL: y las dependencias subieron el suyo, con la FZ décima.  // IM: el bullet del #33 queda delante.
-    expect(filas[i + 10], 'nueve puestos abajo queda el de la FZ').toContain('(ronda FZ)');  // IM: diez puestos abajo ya.
-    expect(filas[i + 10]).toContain('**252**');  // IM: y su par.
-    expect(filas[i + 11], 'y debajo el de la FY').toContain('(ronda FY)');  // IM: y la FY baja con ella.
+    expect(filas[i], 'el primer bullet de `## Ejecutado` ya no es el de la GD').toContain('(ronda IN)'); // GD: la ronda subió su bullet por encima del de la GC, que queda segundo y deja el de la FZ quinto. // GE: y el despliegue subió el suyo por encima, con la FZ sexta. // GF: y la sesión autenticada subió el suyo, con la FZ séptima. // IJ: y AdMob subió el suyo, con la FZ octava. // IK: y la revocación subió el suyo, con la FZ novena. // IL: y las dependencias subieron el suyo, con la FZ décima.  // IM: el bullet del #33 queda delante. // IN: el bullet de la IN queda delante.
+    expect(filas[i + 11], 'nueve puestos abajo queda el de la FZ').toContain('(ronda FZ)');  // IM: diez puestos abajo ya. // IN: once puestos abajo ya.
+    expect(filas[i + 11]).toContain('**252**');  // IM: y su par. // IN: y su par.
+    expect(filas[i + 12], 'y debajo el de la FY').toContain('(ronda FY)');  // IM: y la FY baja con ella. // IN: y la FY baja con ella.
   });
 });

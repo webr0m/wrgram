@@ -59,10 +59,16 @@ y no ejecuta scripts descargados de TGX. Un cambio de layout/NDK, archivo
 faltante o descarga inválida detiene el workflow y exige intervención. El 25 de
 diciembre de 2026 el paso `Verify pinned TDLib and native libraries` cayó rojo en
 el run `51827242268` por un **`503`** de `raw.githubusercontent.com` al pedir
-`java/org/drinkless/tdlib/Client.java`: el script no reintenta, así que un pico
-del CDN se lee como fallo de anclaje. El remedio probado es re-ejecutar el job
-sobre el mismo commit —el run del push `3ebc1be`, con el mismo lock, pasó—; cualquier
-reintento que se añada al script mantiene el cotejo de SHA-256, no lo afloja.
+`java/org/drinkless/tdlib/Client.java`: el script no reintentaba, así que un pico
+del CDN se leía como fallo de anclaje. El remedio de aquel día fue re-ejecutar el
+job sobre el mismo commit —el run del push `3ebc1be`, con el mismo lock, pasó, y
+la re-ejecución del rojo quedó `success` a las 18:20:43Z—. Desde la ronda IN el
+descargador vive en `downloadWithRetry` (`scripts/tdlib-update-policy.mjs`): cuatro
+intentos con esperas de 1,5 s, 3 s y 6 s, solo para respuestas transitorias
+(408/425/429/500/502/503/504) y errores de transporte; un `404` falla en el primer
+intento y el cuerpo recibido se sigue cotejando contra el SHA-256 del lock, así que
+ningún reintento afloja el anclaje. Tres pruebas en
+`scripts/tdlib-update-policy.test.mjs` sujetan ese comportamiento.
 El código fuente oficial puede avanzar antes de que haya binarios compatibles:
 esa situación se informa, no se sustituye la biblioteca con un build arbitrario.
 

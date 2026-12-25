@@ -382,14 +382,14 @@ describe('ronda GD · cero líneas de app y los dos documentos', () => {
     expect(heading, 'no se encuentra el heading de Ejecutado').toBeGreaterThan(0);
     let i = heading + 1;
     while (filas[i].trim() === '') i++;
-    expect(filas[i], 'el primer bullet de `## Ejecutado` ya no es el de la GD').toContain('(ronda IM)'); // GE: el despliegue subió su bullet por encima del de la GD, que queda segunda. // GF: y la sesión autenticada subió el suyo, con la GD tercera. // IJ: y AdMob subió el suyo, con la GD cuarta. // IK: y la revocación subió el suyo, con la GD quinta. // IL: y las dependencias subieron el suyo, con la GD sexta.  // IM: la IM subió su bullet por encima.
+    expect(filas[i], 'el primer bullet de `## Ejecutado` ya no es el de la GD').toContain('(ronda IN)'); // GE: el despliegue subió su bullet por encima del de la GD, que queda segunda. // GF: y la sesión autenticada subió el suyo, con la GD tercera. // IJ: y AdMob subió el suyo, con la GD cuarta. // IK: y la revocación subió el suyo, con la GD quinta. // IL: y las dependencias subieron el suyo, con la GD sexta.  // IM: la IM subió su bullet por encima. // IN: la IN subió su bullet por encima.
     for (const [k, nombre] of [[1, 'IK'], [2, 'IJ'], [3, 'GF'], [4, 'GE'], [5, 'GD'], [6, 'GC'], [7, 'GB'], [8, 'GA'], [9, 'FZ'], [10, 'FY'], [11, 'FX'], [12, 'FW']] as [number, string][]) {
-      expect(filas[i + k + 1], `el bullet de la ${nombre} sigue escrito`).toContain(`(ronda ${nombre})`); // IM: y la de la GD.
+      expect(filas[i + k + 2], `el bullet de la ${nombre} sigue escrito`).toContain(`(ronda ${nombre})`); // IM: y la de la GD. // IN: y la de la GD.
     }
   });
 
   it('los renglones y los bytes de los dos documentos son los que dicen las fichas', () => {
-    expect([filas.length - 1, Buffer.byteLength(validacion, 'utf8')]).toEqual([3_046, 2_241_129]); // GD: el bullet y la ficha de la ronda sobre la validación de la GC. // GE: y el bullet y la ficha del despliegue, quince renglones y 11.806 bytes más. // IJ: y el bullet de AdMob, un renglón y 5.910 bytes más. // IK: y el de la revocación, un renglón y 7.201 bytes más. // IL: y el de las dependencias, un renglón y mil novecientos cuarenta y tres bytes más.  // IM: el bullet de la ronda.
+    expect([filas.length - 1, Buffer.byteLength(validacion, 'utf8')]).toEqual([3_047, 2_242_758]); // GD: el bullet y la ficha de la ronda sobre la validación de la GC. // GE: y el bullet y la ficha del despliegue, quince renglones y 11.806 bytes más. // IJ: y el bullet de AdMob, un renglón y 5.910 bytes más. // IK: y el de la revocación, un renglón y 7.201 bytes más. // IL: y el de las dependencias, un renglón y mil novecientos cuarenta y tres bytes más.  // IM: el bullet de la ronda. // IN: el bullet de la ronda.
     expect([torre.split('\n').length - 1, Buffer.byteLength(torre, 'utf8')]).toEqual([1_108, 236_448]); // GD: un renglón y 2.940 bytes sobre la torre de la GC, hasta 236.448. La actualización histórica acorta un byte.
   });
 });

@@ -4,6 +4,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { prepareRuntime, ensureStripTool, stripLibrary } from './ndk-runtime.mjs';
 import { symbolBytes } from './elf-symbols.mjs';
+import { downloadWithRetry } from './tdlib-update-policy.mjs';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const directory = path.join(root, 'apps/mobile/android/tdlib');
@@ -12,15 +13,21 @@ const raw = `https://raw.githubusercontent.com/${lock.repository}/${lock.commit}
 const media = `https://media.githubusercontent.com/media/${lock.repository}/${lock.commit}/`;
 const hash = (bytes) => createHash('sha256').update(bytes).digest('hex');
 
+async function download(relative, url) {
+  try {
+    return await downloadWithRetry(url);
+  } catch (error) {
+    throw new Error(`Download failed (${error.reason}): ${relative}`);
+  }
+}
+
 async function obtain(relative, url, expected, native = false) {
   const destination = path.join(directory, 'vendor', relative);
   try {
     const existing = await readFile(destination);
     if (hash(existing) === expected) { if (native) validateElf(existing, relative); return; }
   } catch { /* Re-download absent or corrupt build inputs; never trust a mutable release alias. */ }
-  const response = await fetch(url);
-  if (!response.ok) throw new Error(`Download failed (${response.status}): ${relative}`);
-  const bytes = Buffer.from(await response.arrayBuffer());
+  const bytes = await download(relative, url);
   if (hash(bytes) !== expected) throw new Error(`SHA-256 mismatch: ${relative}`);
   if (native) validateElf(bytes, relative);
   await mkdir(path.dirname(destination), { recursive: true });

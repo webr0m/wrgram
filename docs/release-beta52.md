@@ -102,8 +102,9 @@ Fecha del lote: **25 de diciembre de 2026**.
   ([run 51825923405](https://github.com/webr0m/wrgram/actions/runs/51825923405)) con la TDLib
   `2b4f90ae6181` y el lock anclado en la cabeza. El push siguiente, `ab8fab1`, cae rojo por un
   **`503`** de `raw.githubusercontent.com` en el paso `Verify pinned TDLib and native libraries` —el
-  script no reintenta— y su run re-ejecutado queda **`success`** a las 18:20:43Z del 25 de diciembre,
-  con el mismo lock y el mismo commit que habían pasado en `3ebc1be`.
+  script todavía no reintentaba— y su run re-ejecutado queda **`success`** a las 18:20:43Z del 25 de diciembre,
+  con el mismo lock y el mismo commit que habían pasado en `3ebc1be`. El registro de la ronda, `5cb9032`,
+  pasa `success` entero en el run 51828774749.
 - Las cuatro respuestas de Play que mueve la monetización están redactadas en
   [Seguridad de los datos](play-data-safety.md): «Registros de fallos» y «Diagnósticos» como tipos
   nuevos, los fines publicitarios/analítica sobre los tres tipos ya declarados, «Contiene
@@ -127,6 +128,19 @@ Fecha del lote: **25 de diciembre de 2026**.
   once agujas **antes** de re-anclarlas —no por el paquete ni por el código—; re-ancleadas, la suite
   vuelve **6.052** en **325** con `exit 0` y los **11** typechecks `Done`. La torre
   (`docs/web-tdlib.md`) no se tocó: sigue en **1.108**/**236.448**.
+- **Ronda IN: el pico del CDN ya no se lee como fallo de anclaje.** El descargador pasa a
+  `downloadWithRetry` en `scripts/tdlib-update-policy.mjs` —**4** intentos con esperas de
+  **1.500 / 3.000 / 6.000** ms— y `scripts/prepare-tdlib.mjs` lo usa conservando la forma del mensaje
+  (`Download failed (503): java/org/drinkless/tdlib/Client.java`, con el motivo en `error.reason`).
+  Solo se reintentan `408/425/429/500/502/503/504` y errores de transporte: un `404` falla en el primer
+  intento y el cotejo SHA-256 sigue sobre el cuerpo recibido, así que ningún reintento afloja el anclaje.
+  **3** pruebas nuevas en `scripts/tdlib-update-policy.test.mjs` (**5**→**8**) lo sujetan, y el camino
+  real se comprueba borrando `vendor/java/org/drinkless/tdlib/Client.java`: vuelve con el
+  **`644fcba4…`** del lock y el script sale **0** con la TDLib `2b4f90ae6181`. La suite sube a
+  **6.055** en **325** archivos con cero rojas; el bullet nuevo al frente del cajón se lleva
+  **26** agujas de posición y de cuenta —`(ronda IN)`, `i + 13`/`i + 12`/`i + 11`, `filas[i + k + 2]`,
+  la validación en **3.047**/**2.242.758** y `rondaFX.test.ts` en **26.001**—. El portón de paridad,
+  intacto: el cambio no añade ni quita RPC ni verbos.
 - `apps/api` **83** archivos, `apps/mobile-ui` **205** de **288** recolectados, `apps/web` **5**,
   `apps/mobile` **3**: cero pruebas rojas en los cuatro proyectos.
 - **11** typechecks —`pnpm -r typecheck` otra vez con el #33 fusionado: **11** proyectos `Done`, salida

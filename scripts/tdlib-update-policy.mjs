@@ -40,3 +40,23 @@ export function validateCandidateElf(bytes) {
   }
   if (!loads) throw new Error('Missing ELF load segments');
 }
+
+// GitHub's raw CDN answers 503 for a moment under load; that is a spike, not a moved anchor.
+// Only transient answers and transport errors are retried, and the caller still compares SHA-256.
+export const TRANSIENT_DOWNLOAD_STATUS = [408, 425, 429, 500, 502, 503, 504];
+
+export async function downloadWithRetry(url, { fetchImpl = fetch, attempts = 4, wait = (ms) => new Promise((r) => setTimeout(r, ms)) } = {}) {
+  let reason = 'no response';
+  for (let i = 0; i < attempts; i++) {
+    if (i) await wait(1500 * 2 ** (i - 1));
+    try {
+      const response = await fetchImpl(url);
+      if (response.ok) return Buffer.from(await response.arrayBuffer());
+      reason = `${response.status}`;
+      if (!TRANSIENT_DOWNLOAD_STATUS.includes(response.status)) break;
+    } catch (error) {
+      reason = String(error?.cause?.code ?? error?.message ?? error);
+    }
+  }
+  throw Object.assign(new Error(`Download failed (${reason}): ${url}`), { reason, transient: TRANSIENT_DOWNLOAD_STATUS.includes(Number(reason)) });
+}
