@@ -359,8 +359,8 @@ describe('ronda FX · los documentos', () => {
     const filas = validacion.split('\n');
     let i = heading + 1;
     while (filas[i].trim() === '') i++;
-    expect(filas[i], 'el primer bullet de `## Ejecutado` ya no es el de la FX').toContain('(ronda IL)'); // GA: tres rondas subieron su bullet por encima del de la FX, que sigue escrito tres puestos más abajo. // GB: y ya son cuatro, con la FX cuatro puestos más abajo. // GC: y cinco, con la FX cinco puestos más abajo. // GD: y seis, con la FX seis puestos más abajo. // GE: y siete, con la FX siete puestos más abajo. // GF: y ocho, con la FX ocho puestos más abajo. // IJ: y nueve, con la FX nueve puestos más abajo. // IK: y diez, con la FX diez puestos más abajo. // IL: y once, con la FX once puestos más abajo.
-    expect(filas[i + 11], 'el bullet de la FX está en su sitio').toContain('(ronda FX)');
-    expect(filas[i + 11]).toContain('**53**');
+    expect(filas[i], 'el primer bullet de `## Ejecutado` ya no es el de la FX').toContain('(ronda IM)'); // GA: tres rondas subieron su bullet por encima del de la FX, que sigue escrito tres puestos más abajo. // GB: y ya son cuatro, con la FX cuatro puestos más abajo. // GC: y cinco, con la FX cinco puestos más abajo. // GD: y seis, con la FX seis puestos más abajo. // GE: y siete, con la FX siete puestos más abajo. // GF: y ocho, con la FX ocho puestos más abajo. // IJ: y nueve, con la FX nueve puestos más abajo. // IK: y diez, con la FX diez puestos más abajo. // IL: y once, con la FX once puestos más abajo.  // IM: el bullet del #33 subió por encima del de la IL.
+    expect(filas[i + 12], 'el bullet de la FX está en su sitio').toContain('(ronda FX)');  // IM: un puesto más abajo con el bullet nuevo al frente.
+    expect(filas[i + 12]).toContain('**53**');  // IM: y su par, que lee el mismo renglón.
   });
 });

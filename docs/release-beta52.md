@@ -110,6 +110,16 @@ Fecha del lote: **25 de diciembre de 2026**.
   mismo: **6.052** en **325**, porque el anclaje nuevo no mueve ni una línea del esquema. Los 83
   archivos que aún importaban las clases C# borradas por `895fbcb` siguen excluidos por inventario
   explícito (`scripts/legacy-desktop-vitetest-exclusions.json`), no por rojo silencioso.
+- **Once agujas de documento re-ancleadas por abrir ronda.** El bullet nuevo de la IM se puso al frente
+  de `## Ejecutado` en `docs/validation.md`, y siete archivos de prueba dejaron de ver la IL como primer
+  bullet: `rondaFX`, `rondaFY` y `rondaFZ` pasan a mirar `(ronda IM)` con sus posiciones absolutas
+  (`i + 11`→`i + 12`, `i + 10`→`i + 11`, `i + 9`→`i + 10`), las cuatro listas de
+  `rondaGA`/`rondaGB`/`rondaGC`/`rondaGD` bajan un puesto con `filas[i + k + 1]`, y las cuentas de la
+  validación suben a **3.046** renglones y **2.239.983** bytes con los **25.840** de `rondaFX.test.ts`
+  que mide la GA. El run `51824891397` del workflow `Validation` sobre `df675d1` cae **rojo** por esas
+  once agujas **antes** de re-anclarlas —no por el paquete ni por el código—; re-ancleadas, la suite
+  vuelve **6.052** en **325** con `exit 0` y los **11** typechecks `Done`. La torre
+  (`docs/web-tdlib.md`) no se tocó: sigue en **1.108**/**236.448**.
 - `apps/api` **83** archivos, `apps/mobile-ui` **205** de **288** recolectados, `apps/web` **5**,
   `apps/mobile` **3**: cero pruebas rojas en los cuatro proyectos.
 - **11** typechecks —`pnpm -r typecheck` otra vez con el #33 fusionado: **11** proyectos `Done`, salida
@@ -223,7 +233,9 @@ Fecha del lote: **25 de diciembre de 2026**.
 | `artifacts/desktop/WRGram-1.0.0-beta52-win-x64.zip` | 66.458.477 | `2b34255c9a9df2ccdc9066217c3fb4ad623b8399f3244c6fbc61028dacca948c` |
 
 El AAB y el mapa R8 no se publican como descargas. beta49/beta50/beta51 y sus mapas siguen en
-`artifacts/android/`; ningún paquete anterior se sobrescribe.
+`artifacts/android/`; ningún paquete anterior se sobrescribe. `artifacts/android/LEEME.md` es la copia
+del [estado de Play](android-play.md) que viaja con el cajón: se volvió a copiar **después** de
+re-anclar el bloque de beta52, así que ya no lleva el hash `13c65c50…` de la generación retirada.
 
 **Estos tres son la reconstrucción con el TDLib del #33.** Del código 80 hay tres generaciones en el
 mismo cajón, ninguna sobrescrita. La primera compilación se hizo sobre el árbol anterior a las trece
