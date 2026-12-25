@@ -100,7 +100,10 @@ Fecha del lote: **25 de diciembre de 2026**.
   y `a99e6ba` corren la misma suerte y `df675d1` termina **rojo** por las once agujas de `## Ejecutado`
   que se describen abajo; con ellas re-ancleadas, `3ebc1be` vuelve a `success`
   ([run 51825923405](https://github.com/webr0m/wrgram/actions/runs/51825923405)) con la TDLib
-  `2b4f90ae6181` y el lock anclado en la cabeza.
+  `2b4f90ae6181` y el lock anclado en la cabeza. El push siguiente, `ab8fab1`, cae rojo por un
+  **`503`** de `raw.githubusercontent.com` en el paso `Verify pinned TDLib and native libraries` —el
+  script no reintenta— y su run re-ejecutado queda **`success`** a las 18:20:43Z del 25 de diciembre,
+  con el mismo lock y el mismo commit que habían pasado en `3ebc1be`.
 - Las cuatro respuestas de Play que mueve la monetización están redactadas en
   [Seguridad de los datos](play-data-safety.md): «Registros de fallos» y «Diagnósticos» como tipos
   nuevos, los fines publicitarios/analítica sobre los tres tipos ya declarados, «Contiene
@@ -119,7 +122,7 @@ Fecha del lote: **25 de diciembre de 2026**.
   bullet: `rondaFX`, `rondaFY` y `rondaFZ` pasan a mirar `(ronda IM)` con sus posiciones absolutas
   (`i + 11`→`i + 12`, `i + 10`→`i + 11`, `i + 9`→`i + 10`), las cuatro listas de
   `rondaGA`/`rondaGB`/`rondaGC`/`rondaGD` bajan un puesto con `filas[i + k + 1]`, y las cuentas de la
-  validación suben a **3.046** renglones y **2.240.655** bytes con los **25.840** de `rondaFX.test.ts`
+  validación suben a **3.046** renglones y **2.241.129** bytes con los **25.840** de `rondaFX.test.ts`
   que mide la GA. El run `51824891397` del workflow `Validation` sobre `df675d1` cae **rojo** por esas
   once agujas **antes** de re-anclarlas —no por el paquete ni por el código—; re-ancleadas, la suite
   vuelve **6.052** en **325** con `exit 0` y los **11** typechecks `Done`. La torre

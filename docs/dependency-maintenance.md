@@ -56,7 +56,13 @@ builds de `TGX-Android/tdlib` los lunes y bajo demanda. Si hay un build nuevo:
 
 No mezcla Java nuevo con binarios viejos, no cambia NDK/runtime automáticamente
 y no ejecuta scripts descargados de TGX. Un cambio de layout/NDK, archivo
-faltante o descarga inválida detiene el workflow y exige intervención.
+faltante o descarga inválida detiene el workflow y exige intervención. El 25 de
+diciembre de 2026 el paso `Verify pinned TDLib and native libraries` cayó rojo en
+el run `51827242268` por un **`503`** de `raw.githubusercontent.com` al pedir
+`java/org/drinkless/tdlib/Client.java`: el script no reintenta, así que un pico
+del CDN se lee como fallo de anclaje. El remedio probado es re-ejecutar el job
+sobre el mismo commit —el run del push `3ebc1be`, con el mismo lock, pasó—; cualquier
+reintento que se añada al script mantiene el cotejo de SHA-256, no lo afloja.
 El código fuente oficial puede avanzar antes de que haya binarios compatibles:
 esa situación se informa, no se sustituye la biblioteca con un build arbitrario.
 
