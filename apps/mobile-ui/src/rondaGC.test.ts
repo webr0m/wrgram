@@ -69,7 +69,7 @@ const SIN_ESTA = listado.filter((p) => p !== ESTA_PRUEBA && p !== `${UI}rondaGB.
 // Los tres censos de abajo leen los mismos caminos: un `git show` por archivo, no tres.
 const BLOBS = new Map(SIN_ESTA.map((ruta) => [ruta, blob(ruta)]));
 // GE: el peso afirmado se lee del `HEAD` que está en pie: mientras el comit no entra, la GA aún afirma el de antes.
-const GE_PESO_AFIRMADO = blob(GA).includes('2_227_328') ? 2227328 : blob(GA).includes('2_226_624') ? 2226624 : blob(GA).includes('2_221_591') ? 2221591 : 2213514; // GF: y la sesión encadena su peso encima del que deja la GE. // IJ: y el lote de AdMob encadena el suyo encima del de la GF.
+const GE_PESO_AFIRMADO = blob(GA).includes('2_227_501') ? 2227501 : blob(GA).includes('2_221_591') ? 2221591 : 2213514; // GF: y la sesión encadena su peso encima del que deja la GE. // IJ: y el lote de AdMob encadena el suyo encima del de la GF.
 
 /** El censo del patrón sobre los blobs de `HEAD`, con las dos reglas nuevas del censor. */
 const CENSO = (() => {
@@ -313,7 +313,7 @@ describe('ronda GC · cero líneas de app', () => {
   });
 
   it('los renglones y los bytes de los dos documentos son los que dicen las fichas', () => {
-    expect([filas.length - 1, Buffer.byteLength(validacion, 'utf8')]).toEqual([3_043, 2_227_328]); // GC: el párrafo de la torre, el bullet y la ficha de la ronda. // GD: y los de la GD, dieciséis renglones y 9.033 bytes más. // GE: y los del despliegue, quince renglones y 11.806 bytes más. // IJ: y el bullet de AdMob, un renglón y 5.737 bytes más.
+    expect([filas.length - 1, Buffer.byteLength(validacion, 'utf8')]).toEqual([3_043, 2_227_501]); // GC: el párrafo de la torre, el bullet y la ficha de la ronda. // GD: y los de la GD, dieciséis renglones y 9.033 bytes más. // GE: y los del despliegue, quince renglones y 11.806 bytes más. // IJ: y el bullet de AdMob, un renglón y 5.910 bytes más.
     expect([torre.split('\n').length - 1, Buffer.byteLength(torre, 'utf8')]).toEqual([1_108, 236_448]); // GC: un renglón y 2.097 bytes sobre la torre de la GB. // GD: y la GD suma el suyo: otro renglón y 2.940 bytes. La actualización histórica acorta un byte.
   });
 
