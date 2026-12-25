@@ -7,9 +7,11 @@ y Windows, con interfaz React compartida y complementos con permisos explícitos
 
 - **Versión en preparación: `1.0.0-beta52` / código Android `80`, compilada, firmada y
   desplegada; nada subido a Play ni publicado en las descargas de GitHub.** El paquete —AAB, APK y el
-  `WRGram.Desktop.exe` de Windows— se recompiló **después** de integrar las trece ramas de Dependabot
-  de la ronda IL, así que lleva dentro `firebase-messaging` 26.0.3, `work-runtime` 2.12.0,
-  `androidx.fragment` 1.9.2 y `WebView2` 1.0.4402.50.
+  `WRGram.Desktop.exe` de Windows— se recompiló **dos** veces: después de integrar las trece ramas de
+  Dependabot de la ronda IL y otra después de fusionar el #33, así que lleva dentro `firebase-messaging`
+  26.0.3, `work-runtime` 2.12.0, `androidx.fragment` 1.9.2, `WebView2` 1.0.4402.50 y la TDLib
+  `2b4f90ae6181` con fuente `ba53e6aefe05`. Los dos paquetes previos quedan junto al vigente como
+  `*.pre-deps` y `*.pre-tdlib`.
   Anuncios de Google AdMob con su formulario de consentimiento por delante y su
   vínculo de revocación dentro de Ajustes, más el `app-ads.txt` del publicador.
   La línea anterior, **`1.0.0-beta51` / código `79`**, sigue integrada, firmada y
@@ -20,23 +22,25 @@ y Windows, con interfaz React compartida y complementos con permisos explícitos
   se detiene: **beta48/código76**. El fallo de inicio release **R8** está
   corregido. No es un lanzamiento en Producción.
   [Estado](docs/android-play.md) · [release correctiva beta50](docs/release-beta50.md).
-- **Anuncios:** el SDK de Google Mobile Ads y User Messaging Platform entran integrados y
-  probados en el emulador —banner, intersticial y recompensado, siempre detrás del
-  consentimiento—. El **mensaje de consentimiento europeo está publicado** en AdMob desde el
-  25 de diciembre y la app ya expone el **vínculo de revocación** que Google exige:
-  `ads.privacy` reabre el formulario desde Ajustes y vuelve a consultar si se pueden pedir anuncios.
-  `apps/web/public/app-ads.txt` declara el publicador. El ritual de release **ya corrió entero y sin
-  `-SkipLegacySuite`**: AAB y APK firmados, R8 ejercitado contra el SDK y el APK release arrancando
-  limpio en el emulador. **El paquete sigue sin subirse a Play**: falta desplegar la política y el
-  `app-ads.txt` —la consola cita esa URL—, las escrituras de la consola y la autorización del dueño.
-  Ningún anuncio se ha visto todavía sobre un aparato físico con relleno real.
+- **Anuncios:** el SDK de Google Mobile Ads y User Messaging Platform entran integrados; banner,
+  intersticial y recompensado quedan siempre detrás del consentimiento, pero **ningún anuncio se ha
+  visto con relleno real sobre un aparato físico** y en el emulador el formulario ni siquiera se dibuja
+  (`IABTCF_gdprApplies: 0`, que es la región del aparato, no la app). El **mensaje de consentimiento
+  europeo está publicado** en AdMob desde el 25 de diciembre y la app ya expone el **vínculo de
+  revocación** que Google exige: `ads.privacy` reabre el formulario desde Ajustes y vuelve a consultar
+  si se pueden pedir anuncios. `apps/web/public/app-ads.txt` declara el publicador y **política y
+  `app-ads.txt` están desplegados**: ambos se volvieron a leer de `wrgram.webrom.cc` con el mismo
+  SHA-256 que el archivo del árbol, así que la consola cita una URL real. El ritual de release **ya
+  corrió entero y sin `-SkipLegacySuite`**: AAB y APK firmados, R8 ejercitado contra el SDK y el APK
+  release arrancando limpio en el emulador. **El paquete sigue sin subirse a Play**: quedan las
+  escrituras de la consola y la autorización del dueño.
 - **Android:** TDLib/JNI nativo y recursos locales, sin cargar una web remota.
   `minSdk 26`, `targetSdk 36`, `compileSdk 37`; cuatro ABI y bibliotecas
   empaquetadas sin símbolos, con verificación de alineación de 16 KB.
 - **Web/PWA:** cliente compartido en [wrgram.webrom.cc/app/](https://wrgram.webrom.cc/app/),
   con gateway Node/TDLib para sesiones y operaciones de Telegram. La landing
-  está en `/` y la demo sintética separada en `/demo/`. Beta51 verificada;
-  PWA build `33ea76a50ad8d068`, backend y Worker saludables.
+  está en `/` y la demo sintética separada en `/demo/`. Beta52 verificada en vivo;
+  PWA build `6310f11f6119a8a2` y `/api/health` con `methods: 363`, backend y Worker saludables.
 - **Windows:** contenedor WPF/WebView2 de la PWA. Ya **no** usa WTelegramClient
   ni incluye un cliente MTProto .NET independiente. Su paridad es con la web,
   no con las funciones exclusivas de Android.
@@ -181,9 +185,10 @@ de Android no se prometen como compatibles en todas las plataformas.
 La demo `/demo/` guarda notas en localStorage sin cifrado: no usar datos sensibles.
 Los anuncios no se han visto sobre un aparato físico ni con relleno real, y el `IABTCF_gdprApplies: 0`
 del emulador dice que allí el formulario ni siquiera se dibuja: el mensaje de consentimiento está
-publicado, la revocación implementada y el paquete release compilado, firmado y arrancando limpio,
-pero **nada está desplegado ni escrito en Play Console**, así que ninguna de esas dos cosas puede
-afirmarse en una ficha publicada.
+publicado, la revocación implementada, la política y el `app-ads.txt` servidos desde
+`wrgram.webrom.cc` y el paquete release compilado, firmado y arrancando limpio, pero **no hay nada
+escrito en Play Console** —ni subida del AAB, ni «Contiene anuncios», ni cuestionario de Seguridad de
+los datos—, así que ninguna de esas condiciones puede afirmarse todavía en una ficha publicada.
 
 ## Estructura y referencias
 

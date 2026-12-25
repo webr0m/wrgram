@@ -84,15 +84,18 @@ No se ha probado aún una sesión real con la TDLib nueva ni llamadas entre
 dos dispositivos. Los widgets muestran caption y aviso, sin ejecutar HTML
 o queries. No se promete paridad total con el cliente oficial.
 
-Los anuncios se comprobaron en el emulador (API 36, APK de 223.484.769 bytes,
-cero fatales): el contenedor del banner queda `GONE` y la consola decía entonces
+Los anuncios se comprobaron en el emulador (API 36, cero fatales; el `app-debug` de
+entonces pesaba 223.484.769 bytes y el release vigente, 212.657.911): el contenedor
+del banner queda `GONE` y la consola decía entonces
 que el App ID **no tenía formulario de consentimiento configurado**. Ese estado
 cambió el 25 de diciembre de 2026: el mensaje europeo **`WRGram · privacidad
 europea · ES EN DE`** está **publicado** en AdMob —política
 `https://wrgram.webrom.cc/android/privacy/`, «No consentir» activo, 34 regiones—
 y la app expone el vínculo de revocación que Google exige, `ads.privacy`, que
 reabre el formulario y vuelve a consultar `canRequestAds`. `apps/web/public/app-ads.txt`
-declara el publicador `pub-8258058186888619`. Lo que sigue sin comprobarse: el
+declara el publicador `pub-8258058186888619`, y **política y `app-ads.txt` quedaron
+desplegados** en `wrgram.webrom.cc`, releídos desde la URL pública con el mismo SHA-256
+del árbol. Lo que sigue sin comprobarse: el
 intersticial y el recompensado **en un aparato físico con relleno real** y el
 formulario publicado dentro del paquete firmado. Hasta eso, ningún paquete se
 describe como monetizado.

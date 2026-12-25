@@ -28,6 +28,15 @@ Fecha del lote: **25 de diciembre de 2026**.
   `1.0.0-beta52 (código 80)` con fecha 25-dic-2026 y sustituida la frase que negaba el uso de
   ID publicitario.
 - **Notas de la app:** clave `80` en `apps/mobile-ui/src/releaseNotes.ts`.
+- **TDLib re-anclada dentro del mismo código 80.** Se fusionó el PR en borrador #33 —merge local
+  `3ae3f08` de la rama `automation/tdlib-2b4f90ae6181`, head `7ba8271`—, que sube el build TGX de
+  `5bf7455f88c4` a **`2b4f90ae6181`** y la fuente tdlib/td de `13dc0eb1222c` a **`ba53e6aefe05`**.
+  El `TdApi.java` nuevo tiene las mismas **169.706** líneas que el anterior y solo **3** renglones
+  distintos: el `GIT_COMMIT_HASH` de la línea 16 y la documentación de `UserFullInfo.communityId` en
+  `:109255` y `:109391`. Cero altas y cero bajas de tipos, así que **el portón de paridad no se
+  mueve** y ninguna de las treinta y nueve pruebas que leen el archivo quedó huérfana. OpenSSL
+  3.5.10, el NDK r30 y `libcryptox.so`/`libsslx.so` conservan su hash; lo único que cambia de bytes
+  son los cuatro `libtdjni.so`.
 
 ## Alta en AdMob · 25 de diciembre de 2026
 
@@ -48,7 +57,7 @@ Fecha del lote: **25 de diciembre de 2026**.
   `0ac21738-993b-405a-b725-32e374c97742`, con el dominio personalizado `wrgram.webrom.cc`.
   Medido al otro lado: `/app/version.json` dice `1.0.0-beta52`, `/api/health`
   `{"service":"wrgram-edge","version":"1.0.0-beta52","methods":363}` y el `app-ads.txt` servido
-  pesha lo mismo que el del árbol —SHA-256 `ed13df6c419635093520aeeecb8b4016dc07008ed52d844d1a9d823082f1f0d9`,
+  pesa lo mismo que el del árbol —SHA-256 `ed13df6c419635093520aeeecb8b4016dc07008ed52d844d1a9d823082f1f0d9`,
   los mismos 51 bytes—, así que la consola ya cita una URL pública real. La política se volvió a
   leer de `https://wrgram.webrom.cc/android/privacy/`: **49.225** bytes y SHA-256
   `22f7d181541d30f6af2da6cca85aec9a84fa14d81223685b0f529ca8ed536576`, idénticos a los del archivo,
@@ -64,20 +73,27 @@ Fecha del lote: **25 de diciembre de 2026**.
   precio conocido del método. El instrumento queda en `.tools/il-deploy.mjs`, con la lista de rutas
   en `.tools/il-api.txt` y el cotejo completo en `.tools/minipc-cotejo.mjs` —los tres locales, sin
   versionar, igual que el `.tools/ge-deploy.mjs` de la ronda GE—.
-- **Paquete compilado y firmado; nada subido a Play.** El trío vigente se recompiló **después** de
-  las trece fusiones, así que el AAB que subiría a la consola lleva dentro `firebase-messaging`
-  26.0.3, `work-runtime` 2.12.0, `androidx.fragment` 1.9.2, `org.json` 20261213 y el wrapper
-  Gradle 9.9.4; el paquete anterior a la integración queda junto a él como `*.pre-deps`. Play Console
-  no se tocó en este lote y Google Play sigue en **beta50/código78**, Prueba cerrada - Alpha. No se
-  modifica Producción, países ni verificadores.
+- **Paquete compilado y firmado; nada subido a Play.** El trío vigente se recompiló **dos** veces:
+  primero después de las trece fusiones de Dependabot y otra vez después de fusionar el #33, así que
+  el AAB que subiría a la consola lleva dentro `firebase-messaging` 26.0.3, `work-runtime` 2.12.0,
+  `androidx.fragment` 1.9.2, `org.json` 20261213, el wrapper Gradle 9.9.4 y la TDLib
+  `2b4f90ae6181`. Los dos paquetes anteriores quedan junto a él como `*.pre-deps` y `*.pre-tdlib`.
+  Play Console no se tocó en este lote y Google Play sigue en **beta50/código78**, Prueba cerrada -
+  Alpha. No se modifica Producción, países ni verificadores.
 - **Empujado**: `cf0e7cb` sale a `origin/main` con las trece ramas de Dependabot cerradas como
   **Merged** en GitHub (`29`→`42`, salvo la `33`, que es el PR en borrador de TDLib), y la ronda IL
-  sigue subiendo hasta `59edabc`, que es la cabeza desplegada.
-- **CI verde sobre esa cabeza**: el workflow `Validation` del push `59edabc`
-  ([run 51817477884](https://github.com/webr0m/wrgram/actions/runs/51817477884)) queda `success` en
-  todos sus pasos: `pnpm install --frozen-lockfile` sobre el lock reconciliado, el escaneo de secretos,
-  el cotejo de TDLib y las nativas ancladas, la cascada de typechecks, el vitest raíz, el build, las
-  pruebas JVM de Android con `lint` y `assembleDebug`, y los dos pasos de Windows —shell y política—.
+  sigue subiendo hasta `59edabc`, que es la cabeza desplegada; encima entran `51acde4` y `815ddaa`.
+  El #33 se fusionó **en local** (`3ae3f08`, con `7ba8271` como único cambio material), así que
+  GitHub lo cierra como **Merged** en cuanto `7ba8271` llega a `main` como ancestro del merge, y
+  `f18bc51` trae los tres documentos re-anclados. El merge no toca nada de `apps/api` ni de
+  `packages`: lo desplegado en el Worker y en el miniPC sigue siendo byte a byte lo que hay en `main`.
+- **CI verde sobre esa cabeza**: el workflow `Validation` queda `success` en `59edabc`
+  ([run 51817477884](https://github.com/webr0m/wrgram/actions/runs/51817477884)) y también en `815ddaa`
+  ([run 51820747994](https://github.com/webr0m/wrgram/actions/runs/51820747994)), este último ya con
+  el lock `2b4f90ae6181` dentro: `pnpm install --frozen-lockfile` sobre el lock reconciliado, el escaneo
+  de secretos, el cotejo de TDLib y las nativas ancladas —`node scripts/prepare-tdlib.mjs`, que es el
+  paso entero—, la cascada de typechecks, el vitest raíz, el build, las pruebas JVM de Android con
+  `lint` y `assembleDebug`, y los dos pasos de Windows —shell y política—.
   Los dos runs anteriores (`0b27ad0` y `215883d`) terminan `cancelled`: GitHub corta el run en curso
   cuando entra un push nuevo por encima, no porque fallaran.
 - Las cuatro respuestas de Play que mueve la monetización están redactadas en
@@ -89,28 +105,39 @@ Fecha del lote: **25 de diciembre de 2026**.
 ## Validación local
 
 - **6.052 Vitest en 325 archivos**, cero rojas, con `scripts/release-version.test.mjs`
-  incluyendo el README. Los 83 archivos que aún importaban las clases C# borradas por `895fbcb`
-  siguen excluidos por inventario explícito
-  (`scripts/legacy-desktop-vitetest-exclusions.json`), no por rojo silencioso.
+  incluyendo el README. La corrida se repitió entera sobre el árbol con el #33 fusionado y dio lo
+  mismo: **6.052** en **325**, porque el anclaje nuevo no mueve ni una línea del esquema. Los 83
+  archivos que aún importaban las clases C# borradas por `895fbcb` siguen excluidos por inventario
+  explícito (`scripts/legacy-desktop-vitetest-exclusions.json`), no por rojo silencioso.
 - `apps/api` **83** archivos, `apps/mobile-ui` **205** de **288** recolectados, `apps/web` **5**,
   `apps/mobile` **3**: cero pruebas rojas en los cuatro proyectos.
-- **11** typechecks, `check-web-parity` con el portón en **RPC=363, navegador=26, sesión=2,
+- **11** typechecks —`pnpm -r typecheck` otra vez con el #33 fusionado: **11** proyectos `Done`, salida
+  **0**—, `check-web-parity` con el portón en **RPC=363, navegador=26, sesión=2,
   host-null=9, invocados-literales=333, pendientes=13, nombrados-sin-brazo=14,
   android-sin-brazo=15**, escaneo de secretos sobre **1.292** archivos y build público validado:
   **48** archivos en `apps/web/dist` —los **47** de beta51 más el `app-ads.txt`— y **32** en la UI
   compartida. El escaneo se corrió otra vez con el lote entero en el índice, que es lo que suma las
-  **4** rutas nuevas.
+  **4** rutas nuevas. El portón se volvió a medir con el TDLib del #33 dentro y escupió la misma
+  línea, incluyendo su cola `TDLib: 840 llamadas en 44 archivos (467 tipos, 287 verbos de 1114)`:
+  el `1114` sale de `@prebuilt-tdlib/types` del gateway Node, que este bump no toca.
 - `scripts/android.ps1 -Task release` **sin** `-SkipLegacySuite`: `:app:testDebugUnitTest`
   **78** suites y **608** pruebas con **0** fallos, `lintRelease` **0** errores y **26** avisos
   —ninguno en `AdsSurface` ni `AdsPolicy`—, `bundleRelease` y `assembleRelease`. Las **78** suites
   se volvieron a ejecutar aparte con `--rerun` sobre el `classpath` ya fusionado, para que el conteo
-  no venga de un resultado anterior a la ronda IL: mismos **608** con **0** fallos.
+  no venga de un resultado anterior a la ronda IL: mismos **608** con **0** fallos. Con el #33
+  fusionado el ritual las volvió a correr él solo —`:app:testDebugUnitTest` sin `UP-TO-DATE` y los
+  **78** XMLs escritos a las 14:32—: otra vez **608**, **0** fallos, **0** saltadas, y con
+  `:tdlib:compileReleaseJavaWithJavac` y `:tdlib:mergeReleaseNativeLibs` ejecutados, que es la
+  prueba de que el Java se compiló contra el `TdApi.java` nuevo y las nativas nuevas entraron al AAB.
 - R8 ejercitado contra el SDK de anuncios por primera vez: el mapa conserva
   **644** renglones de `com.google.android.ump` y `cc.webrom.wrgram.AdsSurface` se ofusca a
   `f4`, es decir, el consumo de las reglas del `AAR` pasó la minificación. Sobre el paquete
   pre-dependencias eran **648**: los cuatro renglones de diferencia son renombrado de métodos dentro
   del propio mapa, no tipos que desaparezcan, porque los renglones de clase `com.google.android.ump`
-  son **8** en los dos mapas y **2** las marcas `R8$$REMOVED$$CLASS` en los dos.
+  son **8** en los dos mapas y **2** las marcas `R8$$REMOVED$$CLASS` en los dos. Fusionado el #33,
+  el ritual regeneró el mapa y salió **idéntico byte a byte** al del paquete pre-tdlib —los mismos
+  60.846.344 bytes y la misma SHA-256 `39a92c646fa6999e3c4c37aa74f1a4370ab71c7eb39a356b863b574984066e3a`—:
+  a R8 le importan los tipos y los nombres, no los `.so` ni un comentario de Javadoc.
 - `bundletool validate` correcto, `zipalign -c -P 16 4` correcto, `apksigner verify` con el
   **mismo** certificado de subida que beta51 (SHA-256
   `f6165d203d50c88a3c6bcd0e41fa1aa463a4b75b209d4727b1dde75d63ca8332`,
@@ -119,14 +146,30 @@ Fecha del lote: **25 de diciembre de 2026**.
   que en el paquete pre-dependencias porque `firebase-messaging` 26.0.3 arrastra
   `androidx.datastore:datastore-preferences:1.1.7` y con él
   `libdatastore_shared_counter.so` en los cuatro `abi`, como se lee en el grafo de
-  `:app:dependencies --configuration releaseRuntimeClasspath`.
-- **Los 32 assets UI** del APK y del AAB coinciden byte a byte con `apps/mobile-ui/dist`.
+  `:app:dependencies --configuration releaseRuntimeClasspath`. El conteo sigue en **24** con el TDLib
+  del #33 y lo que cambió es el tamaño de `libtdjni.so` dentro del APK: 17.068.136 en arm64-v8a,
+  15.537.864 en armeabi-v7a, 32.884.632 en x86 y 32.525.656 en x86_64, o sea **98.016.288** bytes
+  frente a los **98.017.280** del paquete de las 13:55 —**992** bytes menos en total, repartidos en
+  las cuatro ABI—. Las otras dos bibliotecas ancladas no se movieron de hash.
+- **Los 32 assets UI** del APK y del AAB coinciden byte a byte con `apps/mobile-ui/dist`, que es lo
+  midió la pasada del mediodía. Sobre el APK del #33 se repitió con otra técnica —la tabla `unzip -v`
+  contra un CRC-32 calculado en local—: las **32** entradas bajo `assets/ui/` casan en tamaño y CRC
+  con los **32** archivos del `dist`, sin sobrantes ni faltantes. En el AAB nuevo no se volvió al
+  cotejo archivo por archivo; lo que sí se le midió es que las nativas entran despojadas.
 - El AAB del release pasa de **531** entradas de payload verificadas (beta51) a **554** con los
   anuncios y a **557** tras la ronda IL: las **23** primeras son del SDK de anuncios y del UMP, y la
   diferencia final contra el `pre-deps` son ocho entradas nuevas —los cuatro `.so` de `datastore` y
   cuatro `.version`/`LICENSE` de `androidx`— frente a cinco perdidas, que son los cuatro
   `firebase-encoders*`/`firebase-annotations.properties` que el mensajería 26 consolida y el
-  `androidx.room_room-ktx.version` que deja de publicarse.
+  `androidx.room_room-ktx.version` que deja de publicarse. Con el TDLib del #33 el verificador vuelve
+  a decir **557** contra las **531** de beta51: el bump cambia bytes dentro de los cuatro `libtdjni.so`
+  y no añade ni una entrada.
+- **El anclaje, vuelto a medir en dos niveles.** `node scripts/prepare-tdlib.mjs` sale **0**: baja el
+  `TdApi.java` y los cuatro `libtdjni.so` del commit `2b4f90ae6181`, los coteja contra el lock, valida
+  el ELF y la alineación de 16 KB, los despoja con el `llvm-strip` fijado por hash y comprueba que los
+  bytes despojados coinciden con `shipped` —que es justo donde habría abortado si el PR hubiera fijado
+  una suma imposible de reproducir—. Después se recalcularon aparte, releyendo el disco, las **30**
+  sumas del lock: **2** Java, **12** nativas originales y **16** empaquetadas → **30 correctas, 0 fallidas**.
 - Manifiesto release combinado: `com.google.android.gms.permission.AD_ID` y
   `ACCESS_ADSERVICES_AD_ID`, con el marcador
   `com.google.android.gms.ads.APPLICATION_ID = ca-app-pub-8258058186888619~6414987536`.
@@ -138,7 +181,9 @@ Fecha del lote: **25 de diciembre de 2026**.
   `31c95ba76b8d68bc70ecb83e572f76c0e16445930bf617d1d7debd87f40ce6bf` y `ProductVersion`
   `1.0.0-beta52+4e3831a…`; el ZIP de una sola entrada releído byte a byte contra el disco da lo mismo.
   No se firma ni se sube a ningún lado: sigue siendo el binario que se reparte a mano y que pide el
-  runtime de WebView2.
+  runtime de WebView2. El #33 no lo roza: el ZIP de las 14:14 sigue ahí con su SHA-256
+  `2b34255c9a9df2ccdc9066217c3fb4ad623b8399f3244c6fbc61028dacca948c`, y la tabla de sumas
+  `artifacts/SHA256SUMS-beta52.txt` se reescribió con el APK nuevo junto a ese ZIP sin tocar.
 - **El APK release firmado, instalado y arrancado en el emulador**, y repetido con el paquete
   reconstruido de la ronda IL (`emulator-5554`, API 36, `cc.webrom.wrgram` código **80** /
   `1.0.0-beta52`, desinstalación previa e instalación nueva, no `-r` sobre la debug):
@@ -146,36 +191,53 @@ Fecha del lote: **25 de diciembre de 2026**.
   `FATAL`/`Uncaught`/`UnsatisfiedLinkError`/`CANNOT LINK` sobre **2.125** renglones de `logcat` en
   esta pasada —**6.537** en la del paquete pre-dependencias—. **R8 no rompe el arranque del paquete
   con anuncios**, que era el fallo que tumbó la release 60, ni con el `firebase-messaging` 26 dentro.
+- **Tercera pasada del arranque, ya con el TDLib del #33 dentro** (mismo emulador, desinstalación
+  previa, `dumpsys package` confirmando `versionCode=80` / `versionName=1.0.0-beta52`): foco en
+  `cc.webrom.wrgram.ShellActivity`, proceso **4170** vivo tras doce segundos y **0** líneas de
+  `FATAL`, `Uncaught`, `UnsatisfiedLinkError`, `CANNOT` o `LINK` sobre **1.614** renglones de
+  `logcat`. Que las bibliotecas se carguen desde el propio APK se nota en que el paquete no deja
+  directorio `lib/` descomprimido —`extractNativeLibs` apagado— y en que no hay ni un error de enlace.
+- **El paquete carga la fuente nueva, no la vieja:** `classes.dex` del APK tiene **1** aparición de
+  `ba53e6aefe05` y **0** de `5bf7455f88c4` ni de `13dc0eb1222c`, que son las cadenas que `TdApi.java`
+  incrusta como `GIT_COMMIT_HASH`. La prueba va del archivo empaquetado al string, no del árbol al aire.
 - **El UMP responde contra el formulario publicado:** el arranque escribe
   `IABTCF_CmpSdkID: 300`, `UMP_consentModeValues: 4444` e `IABTCF_gdprApplies: 0`, y el aviso de
   la primera pasada —`Publisher misconfiguration: … no form(s) configured for the input app ID`—
-  **desaparece**: **0** apariciones en el registro de las dos pasadas. El SDK de anuncios llega a
-  inicializarse de verdad dentro del proceso (`I Ads : JS: The jsLoaded GMSG has been sent
+  **desaparece**: **0** apariciones en el registro de las dos pasadas, y **0** también en las **1.614**
+  líneas de la pasada del #33. El SDK de anuncios llega a inicializarse de verdad dentro del proceso
+  (`I Ads : JS: The jsLoaded GMSG has been sent
   …/sdk/native/sdk-core-v40.html`).
 - **Cero anuncio en pantalla** donde no debe haberlo: el volcado de la jerarquía de vistas del
-  release —**31** nodos, **11.443** bytes, hecho sobre el APK reconstruido— no contiene ni un nodo
-  `com.google.android.gms.ads.*` en la pantalla de bienvenida.
+  release —**31** nodos, **11.443** bytes— no contiene ni un nodo `com.google.android.gms.ads.*` en la
+  pantalla de bienvenida. Repetido sobre el APK del #33: otros **31** nodos y los mismos **11.443**
+  bytes, con **0** coincidencias de `ads` y la bienvenida intacta («BIENVENIDO A WRGRAM»).
 
 ## Artefactos locales
 
 | Archivo | Bytes | SHA-256 |
 | --- | ---: | --- |
-| `artifacts/android/WRGram-1.0.0-beta52.aab` | 95.864.917 | `13c65c50b902af289f0a11708c06ab44552020480315e0279c50a0e36b090dcd` |
-| `artifacts/android/WRGram-1.0.0-beta52.apk` | 212.656.839 | `59167d3e1d5e6b9a3289445d72b0deeb8a81245dafe7e86bfc06182c56fdc1c5` |
+| `artifacts/android/WRGram-1.0.0-beta52.aab` | 95.872.801 | `b94830570f407b5b53d18feb0c447d4bf64edebb83337f7f00e8e26bff0d8787` |
+| `artifacts/android/WRGram-1.0.0-beta52.apk` | 212.657.911 | `f23c913aac160539869cbe4979faaecaa0ff21e6d4f8cb17d882e98ceb2a89cc` |
 | `artifacts/android/mapping-1.0.0-beta52.txt` | 60.846.344 | `39a92c646fa6999e3c4c37aa74f1a4370ab71c7eb39a356b863b574984066e3a` |
 | `artifacts/desktop/WRGram-1.0.0-beta52-win-x64.zip` | 66.458.477 | `2b34255c9a9df2ccdc9066217c3fb4ad623b8399f3244c6fbc61028dacca948c` |
 
 El AAB y el mapa R8 no se publican como descargas. beta49/beta50/beta51 y sus mapas siguen en
 `artifacts/android/`; ningún paquete anterior se sobrescribe.
 
-**Estos tres son la reconstrucción de la ronda IL.** La primera compilación del 80 se hizo sobre el
-árbol anterior a las trece fusiones de Dependabot, así que el trío quedó guardado como
-`WRGram-1.0.0-beta52.aab.pre-deps` (95.626.583 / `7a8a9481f19d3fa3a3516b011ca1b61556d6bae224824efb8f8a1019b5b511cf`),
+**Estos tres son la reconstrucción con el TDLib del #33.** Del código 80 hay tres generaciones en el
+mismo cajón, ninguna sobrescrita. La primera compilación se hizo sobre el árbol anterior a las trece
+fusiones de Dependabot, así que quedó como `WRGram-1.0.0-beta52.aab.pre-deps` (95.626.583 /
+`7a8a9481f19d3fa3a3516b011ca1b61556d6bae224824efb8f8a1019b5b511cf`),
 `WRGram-1.0.0-beta52.apk.pre-deps` (212.522.570 / `04aa683d1c8feb4eba745cfbdfd234ce168ca0e2dc717a0369719e8b7bd33dd0`)
-y `mapping-1.0.0-beta52.txt.pre-deps` (58.691.241 / `5eb46f31106e90573a17e5290c8b1494873abcdbaa7ae515ab0be71f8da85f37`),
-con el mismo `versionCode` 80 y sin tocar, solo para que la guarda de código duplicado no lo confunda
-con el paquete vigente y para que la diferencia de contenido quede medible. Lo que sube a Play es el
-AAB de la tabla.
+y `mapping-1.0.0-beta52.txt.pre-deps` (58.691.241 / `5eb46f31106e90573a17e5290c8b1494873abcdbaa7ae515ab0be71f8da85f37`).
+La segunda, ya con las dependencias dentro pero con la TDLib `5bf7455f88c4`, se retiró a
+`WRGram-1.0.0-beta52.aab.pre-tdlib` (95.864.917 / `13c65c50b902af289f0a11708c06ab44552020480315e0279c50a0e36b090dcd`),
+`WRGram-1.0.0-beta52.apk.pre-tdlib` (212.656.839 / `59167d3e1d5e6b9a3289445d72b0deeb8a81245dafe7e86bfc06182c56fdc1c5`)
+y `mapping-1.0.0-beta52.txt.pre-tdlib` (60.846.344 / `39a92c646fa6999e3c4c37aa74f1a4370ab71c7eb39a356b863b574984066e3a`,
+el mismo archivo byte a byte que el vigente). Los tres llevan el mismo `versionCode` 80 y se dejaron sin
+tocar para que la guarda de código duplicado no los confunda con el paquete vigente y para que la
+diferencia de contenido quede medible: **7.884** bytes más de AAB y **1.072** de APK entre la generación
+`pre-tdlib` y esta. Lo que sube a Play es el AAB de la tabla.
 
 ## Límites honestos
 
