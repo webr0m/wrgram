@@ -104,7 +104,9 @@ Fecha del lote: **25 de diciembre de 2026**.
   **`503`** de `raw.githubusercontent.com` en el paso `Verify pinned TDLib and native libraries` —el
   script todavía no reintentaba— y su run re-ejecutado queda **`success`** a las 18:20:43Z del 25 de diciembre,
   con el mismo lock y el mismo commit que habían pasado en `3ebc1be`. El registro de la ronda, `5cb9032`,
-  pasa `success` entero en el run 51828774749.
+  pasa `success` entero en el run 51828774749, y el run 51830056784 del `db59cd6` —rojo por la ventana
+  larga de `503` que las cuatro ventadas del reintento no cubrieron— queda **`success`** al re-ejecutarse
+  sobre el mismo commit.
 - Las cuatro respuestas de Play que mueve la monetización están redactadas en
   [Seguridad de los datos](play-data-safety.md): «Registros de fallos» y «Diagnósticos» como tipos
   nuevos, los fines publicitarios/analítica sobre los tres tipos ya declarados, «Contiene

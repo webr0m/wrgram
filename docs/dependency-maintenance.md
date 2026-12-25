@@ -72,7 +72,8 @@ ningún reintento afloja el anclaje. Tres pruebas en
 para el pico, no para el apagón: esa misma tarde el run `51830056784` del push
 `db59cd6` agotó los cuatro intentos contra una ventana larga de `503` —unos **12**
 segundos de espera— y el remedio volvió a ser re-ejecutar el job sobre el mismo
-commit, que es exactamente lo que el reintento no puede prometer.
+commit, que quedó **`success`**. El reintento no puede prometer eso: está para el
+pico, no para el apagón.
 El código fuente oficial puede avanzar antes de que haya binarios compatibles:
 esa situación se informa, no se sustituye la biblioteca con un build arbitrario.
 
