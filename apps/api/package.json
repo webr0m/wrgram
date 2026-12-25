@@ -10,7 +10,7 @@
   },
   "dependencies": {
     "@fastify/rate-limit": "11.3.0",
-    "@qoder-ai/qoder-agent-sdk": "1.0.61",
+    "@qoder-ai/qoder-agent-sdk": "1.0.62",
     "@wrgram/ai-providers": "workspace:*",
     "@wrgram/assistant": "workspace:*",
     "@wrgram/plugin-sdk": "workspace:*",
