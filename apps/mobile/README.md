@@ -64,7 +64,10 @@ distribuido. No se incluyen en los assets web públicos ni en Git.
 - OpenSSL **3.5.10**.
 - ABI: arm64-v8a, armeabi-v7a, x86_64 y x86.
 - Java y bibliotecas del mismo commit; hashes originales y empaquetados.
-- `node scripts/prepare-tdlib.mjs` verifica y prepara el vendor.
+- `node scripts/prepare-tdlib.mjs` verifica y prepara el vendor. Reintenta cuatro veces
+  los picos transitorios del CDN (`408/425/429/5xx` y errores de transporte) y sigue
+  cotejando el SHA-256 del lock contra el cuerpo recibido: un `404` o una suma que no
+  cuadra fallan igual que antes.
 - La herramienta Windows de strip incluye su DLL verificada del mismo NDK,
   sin depender del PATH de otra instalación.
 
