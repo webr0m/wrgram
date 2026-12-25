@@ -64,11 +64,22 @@ Fecha del lote: **25 de diciembre de 2026**.
   precio conocido del método. El instrumento queda en `.tools/il-deploy.mjs`, con la lista de rutas
   en `.tools/il-api.txt` y el cotejo completo en `.tools/minipc-cotejo.mjs` —los tres locales, sin
   versionar, igual que el `.tools/ge-deploy.mjs` de la ronda GE—.
-- **Paquete compilado y firmado; nada subido a Play.** Play Console no se tocó en este lote y
-  Google Play sigue en **beta50/código78**, Prueba cerrada - Alpha. No se modifica Producción,
-  países ni verificadores.
-- **Empujado**: `cf0e7cb` sale a `origin/main` y las trece ramas de Dependabot quedan cerradas como
-  **Merged** en GitHub (`29`→`42`, salvo la `33`, que es el PR en borrador de TDLib).
+- **Paquete compilado y firmado; nada subido a Play.** El trío vigente se recompiló **después** de
+  las trece fusiones, así que el AAB que subiría a la consola lleva dentro `firebase-messaging`
+  26.0.3, `work-runtime` 2.12.0, `androidx.fragment` 1.9.2, `org.json` 20261213 y el wrapper
+  Gradle 9.9.4; el paquete anterior a la integración queda junto a él como `*.pre-deps`. Play Console
+  no se tocó en este lote y Google Play sigue en **beta50/código78**, Prueba cerrada - Alpha. No se
+  modifica Producción, países ni verificadores.
+- **Empujado**: `cf0e7cb` sale a `origin/main` con las trece ramas de Dependabot cerradas como
+  **Merged** en GitHub (`29`→`42`, salvo la `33`, que es el PR en borrador de TDLib), y la ronda IL
+  sigue subiendo hasta `59edabc`, que es la cabeza desplegada.
+- **CI verde sobre esa cabeza**: el workflow `Validation` del push `59edabc`
+  ([run 51817477884](https://github.com/webr0m/wrgram/actions/runs/51817477884)) queda `success` en
+  todos sus pasos: `pnpm install --frozen-lockfile` sobre el lock reconciliado, el escaneo de secretos,
+  el cotejo de TDLib y las nativas ancladas, la cascada de typechecks, el vitest raíz, el build, las
+  pruebas JVM de Android con `lint` y `assembleDebug`, y los dos pasos de Windows —shell y política—.
+  Los dos runs anteriores (`0b27ad0` y `215883d`) terminan `cancelled`: GitHub corta el run en curso
+  cuando entra un push nuevo por encima, no porque fallaran.
 - Las cuatro respuestas de Play que mueve la monetización están redactadas en
   [Seguridad de los datos](play-data-safety.md): «Registros de fallos» y «Diagnósticos» como tipos
   nuevos, los fines publicitarios/analítica sobre los tres tipos ya declarados, «Contiene
@@ -90,46 +101,71 @@ Fecha del lote: **25 de diciembre de 2026**.
   compartida. El escaneo se corrió otra vez con el lote entero en el índice, que es lo que suma las
   **4** rutas nuevas.
 - `scripts/android.ps1 -Task release` **sin** `-SkipLegacySuite`: `:app:testDebugUnitTest`
-  **78** suites y **608** pruebas con **0** fallos, `lintRelease` **0** errores y **27** avisos
-  —ninguno en `AdsSurface` ni `AdsPolicy`—, `bundleRelease` y `assembleRelease`.
+  **78** suites y **608** pruebas con **0** fallos, `lintRelease` **0** errores y **26** avisos
+  —ninguno en `AdsSurface` ni `AdsPolicy`—, `bundleRelease` y `assembleRelease`. Las **78** suites
+  se volvieron a ejecutar aparte con `--rerun` sobre el `classpath` ya fusionado, para que el conteo
+  no venga de un resultado anterior a la ronda IL: mismos **608** con **0** fallos.
 - R8 ejercitado contra el SDK de anuncios por primera vez: el mapa conserva
-  **648** renglones de `com.google.android.ump` y `cc.webrom.wrgram.AdsSurface` se ofusca a
-  `f4`, es decir, el consumo de las reglas del `AAR` pasó la minificación.
+  **644** renglones de `com.google.android.ump` y `cc.webrom.wrgram.AdsSurface` se ofusca a
+  `f4`, es decir, el consumo de las reglas del `AAR` pasó la minificación. Sobre el paquete
+  pre-dependencias eran **648**: los cuatro renglones de diferencia son renombrado de métodos dentro
+  del propio mapa, no tipos que desaparezcan, porque los renglones de clase `com.google.android.ump`
+  son **8** en los dos mapas y **2** las marcas `R8$$REMOVED$$CLASS` en los dos.
 - `bundletool validate` correcto, `zipalign -c -P 16 4` correcto, `apksigner verify` con el
   **mismo** certificado de subida que beta51 (SHA-256
   `f6165d203d50c88a3c6bcd0e41fa1aa463a4b75b209d4727b1dde75d63ca8332`,
   `CN=WRGram Upload, OU=Mobile, O=Webrom`).
-- **20** bibliotecas nativas despojadas de símbolos, tanto en el APK como en el AAB.
+- **24** bibliotecas nativas despojadas de símbolos, tanto en el APK como en el AAB: son cuatro más
+  que en el paquete pre-dependencias porque `firebase-messaging` 26.0.3 arrastra
+  `androidx.datastore:datastore-preferences:1.1.7` y con él
+  `libdatastore_shared_counter.so` en los cuatro `abi`, como se lee en el grafo de
+  `:app:dependencies --configuration releaseRuntimeClasspath`.
 - **Los 32 assets UI** del APK y del AAB coinciden byte a byte con `apps/mobile-ui/dist`.
-- El AAB del release pasa de **531** entradas de payload verificadas (beta51) a **554**: las
-  **23** nuevas son del SDK de anuncios y del UMP.
+- El AAB del release pasa de **531** entradas de payload verificadas (beta51) a **554** con los
+  anuncios y a **557** tras la ronda IL: las **23** primeras son del SDK de anuncios y del UMP, y la
+  diferencia final contra el `pre-deps` son ocho entradas nuevas —los cuatro `.so` de `datastore` y
+  cuatro `.version`/`LICENSE` de `androidx`— frente a cinco perdidas, que son los cuatro
+  `firebase-encoders*`/`firebase-annotations.properties` que el mensajería 26 consolida y el
+  `androidx.room_room-ktx.version` que deja de publicarse.
 - Manifiesto release combinado: `com.google.android.gms.permission.AD_ID` y
   `ACCESS_ADSERVICES_AD_ID`, con el marcador
   `com.google.android.gms.ads.APPLICATION_ID = ca-app-pub-8258058186888619~6414987536`.
-- **El APK release firmado, instalado y arrancado en el emulador** (`emulator-5554`, API 36,
-  `cc.webrom.wrgram` código **80** / `1.0.0-beta52`, instalación nueva, no `-r` sobre la debug):
-  `mCurrentFocus` en `ShellActivity`, proceso vivo y **0** líneas de
-  `FATAL`/`Uncaught`/`UnsatisfiedLinkError`/`CANNOT LINK` sobre **6.537** renglones de `logcat`.
-  **R8 no rompe el arranque del paquete con anuncios**, que era el fallo que tumbó la release 60.
+- **El APK release firmado, instalado y arrancado en el emulador**, y repetido con el paquete
+  reconstruido de la ronda IL (`emulator-5554`, API 36, `cc.webrom.wrgram` código **80** /
+  `1.0.0-beta52`, desinstalación previa e instalación nueva, no `-r` sobre la debug):
+  `mCurrentFocus` en `cc.webrom.wrgram.ShellActivity`, proceso vivo y **0** líneas de
+  `FATAL`/`Uncaught`/`UnsatisfiedLinkError`/`CANNOT LINK` sobre **2.125** renglones de `logcat` en
+  esta pasada —**6.537** en la del paquete pre-dependencias—. **R8 no rompe el arranque del paquete
+  con anuncios**, que era el fallo que tumbó la release 60, ni con el `firebase-messaging` 26 dentro.
 - **El UMP responde contra el formulario publicado:** el arranque escribe
   `IABTCF_CmpSdkID: 300`, `UMP_consentModeValues: 4444` e `IABTCF_gdprApplies: 0`, y el aviso de
   la primera pasada —`Publisher misconfiguration: … no form(s) configured for the input app ID`—
-  **desaparece**: **0** apariciones en el registro. El SDK de anuncios llega a inicializarse de
-  verdad dentro del proceso (`I Ads : JS: The jsLoaded GMSG has been sent
+  **desaparece**: **0** apariciones en el registro de las dos pasadas. El SDK de anuncios llega a
+  inicializarse de verdad dentro del proceso (`I Ads : JS: The jsLoaded GMSG has been sent
   …/sdk/native/sdk-core-v40.html`).
 - **Cero anuncio en pantalla** donde no debe haberlo: el volcado de la jerarquía de vistas del
-  release no contiene ni un nodo `com.google.android.gms.ads.*` en la pantalla de bienvenida.
+  release —**31** nodos, **11.443** bytes, hecho sobre el APK reconstruido— no contiene ni un nodo
+  `com.google.android.gms.ads.*` en la pantalla de bienvenida.
 
 ## Artefactos locales
 
 | Archivo | Bytes | SHA-256 |
 | --- | ---: | --- |
-| `artifacts/android/WRGram-1.0.0-beta52.aab` | 95.626.583 | `7a8a9481f19d3fa3a3516b011ca1b61556d6bae224824efb8f8a1019b5b511cf` |
-| `artifacts/android/WRGram-1.0.0-beta52.apk` | 212.522.570 | `04aa683d1c8feb4eba745cfbdfd234ce168ca0e2dc717a0369719e8b7bd33dd0` |
-| `artifacts/android/mapping-1.0.0-beta52.txt` | 58.691.241 | `5eb46f31106e90573a17e5290c8b1494873abcdbaa7ae515ab0be71f8da85f37` |
+| `artifacts/android/WRGram-1.0.0-beta52.aab` | 95.864.917 | `13c65c50b902af289f0a11708c06ab44552020480315e0279c50a0e36b090dcd` |
+| `artifacts/android/WRGram-1.0.0-beta52.apk` | 212.656.839 | `59167d3e1d5e6b9a3289445d72b0deeb8a81245dafe7e86bfc06182c56fdc1c5` |
+| `artifacts/android/mapping-1.0.0-beta52.txt` | 60.846.344 | `39a92c646fa6999e3c4c37aa74f1a4370ab71c7eb39a356b863b574984066e3a` |
 
 El AAB y el mapa R8 no se publican como descargas. beta49/beta50/beta51 y sus mapas siguen en
 `artifacts/android/`; ningún paquete anterior se sobrescribe.
+
+**Estos tres son la reconstrucción de la ronda IL.** La primera compilación del 80 se hizo sobre el
+árbol anterior a las trece fusiones de Dependabot, así que el trío quedó guardado como
+`WRGram-1.0.0-beta52.aab.pre-deps` (95.626.583 / `7a8a9481f19d3fa3a3516b011ca1b61556d6bae224824efb8f8a1019b5b511cf`),
+`WRGram-1.0.0-beta52.apk.pre-deps` (212.522.570 / `04aa683d1c8feb4eba745cfbdfd234ce168ca0e2dc717a0369719e8b7bd33dd0`)
+y `mapping-1.0.0-beta52.txt.pre-deps` (58.691.241 / `5eb46f31106e90573a17e5290c8b1494873abcdbaa7ae515ab0be71f8da85f37`),
+con el mismo `versionCode` 80 y sin tocar, solo para que la guarda de código duplicado no lo confunda
+con el paquete vigente y para que la diferencia de contenido quede medible. Lo que sube a Play es el
+AAB de la tabla.
 
 ## Límites honestos
 
@@ -147,8 +183,10 @@ El AAB y el mapa R8 no se publican como descargas. beta49/beta50/beta51 y sus ma
   Tampoco se ejercitó el botón de Ajustes: la pantalla vive detrás de una sesión iniciada y en
   este lote no se entra con una cuenta real.
 - El ejecutable de **Windows** y el **ZIP** de la release anterior no se rehacen en este lote:
-  solo se actualizó `<Version>` del `.csproj`. La PWA, el Worker y el gateway Node siguen
-  sirviendo beta51 hasta que se despliegue este árbol.
+  solo se actualizó `<Version>` del `.csproj`. El `WebView2` 1.0.4402.50 y el resto de bumps se
+  compilan y pasan en CI, pero el binario de escritorio que se descarga sigue siendo el de la
+  release anterior hasta que se vuelva a empaquetar. La PWA, el Worker y el gateway Node, en
+  cambio, ya sirven **beta52** desde el despliegue de esta ronda.
 - **Nada contra una cuenta real**: ni anuncios pedidos con sesión iniciada, ni canje de regalo,
   ni envío de mensajes. El canje `premium.gift.apply` sigue esperando el código del titular.
 - Play Console sin escribir: la declaración de «Contiene anuncios», los dos tipos de datos nuevos
