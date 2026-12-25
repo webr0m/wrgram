@@ -104,8 +104,9 @@ Fragment 1.9.2, Work 2.12.0, `firebase-messaging` 26.0.3, `org.json`
 20261213 y wrapper **Gradle 9.9.4**. Salto NuGet: WebView2 1.0.4402.50. El
 decimotercero es `hono` 4.13.28, que solo aparece en el lock como dependencia
 transitiva de `@hono/node-server`. Quedan sin tocar los mayores que no vienen
-de Dependabot: Kotlin, AGP 9.5.3, `compileSdk`/`targetSdk` y la rama
-automática de TDLib, que sigue en PR borrador.
+de Dependabot: Kotlin, AGP 9.5.3, `compileSdk`/`targetSdk`. La rama automática
+de TDLib sí se resolvió ese mismo día: el borrador #33 se fusionó en local y su
+lock es el anclaje vigente.
 
 La propuesta posterior de TypeScript 7 requiere declarar los tipos Node de
 `packages/telegram` explícitamente. Los typechecks usan el compilador nuevo;
@@ -118,7 +119,9 @@ auditoría por expresiones regulares ni se elimina la comprobación de campos.
 El [informe del 9 de diciembre](audit-tdlib-2026-12-09.md) registra las
 regresiones funcionales corregidas tras PR #8: `mintDate`, citas con bloques
 y formato, estados on-chain y dependencias Windows de `llvm-strip`.
-TypeScript 7.0.2 y la TDLib `13dc0eb1222c` están integrados; los párrafos
+TypeScript 7.0.2 está integrado y la TDLib `13dc0eb1222c` quedó como la fuente
+de ese ciclo; los párrafos
 anteriores sobre sus propuestas describen la secuencia histórica. El mismo
 autómata abrió luego el borrador `ba53e6aefe05` (PR #33), fusionado el 25 de
-diciembre de 2026 y compilado dentro del paquete código 80.
+diciembre de 2026 y compilado dentro del paquete código 80, que es el anclaje
+vigente en `apps/mobile/android/tdlib/native-lock.json`.
