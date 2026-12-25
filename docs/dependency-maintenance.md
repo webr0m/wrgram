@@ -119,4 +119,6 @@ El [informe del 9 de diciembre](audit-tdlib-2026-12-09.md) registra las
 regresiones funcionales corregidas tras PR #8: `mintDate`, citas con bloques
 y formato, estados on-chain y dependencias Windows de `llvm-strip`.
 TypeScript 7.0.2 y la TDLib `13dc0eb1222c` están integrados; los párrafos
-anteriores sobre sus propuestas describen la secuencia histórica.
+anteriores sobre sus propuestas describen la secuencia histórica. El mismo
+autómata abrió luego el borrador `ba53e6aefe05` (PR #33), fusionado el 25 de
+diciembre de 2026 y compilado dentro del paquete código 80.

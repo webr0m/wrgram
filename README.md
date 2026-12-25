@@ -50,8 +50,8 @@ y Windows, con interfaz React compartida y complementos con permisos explícitos
 
 ### TDLib y auditoría funcional
 
-- Android fija el build TGX `5bf7455f88c4`, con fuente TDLib
-  `13dc0eb1222c` y **OpenSSL 3.5.10**. Java y bibliotecas de las cuatro ABI
+- Android fija el build TGX `2b4f90ae6181` (PR #33, 25 de diciembre), con fuente
+  TDLib `ba53e6aefe05` y **OpenSSL 3.5.10**. Java y bibliotecas de las cuatro ABI
   pertenecen al mismo build y se verifican por SHA-256.
 - Adaptación de historias (`PostStory`) y paginación/filtros de foros
   (`GetForumTopics`), conservando los valores por defecto anteriores.

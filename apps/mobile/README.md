@@ -60,7 +60,7 @@ distribuido. No se incluyen en los assets web públicos ni en Git.
 
 ## TDLib fijada
 
-- Build TGX `5bf7455f88c4`, fuente TDLib `13dc0eb1222c`.
+- Build TGX `2b4f90ae6181`, fuente TDLib `ba53e6aefe05` (PR #33, 25-dic-2026).
 - OpenSSL **3.5.10**.
 - ABI: arm64-v8a, armeabi-v7a, x86_64 y x86.
 - Java y bibliotecas del mismo commit; hashes originales y empaquetados.
