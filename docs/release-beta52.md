@@ -36,7 +36,8 @@ Fecha del lote: **25 de diciembre de 2026**.
   `:109255` y `:109391`. Cero altas y cero bajas de tipos, así que **el portón de paridad no se
   mueve** y ninguna de las treinta y nueve pruebas que leen el archivo quedó huérfana. OpenSSL
   3.5.10, el NDK r30 y `libcryptox.so`/`libsslx.so` conservan su hash; lo único que cambia de bytes
-  son los cuatro `libtdjni.so`.
+  son los cuatro `libtdjni.so`. El registro cronológico de la ronda, con las mediciones del merge,
+  del despliegue y del portón, está en [validación](validation.md).
 
 ## Alta en AdMob · 25 de diciembre de 2026
 
