@@ -5,10 +5,12 @@ y Windows, con interfaz React compartida y complementos con permisos explícitos
 
 ## Estado actual · 25 de diciembre de 2026
 
-- **Versión actual: `1.0.0-beta51` / código Android `79`.**
-  Código integrado, Android firmado y web/backend desplegados. Animaciones
-  con presupuesto compartido y selector visual de WR IA.
-  [Descargas Android y Windows](https://github.com/webr0m/wrgram/releases/tag/v1.0.0-beta51).
+- **Versión en preparación: `1.0.0-beta52` / código Android `80`, compilada y firmada; nada
+  subido.**
+  Anuncios de Google AdMob con su formulario de consentimiento por delante y su
+  vínculo de revocación dentro de Ajustes, más el `app-ads.txt` del publicador.
+  La línea anterior, **`1.0.0-beta51` / código `79`**, sigue integrada, firmada y
+  desplegada: [Descargas Android y Windows](https://github.com/webr0m/wrgram/releases/tag/v1.0.0-beta51).
   [Ficha y estado de despliegue](docs/release-beta51.md).
 - **Google Play:** **beta50/código78 disponible para verificadores** en
   **Prueba cerrada - Alpha**, reemplazando la release rota **60**; fallback si
@@ -17,9 +19,14 @@ y Windows, con interfaz React compartida y complementos con permisos explícitos
   [Estado](docs/android-play.md) · [release correctiva beta50](docs/release-beta50.md).
 - **Anuncios:** el SDK de Google Mobile Ads y User Messaging Platform entran integrados y
   probados en el emulador —banner, intersticial y recompensado, siempre detrás del
-  consentimiento—. **Nada empaquetado ni publicado**: la ficha y la política pública se
-  mueven con el paquete versionado, y antes de firmar hace falta crear en AdMob el
-  formulario de consentimiento que al App ID todavía no le existe.
+  consentimiento—. El **mensaje de consentimiento europeo está publicado** en AdMob desde el
+  25 de diciembre y la app ya expone el **vínculo de revocación** que Google exige:
+  `ads.privacy` reabre el formulario desde Ajustes y vuelve a consultar si se pueden pedir anuncios.
+  `apps/web/public/app-ads.txt` declara el publicador. El ritual de release **ya corrió entero y sin
+  `-SkipLegacySuite`**: AAB y APK firmados, R8 ejercitado contra el SDK y el APK release arrancando
+  limpio en el emulador. **El paquete sigue sin subirse a Play**: falta desplegar la política y el
+  `app-ads.txt` —la consola cita esa URL—, las escrituras de la consola y la autorización del dueño.
+  Ningún anuncio se ha visto todavía sobre un aparato físico con relleno real.
 - **Android:** TDLib/JNI nativo y recursos locales, sin cargar una web remota.
   `minSdk 26`, `targetSdk 36`, `compileSdk 37`; cuatro ABI y bibliotecas
   empaquetadas sin símbolos, con verificación de alineación de 16 KB.
@@ -147,6 +154,7 @@ Los AAB/APK nuevos no sobrescriben betas anteriores. Firma, versiones,
 hashes, mapeo R8 y estado Play se registran en las fichas de release.
 El mapeo de desofuscación no se publica como descarga pública.
 
+- [Release beta52 (compilada y firmada; nada subido)](docs/release-beta52.md)
 - [Release beta51](docs/release-beta51.md)
 - [Release publicada en Play beta50](docs/release-beta50.md)
 - [Release anterior beta49](docs/release-beta49.md)
@@ -168,9 +176,11 @@ fijarlos y verificarlos no los convierte en una distribución oficial.
 Widgets HTML, llamadas grupales, determinados pagos y funciones exclusivas
 de Android no se prometen como compatibles en todas las plataformas.
 La demo `/demo/` guarda notas en localStorage sin cifrado: no usar datos sensibles.
-Los anuncios no se han visto sobre un aparato físico ni con relleno real, y el
-formulario de consentimiento del App ID sigue sin crearse: ninguno de los dos
-estados puede afirmarse en una ficha publicada.
+Los anuncios no se han visto sobre un aparato físico ni con relleno real, y el `IABTCF_gdprApplies: 0`
+del emulador dice que allí el formulario ni siquiera se dibuja: el mensaje de consentimiento está
+publicado, la revocación implementada y el paquete release compilado, firmado y arrancando limpio,
+pero **nada está desplegado ni escrito en Play Console**, así que ninguna de esas dos cosas puede
+afirmarse en una ficha publicada.
 
 ## Estructura y referencias
 

@@ -28,7 +28,8 @@ import org.json.JSONObject;
  * Las tres superficies de AdMob sobre la interfaz empaquetada: un banner anclado al índice de chats, un
  * intersticial que sólo aparece al volver a primer plano y una toma recompensada que la persona pide.
  * El SDK sólo se inicializa después del consentimiento de Google y sólo dentro de la ventana que
- * {@link AdsPolicy} autoriza; fuera de ella no se carga ni se muestra nada.
+ * {@link AdsPolicy} autoriza; fuera de ella no se carga ni se muestra nada. {@link #privacy} es el vínculo de
+ * revocación que Google exige por haber publicado el mensaje con implementación en unidades de anuncios.
  */
 final class AdsSurface {
     private static final long REWARD_LOAD_MS = 20_000L;
@@ -113,6 +114,32 @@ final class AdsSurface {
             .put("consent", consentReady ? "ready" : consentChecked ? "required" : "pending")
             .put("banner", bannerAttached)
             .put("adFreeUntil", adFreeUntil);
+    }
+
+    /**
+     * El vínculo de revocación que Google exige desde que el mensaje se publica con implementación en unidades
+     * de anuncios: reabre el formulario aunque la persona ya haya respondido. Al cerrarlo se vuelve a consultar
+     * `canRequestAds`, que es lo que quita el banner si la respuesta nueva fue negar.
+     */
+    void privacy(BiConsumer<JSONObject, String> done) {
+        if (consent == null || !consentChecked) { done.accept(null, "Todavía no hay un formulario de consentimiento que revocar."); return; }
+        try {
+            UserMessagingPlatform.showPrivacyOptionsForm(activity, error -> main.post(() -> {
+                refresh();
+                if (error != null) done.accept(null, "Google no pudo mostrar el formulario de privacidad.");
+                else done.accept(safeStatus(), null);
+            }));
+        } catch (RuntimeException error) {
+            done.accept(null, "Google no pudo mostrar el formulario de privacidad.");
+        }
+    }
+
+    private JSONObject safeStatus() {
+        try {
+            return status();
+        } catch (Exception error) {
+            return new JSONObject();
+        }
     }
 
     JSONObject setBanner(boolean wanted) throws Exception {

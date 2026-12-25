@@ -290,7 +290,7 @@ describe('la sesión y el despacho de métodos: la pareja ya estaba declarada', 
 
   it('`rpc.ts` delega las dos y sigue siendo el mismo archivo', () => {
     expect(rpc.length - 1, 'rpc.ts cambió de renglón').toBe(537);
-    expect(bytes(`${apiDir}rpc.ts`)).toBe(46967);
+    expect(bytes(`${apiDir}rpc.ts`)).toBe(47030);
     linea(rpc, 253, "case 'backgrounds.list': return session.webOperation(method, params);");
     expect(linea(rpc, 254, "case 'background.set': return session.webOperation(method, params);"), 'los dos nombres ya pasaban por aquí').toBeTruthy();
   });

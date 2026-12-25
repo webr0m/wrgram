@@ -5,8 +5,10 @@ restringido. `ShellActivity` sirve
 `https://appassets.androidplatform.net/assets/ui/index.html`; no carga la PWA
 remota ni la demo pública.
 
-Versión fuente **`1.0.0-beta51` / `versionCode 79`**.
-Estado de compilación y publicación: [release-beta51](../../docs/release-beta51.md).
+Versión fuente **`1.0.0-beta52` / `versionCode 80`**.
+Estado de compilación y publicación: [release-beta51](../../docs/release-beta51.md) —la línea
+publicada más reciente—; la ficha del paquete en preparación es
+[release-beta52](../../docs/release-beta52.md).
 En Google Play sigue la **beta50/código78**, disponible para verificadores en
 Prueba cerrada; la release rota **60** (77/beta49) fue detenida y el código77 no
 se reutilizó. No se publica en Producción.
@@ -31,9 +33,17 @@ powershell -NoProfile -ExecutionPolicy Bypass -File scripts/android.ps1 -Task re
 ```
 
 El script compila la UI compartida, prepara TDLib y ejecuta las compuertas
-antes de firmar. No omitir la suite con `-SkipLegacySuite` para esta release.
-La prueba `scripts/release-version.test.mjs` verifica también las versiones
-de los componentes web, servicios, Windows y política pública.
+antes de firmar. La suite raíz corre completa y verde para esta release: **325
+archivos y 6.052 pruebas**, medida el 25 de diciembre de 2026. Los 83 archivos
+históricos que aún importaban las clases MTProto de C# borradas por `895fbcb`
+están excluidos por inventario explícito en
+`scripts/legacy-desktop-vitetest-exclusions.json`, con su contrato de migración en
+`scripts/legacy-desktop-migration.test.mjs`; no es un rojo silencioso. Por eso
+**no hace falta `-SkipLegacySuite`**, que además solo admite omitir el `vitest run`
+raíz y nunca las compuertas de Gradle: `:app:testDebugUnitTest`, `:app:lintRelease`,
+`:app:bundleRelease` y `:app:assembleRelease`. La prueba
+`scripts/release-version.test.mjs` verifica también las versiones de los componentes
+web, servicios, Windows y política pública.
 
 ## Firma
 
@@ -75,10 +85,17 @@ dos dispositivos. Los widgets muestran caption y aviso, sin ejecutar HTML
 o queries. No se promete paridad total con el cliente oficial.
 
 Los anuncios se comprobaron en el emulador (API 36, APK de 223.484.769 bytes,
-cero fatales): el contenedor del banner queda `GONE` y la consola dice que el
-App ID **no tiene formulario de consentimiento configurado**. Mientras ese
-formulario no exista en AdMob y el intersticial y el recompensado no se vean en
-un aparato físico con relleno real, ningún paquete se describe como monetizado.
+cero fatales): el contenedor del banner queda `GONE` y la consola decía entonces
+que el App ID **no tenía formulario de consentimiento configurado**. Ese estado
+cambió el 25 de diciembre de 2026: el mensaje europeo **`WRGram · privacidad
+europea · ES EN DE`** está **publicado** en AdMob —política
+`https://wrgram.webrom.cc/android/privacy/`, «No consentir» activo, 34 regiones—
+y la app expone el vínculo de revocación que Google exige, `ads.privacy`, que
+reabre el formulario y vuelve a consultar `canRequestAds`. `apps/web/public/app-ads.txt`
+declara el publicador `pub-8258058186888619`. Lo que sigue sin comprobarse: el
+intersticial y el recompensado **en un aparato físico con relleno real** y el
+formulario publicado dentro del paquete firmado. Hasta eso, ningún paquete se
+describe como monetizado.
 
 ## Google Play e historial
 

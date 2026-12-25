@@ -51,11 +51,11 @@ const caso = (nombre: string) => puente.includes(`case "${nombre}"`);
 
 describe('ronda IJ · el censo del puente con las tres superficies', () => {
   it('los tres nombres están declarados, despachados y contados', () => {
-    for (const nombre of ['ads.status', 'ads.banner', 'ads.rewarded']) {
+    for (const nombre of ['ads.status', 'ads.banner', 'ads.rewarded', 'ads.privacy']) {
       expect(nombres.includes(nombre), nombre).toBe(true);
       expect(caso(nombre), `${nombre} sin brazo`).toBe(true);
     }
-    expect(new Set(nombres).size, 'nombres de `BridgePolicy.java`').toBe(410);
+    expect(new Set(nombres).size, 'nombres de `BridgePolicy.java`').toBe(411);
   });
 
   it('el interruptor exige un booleano de verdad, no un string que se vuelve cierto', () => {
@@ -193,7 +193,7 @@ describe('ronda IJ · el banner es una preferencia del aparato y la pantalla la 
 describe('ronda IJ · en la web no hay SDK que servir', () => {
   it('los tres son del host y no están en la lista RPC', () => {
     const host = /export const HOST_ONLY_METHODS = \[([^\]]*)\]/.exec(despacho)?.[1] ?? '';
-    for (const nombre of ['ads.banner', 'ads.rewarded', 'ads.status']) expect(host, nombre).toContain(`'${nombre}'`);
+    for (const nombre of ['ads.banner', 'ads.privacy', 'ads.rewarded', 'ads.status']) expect(host, nombre).toContain(`'${nombre}'`);
     const web = /export const WEB_METHODS = \[([\s\S]*?)\] as const/.exec(despacho)?.[1] ?? '';
     expect(web).not.toContain("'ads.");
     expect(despacho).toContain('if (HOST_ONLY.has(method)) return null;');
@@ -208,6 +208,6 @@ describe('ronda IJ · en la web no hay SDK que servir', () => {
   it('el portón sigue verde y su línea es la que copia la ficha', () => {
     const salida = execFileSync(process.execPath, [fileURLToPath(new URL('../../../scripts/check-web-parity.mjs', import.meta.url))], { encoding: 'utf8' });
     const [linea] = salida.split('\n').filter(l => l.startsWith('Paridad web:'));
-    expect(linea).toContain('RPC=363, navegador=26, sesión=2, host-null=8, invocados-literales=332, pendientes=13, nombrados-sin-brazo=14, android-sin-brazo=15');
+    expect(linea).toContain('RPC=363, navegador=26, sesión=2, host-null=9, invocados-literales=333, pendientes=13, nombrados-sin-brazo=14, android-sin-brazo=15');
   }, 60_000); // El portón escanea el árbol: suelto tarda 3,6 s y con la suite entera en marcha pasa de los 5 del techo por defecto.
 });

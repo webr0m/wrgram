@@ -351,7 +351,7 @@ describe('ronda GD · cero líneas de app y los dos documentos', () => {
   const ficha = filas.slice(ab, de).join('\n');
 
   it('los cuatro pesos de la criba no se movieron', () => {
-    expect(peso('apps/api/src/telegram/rpc.ts')).toEqual([537, 46967]);
+    expect(peso('apps/api/src/telegram/rpc.ts')).toEqual([537, 47030]);
     expect(peso('apps/api/src/telegram/web-operations.ts')).toEqual([5542, 374001]);
     expect(peso('apps/edge/src/index.ts')).toEqual([248, 16171]); // Beta49: versión del Worker.
     expect(peso('scripts/check-web-parity.mjs')).toEqual([172, 11928]);
@@ -382,14 +382,14 @@ describe('ronda GD · cero líneas de app y los dos documentos', () => {
     expect(heading, 'no se encuentra el heading de Ejecutado').toBeGreaterThan(0);
     let i = heading + 1;
     while (filas[i].trim() === '') i++;
-    expect(filas[i], 'el primer bullet de `## Ejecutado` ya no es el de la GD').toContain('(ronda IJ)'); // GE: el despliegue subió su bullet por encima del de la GD, que queda segunda. // GF: y la sesión autenticada subió el suyo, con la GD tercera. // IJ: y AdMob subió el suyo, con la GD cuarta.
-    for (const [k, nombre] of [[1, 'GF'], [2, 'GE'], [3, 'GD'], [4, 'GC'], [5, 'GB'], [6, 'GA'], [7, 'FZ'], [8, 'FY'], [9, 'FX'], [10, 'FW']] as [number, string][]) {
+    expect(filas[i], 'el primer bullet de `## Ejecutado` ya no es el de la GD').toContain('(ronda IK)'); // GE: el despliegue subió su bullet por encima del de la GD, que queda segunda. // GF: y la sesión autenticada subió el suyo, con la GD tercera. // IJ: y AdMob subió el suyo, con la GD cuarta. // IK: y la revocación subió el suyo, con la GD quinta.
+    for (const [k, nombre] of [[1, 'IJ'], [2, 'GF'], [3, 'GE'], [4, 'GD'], [5, 'GC'], [6, 'GB'], [7, 'GA'], [8, 'FZ'], [9, 'FY'], [10, 'FX'], [11, 'FW']] as [number, string][]) {
       expect(filas[i + k], `el bullet de la ${nombre} sigue escrito`).toContain(`(ronda ${nombre})`);
     }
   });
 
   it('los renglones y los bytes de los dos documentos son los que dicen las fichas', () => {
-    expect([filas.length - 1, Buffer.byteLength(validacion, 'utf8')]).toEqual([3_043, 2_227_501]); // GD: el bullet y la ficha de la ronda sobre la validación de la GC. // GE: y el bullet y la ficha del despliegue, quince renglones y 11.806 bytes más. // IJ: y el bullet de AdMob, un renglón y 5.910 bytes más.
+    expect([filas.length - 1, Buffer.byteLength(validacion, 'utf8')]).toEqual([3_044, 2_234_702]); // GD: el bullet y la ficha de la ronda sobre la validación de la GC. // GE: y el bullet y la ficha del despliegue, quince renglones y 11.806 bytes más. // IJ: y el bullet de AdMob, un renglón y 5.910 bytes más. // IK: y el de la revocación, un renglón y 7.201 bytes más.
     expect([torre.split('\n').length - 1, Buffer.byteLength(torre, 'utf8')]).toEqual([1_108, 236_448]); // GD: un renglón y 2.940 bytes sobre la torre de la GC, hasta 236.448. La actualización histórica acorta un byte.
   });
 });

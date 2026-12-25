@@ -100,7 +100,7 @@ describe('ronda FV · los dos brazos bajan al gateway', () => {
     expect(lista).toContain('business.bot.pause');
     expect(lista).toContain('business.bot.remove');
     expect(lista.length, 'la lista RPC').toBe(363);
-    expect(host.length, 'la lista de host con las tres del aparato').toBe(8); // IJ: la FV dejó cinco y la IJ sumó las tres que contesta el teléfono.
+    expect(host.length, 'la lista de host con las cuatro del aparato').toBe(9); // IJ: la FV dejó cinco y la IJ sumó las tres que contesta el teléfono. IK: la revocación es la cuarta.
     linea(rpc, 361, "case 'business.bot.pause': return session.webOperation(method, params);");
     linea(rpc, 362, "case 'business.bot.remove': return session.webOperation(method, params);");
     linea(rpc, 360, "case 'business.bot.delete': return session.webOperation(method, params);");
@@ -150,10 +150,10 @@ describe('ronda FV · los dos brazos bajan al gateway', () => {
 });
 
 describe('ronda FV · el censo del revés baja de diecisiete a quince', () => {
-  it('cuatrocientos diez declarados, cuatrocientos ochenta y seis despachados, trescientos noventa y nueve brazos web', () => {
-    expect(android.size, 'nombres de `BridgePolicy.java`').toBe(410);
-    expect(casos.size, 'etiquetas `case` de `NativeBridge.java`').toBe(486);
-    expect(brazosWeb.size, 'nombres con brazo en la web').toBe(399); // Incluye las llamadas WebRTC compartidas.
+  it('cuatrocientos once declarados, cuatrocientos ochenta y siete despachados, cuatrocientos brazos web', () => {
+    expect(android.size, 'nombres de `BridgePolicy.java`').toBe(411);
+    expect(casos.size, 'etiquetas `case` de `NativeBridge.java`').toBe(487); // IK: el brazo del formulario de revocación es el cuarto pegado a `native.assistant`.
+    expect(brazosWeb.size, 'nombres con brazo en la web').toBe(400); // Incluye las llamadas WebRTC compartidas. IK: el noveno de la lista de host cuenta aquí.
     expect(navegador.length, 'el Set de `web-browser.ts`').toBe(26);
   });
 
@@ -209,7 +209,7 @@ describe('ronda FV · el censo del revés baja de diecisiete a quince', () => {
 
 describe('ronda FV · lo que pesa el lote', () => {
   it('los cuatro archivos del gateway y del borde, medidos', () => {
-    expect(bytes('apps/api/src/telegram/rpc.ts'), 'rpc.ts').toBe(46967);
+    expect(bytes('apps/api/src/telegram/rpc.ts'), 'rpc.ts').toBe(47030);
     expect(rpc.length - 1, 'renglones de rpc.ts').toBe(537);
     expect(bytes('apps/api/src/telegram/web-operations.ts'), 'web-operations.ts').toBe(374001);
     expect(despacho.length - 1, 'renglones del despacho').toBe(5_542);

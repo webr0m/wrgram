@@ -308,7 +308,7 @@ describe('ronda FX · el censo de agujas del repo', () => {
 
 describe('ronda FX · cero líneas de app', () => {
   it('los cuatro pesos de siempre no se movieron', () => {
-    expect([crudo(`${API}rpc.ts`).split('\n').length - 1, Buffer.byteLength(crudo(`${API}rpc.ts`), 'utf8')]).toEqual([537, 46_967]);
+    expect([crudo(`${API}rpc.ts`).split('\n').length - 1, Buffer.byteLength(crudo(`${API}rpc.ts`), 'utf8')]).toEqual([537, 47_030]); // IK: el comentario del noveno verbo del host.
     expect([crudo(`${API}web-operations.ts`).split('\n').length - 1, Buffer.byteLength(crudo(`${API}web-operations.ts`), 'utf8')]).toEqual([5_542, 374_001]);
     expect([crudo('apps/edge/src/index.ts').split('\n').length - 1, Buffer.byteLength(crudo('apps/edge/src/index.ts'), 'utf8')]).toEqual([248, 16_171]); // Workers AI Free y pool aleatorio de motores gratuitos.
     expect([crudo('scripts/check-web-parity.mjs').split('\n').length - 1, Buffer.byteLength(crudo('scripts/check-web-parity.mjs'), 'utf8')]).toEqual([172, 11_928]);
@@ -359,8 +359,8 @@ describe('ronda FX · los documentos', () => {
     const filas = validacion.split('\n');
     let i = heading + 1;
     while (filas[i].trim() === '') i++;
-    expect(filas[i], 'el primer bullet de `## Ejecutado` ya no es el de la FX').toContain('(ronda IJ)'); // GA: tres rondas subieron su bullet por encima del de la FX, que sigue escrito tres puestos más abajo. // GB: y ya son cuatro, con la FX cuatro puestos más abajo. // GC: y cinco, con la FX cinco puestos más abajo. // GD: y seis, con la FX seis puestos más abajo. // GE: y siete, con la FX siete puestos más abajo. // GF: y ocho, con la FX ocho puestos más abajo. // IJ: y nueve, con la FX nueve puestos más abajo.
-    expect(filas[i + 9], 'el bullet de la FX está en su sitio').toContain('(ronda FX)');
-    expect(filas[i + 9]).toContain('**53**');
+    expect(filas[i], 'el primer bullet de `## Ejecutado` ya no es el de la FX').toContain('(ronda IK)'); // GA: tres rondas subieron su bullet por encima del de la FX, que sigue escrito tres puestos más abajo. // GB: y ya son cuatro, con la FX cuatro puestos más abajo. // GC: y cinco, con la FX cinco puestos más abajo. // GD: y seis, con la FX seis puestos más abajo. // GE: y siete, con la FX siete puestos más abajo. // GF: y ocho, con la FX ocho puestos más abajo. // IJ: y nueve, con la FX nueve puestos más abajo. // IK: y diez, con la FX diez puestos más abajo.
+    expect(filas[i + 10], 'el bullet de la FX está en su sitio').toContain('(ronda FX)');
+    expect(filas[i + 10]).toContain('**53**');
   });
 });

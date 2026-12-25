@@ -25,3 +25,9 @@ export const adsStatus = (): Promise<AdsStatus | undefined> => request<AdsStatus
 
 /** `run` ya vuelca el error en un aviso: el premio sólo se concede cuando el `RewardedAd` lo confirma. */
 export const adsReward = (): Promise<AdsReward | undefined> => request<AdsReward | null>('ads.rewarded').then(value => value ?? undefined).catch(() => undefined);
+
+/**
+ * El vínculo de revocación que Google exige: reabre el formulario europeo desde Ajustes. Falla en silencio porque
+ * el aviso lo pone `SettingsPage`, que además refresca el estado con la respuesta del aparato.
+ */
+export const adsPrivacy = (): Promise<AdsStatus | undefined> => request<AdsStatus | null>('ads.privacy').then(value => value ?? undefined).catch(() => undefined);

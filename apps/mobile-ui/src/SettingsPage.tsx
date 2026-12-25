@@ -158,13 +158,17 @@ function AdsSettings({run,appearance}:{run:Run;appearance:State['appearance']}){
   useEffect(()=>{load();},[]);
   function banner(value:boolean){setBusy(true);void run('appearance',{adsBanner:value}).then(done=>{if(done!==undefined)setStatus(current=>current?{...current,banner:value&&current.consent==='ready'}:current);}).finally(()=>setBusy(false));}
   function reward(){setBusy(true);setNotice('');void run<AdsReward>('ads.rewarded').then(value=>{if(!value)return;setStatus(current=>current?{...current,adFreeUntil:value.adFreeUntil}:current);setNotice(value.earned?'Anuncio visto: WRGram no mostrará anuncios durante media hora.':'El anuncio se cerró sin premio: la pausa no se activó.');}).catch(()=>{}).finally(()=>setBusy(false));}
+  // Google exige un vínculo de revocación dentro de la app: es este botón, que reabre el formulario europeo y
+  // devuelve el estado nuevo. Si `run` no devuelve nada, el aviso ya lo puso el aparato y aquí no se inventa éxito.
+  function privacy(){setBusy(true);setNotice('');void run<AdsStatus>('ads.privacy').then(value=>{if(!value)return;setStatus(value);setNotice('Formulario cerrado: el consentimiento que figura arriba es el que quedó vigente.');}).finally(()=>setBusy(false));}
   const paused=!!status&&status.adFreeUntil>Date.now();
   const minutes=paused?Math.ceil((status!.adFreeUntil-Date.now())/60_000):0;
   return <div className="app-lock-settings">
     <Toggle label="Banner en la lista de chats" description="Una franja publicitaria debajo de tus conversaciones. No se muestra dentro de un chat ni en ninguna otra pantalla." checked={appearance.adsBanner!==false} disabled={!native||busy} change={banner}/>
     <p className="settings-note" role="status">{!status?'Consultando el estado de los anuncios…':status.consent==='pending'?'Google aún no respondió al formulario de consentimiento.':status.consent==='required'?'Sin consentimiento de Google no se pide ningún anuncio.':paused?`Anuncios en pausa: vuelven en ${minutes} min.`:status.banner?'Banner activo en la lista de chats.':'Banner listo; aparece cuando vuelvas a la lista de chats.'}</p>
     <div className="settings-data-grid settings-diagnostics"><div><strong>SDK de anuncios</strong><small>{status?.configured?'Google AdMob':'Por consultar'}</small></div><div><strong>Consentimiento</strong><small>{status?({ready:'Concedido',required:'Pendiente de formulario',pending:'Consultando'})[status.consent]:'—'}</small></div><div><strong>Personalización</strong><small>Desactivada: la app se declara público menor de edad</small></div><div><strong>Pausa por anuncio</strong><small>{paused?`${minutes} min restantes`:'30 min al ver uno'}</small></div></div>
-    <div className="settings-actions"><button className="primary" disabled={!native||busy} onClick={reward}><Play size={16}/>{busy?'Abriendo el anuncio…':'Ver un anuncio y pausar 30 minutos'}</button><button className="text-button" disabled={!native||busy} onClick={load}>Actualizar estado</button></div>
+    <div className="settings-actions"><button className="primary" disabled={!native||busy} onClick={reward}><Play size={16}/>{busy?'Abriendo el anuncio…':'Ver un anuncio y pausar 30 minutos'}</button><button className="text-button" disabled={!native||busy} onClick={privacy}>Revocar o cambiar el consentimiento</button><button className="text-button" disabled={!native||busy} onClick={load}>Actualizar estado</button></div>
+    <p className="settings-note">¿Ya respondiste al formulario de Google y quieres cambiarlo o retirarlo? «Revocar o cambiar el consentimiento» lo abre otra vez, con las mismas tres lenguas en que está publicado.</p>
     {notice&&<p className="settings-note" role="status">{notice}</p>}
   </div>;
 }
