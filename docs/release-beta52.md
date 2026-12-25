@@ -128,7 +128,7 @@ Fecha del lote: **25 de diciembre de 2026**.
   once agujas **antes** de re-anclarlas —no por el paquete ni por el código—; re-ancleadas, la suite
   vuelve **6.052** en **325** con `exit 0` y los **11** typechecks `Done`. La torre
   (`docs/web-tdlib.md`) no se tocó: sigue en **1.108**/**236.448**.
-- **Ronda IN: el pico del CDN ya no se lee como fallo de anclaje.** El descargador pasa a
+- **Ronda IN: el descargador de TDLib deja de leer un pico del CDN como fallo de anclaje.** El descargador pasa a
   `downloadWithRetry` en `scripts/tdlib-update-policy.mjs` —**4** intentos con esperas de
   **1.500 / 3.000 / 6.000** ms— y `scripts/prepare-tdlib.mjs` lo usa conservando la forma del mensaje
   (`Download failed (503): java/org/drinkless/tdlib/Client.java`, con el motivo en `error.reason`).
@@ -139,8 +139,10 @@ Fecha del lote: **25 de diciembre de 2026**.
   **`644fcba4…`** del lock y el script sale **0** con la TDLib `2b4f90ae6181`. La suite sube a
   **6.055** en **325** archivos con cero rojas; el bullet nuevo al frente del cajón se lleva
   **26** agujas de posición y de cuenta —`(ronda IN)`, `i + 13`/`i + 12`/`i + 11`, `filas[i + k + 2]`,
-  la validación en **3.047**/**2.242.758** y `rondaFX.test.ts` en **26.001**—. El portón de paridad,
-  intacto: el cambio no añade ni quita RPC ni verbos.
+  la validación en **3.047**/**2.243.088** y `rondaFX.test.ts` en **26.001**—. El portón de paridad,
+  intacto: el cambio no añade ni quita RPC ni verbos. El reintento amortigua el pico, no el apagón:
+  el run 51830056784 del push `db59cd6` agotó las cuatro ventadas contra la misma ventana de `503`
+  (**12** s) y volvió a ganar la re-ejecución del job.
 - `apps/api` **83** archivos, `apps/mobile-ui` **205** de **288** recolectados, `apps/web` **5**,
   `apps/mobile` **3**: cero pruebas rojas en los cuatro proyectos.
 - **11** typechecks —`pnpm -r typecheck` otra vez con el #33 fusionado: **11** proyectos `Done`, salida

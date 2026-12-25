@@ -68,7 +68,11 @@ intentos con esperas de 1,5 s, 3 s y 6 s, solo para respuestas transitorias
 (408/425/429/500/502/503/504) y errores de transporte; un `404` falla en el primer
 intento y el cuerpo recibido se sigue cotejando contra el SHA-256 del lock, así que
 ningún reintento afloja el anclaje. Tres pruebas en
-`scripts/tdlib-update-policy.test.mjs` sujetan ese comportamiento.
+`scripts/tdlib-update-policy.test.mjs` sujetan ese comportamiento. El reintento está
+para el pico, no para el apagón: esa misma tarde el run `51830056784` del push
+`db59cd6` agotó los cuatro intentos contra una ventana larga de `503` —unos **12**
+segundos de espera— y el remedio volvió a ser re-ejecutar el job sobre el mismo
+commit, que es exactamente lo que el reintento no puede prometer.
 El código fuente oficial puede avanzar antes de que haya binarios compatibles:
 esa situación se informa, no se sustituye la biblioteca con un build arbitrario.
 
