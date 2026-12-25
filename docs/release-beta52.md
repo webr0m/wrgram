@@ -127,7 +127,10 @@ Fecha del lote: **25 de diciembre de 2026**.
   con el mismo lock y el mismo commit que habían pasado en `3ebc1be`. El registro de la ronda, `5cb9032`,
   pasa `success` entero en el run 51828774749, y el run 51830056784 del `db59cd6` —rojo por la ventana
   larga de `503` que las cuatro ventadas del reintento no cubrieron— queda **`success`** al re-ejecutarse
-  sobre el mismo commit.
+  sobre el mismo commit. Después de las dos rondas de Play, `3875546` (ronda IO) y `d9d3ebf` (ronda IP)
+  pasan cada uno a la primera, con el run 51839973128 y con el run
+  [51847169098](https://github.com/webr0m/wrgram/actions/runs/51847169098) respectivamente: las
+  veintiséis agujas re-ancleadas de la IP verdean sin re-ejecución.
 - Las cuatro respuestas de Play que mueve la monetización están redactadas en
   [Seguridad de los datos](play-data-safety.md): «Registros de fallos» y «Diagnósticos» como tipos
   nuevos, los fines publicitarios/analítica sobre los tres tipos ya declarados, «Contiene
