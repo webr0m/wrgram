@@ -278,8 +278,8 @@ describe('ronda FY · los documentos', () => {
     expect(heading).toBeGreaterThan(0);
     let i = heading + 1;
     while (filas[i].trim() === '') i++;
-    expect(filas[i], 'el primer bullet de `## Ejecutado` ya no es el de la FY').toContain('(ronda IN)'); // GA: la ronda subió su bullet por encima, y el de la FZ queda en medio del de la GA y del de la FY. // GB: y la GB subió el suyo por encima de todos. // GC: y la GC otro tanto, cuatro puestos más arriba del de la FY. // GD: y la GD otro tanto más, cinco puestos arriba. // GE: y el despliegue otro tanto más, con la FY seis puestos abajo. // GF: y la sesión autenticada otro tanto más, con la FY siete puestos abajo. // IJ: y AdMob otro tanto más, con la FY ocho puestos abajo. // IK: y la revocación otro tanto más, con la FY nueve puestos abajo. // IL: y las dependencias otro tanto más, con la FY diez puestos abajo.  // IM: la ronda subió su bullet por encima. // IN: la ronda subió su bullet por encima.
-    expect(filas[i + 12], 'el bullet de la FY está en su sitio').toContain('(ronda FY)');  // IM: un puesto más abajo. // IN: un puesto más abajo.
-    expect(filas[i + 12]).toContain('**35**');  // IM: y su par. // IN: y su par.
+    expect(filas[i], 'el primer bullet de `## Ejecutado` ya no es el de la FY').toContain('(ronda IO)'); // GA: la ronda subió su bullet por encima, y el de la FZ queda en medio del de la GA y del de la FY. // GB: y la GB subió el suyo por encima de todos. // GC: y la GC otro tanto, cuatro puestos más arriba del de la FY. // GD: y la GD otro tanto más, cinco puestos arriba. // GE: y el despliegue otro tanto más, con la FY seis puestos abajo. // GF: y la sesión autenticada otro tanto más, con la FY siete puestos abajo. // IJ: y AdMob otro tanto más, con la FY ocho puestos abajo. // IK: y la revocación otro tanto más, con la FY nueve puestos abajo. // IL: y las dependencias otro tanto más, con la FY diez puestos abajo.  // IM: la ronda subió su bullet por encima. // IN: la ronda subió su bullet por encima. // IO: y el del release publicado, otro tanto.
+    expect(filas[i + 13], 'el bullet de la FY está en su sitio').toContain('(ronda FY)');  // IM: un puesto más abajo. // IN: un puesto más abajo. // IO: y uno más.
+    expect(filas[i + 13]).toContain('**35**');  // IM: y su par. // IN: y su par. // IO: y su par, otra vez.
   });
 });

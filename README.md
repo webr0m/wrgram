@@ -5,8 +5,9 @@ y Windows, con interfaz React compartida y complementos con permisos explícitos
 
 ## Estado actual · 25 de diciembre de 2026
 
-- **Versión en preparación: `1.0.0-beta52` / código Android `80`, compilada, firmada y
-  desplegada; nada subido a Play ni publicado en las descargas de GitHub.** El paquete —AAB, APK y el
+- **Versión vigente: `1.0.0-beta52` / código Android `80`, compilada, firmada, desplegada y
+  [publicada en las descargas de GitHub](https://github.com/webr0m/wrgram/releases/tag/v1.0.0-beta52)
+  como pre-release (AAB, APK y `SHA256SUMS-beta52.txt`); nada subido a Play.** El paquete —AAB, APK y el
   `WRGram.Desktop.exe` de Windows— se recompiló **dos** veces: después de integrar las trece ramas de
   Dependabot de la ronda IL y otra después de fusionar el #33, así que lleva dentro `firebase-messaging`
   26.0.3, `work-runtime` 2.12.0, `androidx.fragment` 1.9.2, `WebView2` 1.0.4402.50 y la TDLib
@@ -161,7 +162,7 @@ Los AAB/APK nuevos no sobrescriben betas anteriores. Firma, versiones,
 hashes, mapeo R8 y estado Play se registran en las fichas de release.
 El mapeo de desofuscación no se publica como descarga pública.
 
-- [Release beta52 (compilada, firmada y desplegada; nada subido a Play)](docs/release-beta52.md)
+- [Release beta52 (compilada, firmada y publicada en GitHub; nada subido a Play)](docs/release-beta52.md)
 - [Release beta51](docs/release-beta51.md)
 - [Release publicada en Play beta50](docs/release-beta50.md)
 - [Release anterior beta49](docs/release-beta49.md)

@@ -81,6 +81,21 @@ Fecha del lote: **25 de diciembre de 2026**.
   `2b4f90ae6181`. Los dos paquetes anteriores quedan junto a él como `*.pre-deps` y `*.pre-tdlib`.
   Play Console no se tocó en este lote y Google Play sigue en **beta50/código78**, Prueba cerrada -
   Alpha. No se modifica Producción, países ni verificadores.
+- **[Prerelease GitHub beta52 publicada](https://github.com/webr0m/wrgram/releases/tag/v1.0.0-beta52)**
+  por autorización explícita del titular, sobre `main` en `1193aea`, con la etiqueta
+  `v1.0.0-beta52` y marcada como pre-release, igual que beta42/beta43/beta44/beta51. Tres assets: el
+  AAB (**95.872.801** bytes), el APK (**212.657.911**) y el manifiesto `SHA256SUMS-beta52.txt`
+  (**180** bytes, SHA-256 `8d888706350183485b35ec93f25a7c8639a495d852a8a1bd99b2c0c6a5c01c29`). El cotejo
+  se hizo por el lado de GitHub, no por el del disco: los `digest` que el propio release devuelve son
+  `sha256:b94830570f407b5b53d18feb0c447d4bf64edebb83337f7f00e8e26bff0d8787` y
+  `sha256:f23c913aac160539869cbe4979faaecaa0ff21e6d4f8cb17d882e98ceb2a89cc`, o sea los dos de la tabla
+  de abajo sin volver a calcular nada. Y se probó del lado público, sin credenciales: el manifiesto
+  desciende con sus **180** bytes y SHA-256 `8d888706…` —el `digest` que GitHub anuncia para el asset—,
+  y los dos binarios responden `206` con `content-range` **95.872.801** y **212.657.911**.
+  El repositorio es público, así que las dos descargas lo son
+  desde este momento; el mapa R8 y el ZIP de Windows no se adjuntan y ningún release anterior
+  (beta49/beta50/beta51) se sobrescribe. **Seguir sin nada en Play no cambia**: lo publicado es una
+  etiqueta de Git con dos binarios firmados, no una subida a la consola.
 - **Empujado**: `cf0e7cb` sale a `origin/main` con las trece ramas de Dependabot cerradas como
   **Merged** en GitHub (`29`→`42`, salvo la `33`, que es el PR en borrador de TDLib), y la ronda IL
   sigue subiendo hasta `59edabc`, que es la cabeza desplegada; encima entran `51acde4` y `815ddaa`.
@@ -145,6 +160,22 @@ Fecha del lote: **25 de diciembre de 2026**.
   intacto: el cambio no añade ni quita RPC ni verbos. El reintento amortigua el pico, no el apagón:
   el run 51830056784 del push `db59cd6` agotó las cuatro ventadas contra la misma ventana de `503`
   (**12** s) y volvió a ganar la re-ejecución del job.
+- **Ronda IO: el prerelease `v1.0.0-beta52` se publica en GitHub y la ficha deja de negarlo.** Por orden
+  y autorización explícita del titular, `gh release create` deja la etiqueta sobre `main` en `1193aea`
+  como pre-release con tres assets: el AAB (**95.872.801**), el APK (**212.657.911**) y
+  `SHA256SUMS-beta52.txt` (**180** bytes, `8d888706350183485b35ec93f25a7c8639a495d852a8a1bd99b2c0c6a5c01c29`).
+  El cotejo se hizo del lado de GitHub, no volviendo a calcular nada en el disco: los `digest` que
+  devuelve el propio release son `sha256:b9483057…` y `sha256:f23c913a…`, los dos de la tabla de abajo.
+  Con la publicación dos frases de esta ficha pasan a ser falsas y se reescriben: la de límites, que
+  afirmaba «**no se crea el** release `v1.0.0-beta52` en GitHub», y la de artefactos, que excluía el AAB
+  de las descargas. Lo que **no** se adjunta sigue siendo el mapa R8 y el ZIP de Windows, así que la
+  descarga de escritorio del README queda en `v1.0.0-beta51` y Play sigue exactamente igual: **nada
+  subido**, beta50/código78. El bullet nuevo al frente del cajón se lleva otras **26** agujas —**7**
+  marcadores `(ronda IN)`→`(ronda IO)`, **13** de posición (`i + 14`/`i + 13`/`i + 12`/`i + 11` y las
+  cuatro listas `filas[i + k + 3]`) y **6** de cuenta: la validación en **3.048**/**2.245.403** —un
+  renglón y **2.315** bytes sobre la IN— y `rondaFX.test.ts` en **26.118**, **117** más—, y las siete
+  pruebas afectadas vuelven verdes en el primer pase. La suite raíz queda **6.055** en **325** archivos
+  con cero rojas. La torre no se tocó: **1.108**/**236.448**.
 - `apps/api` **83** archivos, `apps/mobile-ui` **205** de **288** recolectados, `apps/web` **5**,
   `apps/mobile` **3**: cero pruebas rojas en los cuatro proyectos.
 - **11** typechecks —`pnpm -r typecheck` otra vez con el #33 fusionado: **11** proyectos `Done`, salida
@@ -257,7 +288,8 @@ Fecha del lote: **25 de diciembre de 2026**.
 | `artifacts/android/mapping-1.0.0-beta52.txt` | 60.846.344 | `39a92c646fa6999e3c4c37aa74f1a4370ab71c7eb39a356b863b574984066e3a` |
 | `artifacts/desktop/WRGram-1.0.0-beta52-win-x64.zip` | 66.458.477 | `2b34255c9a9df2ccdc9066217c3fb4ad623b8399f3244c6fbc61028dacca948c` |
 
-El AAB y el mapa R8 no se publican como descargas. beta49/beta50/beta51 y sus mapas siguen en
+El AAB y el APK salen además como assets del prerelease de GitHub; el mapa R8 y el ZIP de Windows no se
+publican como descargas. beta49/beta50/beta51 y sus mapas siguen en
 `artifacts/android/`; ningún paquete anterior se sobrescribe. `artifacts/android/LEEME.md` es la copia
 del [estado de Play](android-play.md) que viaja con el cajón: se volvió a copiar **después** de
 re-anclar el bloque de beta52, así que ya no lleva el hash `13c65c50…` de la generación retirada.
@@ -295,11 +327,13 @@ diferencia de contenido quede medible: **7.884** bytes más de AAB y **1.072** d
 - El ejecutable de **Windows** y su **ZIP** sí se rehacen en este lote sobre el `WebView2`
   1.0.4402.50, pero **no se abren**: `-Task smoke` no se corrió contra el binario nuevo —eso exigiría
   una ventana real de WebView2—, el `.exe` no va firmado y ninguna copia sube a un servidor de
-  descargas. La página de descargas del README sigue apuntando a
-  [`v1.0.0-beta51`](https://github.com/webr0m/wrgram/releases/tag/v1.0.0-beta51): **no se crea el
-  release `v1.0.0-beta52` en GitHub**, que es un acto público y por lo tanto del titular. La PWA, el
+  descargas. El release de GitHub **sí** se creó —[`v1.0.0-beta52`](https://github.com/webr0m/wrgram/releases/tag/v1.0.0-beta52),
+  pre-release con el AAB, el APK y el manifiesto de sumas, por autorización del titular—, pero **solo
+  de Android**: el ZIP de Windows no se adjunta, así que la descarga de escritorio del README sigue en
+  [`v1.0.0-beta51`](https://github.com/webr0m/wrgram/releases/tag/v1.0.0-beta51). La PWA, el
   Worker y el gateway Node ya sirven **beta52** desde el despliegue de esta ronda. Manifiesto de
-  sumas en `artifacts/SHA256SUMS-beta52.txt` (local, sin versionar, como el de beta51).
+  sumas en `artifacts/SHA256SUMS-beta52.txt` (local, sin versionar, como el de beta51); la copia
+  publicada es el asset de **180** bytes del release.
 - **Nada contra una cuenta real**: ni anuncios pedidos con sesión iniciada, ni canje de regalo,
   ni envío de mensajes. El canje `premium.gift.apply` sigue esperando el código del titular.
 - Play Console sin escribir: la declaración de «Contiene anuncios», los dos tipos de datos nuevos
