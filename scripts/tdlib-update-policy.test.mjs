@@ -65,5 +65,11 @@ describe('TDLib update proposals', () => {
     };
     const bytes = await downloadWithRetry('u', { fetchImpl, wait: async () => {} });
     expect([bytes.toString(), calls]).toEqual(['ok', 2]);
+    calls = 0;
+    const dead = await downloadWithRetry('u', {
+      fetchImpl: async () => { calls++; throw new Error('socket closed'); },
+      wait: async () => {},
+    }).catch((error) => error);
+    expect([calls, dead.reason, dead.transient]).toEqual([4, 'socket closed', true]);
   });
 });

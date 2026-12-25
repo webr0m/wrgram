@@ -47,16 +47,19 @@ export const TRANSIENT_DOWNLOAD_STATUS = [408, 425, 429, 500, 502, 503, 504];
 
 export async function downloadWithRetry(url, { fetchImpl = fetch, attempts = 4, wait = (ms) => new Promise((r) => setTimeout(r, ms)) } = {}) {
   let reason = 'no response';
+  let transient = false;
   for (let i = 0; i < attempts; i++) {
     if (i) await wait(1500 * 2 ** (i - 1));
     try {
       const response = await fetchImpl(url);
       if (response.ok) return Buffer.from(await response.arrayBuffer());
       reason = `${response.status}`;
-      if (!TRANSIENT_DOWNLOAD_STATUS.includes(response.status)) break;
+      transient = TRANSIENT_DOWNLOAD_STATUS.includes(response.status);
+      if (!transient) break;
     } catch (error) {
       reason = String(error?.cause?.code ?? error?.message ?? error);
+      transient = true;
     }
   }
-  throw Object.assign(new Error(`Download failed (${reason}): ${url}`), { reason, transient: TRANSIENT_DOWNLOAD_STATUS.includes(Number(reason)) });
+  throw Object.assign(new Error(`Download failed (${reason}): ${url}`), { reason, transient });
 }
