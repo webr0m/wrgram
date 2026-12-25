@@ -321,15 +321,15 @@ describe('ronda GB · los dos documentos', () => {
     expect(heading, 'no se encuentra el heading de Ejecutado').toBeGreaterThan(0);
     let i = heading + 1;
     while (filas[i].trim() === '') i++;
-    expect(filas[i], 'el primer bullet ya no es el de la GD: la GE lo subió a su sitio').toContain('(ronda IK)'); // GD: y la GD subió el suyo por encima, así que el de la GC queda segundo y el de la GB tercero. // GC: el de la GB queda segundo, con su cuenta de censo. // GE: y el del despliegue queda primero, con la GB tercera. // GF: y el de la sesión queda primero, con la GB cuarta. // IJ: y el de AdMob queda primero, con la GB quinta. // IK: y el de la revocación queda primero, con la GB sexta.
-    expect(filas[i + 6], 'el bullet de la GB sigue escrito').toContain('**26**/**21**'); // IJ: un puesto más abajo con el bullet nuevo al frente. // IK: y otro puesto más con el de la revocación.
-    for (const [k, nombre] of [[1, 'IJ'], [2, 'GF'], [3, 'GE'], [4, 'GD'], [5, 'GC'], [6, 'GB'], [7, 'GA'], [8, 'FZ'], [9, 'FY'], [10, 'FX']] as [number, string][]) {
+    expect(filas[i], 'el primer bullet ya no es el de la GD: la GE lo subió a su sitio').toContain('(ronda IL)'); // GD: y la GD subió el suyo por encima, así que el de la GC queda segundo y el de la GB tercero. // GC: el de la GB queda segundo, con su cuenta de censo. // GE: y el del despliegue queda primero, con la GB tercera. // GF: y el de la sesión queda primero, con la GB cuarta. // IJ: y el de AdMob queda primero, con la GB quinta. // IK: y el de la revocación queda primero, con la GB sexta. // IL: y el de las dependencias queda primero, con la GB séptima.
+    expect(filas[i + 7], 'el bullet de la GB sigue escrito').toContain('**26**/**21**'); // IJ: un puesto más abajo con el bullet nuevo al frente. // IK: y otro puesto más con el de la revocación. // IL: y otro más con el de las dependencias.
+    for (const [k, nombre] of [[1, 'IK'], [2, 'IJ'], [3, 'GF'], [4, 'GE'], [5, 'GD'], [6, 'GC'], [7, 'GB'], [8, 'GA'], [9, 'FZ'], [10, 'FY'], [11, 'FX']] as [number, string][]) {
       expect(filas[i + k], `el bullet de la ${nombre} sigue escrito`).toContain(`(ronda ${nombre})`);
     }
   });
 
   it('los renglones y los bytes de los dos documentos son los que dicen las fichas', () => {
-    expect([filas.length - 1, Buffer.byteLength(validacion, 'utf8')]).toEqual([3_044, 2_234_702]); // GC: el bullet y la ficha de la ronda nueva sobre la torre y la validación de la GB. // GD: y los de la GD, dieciséis renglones y 9.033 bytes más. // GE: y los del despliegue, quince renglones y 11.806 bytes sobre los de la GD. // IJ: y el bullet de AdMob: un renglón y 5.910 bytes. // IK: y el de la revocación: un renglón y 7.201 bytes encima de los que deja la IJ.
+    expect([filas.length - 1, Buffer.byteLength(validacion, 'utf8')]).toEqual([3_045, 2_236_305]); // GC: el bullet y la ficha de la ronda nueva sobre la torre y la validación de la GB. // GD: y los de la GD, dieciséis renglones y 9.033 bytes más. // GE: y los del despliegue, quince renglones y 11.806 bytes sobre los de la GD. // IJ: y el bullet de AdMob: un renglón y 5.910 bytes. // IK: y el de la revocación: un renglón y 7.201 bytes encima de los que deja la IJ. // IL: y el de las dependencias: un renglón y mil seiscientos tres bytes encima de los que deja la IK.
     expect([torre.split('\n').length - 1, Buffer.byteLength(torre, 'utf8')]).toEqual([1_108, 236_448]); // GC: un renglón y 2.097 bytes sobre la torre de la GB. // GD: y la GD suma el suyo, otro renglón y 2.940 bytes. La actualización histórica acorta un byte.
   });
 });

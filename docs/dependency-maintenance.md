@@ -95,6 +95,18 @@ prebuilt TDLib/tipos 0.1008071.0 instalados localmente. El esquema Node
 pasa de 1076 a 1114 verbos; se conservan las mediciones históricas de la
 documentación. TypeScript 7 es un salto mayor y no se aplicó.
 
+Actualización del 25 de diciembre de 2026: las **12** ramas abiertas por
+Dependabot se fusionaron en `main` de forma local, una por una, y el
+`pnpm-lock.yaml` se reconcilió después con `pnpm install --lockfile-only`.
+Salto npm: lucide-react 1.91.0, tipos Node 26.6.12, Wrangler 4.173.1, tsx
+4.23.16, fastify 5.12.9 y `@qoder-ai/qoder-agent-sdk` 1.0.62. Salto Gradle:
+Fragment 1.9.2, Work 2.12.0, `firebase-messaging` 26.0.3, `org.json`
+20261213 y wrapper **Gradle 9.9.4**. Salto NuGet: WebView2 1.0.4402.50. El
+decimotercero es `hono` 4.13.28, que solo aparece en el lock como dependencia
+transitiva de `@hono/node-server`. Quedan sin tocar los mayores que no vienen
+de Dependabot: Kotlin, AGP 9.5.3, `compileSdk`/`targetSdk` y la rama
+automática de TDLib, que sigue en PR borrador.
+
 La propuesta posterior de TypeScript 7 requiere declarar los tipos Node de
 `packages/telegram` explícitamente. Los typechecks usan el compilador nuevo;
 la auditoría AST conserva la API JavaScript de TypeScript 5.9.3 mediante el

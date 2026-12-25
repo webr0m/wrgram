@@ -80,10 +80,10 @@ política y 13 pruebas reales de WebView2 con un gateway sintético.
 
 - **TypeScript 7.0.2**, manteniendo la API AST de TypeScript 5.9.3 aislada
   mediante `ts-ast-api` para las auditorías de código.
-- **AGP 9.5.3**, **Gradle 9.9.3**, Android API 37 para compilación y
+- **AGP 9.5.3**, **Gradle 9.9.4**, Android API 37 para compilación y
   **NTgCalls 3.0.7**, sin elevar `targetSdk` ni cambiar el NDK/runtime fijado.
-- Biometric 1.4.0, Fragment 1.9.1, Annotation 1.11.0, ZXing 3.5.4,
-  JSON 20260814 y WebView2 1.0.4370.26.
+- Biometric 1.4.0, Fragment 1.9.2, Annotation 1.11.0, ZXing 3.5.4,
+  JSON 20261213, Work 2.12.0, FCM 26.0.3 y WebView2 1.0.4402.50.
 - **Google Mobile Ads 25.6.0** y **User Messaging Platform 4.0.0**, con el permiso
   `AD_ID` declarado. Los cuatro identificadores de anuncio son valores públicos de
   cliente y viven en `apps/mobile/android/app/build.gradle`, de donde salen el

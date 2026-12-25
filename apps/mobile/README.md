@@ -18,7 +18,7 @@ se reutilizó. No se publica en Producción.
 - Node 22.12+ y pnpm 12.18.0.
 - JDK 17+, Android SDK Platform **37** y Build Tools compatibles.
 - `minSdk 26`, `targetSdk 36`, `compileSdk 37`.
-- Wrapper **Gradle 9.9.3**, **AGP 9.5.3**; NDK/runtime fijado en el lock.
+- Wrapper **Gradle 9.9.4**, **AGP 9.5.3**; NDK/runtime fijado en el lock.
 - Anuncios: **Google Mobile Ads 25.6.0** y **User Messaging Platform 4.0.0**, con
   el permiso `com.google.android.gms.permission.AD_ID`. Los cuatro identificadores
   viven en `app/build.gradle` y de ahí salen el marcador del manifiesto y las
