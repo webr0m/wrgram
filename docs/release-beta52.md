@@ -195,9 +195,11 @@ AAB de la tabla.
 - El ejecutable de **Windows** y su **ZIP** sí se rehacen en este lote sobre el `WebView2`
   1.0.4402.50, pero **no se abren**: `-Task smoke` no se corrió contra el binario nuevo —eso exigiría
   una ventana real de WebView2—, el `.exe` no va firmado y ninguna copia sube a un servidor de
-  descargas. La PWA, el Worker y el gateway Node ya sirven **beta52** desde el despliegue de esta
-  ronda; el instalador de escritorio queda pendiente de quien lo reparta. Manifiesto de sumas en
-  `artifacts/SHA256SUMS-beta52.txt` (local, sin versionar, como el de beta51).
+  descargas. La página de descargas del README sigue apuntando a
+  [`v1.0.0-beta51`](https://github.com/webr0m/wrgram/releases/tag/v1.0.0-beta51): **no se crea el
+  release `v1.0.0-beta52` en GitHub**, que es un acto público y por lo tanto del titular. La PWA, el
+  Worker y el gateway Node ya sirven **beta52** desde el despliegue de esta ronda. Manifiesto de
+  sumas en `artifacts/SHA256SUMS-beta52.txt` (local, sin versionar, como el de beta51).
 - **Nada contra una cuenta real**: ni anuncios pedidos con sesión iniciada, ni canje de regalo,
   ni envío de mensajes. El canje `premium.gift.apply` sigue esperando el código del titular.
 - Play Console sin escribir: la declaración de «Contiene anuncios», los dos tipos de datos nuevos

@@ -6,7 +6,10 @@ y Windows, con interfaz React compartida y complementos con permisos explícitos
 ## Estado actual · 25 de diciembre de 2026
 
 - **Versión en preparación: `1.0.0-beta52` / código Android `80`, compilada, firmada y
-  desplegada; nada subido a Play.**
+  desplegada; nada subido a Play ni publicado en las descargas de GitHub.** El paquete —AAB, APK y el
+  `WRGram.Desktop.exe` de Windows— se recompiló **después** de integrar las trece ramas de Dependabot
+  de la ronda IL, así que lleva dentro `firebase-messaging` 26.0.3, `work-runtime` 2.12.0,
+  `androidx.fragment` 1.9.2 y `WebView2` 1.0.4402.50.
   Anuncios de Google AdMob con su formulario de consentimiento por delante y su
   vínculo de revocación dentro de Ajustes, más el `app-ads.txt` del publicador.
   La línea anterior, **`1.0.0-beta51` / código `79`**, sigue integrada, firmada y
