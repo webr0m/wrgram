@@ -3,7 +3,7 @@
 **Tu espacio, conectado.** Cliente no oficial de Telegram para Android, web/PWA
 y Windows, con interfaz React compartida y complementos con permisos explícitos.
 
-## Estado actual · 13 de diciembre de 2026
+## Estado actual · 25 de diciembre de 2026
 
 - **Versión actual: `1.0.0-beta51` / código Android `79`.**
   Código integrado, Android firmado y web/backend desplegados. Animaciones
@@ -15,6 +15,11 @@ y Windows, con interfaz React compartida y complementos con permisos explícitos
   se detiene: **beta48/código76**. El fallo de inicio release **R8** está
   corregido. No es un lanzamiento en Producción.
   [Estado](docs/android-play.md) · [release correctiva beta50](docs/release-beta50.md).
+- **Anuncios:** el SDK de Google Mobile Ads y User Messaging Platform entran integrados y
+  probados en el emulador —banner, intersticial y recompensado, siempre detrás del
+  consentimiento—. **Nada empaquetado ni publicado**: la ficha y la política pública se
+  mueven con el paquete versionado, y antes de firmar hace falta crear en AdMob el
+  formulario de consentimiento que al App ID todavía no le existe.
 - **Android:** TDLib/JNI nativo y recursos locales, sin cargar una web remota.
   `minSdk 26`, `targetSdk 36`, `compileSdk 37`; cuatro ABI y bibliotecas
   empaquetadas sin símbolos, con verificación de alineación de 16 KB.
@@ -72,6 +77,10 @@ política y 13 pruebas reales de WebView2 con un gateway sintético.
   **NTgCalls 3.0.7**, sin elevar `targetSdk` ni cambiar el NDK/runtime fijado.
 - Biometric 1.4.0, Fragment 1.9.1, Annotation 1.11.0, ZXing 3.5.4,
   JSON 20260814 y WebView2 1.0.4370.26.
+- **Google Mobile Ads 25.6.0** y **User Messaging Platform 4.0.0**, con el permiso
+  `AD_ID` declarado. Los cuatro identificadores de anuncio son valores públicos de
+  cliente y viven en `apps/mobile/android/app/build.gradle`, de donde salen el
+  marcador del manifiesto y las constantes `BuildConfig`.
 - Actualizaciones npm y Actions fijadas en los manifests/lockfiles.
   Node y los tipos TDLib precompilados se mantienen emparejados.
 - Dependabot semanal y propuestas TDLib mediante **PR en borrador**.
@@ -98,6 +107,10 @@ política y 13 pruebas reales de WebView2 con un gateway sintético.
   liberación de captura y protección frente a resultados tardíos.
 - Notas cifradas Android de WR IA y propuestas confirmadas sobre la interfaz
   actual; temas, fondos, traducción y ajustes por plataforma.
+- Anuncios en Android solo con el consentimiento resuelto: banner en el índice de
+  chats y encendido por la preferencia de Ajustes, intersticial con ventana de
+  descanso y recompensado que abre media hora sin intersticiales. Sin consentimiento
+  la pantalla queda limpia. La web no carga el SDK.
 
 ## Desarrollo y comprobaciones
 
@@ -155,6 +168,9 @@ fijarlos y verificarlos no los convierte en una distribución oficial.
 Widgets HTML, llamadas grupales, determinados pagos y funciones exclusivas
 de Android no se prometen como compatibles en todas las plataformas.
 La demo `/demo/` guarda notas en localStorage sin cifrado: no usar datos sensibles.
+Los anuncios no se han visto sobre un aparato físico ni con relleno real, y el
+formulario de consentimiento del App ID sigue sin crearse: ninguno de los dos
+estados puede afirmarse en una ficha publicada.
 
 ## Estructura y referencias
 

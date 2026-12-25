@@ -5,11 +5,11 @@ restringido. `ShellActivity` sirve
 `https://appassets.androidplatform.net/assets/ui/index.html`; no carga la PWA
 remota ni la demo pública.
 
-Versión fuente **`1.0.0-beta50` / `versionCode 78`**.
-Estado de compilación y publicación: [release-beta50](../../docs/release-beta50.md).
-El código76/beta48 sigue disponible y la release rota **60** (77/beta49) fue
-detenida en Alpha; la corrección **78/beta50 está disponible para verificadores**
-en Prueba cerrada, sin reutilizar el código77. No se publica en Producción.
+Versión fuente **`1.0.0-beta51` / `versionCode 79`**.
+Estado de compilación y publicación: [release-beta51](../../docs/release-beta51.md).
+En Google Play sigue la **beta50/código78**, disponible para verificadores en
+Prueba cerrada; la release rota **60** (77/beta49) fue detenida y el código77 no
+se reutilizó. No se publica en Producción.
 
 ## Requisitos
 
@@ -17,6 +17,10 @@ en Prueba cerrada, sin reutilizar el código77. No se publica en Producción.
 - JDK 17+, Android SDK Platform **37** y Build Tools compatibles.
 - `minSdk 26`, `targetSdk 36`, `compileSdk 37`.
 - Wrapper **Gradle 9.9.3**, **AGP 9.5.3**; NDK/runtime fijado en el lock.
+- Anuncios: **Google Mobile Ads 25.6.0** y **User Messaging Platform 4.0.0**, con
+  el permiso `com.google.android.gms.permission.AD_ID`. Los cuatro identificadores
+  viven en `app/build.gradle` y de ahí salen el marcador del manifiesto y las
+  constantes `BuildConfig`; son valores públicos de cliente, no credenciales.
 - Credenciales propias de aplicación Telegram para un release real.
 
 ```powershell
@@ -69,6 +73,12 @@ y la regla R8 mínima. Los artefactos del release se verifican por separado.
 No se ha probado aún una sesión real con la TDLib nueva ni llamadas entre
 dos dispositivos. Los widgets muestran caption y aviso, sin ejecutar HTML
 o queries. No se promete paridad total con el cliente oficial.
+
+Los anuncios se comprobaron en el emulador (API 36, APK de 223.484.769 bytes,
+cero fatales): el contenedor del banner queda `GONE` y la consola dice que el
+App ID **no tiene formulario de consentimiento configurado**. Mientras ese
+formulario no exista en AdMob y el intersticial y el recompensado no se vean en
+un aparato físico con relleno real, ningún paquete se describe como monetizado.
 
 ## Google Play e historial
 
