@@ -5,8 +5,8 @@ y Windows, con interfaz React compartida y complementos con permisos explícitos
 
 ## Estado actual · 25 de diciembre de 2026
 
-- **Versión en preparación: `1.0.0-beta52` / código Android `80`, compilada y firmada; nada
-  subido.**
+- **Versión en preparación: `1.0.0-beta52` / código Android `80`, compilada, firmada y
+  desplegada; nada subido a Play.**
   Anuncios de Google AdMob con su formulario de consentimiento por delante y su
   vínculo de revocación dentro de Ajustes, más el `app-ads.txt` del publicador.
   La línea anterior, **`1.0.0-beta51` / código `79`**, sigue integrada, firmada y
@@ -154,7 +154,7 @@ Los AAB/APK nuevos no sobrescriben betas anteriores. Firma, versiones,
 hashes, mapeo R8 y estado Play se registran en las fichas de release.
 El mapeo de desofuscación no se publica como descarga pública.
 
-- [Release beta52 (compilada y firmada; nada subido)](docs/release-beta52.md)
+- [Release beta52 (compilada, firmada y desplegada; nada subido a Play)](docs/release-beta52.md)
 - [Release beta51](docs/release-beta51.md)
 - [Release publicada en Play beta50](docs/release-beta50.md)
 - [Release anterior beta49](docs/release-beta49.md)

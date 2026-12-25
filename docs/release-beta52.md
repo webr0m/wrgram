@@ -43,13 +43,32 @@ Fecha del lote: **25 de diciembre de 2026**.
 
 ## Estado
 
-- **Paquete compilado y firmado; nada subido.** Play Console no se tocó en este lote y
+- **Desplegada el 25 de diciembre de 2026** tras integrar las trece ramas de Dependabot (ronda IL).
+  `wrangler deploy` sube el Worker y los **51** archivos del build público; `Version ID`
+  `0ac21738-993b-405a-b725-32e374c97742`, con el dominio personalizado `wrgram.webrom.cc`.
+  Medido al otro lado: `/app/version.json` dice `1.0.0-beta52`, `/api/health`
+  `{"service":"wrgram-edge","version":"1.0.0-beta52","methods":363}` y el `app-ads.txt` servido
+  pesha lo mismo que el del árbol —SHA-256 `ed13df6c419635093520aeeecb8b4016dc07008ed52d844d1a9d823082f1f0d9`,
+  los mismos 51 bytes—, así que la consola ya cita una URL pública real. La política se volvió a
+  leer de `https://wrgram.webrom.cc/android/privacy/`: **49.225** bytes y SHA-256
+  `22f7d181541d30f6af2da6cca85aec9a84fa14d81223685b0f529ca8ed536576`, idénticos a los del archivo,
+  con el ancla `1.0.0-beta52 (código 80)` dos veces y el apartado de anuncios presente.
+- **Gateway del miniPC al día.** Salen **114** archivos de `apps/api` y `packages` con el patrón de
+  la GE —cotejo de hashes antes del `tar`, respaldo en `.deploy-il-<commit>\backup`, copiado,
+  comprobación de hash renglón a renglón, reinicio de la tarea `wrgram-web-api` con el dueño del
+  `8788` verificado y rollback si algo falla—: `aplicado=215883d archivos=114 health=200`. El
+  gateway se levanta en `127.0.0.1:8788/health` diciendo
+  `{"status":"ok","service":"wrgram-api","version":"1.0.0-beta52"}` y el túnel sigue vivo: una
+  ruta inexistente devuelve el 404 de Fastify con el prefijo `/api` ya quitado, o sea que el borde
+  sigue pasando al gateway después del reinicio. El reinicio corta las sesiones activas, que es el
+  precio conocido del método. El instrumento queda en `.tools/il-deploy.mjs`, con la lista de rutas
+  en `.tools/il-api.txt` y el cotejo completo en `.tools/minipc-cotejo.mjs` —los tres locales, sin
+  versionar, igual que el `.tools/ge-deploy.mjs` de la ronda GE—.
+- **Paquete compilado y firmado; nada subido a Play.** Play Console no se tocó en este lote y
   Google Play sigue en **beta50/código78**, Prueba cerrada - Alpha. No se modifica Producción,
   países ni verificadores.
-- **Sin desplegar**: la política pública y el `app-ads.txt` están en el árbol pero aún no los
-  sirve `wrgram.webrom.cc`. La consola cita la URL pública, así que el despliegue es previo a
-  cualquier escritura en Play.
-- **Sin push** en el momento de escribir esta ficha; el commit del lote queda local.
+- **Empujado**: `cf0e7cb` sale a `origin/main` y las trece ramas de Dependabot quedan cerradas como
+  **Merged** en GitHub (`29`→`42`, salvo la `33`, que es el PR en borrador de TDLib).
 - Las cuatro respuestas de Play que mueve la monetización están redactadas en
   [Seguridad de los datos](play-data-safety.md): «Registros de fallos» y «Diagnósticos» como tipos
   nuevos, los fines publicitarios/analítica sobre los tres tipos ya declarados, «Contiene
@@ -114,6 +133,11 @@ El AAB y el mapa R8 no se publican como descargas. beta49/beta50/beta51 y sus ma
 
 ## Límites honestos
 
+- **Comprobado con la puerta de sesión delante, no con una cuenta dentro.** Después del reinicio,
+  `https://wrgram.webrom.cc/app/version.json` responde `1.0.0-beta52` y una ruta inexistente del
+  borde devuelve el 404 de Fastify con el prefijo `/api` quitado, es decir, el borde sigue llegando
+  al gateway. No se ejercitó ningún método con sesión iniciada: sigue en pie que nada de este lote
+  corre contra una cuenta real.
 - El **formulario publicado no se ha visto todavía sobre un aparato físico**, ni el intersticial
   ni el recompensado con relleno real. Lo comprobado en emulador es que el SDK y el UMP arrancan
   dentro del proceso y que en la pantalla de bienvenida no se pide ni se pinta anuncio alguno. Y
