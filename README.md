@@ -7,8 +7,9 @@ y Windows, con interfaz React compartida y complementos con permisos explícitos
 
 - **Versión vigente: `1.0.0-beta52` / código Android `80`, compilada, firmada, desplegada y
   [publicada en las descargas de GitHub](https://github.com/webr0m/wrgram/releases/tag/v1.0.0-beta52)
-  como pre-release (AAB, APK y `SHA256SUMS-beta52.txt`) y **subido el mismo 25 de diciembre a Play
-  Console, donde queda en revisión con el envío 69.** El paquete —AAB, APK y el
+  como pre-release (AAB, APK y `SHA256SUMS-beta52.txt`) y **publicado en Google Play el mismo 25 de
+  diciembre: el envío 69 pasó de «En revisión» a «Publicado» y el código 80 está disponible en la
+  alpha.** El paquete —AAB, APK y el
   `WRGram.Desktop.exe` de Windows— se recompiló **dos** veces: después de integrar las trece ramas de
   Dependabot de la ronda IL y otra después de fusionar el #33, así que lleva dentro `firebase-messaging`
   26.0.3, `work-runtime` 2.12.0, `androidx.fragment` 1.9.2, `WebView2` 1.0.4402.50 y la TDLib
@@ -19,14 +20,21 @@ y Windows, con interfaz React compartida y complementos con permisos explícitos
   La línea anterior, **`1.0.0-beta51` / código `79`**, sigue integrada, firmada y
   desplegada: [Descargas Android y Windows](https://github.com/webr0m/wrgram/releases/tag/v1.0.0-beta51).
   [Ficha y estado de despliegue](docs/release-beta51.md).
-- **Google Play:** **beta52/código80 en revisión** en **Prueba cerrada - Alpha**, con
-  lanzamiento completo (**100 %**) sobre los **178** países/regiones y las notas `es-419` dentro del
-  envío **69**, que trae cuatro cambios: la release, «Contiene anuncios», el ID de publicidad y la
-  Seguridad de los datos. Lo disponible mientras tanto es **beta51/código79**, publicado el 13 de
-  diciembre a las 11:23 a.m. con el envío **67**; debajo queda **beta50/código78**. **Corregido el
-  25 de diciembre de 2026:** este README decía «Play sigue en beta50/código78» y la consola muestra
-  el 79 disponible en la pista desde el 13. El fallo de inicio release **R8** está corregido. La
-  ficha pública no se tocó y no es un lanzamiento en Producción.
+- **Google Play:** **beta52/código80 publicado y disponible** en **Prueba cerrada - Alpha**: el envío
+  **69** de las 5:43 p.m. del 25 de diciembre —cuatro cambios, la release, «Contiene anuncios», el ID de
+  publicidad y la Seguridad de los datos— pasó a **Publicado** con lanzamiento completo (**100 %**) sobre
+  los **178** países/regiones y las notas `es-419`, y la pista dice «Activo Versión más reciente:
+  80 (1.0.0-beta52)». Encima quedó el envío **70** de las 8:29 p.m. con **1** cambio —la segunda vuelta
+  del cuestionario—, **también Publicado** a la re-lectura del registro: **«Ubicación precisa»** entra como
+  recopilada **y** compartida, opcional y no efímera, con el único fin «Funciones de la app». La declaración
+  de **«Permisos de ubicación»**, que era la única requeriendo atención, se envió el mismo día con las
+  funciones reales (compartir ubicación por única vez, seguimiento en vivo y entrega confirmada a una Mini
+  App) y **ya es el estado vivo de la pista**; no queda **ningún** envío en revisión y «Contenido de la app»
+  no tiene nada pendiente: **14**
+  declaraciones completadas, con Seguridad de los datos, Permisos de ubicación, Anuncios e ID de publicidad
+  fechadas el 25 dic 2026. **Corregido el 25 de diciembre de 2026:** este README decía «Play sigue en
+  beta50/código78» y la consola muestra el 79 disponible en la pista desde el 13. El fallo de inicio
+  release **R8** está corregido. La ficha pública no se tocó y no es un lanzamiento en Producción.
   [Estado](docs/android-play.md) · [ficha beta52](docs/release-beta52.md).
 - **Anuncios:** el SDK de Google Mobile Ads y User Messaging Platform entran integrados; banner,
   intersticial y recompensado quedan siempre detrás del consentimiento, pero **ningún anuncio se ha
@@ -38,9 +46,9 @@ y Windows, con interfaz React compartida y complementos con permisos explícitos
   `app-ads.txt` están desplegados**: ambos se volvieron a leer de `wrgram.webrom.cc` con el mismo
   SHA-256 que el archivo del árbol, así que la consola cita una URL real. El ritual de release **ya
   corrió entero y sin `-SkipLegacySuite`**: AAB y APK firmados, R8 ejercitado contra el SDK y el APK
-  release arrancando limpio en el emulador. **El paquete ya está subido a Play**: el envío **69**
-  del 25 de diciembre quedó **En revisión** con la release, las tres declaraciones y las notas
-  `es-419`, por autorización explícita del titular. La ficha pública no se tocó.
+  release arrancando limpio en el emulador. **El paquete ya está publicado en Play**: el envío **69**
+  del 25 de diciembre —la release, las tres declaraciones y las notas `es-419`— salió de revisión el
+  mismo día y figura **Publicado**. La ficha pública no se tocó.
 - **Android:** TDLib/JNI nativo y recursos locales, sin cargar una web remota.
   `minSdk 26`, `targetSdk 36`, `compileSdk 37`; cuatro ABI y bibliotecas
   empaquetadas sin símbolos, con verificación de alineación de 16 KB.
@@ -193,10 +201,10 @@ La demo `/demo/` guarda notas en localStorage sin cifrado: no usar datos sensibl
 Los anuncios no se han visto sobre un aparato físico ni con relleno real, y el `IABTCF_gdprApplies: 0`
 del emulador dice que allí el formulario ni siquiera se dibuja: el mensaje de consentimiento está
 publicado, la revocación implementada, la política y el `app-ads.txt` servidos desde
-`wrgram.webrom.cc`, el paquete release compilado, firmado y arrancando limpio, y el **envío 69**
-abierto en Play Console el 25 de diciembre —subida del AAB, «Contiene anuncios», ID de publicidad y
-los dos tipos nuevos del cuestionario—, pero eso es **una revisión en curso, no una aprobación**:
-ninguna de esas condiciones puede afirmarse todavía en una ficha publicada, que no se modificó.
+`wrgram.webrom.cc`, el paquete release compilado, firmado y arrancando limpio, y el **envío 69** del
+25 de diciembre —subida del AAB, «Contiene anuncios», ID de publicidad y los dos tipos nuevos del
+cuestionario— **Publicado el mismo día**, con el código 80 disponible en la alpha. Eso no mejora nada
+de lo anterior: **ningún anuncio se ha visto con relleno real** y la ficha pública no se modificó.
 
 ## Estructura y referencias
 

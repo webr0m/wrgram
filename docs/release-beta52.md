@@ -74,7 +74,7 @@ Fecha del lote: **25 de diciembre de 2026**.
   precio conocido del método. El instrumento queda en `.tools/il-deploy.mjs`, con la lista de rutas
   en `.tools/il-api.txt` y el cotejo completo en `.tools/minipc-cotejo.mjs` —los tres locales, sin
   versionar, igual que el `.tools/ge-deploy.mjs` de la ronda GE—.
-- **Paquete compilado y firmado; subido a Play al cerrar la ronda IP.** El trío vigente se recompiló **dos** veces:
+- **Paquete compilado, firmado, subido a Play y PUBLICADO en la alpha.** El trío vigente se recompiló **dos** veces:
   primero después de las trece fusiones de Dependabot y otra vez después de fusionar el #33, así que
   el AAB que subiría a la consola lleva dentro `firebase-messaging` 26.0.3, `work-runtime` 2.12.0,
   `androidx.fragment` 1.9.2, `org.json` 20261213, el wrapper Gradle 9.9.4 y la TDLib
@@ -82,9 +82,13 @@ Fecha del lote: **25 de diciembre de 2026**.
   Play Console no se tocó en este lote y Google Play sigue en **beta50/código78**, Prueba cerrada -
   Alpha. No se modifica Producción, países ni verificadores. **Corregido al cerrar la ronda IP, el
   25 de diciembre de 2026:** las dos frases se quedaron cortas. El AAB de la tabla **sí** entró en la
-  consola y el **envío 69** de las 5:43 p.m. está **En revisión**, y el punto de partida no era el 78:
+  consola y el **envío 69** de las 5:43 p.m. quedó **En revisión**, y el punto de partida no era el 78:
   la alpha tenía el **79/beta51** publicado desde el 13 dic 11:23 a.m. (envío **67**). Lo que sigue
   siendo cierto es el límite: Producción, países y verificadores no se tocaron. El registro, abajo.
+  **Actualizado el mismo 25 de diciembre al cerrar la ronda IQ:** el **envío 69** salió de revisión y
+  figura **Publicado**; la pista dice «Activo Versión más reciente: 80 (1.0.0-beta52) · 178 países o
+  regiones», «Disponible para verificadores específicos», fecha de lanzamiento 25 dic 5:52 p.m.. El
+  código 80 ya es lo que se instala desde la alpha.
 - **[Prerelease GitHub beta52 publicada](https://github.com/webr0m/wrgram/releases/tag/v1.0.0-beta52)**
   por autorización explícita del titular, sobre `main` en `1193aea`, con la etiqueta
   `v1.0.0-beta52` y marcada como pre-release, igual que beta42/beta43/beta44/beta51. Tres assets: el
@@ -180,8 +184,9 @@ Fecha del lote: **25 de diciembre de 2026**.
   de las descargas. Lo que **no** se adjunta sigue siendo el mapa R8 y el ZIP de Windows, así que la
   descarga de escritorio del README queda en `v1.0.0-beta51` y Play sigue exactamente igual: **nada
   subido**, beta50/código78. **Las dos frases de esa cola las levantó la ronda IP el mismo 25 de
-  diciembre** —el envío **69** está **En revisión** con el 80 dentro, y la alpha arrancó este lote con
-  el **79/beta51** publicado—; el bullet de la IP, más abajo. El bullet nuevo al frente del cajón se lleva otras **26** agujas —**7**
+  diciembre** —el envío **69** quedó **En revisión** con el 80 dentro, y la alpha arrancó este lote con
+  el **79/beta51** publicado—; el bullet de la IP, más abajo, y la **IQ** del mismo día sacó el 69 de
+  revisión: hoy el 80 está **Publicado**. El bullet nuevo al frente del cajón se lleva otras **26** agujas —**7**
   marcadores `(ronda IN)`→`(ronda IO)`, **13** de posición (`i + 14`/`i + 13`/`i + 12`/`i + 11` y las
   cuatro listas `filas[i + k + 3]`) y **6** de cuenta: la validación en **3.048**/**2.245.403** —un
   renglón y **2.315** bytes sobre la IN— y `rondaFX.test.ts` en **26.118**, **117** más—, y las siete
@@ -209,6 +214,39 @@ Fecha del lote: **25 de diciembre de 2026**.
   cuenta: la validación en **3.049**/**2.248.528** —un renglón y **3.125** bytes sobre la IO— y
   `rondaFX.test.ts` en **26.223**, **105** más—, y las siete pruebas afectadas vuelven verdes en el
   primer pase. La torre no se tocó: **1.108**/**236.448**.
+- **Ronda IQ: las dos deudas de la consola se escriben y el envío 69 queda Publicado.** Por orden del
+  titular se cierran los dos huecos que la IP dejó abiertos, con el código delante antes de escribir
+  nada. **Permisos de ubicación** —la única «Requiere atención», límite **28 ene 2027**— se declara en
+  `app-content/background-location-permissions` con **Compartir ubicación por única vez**, **Seguimiento
+  en vivo** y **Otro** (**426**/500) y un motivo de la precisa de **2.450**/4.000: `share.location`
+  (`NativeBridge.java:860`), `location.live.start` (`:861`, con `lastFix()` en `:4842` y la suscripción a
+  GPS/red en `:4889`) y `web_app_request_location` (`MiniAppActivity.java:83`). No se marca «Acceso a la
+  ubicación del navegador» porque la geolocalización del WebView está desactivada en los dos contenedores
+  (`ShellActivity.java:308`, `MiniAppActivity.java:49`) y no se declara acceso en segundo plano porque el
+  manifiesto no pide `ACCESS_BACKGROUND_LOCATION` ni `FOREGROUND_SERVICE_LOCATION` (`AndroidManifest.xml:7-8`).
+  **«Ubicación precisa»** entra en el cuestionario: la categoría pasa de **1** a **2** tipos y queda
+  recopilada **y** compartida, **no** efímera, **opcional**, con el único fin **Funciones de la app** en
+  las dos preguntas; el paso 5 la muestra en compartidos y en recopilados. La consola guarda las dos como
+  cambios listos y el envío se hace tras plantearle al titular que un envío nuevo podía cancelar el 69: no
+  lo canceló. El registro, vuelta a leer a las 8:44 p.m., dice **envío 70** (8:29 p.m., **1** cambio
+  etiquetado «Contenido de la app») **Publicado** y **envío 69** (5:43 p.m., **4** cambios) **Publicado**, sin
+  ningún envío quedando en revisión, con la pista en «Activo Versión más
+  reciente: **80 (1.0.0-beta52)** · 178 países o regiones · Disponible para verificadores específicos»,
+  fecha de lanzamiento 25 dic 5:52 p.m. —todo lo que este documento daba «en revisión» queda corregido—.
+  «Contenido de la app» cierra sin nada requiriendo atención: **14** declaraciones completadas, con Seguridad de los datos,
+  Permisos de ubicación, Anuncios e ID de publicidad fechadas el 25 dic 2026. El renglón nuevo del cajón mueve **26** agujas —**7**
+  marcadores `(ronda IP)`→`(ronda IQ)`, **13** de posición (`i + 16`/`i + 15`/`i + 14`/`i + 13`/`i + 12` y
+  las cuatro listas `filas[i + k + 4]`→`filas[i + k + 5]`) y **6** de cuenta: validación **3.050**/**2.252.041**
+  —un renglón y **3.513** bytes sobre la IP— y `rondaFX.test.ts` **26.328**, **105** más—. La suite raíz del
+  primer pase sale **2** rojas en `citasNativas.test.ts`, el cortafuegos que no estaba en las siete: la cita
+  nueva `NativeBridge.java:860` cae sobre una rama del `switch` que no estaba registrada, así que entra la fila
+  `860: ['share.location']` y suben sus dos cuentas —`Object.keys(cables)` **130**→**131** y `cited.size`
+  **501**→**502**—; las cuatro pruebas que leen la tabla (`rondaDL`, `rondaDT`, `rondaDW` y las excluidas
+  `rondaDU`/`rondaDV`) no se mueven porque `linea()` cae al `find` cuando el índice falla y la fila nueva entra
+  por debajo de sus anclas. Después, la re-lectura del registro de envío corrige el estado del 70 dentro del
+  propio renglón de la IQ —no se añade línea, así que los **3.050** renglones siguen— y los **4** contadores
+  de bytes pasan a **2.252.247**, **206** más. Con eso la suite vuelve a **325** archivos / **6.055** pruebas
+  verdes y la torre sigue en **1.108**/**236.448**.
 - `apps/api` **83** archivos, `apps/mobile-ui` **205** de **288** recolectados, `apps/web` **5**,
   `apps/mobile` **3**: cero pruebas rojas en los cuatro proyectos.
 - **11** typechecks —`pnpm -r typecheck` otra vez con el #33 fusionado: **11** proyectos `Done`, salida
@@ -369,16 +407,22 @@ diferencia de contenido quede medible: **7.884** bytes más de AAB y **1.072** d
   publicada es el asset de **180** bytes del release.
 - **Nada contra una cuenta real**: ni anuncios pedidos con sesión iniciada, ni canje de regalo,
   ni envío de mensajes. El canje `premium.gift.apply` sigue esperando el código del titular.
-- **Play Console escrito el 25 de diciembre, con la autorización del titular, y solo dentro del envío
-  en revisión**: «Contiene anuncios» → **sí**, «ID de publicidad» → **sí** con motivo «Publicidad o
-  marketing» y Seguridad de los datos con los dos tipos nuevos y los fines publicitarios. Nada de eso
-  está **aprobado** ni reflejado en la ficha pública, que no se tocó, y la frase de monetización en la
-  ficha queda descartada por elección del titular. Las unidades de AdMob siguen en
-  «Debe revisarse/Publicación limitada».
-- **Dos deudas de la consola quedan abiertas**: la declaración de **Permisos de ubicación**, única
-  declaración de «Contenido de la app» que requiere atención, con fecha límite **28 ene 2027** —si no
-  se envía antes, Play bloquea actualizaciones nuevas—, y **«Ubicación precisa»**, que sigue sin
-  declararse en el cuestionario desde la corrección del 9 de noviembre.
+- **Play Console escrito el 25 de diciembre, con la autorización del titular.** «Contiene anuncios» →
+  **sí**, «ID de publicidad» → **sí** con motivo «Publicidad o marketing» y Seguridad de los datos con los
+  dos tipos nuevos y los fines publicitarios viajaron en el **envío 69**, que salió de revisión el mismo
+  día y figura **Publicado**: esas tres declaraciones ya no son «pendientes», son el estado de la pista.
+  La ronda IQ añade además **Permisos de ubicación** y **«Ubicación precisa»**, que salieron en el **envío
+  70** y figuran **Publicados** en la re-lectura del registro de esa misma noche: las dos son ya el estado
+  vivo de la pista y no queda ningún envío en revisión. Nada de lo anterior toca la ficha pública,
+  que no se modificó, y la frase de monetización en la ficha queda descartada por elección del titular.
+  Las unidades de AdMob siguen en «Debe revisarse/Publicación limitada».
+- **Las dos deudas de la consola se cerraron el 25 de diciembre (ronda IQ)**, antes del límite
+  **28 ene 2027** que impone la primera: **Permisos de ubicación** quedó declarado con las tres funciones
+  reales y **«Ubicación precisa»** entró al cuestionario. Ninguna declaración de «Contenido de la app»
+  requiere atención ahora —**14** completadas—. Lo que queda por delante no es una deuda sino una
+  resolución: que la revisión del **envío 70** no traiga objeciones —salió **Publicado** el mismo 25 de
+  diciembre, así que hoy no hay nada en revisión— y, si Google pide más detalle sobre el motivo de la
+  ubicación precisa, responderlo.
 - La guía específica del UMP para Seguridad de los datos no volvió a leerse: la URL habitual de
   Google responde 404. La tabla de datos se copió de la divulgación del SDK de Google Mobile Ads
   escrita para la 25.6.0, la misma fijada en `build.gradle`.

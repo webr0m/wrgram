@@ -161,6 +161,7 @@ const cables: Record<number, string[]> = {
   847: ['media.export'],
   848: ['attachment.pick'],
   852: ['attachment.album'],
+  860: ['share.location'], // IQ: la declaración de «Permisos de ubicación» de Play cita la rama que comparte una ubicación por única vez.
   861: ['location.live.start'],
   862: ['location.live.stop'],
   863: ['voice.start'],
@@ -217,8 +218,8 @@ describe('citas nativas · el despacho de Android, medido por línea', () => {
   });
 
   it('la tabla tiene sus ciento ochenta y cuatro filas medidas', () => {
-    expect(Object.keys(cables).length).toBe(130); // FV + DL + DW: todas las ramas medidas en sus rondas.
-    expect(cited.size).toBe(501); // FV: 712 con la línea `657` que cita la ficha del bot pausado; 711 con la rama de expulsados que contó la FS; 698 con las dos esquinas del despacho de álbumes de la FH; 588 con el aviso y el hilo de la DL; 586 con las tres ramas de voz de la DK; 581 con la familia de bots de la DJ: las apariciones no cambian, solo se juntan números que apuntan a la misma línea
+    expect(Object.keys(cables).length).toBe(131); // FV + DL + DW: todas las ramas medidas en sus rondas. IQ suma la de `share.location`.
+    expect(cited.size).toBe(502); // IQ: 502 con el `860` de la declaración de permisos de ubicación; FV: 712 con la línea `657` que cita la ficha del bot pausado; 711 con la rama de expulsados que contó la FS; 698 con las dos esquinas del despacho de álbumes de la FH; 588 con el aviso y el hilo de la DL; 586 con las tres ramas de voz de la DK; 581 con la familia de bots de la DJ: las apariciones no cambian, solo se juntan números que apuntan a la misma línea
   });
 
   it('ninguna cita señala fuera del archivo', () => {
