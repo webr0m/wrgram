@@ -130,6 +130,15 @@ Fecha del lote: **25 de diciembre de 2026**.
 - Manifiesto release combinado: `com.google.android.gms.permission.AD_ID` y
   `ACCESS_ADSERVICES_AD_ID`, con el marcador
   `com.google.android.gms.ads.APPLICATION_ID = ca-app-pub-8258058186888619~6414987536`.
+- **Windows rehecho con el `WebView2` de la ronda IL**: `scripts/desktop.ps1 -Task publish` sale **0**
+  con `dotnet build` en `Release`, las **43** comprobaciones de política del escritorio, los **11**
+  vitest de `scripts/desktop-shell.test.mjs` y el `publish` autocontenido `win-x64` en un archivo. El
+  `Microsoft.Web.WebView2.Core.dll` que entra es **1.0.4402.50**, el `WRGram.Desktop.exe` pesa
+  **72.046.302** bytes (beta51: **72.046.198**, ciento cuatro más) con SHA-256
+  `31c95ba76b8d68bc70ecb83e572f76c0e16445930bf617d1d7debd87f40ce6bf` y `ProductVersion`
+  `1.0.0-beta52+4e3831a…`; el ZIP de una sola entrada releído byte a byte contra el disco da lo mismo.
+  No se firma ni se sube a ningún lado: sigue siendo el binario que se reparte a mano y que pide el
+  runtime de WebView2.
 - **El APK release firmado, instalado y arrancado en el emulador**, y repetido con el paquete
   reconstruido de la ronda IL (`emulator-5554`, API 36, `cc.webrom.wrgram` código **80** /
   `1.0.0-beta52`, desinstalación previa e instalación nueva, no `-r` sobre la debug):
@@ -154,6 +163,7 @@ Fecha del lote: **25 de diciembre de 2026**.
 | `artifacts/android/WRGram-1.0.0-beta52.aab` | 95.864.917 | `13c65c50b902af289f0a11708c06ab44552020480315e0279c50a0e36b090dcd` |
 | `artifacts/android/WRGram-1.0.0-beta52.apk` | 212.656.839 | `59167d3e1d5e6b9a3289445d72b0deeb8a81245dafe7e86bfc06182c56fdc1c5` |
 | `artifacts/android/mapping-1.0.0-beta52.txt` | 60.846.344 | `39a92c646fa6999e3c4c37aa74f1a4370ab71c7eb39a356b863b574984066e3a` |
+| `artifacts/desktop/WRGram-1.0.0-beta52-win-x64.zip` | 66.458.477 | `2b34255c9a9df2ccdc9066217c3fb4ad623b8399f3244c6fbc61028dacca948c` |
 
 El AAB y el mapa R8 no se publican como descargas. beta49/beta50/beta51 y sus mapas siguen en
 `artifacts/android/`; ningún paquete anterior se sobrescribe.
@@ -182,11 +192,12 @@ AAB de la tabla.
   sobre el release**; su trazado real exige una IP del EEE, o el público objetivo de la ficha.
   Tampoco se ejercitó el botón de Ajustes: la pantalla vive detrás de una sesión iniciada y en
   este lote no se entra con una cuenta real.
-- El ejecutable de **Windows** y el **ZIP** de la release anterior no se rehacen en este lote:
-  solo se actualizó `<Version>` del `.csproj`. El `WebView2` 1.0.4402.50 y el resto de bumps se
-  compilan y pasan en CI, pero el binario de escritorio que se descarga sigue siendo el de la
-  release anterior hasta que se vuelva a empaquetar. La PWA, el Worker y el gateway Node, en
-  cambio, ya sirven **beta52** desde el despliegue de esta ronda.
+- El ejecutable de **Windows** y su **ZIP** sí se rehacen en este lote sobre el `WebView2`
+  1.0.4402.50, pero **no se abren**: `-Task smoke` no se corrió contra el binario nuevo —eso exigiría
+  una ventana real de WebView2—, el `.exe` no va firmado y ninguna copia sube a un servidor de
+  descargas. La PWA, el Worker y el gateway Node ya sirven **beta52** desde el despliegue de esta
+  ronda; el instalador de escritorio queda pendiente de quien lo reparta. Manifiesto de sumas en
+  `artifacts/SHA256SUMS-beta52.txt` (local, sin versionar, como el de beta51).
 - **Nada contra una cuenta real**: ni anuncios pedidos con sesión iniciada, ni canje de regalo,
   ni envío de mensajes. El canje `premium.gift.apply` sigue esperando el código del titular.
 - Play Console sin escribir: la declaración de «Contiene anuncios», los dos tipos de datos nuevos
