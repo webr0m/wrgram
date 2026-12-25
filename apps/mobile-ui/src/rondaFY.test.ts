@@ -165,7 +165,7 @@ describe('ronda FY · el ancla muerta de `rondaBL:258`', () => {
     const ancho = puente.slice(at, -1);
     const cenido = recorte(puente, 'const USER_DRIVEN', ']);');
     expect(ancho.length).toBeGreaterThan(cenido.length);
-    expect(cenido.length).toBe(2627);
+    expect(cenido.length).toBe(2740); // IJ: la lista de persona suma el anuncio a pantalla completa.
     // La ceguera exacta: el recorte ancho llegaba hasta el ayudante de plazos, que ya no es la lista.
     expect(ancho).toContain('requestTimeoutMs');
     expect(cenido).not.toContain('requestTimeoutMs');
@@ -222,7 +222,7 @@ describe('ronda FY · cero líneas de app', () => {
       const t = crudo(ruta);
       return [t.split('\n').length - 1, Buffer.byteLength(t, 'utf8')];
     };
-    expect(peso('apps/api/src/telegram/rpc.ts')).toEqual([537, 46658]);
+    expect(peso('apps/api/src/telegram/rpc.ts')).toEqual([537, 46967]);
     expect(peso('apps/api/src/telegram/web-operations.ts')).toEqual([5542, 374001]);
     expect(peso('apps/edge/src/index.ts')).toEqual([248, 16171]); // Beta49: versión del Worker.
     expect(peso('scripts/check-web-parity.mjs')).toEqual([172, 11928]);
@@ -278,8 +278,8 @@ describe('ronda FY · los documentos', () => {
     expect(heading).toBeGreaterThan(0);
     let i = heading + 1;
     while (filas[i].trim() === '') i++;
-    expect(filas[i], 'el primer bullet de `## Ejecutado` ya no es el de la FY').toContain('(ronda GF)'); // GA: la ronda subió su bullet por encima, y el de la FZ queda en medio del de la GA y del de la FY. // GB: y la GB subió el suyo por encima de todos. // GC: y la GC otro tanto, cuatro puestos más arriba del de la FY. // GD: y la GD otro tanto más, cinco puestos arriba. // GE: y el despliegue otro tanto más, con la FY seis puestos abajo. // GF: y la sesión autenticada otro tanto más, con la FY siete puestos abajo.
-    expect(filas[i + 7], 'el bullet de la FY está en su sitio').toContain('(ronda FY)');
-    expect(filas[i + 7]).toContain('**35**');
+    expect(filas[i], 'el primer bullet de `## Ejecutado` ya no es el de la FY').toContain('(ronda IJ)'); // GA: la ronda subió su bullet por encima, y el de la FZ queda en medio del de la GA y del de la FY. // GB: y la GB subió el suyo por encima de todos. // GC: y la GC otro tanto, cuatro puestos más arriba del de la FY. // GD: y la GD otro tanto más, cinco puestos arriba. // GE: y el despliegue otro tanto más, con la FY seis puestos abajo. // GF: y la sesión autenticada otro tanto más, con la FY siete puestos abajo. // IJ: y AdMob otro tanto más, con la FY ocho puestos abajo.
+    expect(filas[i + 8], 'el bullet de la FY está en su sitio').toContain('(ronda FY)');
+    expect(filas[i + 8]).toContain('**35**');
   });
 });

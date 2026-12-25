@@ -113,17 +113,17 @@ describe('ronda FS · el corte nuevo del portón', () => {
     expect(criba.length - 1, 'renglones del portón').toBe(172);
     expect(bytes('scripts/check-web-parity.mjs'), 'bytes del portón').toBe(11_928);
     expect(lista('WEB_METHODS').length, 'la lista RPC').toBe(363);
-    expect(lista('HOST_ONLY_METHODS').length, 'la lista de host').toBe(5);
+    expect(lista('HOST_ONLY_METHODS').length, 'la lista de host').toBe(8); // IJ: las tres superficies de Google responden desde el aparato.
     expect(rpc.split('\n').length - 1, 'rpc.ts cambió de renglón').toBe(537);
     expect(bytes('apps/api/src/telegram/web-operations.ts'), 'el despacho no se tocó').toBe(374001); // Estado medido del despacho compartido.
   });
 });
 
 describe('ronda FS · el censo, sacado del árbol', () => {
-  it('cuatrocientos siete declarados, cuatrocientos ochenta y tres despachados, trescientos noventa y seis brazos web', () => {
-    expect(android.size, 'nombres de `BridgePolicy.java`').toBe(407);
-    expect(casos.size, 'etiquetas `case` de `NativeBridge.java`').toBe(483);
-    expect(brazosWeb.size, 'nombres con brazo en la web').toBe(396); // Incluye las llamadas WebRTC compartidas.
+  it('cuatrocientos diez declarados, cuatrocientos ochenta y seis despachados, trescientos noventa y nueve brazos web', () => {
+    expect(android.size, 'nombres de `BridgePolicy.java`').toBe(410);
+    expect(casos.size, 'etiquetas `case` de `NativeBridge.java`').toBe(486);
+    expect(brazosWeb.size, 'nombres con brazo en la web').toBe(399); // Incluye las llamadas WebRTC compartidas.
     expect(navegador.length, 'el Set de `web-browser.ts`').toBe(26);
   });
 

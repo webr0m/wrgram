@@ -90,8 +90,8 @@ describe('rpc del cliente web', () => {
 
   // `downloads.status` salió de la lista en la ronda DI: sus cuatro cifras no son del almacenamiento del
   // teléfono, las empuje Telegram con `UpdateFileDownloads` (`TdSession.java:313`) y la sesión web las guarda.
-  it('declara los cinco que se responden sin tocar la sesión', () => {
-    expect([...HOST_ONLY_METHODS].sort()).toEqual(['accounts.list', 'composer.focus', 'contacts.sync.status', 'inbox.tabs', 'inbox.tabs.set']);
+  it('declara los ocho que se responden sin tocar la sesión', () => {
+    expect([...HOST_ONLY_METHODS].sort()).toEqual(['accounts.list', 'ads.banner', 'ads.rewarded', 'ads.status', 'composer.focus', 'contacts.sync.status', 'inbox.tabs', 'inbox.tabs.set']);
     expect(WEB_METHODS.filter(name => (HOST_ONLY_METHODS as readonly string[]).includes(name))).toEqual([]);
   });
 });

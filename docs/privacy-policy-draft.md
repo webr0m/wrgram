@@ -57,7 +57,7 @@ El historial de conversación de IA se mantiene en memoria; las notas personales
 
 La app solicita acceso a Internet y al estado de la conexión. Pide cámara y micrófono solo al grabar una nota de voz o un videomensaje, o cuando una Mini App los solicita y el usuario los confirma en un diálogo nativo de esa sesión; la ubicación solo se consulta al compartirla. La agenda se lee únicamente si activas la importación o sincronización. Los archivos se eligen mediante los selectores del sistema, sin acceso general a todo el almacenamiento. El control de edad de alpha04 no añade permisos.
 
-La app no incorpora SDK de analítica ni publicidad propia, no utiliza un ID publicitario y no carga tu agenda. Esto no impide que un usuario o bot publique contenido comercial en una conversación de Telegram.
+La app no incorpora SDK de analítica ni publicidad propia, no utiliza un ID publicitario y no carga tu agenda. Esto no impide que un usuario o bot publique contenido comercial en una conversación de Telegram. **[Desactualizado el 25 de diciembre de 2026:]** el lote de AdMob, aún sin versionar, incorpora el SDK de Google Mobile Ads con el permiso `AD_ID` y anuncios sin personalizar por el tag de público menor de edad. Este borrador es histórico y no se publica; el texto vigente es `apps/web/public/android/privacy/index.html`, y su párrafo de anuncios entra con el bump de versión que empaquete AdMob. Respuestas del cuestionario: [Seguridad de los datos](play-data-safety.md).
 
 La pantalla de complementos/Premium es una propuesta de diseño: no descarga código de terceros, no concede acceso automático a conversaciones y no activa compras, cobros ni suscripciones.
 

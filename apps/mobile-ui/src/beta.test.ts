@@ -500,7 +500,7 @@ describe('controles visibles coherentes con lo que hace el nativo',()=>{
     expect(app).toContain("resolveTheme(themeId,customTheme)");
     expect(app).toContain("run('appearance',{theme:theme.scheme==='dark'?'day':'night',auto:false})");
     expect(app).not.toContain("state.appearance.theme==='day'?'gold':'day'");
-    expect(bridge).toContain('for(String key:new String[]{"compact","typing","enter","auto"})if(p.has(key))edit.putBoolean(key,p.getBoolean(key));');
+    expect(bridge).toContain('for(String key:new String[]{"compact","typing","enter","auto","adsBanner"})if(p.has(key))edit.putBoolean(key,p.getBoolean(key));'); // IJ: el interruptor del banner entra con las otras cuatro preferencias del aparato.
     expect(palette).toContain('if (prefs.getBoolean("auto", false)) return get(systemDark ? "night" : "day");');
     expect(snapshot).toContain('put("systemDark",Palette.systemDark(context))');
   });

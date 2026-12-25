@@ -69,7 +69,7 @@ const SIN_ESTA = listado.filter((p) => p !== ESTA_PRUEBA && p !== `${UI}rondaGB.
 // Los tres censos de abajo leen los mismos caminos: un `git show` por archivo, no tres.
 const BLOBS = new Map(SIN_ESTA.map((ruta) => [ruta, blob(ruta)]));
 // GE: el peso afirmado se lee del `HEAD` que está en pie: mientras el comit no entra, la GA aún afirma el de antes.
-const GE_PESO_AFIRMADO = blob(GA).includes('2_221_591') ? 2221591 : 2213514; // GF: y la sesión encadena su peso encima del que deja la GE.
+const GE_PESO_AFIRMADO = blob(GA).includes('2_227_328') ? 2227328 : blob(GA).includes('2_226_624') ? 2226624 : blob(GA).includes('2_221_591') ? 2221591 : 2213514; // GF: y la sesión encadena su peso encima del que deja la GE. // IJ: y el lote de AdMob encadena el suyo encima del de la GF.
 
 /** El censo del patrón sobre los blobs de `HEAD`, con las dos reglas nuevas del censor. */
 const CENSO = (() => {
@@ -275,7 +275,7 @@ describe('ronda GC · cero líneas de app', () => {
   const filas = validacion.split('\n');
 
   it('los cuatro pesos de la criba no se movieron', () => {
-    expect(peso('apps/api/src/telegram/rpc.ts')).toEqual([537, 46658]);
+    expect(peso('apps/api/src/telegram/rpc.ts')).toEqual([537, 46967]);
     expect(peso('apps/api/src/telegram/web-operations.ts')).toEqual([5542, 374001]);
     expect(peso('apps/edge/src/index.ts')).toEqual([248, 16171]); // Beta49: versión del Worker.
     expect(peso('scripts/check-web-parity.mjs')).toEqual([172, 11928]);
@@ -306,14 +306,14 @@ describe('ronda GC · cero líneas de app', () => {
     expect(heading, 'no se encuentra el heading de Ejecutado').toBeGreaterThan(0);
     let i = heading + 1;
     while (filas[i].trim() === '') i++;
-    expect(filas[i], 'el primer bullet ya no es el de la GD').toContain('(ronda GF)'); // GD: la ronda subió su bullet por encima del de la GC, que queda segundo. // GE: y el despliegue subió el suyo por encima, con la GD segunda y la GC tercera. // GF: y la sesión autenticada subió el suyo, con la GD tercera y la GC cuarta.
-    for (const [k, nombre] of [[1, 'GE'], [2, 'GD'], [3, 'GC'], [4, 'GB'], [5, 'GA'], [6, 'FZ'], [7, 'FY'], [8, 'FX'], [9, 'FW']] as [number, string][]) {
+    expect(filas[i], 'el primer bullet ya no es el de la GD').toContain('(ronda IJ)'); // GD: la ronda subió su bullet por encima del de la GC, que queda segundo. // GE: y el despliegue subió el suyo por encima, con la GD segunda y la GC tercera. // GF: y la sesión autenticada subió el suyo, con la GD tercera y la GC cuarta. // IJ: y AdMob subió el suyo, con la GC quinta.
+    for (const [k, nombre] of [[1, 'GF'], [2, 'GE'], [3, 'GD'], [4, 'GC'], [5, 'GB'], [6, 'GA'], [7, 'FZ'], [8, 'FY'], [9, 'FX'], [10, 'FW']] as [number, string][]) {
       expect(filas[i + k], `el bullet de la ${nombre} sigue escrito`).toContain(`(ronda ${nombre})`);
     }
   });
 
   it('los renglones y los bytes de los dos documentos son los que dicen las fichas', () => {
-    expect([filas.length - 1, Buffer.byteLength(validacion, 'utf8')]).toEqual([3_042, 2_221_591]); // GC: el párrafo de la torre, el bullet y la ficha de la ronda. // GD: y los de la GD, dieciséis renglones y 9.033 bytes más. // GE: y los del despliegue, quince renglones y 11.806 bytes más.
+    expect([filas.length - 1, Buffer.byteLength(validacion, 'utf8')]).toEqual([3_043, 2_227_328]); // GC: el párrafo de la torre, el bullet y la ficha de la ronda. // GD: y los de la GD, dieciséis renglones y 9.033 bytes más. // GE: y los del despliegue, quince renglones y 11.806 bytes más. // IJ: y el bullet de AdMob, un renglón y 5.737 bytes más.
     expect([torre.split('\n').length - 1, Buffer.byteLength(torre, 'utf8')]).toEqual([1_108, 236_448]); // GC: un renglón y 2.097 bytes sobre la torre de la GB. // GD: y la GD suma el suyo: otro renglón y 2.940 bytes. La actualización histórica acorta un byte.
   });
 

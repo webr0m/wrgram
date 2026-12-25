@@ -241,7 +241,7 @@ describe('ronda FZ · los sesenta y siete envueltos', () => {
       }
     };
     barrido('apps');
-    expect(importadores, 'archivos que ya importan el ayudante').toBe(87); // GA: la FX deja de tener su propio resolutor y pasa por `candidatasDe`; GB: entran la web-text, la EG y la prueba de la ronda; GC: entra la prueba de la GC, que es la octava importadora nueva desde la FY. // GD: y entra la de la GD, que importa el ayudante sin alias y por eso deja en setenta el reparto con alias.
+    expect(importadores, 'archivos que ya importan el ayudante').toBe(88); // GA: la FX deja de tener su propio resolutor y pasa por `candidatasDe`; GB: entran la web-text, la EG y la prueba de la ronda; GC: entra la prueba de la GC, que es la octava importadora nueva desde la FY. // GD: y entra la de la GD, que importa el ayudante sin alias y por eso deja en setenta el reparto con alias. // IJ: la prueba de la IJ recorta con `recorte` en vez de fiarse de su `indexOf`.
     expect(conAlias, 'los que lo importan con alias de la FZ').toBe(70); // GB: la EG importa `indiceEn` pelado, que no es alias, y suben la web-text y la GB.
   });
 
@@ -365,7 +365,7 @@ describe('ronda FZ · cero líneas de app', () => {
       const t = crudo(ruta);
       return [t.split('\n').length - 1, Buffer.byteLength(t, 'utf8')];
     };
-    expect(peso('apps/api/src/telegram/rpc.ts')).toEqual([537, 46658]);
+    expect(peso('apps/api/src/telegram/rpc.ts')).toEqual([537, 46967]);
     expect(peso('apps/api/src/telegram/web-operations.ts')).toEqual([5542, 374001]);
     expect(peso('apps/edge/src/index.ts')).toEqual([248, 16171]); // Beta49: versión del Worker.
     expect(peso('scripts/check-web-parity.mjs')).toEqual([172, 11928]);
@@ -434,9 +434,9 @@ describe('ronda FZ · los documentos', () => {
     expect(heading).toBeGreaterThan(0);
     let i = heading + 1;
     while (filas[i].trim() === '') i++;
-    expect(filas[i], 'el primer bullet de `## Ejecutado` ya no es el de la GD').toContain('(ronda GF)'); // GD: la ronda subió su bullet por encima del de la GC, que queda segundo y deja el de la FZ quinto. // GE: y el despliegue subió el suyo por encima, con la FZ sexta. // GF: y la sesión autenticada subió el suyo, con la FZ séptima.
-    expect(filas[i + 6], 'cinco puestos abajo queda el de la FZ').toContain('(ronda FZ)');
-    expect(filas[i + 6]).toContain('**252**');
-    expect(filas[i + 7], 'y debajo el de la FY').toContain('(ronda FY)');
+    expect(filas[i], 'el primer bullet de `## Ejecutado` ya no es el de la GD').toContain('(ronda IJ)'); // GD: la ronda subió su bullet por encima del de la GC, que queda segundo y deja el de la FZ quinto. // GE: y el despliegue subió el suyo por encima, con la FZ sexta. // GF: y la sesión autenticada subió el suyo, con la FZ séptima. // IJ: y AdMob subió el suyo, con la FZ octava.
+    expect(filas[i + 7], 'cinco puestos abajo queda el de la FZ').toContain('(ronda FZ)');
+    expect(filas[i + 7]).toContain('**252**');
+    expect(filas[i + 8], 'y debajo el de la FY').toContain('(ronda FY)');
   });
 });

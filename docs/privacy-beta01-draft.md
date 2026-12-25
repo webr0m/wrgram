@@ -40,7 +40,7 @@ DOB/recibo de edad, preferencias y notas siguen locales; WR IA pública sigue de
 
 ## Cambio que proponen las declaraciones Play · aún no aplicar al formulario
 
-- Revisar «contiene anuncios»: Telegram sponsored messages ahora se consultan y muestran.
+- Revisar «contiene anuncios»: Telegram sponsored messages ahora se consultan y muestran. **Cerrado el 25 de diciembre de 2026:** la respuesta es **sí** por dos motivos, los patrocinados de Telegram y el lote de AdMob (banner, intersticial y recompensado, sin personalizar); las cuatro declaraciones que hay que mover están en [Seguridad de los datos](play-data-safety.md).
 - Revisar tipos/transmisiones de datos originados en contenido remoto Mini App y selector de archivos; completar exactamente los seis servicios propios antes de declarar recepción, compartición y finalidades.
 - Para el AAB actual, FCM permanece deshabilitado por `FCM_CONFIGURED=false`. Si se prepara y publica una compilación FCM activa, antes habrá que declarar instalación/dispositivo, finalidad de notificaciones, transferencia a Google/Telegram, cifrado, opción de activación y baja.
 - Determinar con Google la clasificación de los Mini Apps y compras que cada bot pueda ofrecer. No declarar «sin compras» ni «sin anuncios» por la UI nativa sola.

@@ -537,7 +537,7 @@ final class NativeSnapshot {
      * tiene guardado para esta `account`, y si el dueño cambió no sale ninguno.
      */
     static JSONObject appearanceDto(SharedPreferences prefs,Context context,String account)throws Exception{
-        JSONObject value=new JSONObject().put("theme",prefs.getString("theme","gold")).put("font",prefs.getInt("font",16)).put("compact",prefs.getBoolean("compact",false)).put("typing",prefs.getBoolean("typing",true)).put("enter",prefs.getBoolean("enter",false)).put("fontFamily",prefs.getString("fontFamily","system")).put("wallpaper",prefs.getString("wallpaper","none")).put("auto",prefs.getBoolean("auto",false)).put("navigation","side".equals(prefs.getString("navigation","bar"))?"side":"bar").put("systemDark",Palette.systemDark(context));
+        JSONObject value=new JSONObject().put("theme",prefs.getString("theme","gold")).put("font",prefs.getInt("font",16)).put("compact",prefs.getBoolean("compact",false)).put("typing",prefs.getBoolean("typing",true)).put("enter",prefs.getBoolean("enter",false)).put("fontFamily",prefs.getString("fontFamily","system")).put("wallpaper",prefs.getString("wallpaper","none")).put("auto",prefs.getBoolean("auto",false)).put("navigation","side".equals(prefs.getString("navigation","bar"))?"side":"bar").put("systemDark",Palette.systemDark(context)).put("adsBanner",prefs.getBoolean("adsBanner",true));
         String gestures=prefs.getString("gestures","");
         if(gestures!=null&&!gestures.isEmpty())try{JSONObject parsed=new JSONObject(gestures);value.put("gestures",new JSONObject().put("left",parsed.optString("left","reply")).put("right",parsed.optString("right","menu")));}catch(Exception ignored){}
         String custom=prefs.getString("customTheme","");

@@ -57,6 +57,15 @@ if (googleServicesFile.exists()) {
 }
 def firebaseMissing = firebaseKeys.findAll { !firebase.getProperty(it, '').trim() }
 
+// AdMob identifiers are public client values, not credentials: they ship inside the APK for anyone
+// to read. They live here so the manifest placeholder and the BuildConfig constants share one source.
+def admob = [
+    appId: 'ca-app-pub-8258058186888619~6414987536',
+    bannerUnit: 'ca-app-pub-8258058186888619/3856272805',
+    interstitialUnit: 'ca-app-pub-8258058186888619/5426852267',
+    rewardedUnit: 'ca-app-pub-8258058186888619/4486314849'
+]
+
 android {
     namespace 'cc.webrom.wrgram'
     compileSdk 37
@@ -67,6 +76,7 @@ android {
         versionCode releaseVersion.getProperty('versionCode').toInteger()
         versionName releaseVersion.getProperty('versionName')
         testInstrumentationRunner 'androidx.test.runner.AndroidJUnitRunner'
+        manifestPlaceholders = [admobAppId: admob.appId]
         buildConfigField 'int', 'TELEGRAM_API_ID', apiId
         buildConfigField 'String', 'TELEGRAM_API_HASH', '"' + apiHash + '"'
         buildConfigField 'boolean', 'FCM_CONFIGURED', firebaseMissing.isEmpty() ? 'true' : 'false'
@@ -75,6 +85,10 @@ android {
             def constant = [applicationId:'FCM_APPLICATION_ID',apiKey:'FCM_API_KEY',projectId:'FCM_PROJECT_ID',senderId:'FCM_SENDER_ID'][key]
             buildConfigField 'String', constant, '"' + firebase.getProperty(key, '').replace('\\', '\\\\').replace('"', '\\"').replace('\r','').replace('\n','') + '"'
         }
+        buildConfigField 'String', 'ADMOB_APP_ID', '"' + admob.appId + '"'
+        buildConfigField 'String', 'ADMOB_BANNER_UNIT', '"' + admob.bannerUnit + '"'
+        buildConfigField 'String', 'ADMOB_INTERSTITIAL_UNIT', '"' + admob.interstitialUnit + '"'
+        buildConfigField 'String', 'ADMOB_REWARDED_UNIT', '"' + admob.rewardedUnit + '"'
     }
     buildFeatures { buildConfig true }
     sourceSets { androidTest { assets.srcDir layout.buildDirectory.dir('generated/call-review').get().asFile } }
@@ -153,6 +167,8 @@ dependencies {
     implementation 'androidx.media3:media3-exoplayer:1.11.1'
     implementation 'androidx.media3:media3-ui:1.11.1'
     implementation 'com.google.zxing:core:3.5.4'
+    implementation 'com.google.android.gms:play-services-ads:25.6.0'
+    implementation 'com.google.android.ump:user-messaging-platform:4.0.0'
     testImplementation 'junit:junit:4.13.2'
     testImplementation 'org.json:json:20260814'
     androidTestImplementation 'androidx.test:runner:1.6.2'

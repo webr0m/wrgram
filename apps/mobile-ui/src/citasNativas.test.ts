@@ -171,7 +171,7 @@ const cables: Record<number, string[]> = {
   881: ['notes.read', 'notes.write', 'notes.clear'],
   882: ['screen.context', 'assistant.status'],
   884: ['assistant.send'],
-  886: ['native.assistant'],
+  886: ['native.assistant', 'ads.status', 'ads.banner', 'ads.rewarded'], // IJ: las tres superficies entran pegadas al asistente para no mover ni una línea del puente.
   887: ['attachment.recents', 'attachment.photos.permission', 'attachment.photo', 'attachment.recents.close', 'composer.focus', 'groups.stats', 'share.import'],
   3894: ['findPhone', 'p2p', 'noPaidMessages', 'savedMusic', 'starGiftsAutoSave'],
   4630: ['link'],

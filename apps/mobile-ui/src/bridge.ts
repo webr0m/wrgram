@@ -50,7 +50,7 @@ const USER_DRIVEN = new Set([
   'gifts.send', 'gifts.sell', 'gifts.delete', 'gifts.upgrade', 'gifts.transfer',
   // Unirse y salir se confirman en un `Dialogs` nativo antes de escribir, y Telegram puede devolver
   // una aprobación de bot de seguridad: con el plazo corto la promesa moriría con el diálogo abierto.
-  'chat.join', 'chat.leave',
+  'chat.join', 'chat.leave', 'ads.rewarded', // El anuncio a pantalla completa vive delante de la persona tanto como un selector del sistema.
 ]);
 const STORAGE_SCAN = new Set(['storage.details', 'storage.optimize']); const IMPORT_COPY = new Set(['attachment.pick', 'attachment.album', 'share.import']); // Copiar gigas al almacén privado puede pasar de los 300 s del diálogo.
 // Cada fase nativa de CT puede tardar 25 s: propiedades, lectura/lectores e hidratación concurrente.

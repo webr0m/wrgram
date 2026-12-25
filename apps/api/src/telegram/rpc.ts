@@ -21,8 +21,8 @@ export const WEB_METHODS = [
 // texto del error, y Ajustes los lanza cuatro del tirón al abrir (SettingsPage.tsx:169). Con `null` los
 // tragan las guardas que la propia interfaz ya tiene —`value&&setAccounts(value)` (App.tsx:1597,
 // SettingsPage.tsx:168, ShareInboxPanel.tsx:27), `tabs??[]` (App.tsx:204), `if(!saved) return false`
-// (App.tsx:815)— y `composer.focus` ni se comprueba (RichComposer.tsx:228). `downloads.status` ya no está aquí: sus cuatro cifras las da Telegram con `UpdateFileDownloads` (`TdSession.java:313`), así que la web las lee. `notifications.status` tampoco, desde la ronda EH: su retrato lo guarda el gateway (`web-push.ts`) y el navegador le añade lo suyo.
-export const HOST_ONLY_METHODS = ['accounts.list', 'composer.focus', 'contacts.sync.status', 'inbox.tabs', 'inbox.tabs.set'] as const;
+// (App.tsx:815)— y `composer.focus` ni se comprueba (RichComposer.tsx:228). `downloads.status` ya no está aquí: sus cuatro cifras las da Telegram con `UpdateFileDownloads` (`TdSession.java:313`), así que la web las lee. `notifications.status` tampoco, desde la ronda EH: su retrato lo guarda el gateway (`web-push.ts`) y el navegador le añade lo suyo. `ads.banner`, `ads.rewarded` y `ads.status` llegan con la superficie de AdMob: en la web no hay SDK que consultar, así que el `null` deja la sección de Ajustes sin interruptor y la llamada recompensada se cae por su guarda (`native` es falso antes de preguntar).
+export const HOST_ONLY_METHODS = ['accounts.list', 'ads.banner', 'ads.rewarded', 'ads.status', 'composer.focus', 'contacts.sync.status', 'inbox.tabs', 'inbox.tabs.set'] as const;
 
 const IMPLEMENTED = new Set<string>(WEB_METHODS);
 const HOST_ONLY = new Set<string>(HOST_ONLY_METHODS);

@@ -45,7 +45,7 @@ export function AndroidInboxShortcuts({ archived, saved, archive, t }: { archive
 
 export interface SettingDestination { id: string; title: string; description: string; icon: ReactNode }
 const settingGroups = [
-  { title: 'Tu experiencia', ids: ['appearance', 'chats', 'notifications', 'language'] },
+  { title: 'Tu experiencia', ids: ['appearance', 'chats', 'notifications', 'language', 'ads'] },
   { title: 'Privacidad y dispositivo', ids: ['privacy', 'storage', 'account', 'contacts', 'calls'] },
   { title: 'Telegram', ids: ['premium', 'stars', 'business', 'advertising'] },
   { title: 'Ayuda', ids: ['about'] },

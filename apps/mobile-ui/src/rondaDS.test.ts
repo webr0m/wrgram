@@ -81,7 +81,7 @@ describe('la regla, copiada del archivo de Android', () => {
     linea(puente, 3140, 'if(!Arrays.asList("system","serif","mono","rounded").contains(family))');
     linea(puente, 3141, 'if(!Arrays.asList("none","dots","grid","aurora").contains(wallpaper))');
     linea(puente, 3142, 'throw new IllegalArgumentException("Navegación no válida.")');
-    linea(puente, 3143, 'for(String key:new String[]{"compact","typing","enter","auto"})');
+    linea(puente, 3143, 'for(String key:new String[]{"compact","typing","enter","auto","adsBanner"})');
     linea(aspecto, 23, 'const FONT_MIN = 12;');
     linea(aspecto, 24, 'const FONT_MAX = 24;');
     linea(aspecto, 18, "const FONT_FAMILIES = ['system', 'serif', 'mono', 'rounded'];");

@@ -342,11 +342,11 @@ describe('ronda V · la documentación, medida contra el archivo que describe', 
   it('la línea del portón que copia la torre es la que el portón imprime', () => {
     const salida = execFileSync(process.execPath, [fileURLToPath(new URL('../../../../scripts/check-web-parity.mjs', import.meta.url))], { encoding: 'utf8' });
     const [linea] = salida.split('\n').filter(l => l.startsWith('Paridad web:'));
-    expect(linea).toContain('RPC=363, navegador=26, sesión=2, host-null=5, invocados-literales=329, pendientes=13, nombrados-sin-brazo=14');
+    expect(linea).toContain('RPC=363, navegador=26, sesión=2, host-null=8, invocados-literales=332, pendientes=13, nombrados-sin-brazo=14');
     expect(linea).toContain('840 llamadas en 44 archivos (467 tipos, 287 verbos de 1114)'); // Esquema prebuilt 0.1008071.0; las medidas históricas de la torre no se reescriben.
     expect(torre).toContain('**804 llamadas en 40 archivos (448 tipos, 278 verbos de 1076)**');
     expect(torre).toContain('**803** con **448** tipos y **278** verbos que cerraron IV');
-  });
+  }, 60_000); // IJ: el portón escanea el árbol; suelto tarda 3,6 s y con la suite en marcha pasaba de los 5 del techo por defecto.
 
   it('la ficha de la ronda trae sus medidas y su frase de cuenta real', () => {
     const [ficha] = valid.split('### Ronda V web ·')[1].split('\n### ');

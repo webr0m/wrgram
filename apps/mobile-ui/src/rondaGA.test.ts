@@ -214,7 +214,7 @@ describe('ronda GA · la llamada de la FX', () => {
 
   it('los renglones de la FX no se movieron: su `-1` crudo sigue en el 224', () => {
     expect(filasFX.length - 1, 'renglones actuales de la FX').toBe(366);
-    expect(Buffer.byteLength(fx, 'utf8'), 'los bytes sí subieron con el resolutor').toBe(25475); // Pool gratuito repartido entre Workers AI y Groq.
+    expect(Buffer.byteLength(fx, 'utf8'), 'los bytes sí subieron con el resolutor').toBe(25527); // Pool gratuito repartido entre Workers AI y Groq. // IJ: y la FX re-ancleó su bullet al lote de AdMob: 52 bytes más abajo.
     expect(filasFX[223], 'la línea que la FZ dejó cruda').toContain('menu.' + BUSCAR_CRUDA + 'crlf(boton))');
     expect(filasFX[222]).toContain('FZ:');
   });
@@ -267,7 +267,7 @@ describe('ronda GA · cero líneas de app', () => {
   };
 
   it('los cuatro pesos de siempre no se movieron', () => {
-    expect(peso('apps/api/src/telegram/rpc.ts')).toEqual([537, 46658]);
+    expect(peso('apps/api/src/telegram/rpc.ts')).toEqual([537, 46967]);
     expect(peso('apps/api/src/telegram/web-operations.ts')).toEqual([5542, 374001]);
     expect(peso('apps/edge/src/index.ts')).toEqual([248, 16171]); // Beta49: versión del Worker.
     expect(peso('scripts/check-web-parity.mjs')).toEqual([172, 11928]);
@@ -311,17 +311,17 @@ describe('ronda GA · los documentos', () => {
     expect(heading).toBeGreaterThan(0);
     let i = heading + 1;
     while (filas[i].trim() === '') i++;
-    expect(filas[i], 'el primer bullet ya no es el de la GD').toContain('(ronda GF)'); // GC: la ronda subió su bullet por encima del de la GB, que queda segundo y deja el de la GA tercero. // GD: y el de la GD por encima de todos. // GE: y el del despliegue por encima de todos otra vez, con la GA cuatro puestos abajo. // GF: y el de la sesión autenticada por encima de todos, con la GA cinco puestos abajo.
-    expect(filas[i + 5]).toContain('**106** rutas'); // GD: el bullet de la GA baja un puesto con el de la ronda encima.
-    for (const [k, nombre] of [[1, 'GE'], [2, 'GD'], [3, 'GC'], [4, 'GB'], [5, 'GA'], [6, 'FZ'], [7, 'FY'], [8, 'FX'], [9, 'FW']] as [number, string][]) {
+    expect(filas[i], 'el primer bullet ya no es el de la GD').toContain('(ronda IJ)'); // GC: la ronda subió su bullet por encima del de la GB, que queda segundo y deja el de la GA tercero. // GD: y el de la GD por encima de todos. // GE: y el del despliegue por encima de todos otra vez, con la GA cuatro puestos abajo. // GF: y el de la sesión autenticada por encima de todos, con la GA cinco puestos abajo. // IJ: y el de AdMob por encima, con la GA seis puestos abajo.
+    expect(filas[i + 6]).toContain('**106** rutas'); // GD: el bullet de la GA baja un puesto con el de la ronda encima. // IJ: y uno más con el bullet de AdMob al frente.
+    for (const [k, nombre] of [[1, 'GF'], [2, 'GE'], [3, 'GD'], [4, 'GC'], [5, 'GB'], [6, 'GA'], [7, 'FZ'], [8, 'FY'], [9, 'FX'], [10, 'FW']] as [number, string][]) {
       expect(filas[i + k], `el bullet de la ${nombre} sigue escrito`).toContain(`(ronda ${nombre})`);
     }
   });
 
   it('los renglones de los dos documentos son los que dice la ficha', () => {
     expect(torre.split('\n').length - 1, 'un renglón más de torre').toBe(1_108); // GC: la GC añadió su párrafo al frente y cedió el de la GB con su prefijo. // GD: y la GD añade el suyo al frente.
-    expect(validacion.split('\n').length - 1, 'el bullet y la ficha de la GA').toBe(3_042); // GC: y subió su bullet y su ficha por encima: quince renglones otra vez. // GD: y la GD subió los suyos: dieciséis renglones más. // GE: y el despliegue subió su bullet y su ficha por encima: quince renglones más.
+    expect(validacion.split('\n').length - 1, 'el bullet y la ficha de la GA').toBe(3_043); // GC: y subió su bullet y su ficha por encima: quince renglones otra vez. // GD: y la GD subió los suyos: dieciséis renglones más. // GE: y el despliegue subió su bullet y su ficha por encima: quince renglones más. // IJ: y el bullet de AdMob subió uno más.
     expect(Buffer.byteLength(torre, 'utf8'), 'la torre pesa lo que dice la GA').toBe(236_448); // GC: el párrafo de la GC y el prefijo de la GB suben la torre de 231.412 a 233.509 bytes. // GD: y el párrafo de la GD con el prefijo de la GC, de 233.509 a 236.449. La actualización histórica acorta un byte.
-    expect(Buffer.byteLength(validacion, 'utf8'), 'la validación pesa lo que dice la GA').toBe(2_221_591); // GC: el bullet y la ficha de la GC suben la validación de 2.184.557 a 2.192.675. // GD: y los de la GD, de 2.192.675 a 2.201.708. // GE: y los del despliegue, de 2.201.708 a 2.213.514. // GF: la sesión re-ancleó esta aguja y subió la validación de 2.213.514 a 2.221.591.
+    expect(Buffer.byteLength(validacion, 'utf8'), 'la validación pesa lo que dice la GA').toBe(2_227_328); // GC: el bullet y la ficha de la GC suben la validación de 2.184.557 a 2.192.675. // GD: y los de la GD, de 2.192.675 a 2.201.708. // GE: y los del despliegue, de 2.201.708 a 2.213.514. // GF: la sesión re-ancleó esta aguja y subió la validación de 2.213.514 a 2.221.591. // IJ: y el bullet de AdMob, de 2.221.591 a 2.227.328 —5.737 bytes—.
   });
 });

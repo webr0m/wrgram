@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { AndroidSettingsIndex } from './AndroidShell';
-import { Activity, ArrowLeft, ArrowRight, Bell, Bot, Briefcase, Check, Crown, Download, FileText, Gift, KeyRound, LoaderCircle, LockKeyhole, LogOut, Pause, Phone, Play, Plus, RefreshCw, Search, ShieldCheck, Smile, Star, Sun, Users, X } from 'lucide-react';
+import { Activity, ArrowLeft, ArrowRight, Bell, Bot, Briefcase, Check, Crown, Download, FileText, Gift, KeyRound, LoaderCircle, LockKeyhole, LogOut, Megaphone, Pause, Phone, Play, Plus, RefreshCw, Search, ShieldCheck, Smile, Star, Sun, Users, X } from 'lucide-react';
 import { native } from './bridge';
+import type { AdsReward, AdsStatus } from './ads';
 import { overlayCount } from './dialogs';
 import type { Chat, Contact, ContactSync, PasswordState, PrivacySetting, SecurityStatus, State } from './contract';
 import { releaseNotesFor } from './releaseNotes';
@@ -149,6 +150,24 @@ function SecuritySettings({run,status,web}:{run:Run;status:SecurityStatus;web:bo
     {error&&<p className="settings-note settings-error" role="alert">{error}</p>}
   </div>;
 }
+// La superficie de AdMob es del teléfono: `AdsSurface` vive en `ShellActivity` y en la web el gateway responde
+// `null`. Por eso la sección entera sólo se ofrece en Android, igual que las cuatro del almacén de preferencias.
+function AdsSettings({run,appearance}:{run:Run;appearance:State['appearance']}){
+  const [status,setStatus]=useState<AdsStatus>(),[notice,setNotice]=useState(''),[busy,setBusy]=useState(false);
+  function load(){void run<AdsStatus>('ads.status').then(value=>value&&setStatus(value));}
+  useEffect(()=>{load();},[]);
+  function banner(value:boolean){setBusy(true);void run('appearance',{adsBanner:value}).then(done=>{if(done!==undefined)setStatus(current=>current?{...current,banner:value&&current.consent==='ready'}:current);}).finally(()=>setBusy(false));}
+  function reward(){setBusy(true);setNotice('');void run<AdsReward>('ads.rewarded').then(value=>{if(!value)return;setStatus(current=>current?{...current,adFreeUntil:value.adFreeUntil}:current);setNotice(value.earned?'Anuncio visto: WRGram no mostrará anuncios durante media hora.':'El anuncio se cerró sin premio: la pausa no se activó.');}).catch(()=>{}).finally(()=>setBusy(false));}
+  const paused=!!status&&status.adFreeUntil>Date.now();
+  const minutes=paused?Math.ceil((status!.adFreeUntil-Date.now())/60_000):0;
+  return <div className="app-lock-settings">
+    <Toggle label="Banner en la lista de chats" description="Una franja publicitaria debajo de tus conversaciones. No se muestra dentro de un chat ni en ninguna otra pantalla." checked={appearance.adsBanner!==false} disabled={!native||busy} change={banner}/>
+    <p className="settings-note" role="status">{!status?'Consultando el estado de los anuncios…':status.consent==='pending'?'Google aún no respondió al formulario de consentimiento.':status.consent==='required'?'Sin consentimiento de Google no se pide ningún anuncio.':paused?`Anuncios en pausa: vuelven en ${minutes} min.`:status.banner?'Banner activo en la lista de chats.':'Banner listo; aparece cuando vuelvas a la lista de chats.'}</p>
+    <div className="settings-data-grid settings-diagnostics"><div><strong>SDK de anuncios</strong><small>{status?.configured?'Google AdMob':'Por consultar'}</small></div><div><strong>Consentimiento</strong><small>{status?({ready:'Concedido',required:'Pendiente de formulario',pending:'Consultando'})[status.consent]:'—'}</small></div><div><strong>Personalización</strong><small>Desactivada: la app se declara público menor de edad</small></div><div><strong>Pausa por anuncio</strong><small>{paused?`${minutes} min restantes`:'30 min al ver uno'}</small></div></div>
+    <div className="settings-actions"><button className="primary" disabled={!native||busy} onClick={reward}><Play size={16}/>{busy?'Abriendo el anuncio…':'Ver un anuncio y pausar 30 minutos'}</button><button className="text-button" disabled={!native||busy} onClick={load}>Actualizar estado</button></div>
+    {notice&&<p className="settings-note" role="status">{notice}</p>}
+  </div>;
+}
 export function SettingsPage({state,run,logout,clearNotes,openProfile,openBots,openUrl,back,openAssistant,openSessions}:{state:State;run:Run;logout():void;clearNotes():void;openProfile():void;openBots():void;openUrl(url:string):void;back():void;openAssistant?():void;openSessions?():void}){
   const { t }=useLanguage();
   const [accounts,setAccounts]=useState<Account[]>([]),[push,setPush]=useState<PushStatus>(),[downloads,setDownloads]=useState<DownloadStatus>(),[contactSync,setContactSync]=useState<ContactSync|undefined>(state.contactsSync),[working,setWorking]=useState(false),[diagnostic,setDiagnostic]=useState(''),[scopes,setScopes]=useState(false);
@@ -215,6 +234,9 @@ export function SettingsPage({state,run,logout,clearNotes,openProfile,openBots,o
   const categories=[
     {id:'advertising',title:'Publicidad patrocinada',description:'Desactivar patrocinados con Telegram Premium',icon:<ShieldCheck/>,body:<Section icon={<ShieldCheck/>} title="Publicidad patrocinada de Telegram" description="Control oficial de los anuncios de tu cuenta."><SponsoredSettings key={state.selfId} run={run} ready={state.ready}/></Section>},
     {id:'language',title:'Idioma',description:'Idioma de la aplicación',icon:<FileText/>,body:<Section icon={<FileText/>} title="Idioma" description="Idioma de la aplicación"><LanguageSettings/><TranslationSettings/></Section>},
+    // Los anuncios de WRGram no son los patrocinados de Telegram: son la superficie de AdMob del teléfono, así que
+    // la sección sólo existe donde hay SDK que mandar. En la web y en el escritorio ni se ofrece la puerta.
+    ...(state.platform==='android'?[{id:'ads',title:'Anuncios de WRGram',description:'Banner de la lista, consentimiento y pausa recompensada',icon:<Megaphone/>,body:<Section icon={<Megaphone/>} title="Anuncios de WRGram" description="Sostienen el cliente sin vender tus mensajes: Google los sirve, WRGram no lee tu historial para elegirlos."><AdsSettings run={run} appearance={state.appearance}/></Section>}]:[]),
     {id:'account',title:state.platform==='android'?'Cuentas y dispositivos':'Cuenta y sesiones',description:state.platform==='android'?'Cuentas, dispositivos conectados y cierre de sesión':'Cambiar de cuenta, estado emoji y cerrar sesión',icon:<Users/>,body:<>
       {!hostOnly&&<Section icon={<Users/>} title="Sesiones de Telegram" description="Hasta tres cuentas"><div className="settings-options">{accounts.map((account,index)=><div className="settings-account-row" key={account.slot}><button className="settings-option" disabled={working||account.active} onClick={()=>accountAction(account.slot)}><span className="settings-option-icon"><Users size={18}/></span><span><strong>{account.name||`Cuenta ${index+1}`}</strong><small>{account.ready?'Conectada':'Sin autenticar'}{account.active?' · Activa':''}</small></span>{account.active?<Check size={17}/>:<ArrowRight size={17}/>}</button>{!account.ready&&!account.active&&<button className="settings-account-remove" disabled={working} aria-label={`Quitar ${account.name||`cuenta ${index+1}`}`} title="Quitar cuenta sin iniciar sesión" onClick={()=>removeAccount(account.slot)}><X size={16}/></button>}</div>)}<button className="settings-option" disabled={!native||working||(accounts.length>=3&&accounts.every(account=>account.ready))} onClick={()=>accountAction()}><span className="settings-option-icon"><Plus size={18}/></span><span><strong>Añadir cuenta</strong><small>{accounts.length>=3&&accounts.every(account=>account.ready)?'Quita una cuenta sin sesión para añadir otra':'Hasta tres cuentas en este dispositivo'}</small></span><ArrowRight size={17}/></button></div></Section>}
     {state.platform==='android'&&openSessions&&<button type="button" className="settings-option" disabled={!state.ready} onClick={openSessions}><span className="settings-option-icon"><ShieldCheck size={18}/></span><span><strong>Dispositivos conectados</strong><small>Consulta y administra las sesiones de Telegram</small></span><ArrowRight size={17}/></button>}{state.platform!=='android'&&<Section icon={<Smile/>} title="Estado emoji" description="Explora packs y elige qué emoji aparece en tu perfil de Telegram."><EmojiStatusSettings/></Section>}

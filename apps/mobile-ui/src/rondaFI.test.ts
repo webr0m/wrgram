@@ -150,7 +150,7 @@ describe('la pantalla: ya sabía pedir y ya sabía reproducir', () => {
     expect(visor.length - 1).toBe(248);
     expect(bytes('./MediaView.tsx')).toBe(23_090); // Animaciones: canvas compartido, vídeos limitados y estado multimedia selectivo.
     expect(contrato.length - 1).toBe(256);
-    expect(bytes('./contract.ts')).toBe(35_957); // Progreso y selección independiente del motor de WRIA.
+    expect(bytes('./contract.ts')).toBe(35_978); // Progreso y selección independiente del motor de WRIA. // IJ: la preferencia del banner se suma a las diecinueve del bloque de apariencia.
   });
 
   it('la orden la sigue mandando `App.tsx` con el id de la conversación y el número de historia', () => {

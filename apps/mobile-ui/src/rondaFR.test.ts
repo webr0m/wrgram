@@ -243,7 +243,7 @@ describe('el fotograma: entra el aviso y salen los huecos', () => {
 
   it('la interfaz no se movió: ya los leía donde el contrato los declara', () => {
     expect(contrato.length - 1, 'contract.ts cambió de renglón').toBe(256);
-    expect(bytes('./contract.ts'), 'el contrato incluye progreso y selección del motor de WRIA').toBe(35_957);
+    expect(bytes('./contract.ts'), 'el contrato incluye progreso y selección del motor de WRIA').toBe(35_978) // IJ: la preferencia del banner ensancha el bloque de apariencia.;
     linea(contrato, 210, 'accountBackgrounds?: CloudBackgroundSlots;');
     expect(pantalla.length - 1, 'App.tsx cambió de renglón').toBe(1_620);
     expect(linea(pantalla, 469, 'state.appearance.accountBackgrounds'), ':468: el lienzo los pinta desde el bloque').toContain('--cloud-background');

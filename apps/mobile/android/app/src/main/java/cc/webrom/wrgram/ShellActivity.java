@@ -53,7 +53,7 @@ public final class ShellActivity extends AccessActivity {
     private WebView web; private final ActivityResultLauncher<String[]> galleryPermission=registerForActivityResult(new ActivityResultContracts.RequestMultiplePermissions(),result->{if(this.bridge!=null)this.bridge.galleryPermissionResult();}); void requestGalleryPermission(){galleryPermission.launch(DeviceGallery.permissions());} void composerRichInput(boolean active){if(web instanceof RichInputWebView)((RichInputWebView)web).composer(active);}
     private NativeBridge bridge; private final ScreenCapturePolicy capturePolicy=new ScreenCapturePolicy(); private int captureEpoch,captureRequest; private boolean capturePending=true;
     private PlayUpdateController updateController;
-    private FrameLayout root;
+    private FrameLayout root; private AdsSurface ads; private int navInsetPx;
     private AppLockScreen lockScreen;
     private String pendingDeepLink;
     private String pendingThemeLink;
@@ -266,6 +266,17 @@ public final class ShellActivity extends AccessActivity {
         String css="document.documentElement.style.setProperty('--inset-bottom','"+(bottomPx/getResources().getDisplayMetrics().density)+"px')";
         web.evaluateJavascript(css,null);
     }
+    AdsSurface ads(){return ads;}
+    FrameLayout adsRoot(){return root;}
+    int adsNavInset(){return navInsetPx;}
+    int adsDp(float value){return (int)(value*getResources().getDisplayMetrics().density+.5f);}
+    /** El banner se lleva la franja inferior: la página deja de reservar el botón de navegación porque el anuncio ya la cubre. */
+    void adsContentInset(int bottomPx){
+        if(web==null)return;
+        if(web.getLayoutParams() instanceof FrameLayout.LayoutParams params){params.bottomMargin=bottomPx;web.setLayoutParams(params);}
+        if(bottomPx>0)web.evaluateJavascript("document.documentElement.style.setProperty('--inset-bottom','0px')",null);
+        else applyContentInsets(insetBottomPx);
+    }
     @SuppressLint("SetJavaScriptEnabled")
     @Override public void onCreate(Bundle state) {
         super.onCreate(state); getWindow().addFlags(WindowManager.LayoutParams.FLAG_SECURE);pendingDeepLink=TelegramLinks.normalize(getIntent()==null?null:getIntent().getDataString());captureThemeLink(getIntent());captureIntentExtras(getIntent());captureShare(getIntent());
@@ -273,11 +284,12 @@ public final class ShellActivity extends AccessActivity {
         if (!canHostBundledUi(this)) {
             startActivity(new Intent(this, MainActivity.class)); finish(); return;
         }
-        root = new FrameLayout(this); root.setBackgroundColor(Palette.get(this).canvas);
+        root = new FrameLayout(this); root.setBackgroundColor(Palette.get(this).canvas); ads = new AdsSurface(this);
         root.setOnApplyWindowInsetsListener((view, insets) -> {
             if (Build.VERSION.SDK_INT >= 30) {
                 android.graphics.Insets bars = insets.getInsets(WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout());
                 android.graphics.Insets ime = insets.getInsets(WindowInsets.Type.ime());
+                navInsetPx = bars.bottom;
                 // Only the keyboard shrinks the WebView; the page reserves the system
                 // navigation bar itself through --inset-bottom so it can draw behind it.
                 view.setPadding(bars.left, bars.top, bars.right, ime.bottom);
@@ -334,6 +346,7 @@ public final class ShellActivity extends AccessActivity {
         if(!AppLock.enabled(this))AppLock.setUnlocked(true);
         lockScreen=new AppLockScreen(this,this::onAppUnlocked);
         root.addView(web, new FrameLayout.LayoutParams(-1,-1)); lockScreen.install(root); setContentView(root); root.requestApplyInsets(); applyThemeBars();
+        ads.start();
         if(!AppLock.isUnlocked())lockScreen.show(false);
         getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
             @Override public void handleOnBackPressed() {
@@ -429,10 +442,10 @@ public final class ShellActivity extends AccessActivity {
             startActivity(new Intent(this,MiniAppActivity.class).putExtra("launch",MiniAppLaunch.put(session,entry.title(),url)));
         },error->android.widget.Toast.makeText(this,error,android.widget.Toast.LENGTH_SHORT).show());
     }
-    @Override protected void onResume(){super.onResume();resumed=true;refreshCaptureGuard();if(lockScreen!=null){if(AppLock.isUnlocked())lockScreen.hide();else lockScreen.show(true);}if(((WrgramApplication)getApplication()).ageAccess().allowed()){((WrgramApplication)getApplication()).telegram().onForeground();if(updateController!=null)updateController.resume();}showIncomingCall();}
-    @Override protected void onPause(){resumed=false;super.onPause();}
+    @Override protected void onResume(){super.onResume();resumed=true;refreshCaptureGuard();if(lockScreen!=null){if(AppLock.isUnlocked())lockScreen.hide();else lockScreen.show(true);}if(((WrgramApplication)getApplication()).ageAccess().allowed()){((WrgramApplication)getApplication()).telegram().onForeground();if(updateController!=null)updateController.resume();}ads.resume(uiReady&&AppLock.isUnlocked()&&((WrgramApplication)getApplication()).ageAccess().allowed());showIncomingCall();}
+    @Override protected void onPause(){resumed=false;if(ads!=null)ads.pause();super.onPause();}
     @Override protected void onStop() { ((WrgramApplication)getApplication()).calls().removeObserver(incomingCall);AppLock.activityStopped(!isChangingConfigurations()&&(lockScreen==null||!lockScreen.authenticating()));if (bridge != null) bridge.detach(); super.onStop(); }
-    @Override protected void onDestroy() { if(fileChooserCallback!=null){fileChooserCallback.onReceiveValue(null);fileChooserCallback=null;}if (bridge != null) bridge.destroy();if(updateController!=null)updateController.close(); if (web != null) { web.stopLoading(); web.destroy(); } super.onDestroy(); }
+    @Override protected void onDestroy() { if(fileChooserCallback!=null){fileChooserCallback.onReceiveValue(null);fileChooserCallback=null;}if(ads!=null)ads.destroy();if (bridge != null) bridge.destroy();if(updateController!=null)updateController.close(); if (web != null) { web.stopLoading(); web.destroy(); } super.onDestroy(); }
     void dispatchPendingDeepLink(){if(pendingDeepLink!=null&&bridge!=null&&uiReady&&AppLock.isUnlocked()&&((WrgramApplication)getApplication()).telegram().ready()){String link=pendingDeepLink;pendingDeepLink=null;bridge.openSystemLink(link);}}
 
     private boolean sensitiveChat(org.drinkless.tdlib.TdApi.Chat chat){
