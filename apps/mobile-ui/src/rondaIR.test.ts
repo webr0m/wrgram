@@ -22,6 +22,11 @@ import { existsSync, readFileSync } from 'node:fs';
  * número de teléfono en pantalla. Se eligió esa pantalla y no la del QR porque el QR codifica un token de acceso
  * vivo del gateway, y una captura de tienda es un archivo público. Los tamaños declarados se comprueban contra el
  * IHDR del PNG, que es exactamente lo que miden `ScreenshotSizesAreValid` y `ScreenshotTypesAreValid`.
+ *
+ * La sexta prueba hace lo mismo con la segunda mitad de la ronda, la que toca la cuenta del titular: la reserva de
+ * Partner Center y el `.msixbundle` generado. Los binarios viven en `artifacts/` y no se versionan, así que lo
+ * congelado es el registro —la identidad asignada y el cuerpo exacto de la llamada a la API de empaquetado—, que
+ * es lo que permite repetir la generación sin volver a abrir la consola.
  */
 const manifiesto = JSON.parse(readFileSync(new URL('../public/manifest.webmanifest', import.meta.url), 'utf8'));
 
@@ -135,5 +140,53 @@ describe('ronda IR · la manifest de la PWA para el Microsoft Store', () => {
     expect(/serviceworker|sw\.js/i.test(html), 'el HTML ya menciona el worker: el parseo de PWABuilder podría verlo').toBe(false);
     expect((html.match(/<script[^>]*>/gi) || []), 'el documento dejó de ser un único módulo').toHaveLength(1);
     expect(Buffer.byteLength(html, 'utf8'), 'el HTML de entrada cambió de tamaño').toBe(822);
+  });
+
+  it('la reserva y el paquete quedan escritos, y el cuerpo de la API es repetible', () => {
+    const ficha = readFileSync(new URL('../../../docs/microsoft-store.md', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
+    // Lo que devolvió Partner Center el 25 de diciembre: no es un plan, es un nombre reservado con reloj de tres meses.
+    expect(ficha).toContain('9N9H5KRF7MM6');
+    expect(ficha).toContain('Webrom.WRGram');
+    expect(ficha).toContain('Webrom.WRGram_5mzw3mc0t64ge');
+    expect(ficha).toContain('CN=6902747F-5C76-4219-9BA1-E017F3453491');
+    expect(ficha).toContain('tres meses');
+    // La huella del `.msixbundle` medido en la máquina, junto con su tamaño.
+    expect(ficha).toContain('**2.384.013**');
+    expect(ficha).toContain('6431824d77f2cd9c1bf1e384de41a844e59aaa0c82080db3566557011304be0d');
+    expect(ficha).toContain('pwabuilder-windows-docker.azurewebsites.net/msix/generatezip');
+    expect(ficha).toContain('Version="1.0.1.0"');
+
+    // El cuerpo de la llamada vive versionado dentro de la ficha, no en un directorio ignorado.
+    const bloque = ficha.match(/```json\n([\s\S]*?)\n```/);
+    expect(bloque, 'la ficha dejó de guardar el cuerpo exacto de la generación').not.toBeNull();
+    const cuerpo = JSON.parse(bloque![1]);
+    expect(cuerpo.packageId).toBe('Webrom.WRGram');
+    expect(cuerpo.publisher).toEqual({ displayName: 'Webrom', commonName: 'CN=6902747F-5C76-4219-9BA1-E017F3453491' });
+    // Los dos campos que costaron un HTTP 500 cada uno: la familia va en nombre corto y `extensions` no admite el handler de compartir.
+    expect(cuerpo.targetDeviceFamilies).toEqual(['desktop']);
+    expect(cuerpo.extensions).toBe('appurihandler');
+    expect(cuerpo.generateModernPackage).toBe(true);
+    expect(cuerpo.classicPackage).toEqual({ generate: true, version: '1.0.0' });
+    expect(cuerpo.edgeHtmlPackage).toEqual({ generate: false });
+    expect(cuerpo.enableWebAppWidgets).toBe(false);
+    expect(cuerpo.allowSigning).toBe(true);
+    expect(cuerpo.version).toBe('1.0.1');
+    expect(cuerpo.url).toBe(cuerpo.startUrl);
+    // El idioma empaquetado sale del manifiesto, y el manifiesto pedido es el desplegado que midió PWABuilder.
+    expect(cuerpo.resourceLanguage).toBe(manifiesto.lang);
+    expect(cuerpo.manifestUrl).toBe('https://wrgram.webrom.cc/app/manifest.webmanifest');
+    const base = cuerpo.images.baseImage.replace('https://wrgram.webrom.cc/app/', '');
+    const icono = png(base);
+    expect(icono, `${cuerpo.images.baseImage} no corresponde a un PNG del árbol`).not.toBeNull();
+    expect(icono!.esPng).toBe(true);
+    expect(icono!.ancho).toBe(icono!.alto);
+
+    // Los binarios no se versionan: por eso la ficha es el registro, y el `.gitignore` lo confirma.
+    expect(readFileSync(new URL('../../../.gitignore', import.meta.url), 'utf8')).toContain('/artifacts/*');
+
+    // El README no puede seguir negando la reserva que ya existe.
+    const readme = readFileSync(new URL('../../../README.md', import.meta.url), 'utf8');
+    expect(readme).toContain('9N9H5KRF7MM6');
+    expect(readme).not.toContain('No hay reserva en Partner');
   });
 });

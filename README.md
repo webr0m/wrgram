@@ -63,8 +63,11 @@ y Windows, con interfaz React compartida y complementos con permisos explícitos
   manifiesto y dos capturas medidas (1920×1080 y 768×1366), documentada en
   [Microsoft Store](docs/microsoft-store.md) y **ya desplegada**: el archivo servido coincide byte a byte
   con el del árbol. El re-análisis `analysis:wrgram.webrom.cc:899917` sube de **21** a **34** chequeos
-  Pasados (**12** Fallados, **8** Saltados, **0** errores, `canPackage: true`). No hay reserva en Partner
-  Center ni `.msixbundle` generado: lo que queda depende de la cuenta del titular.
+  Pasados (**12** Fallados, **8** Saltados, **0** errores, `canPackage: true`). **Hecho el 25 de diciembre
+  con autorización del titular:** el producto está **reservado** en Partner Center (Store ID
+  `9N9H5KRF7MM6`, `Webrom.WRGram` sobre `CN=6902747F-5C76-4219-9BA1-E017F3453491`) y el **`.msixbundle` está
+  generado** —**2.384.013** bytes, sin firmar, identidad de la reserva escrita en el `AppxManifest`—. No hay
+  envío: subirlo, rellenar la ficha y certificar siguen sin hacerse, y la reserva corre tres meses.
 - **WR IA:** conjunto gratuito Cloudflare Workers AI/Groq, con consentimiento
   y límites; no adjunta chats automáticamente ni cambia de proveedor al fallar.
   Qoder permanece para uso personal local, deshabilitado públicamente.

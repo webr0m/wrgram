@@ -9,10 +9,13 @@ un ejecutable propio.
 
 El manifiesto **ya está desplegado**: `pnpm deploy` corrió el 25 de diciembre de 2026 y
 `https://wrgram.webrom.cc/app/manifest.webmanifest` sirve los diecinueve campos, byte a byte
-idénticos a los del árbol. Lo que no existe todavía es lo que vive fuera del árbol: no hay reserva
-hecha en Partner Center, no hay `Package Identity`, no hay `.msixbundle` generado y no hay envío.
+idénticos a los del árbol. El **producto ya está reservado en Partner Center** y el **paquete ya está
+generado**: `Package Name` `Webrom.WRGram`, `Publisher` `CN=6902747F-5C76-4219-9BA1-E017F3453491`,
+Store ID `9N9H5KRF7MM6`, y un `.msixbundle` de **2.384.013** bytes con esa identidad escrita. Lo que no
+existe todavía es el envío: no hay paquete subido, no hay ficha rellenada y no hay certificación.
 El preparativo que depende del árbol —el manifiesto y sus activos— está medido y congelado en
-`apps/mobile-ui/src/rondaIR.test.ts`.
+`apps/mobile-ui/src/rondaIR.test.ts`, y la identidad reservada y el paquete generado están congelados
+en la sexta prueba de ese mismo archivo.
 
 ## La medición de partida
 
@@ -145,6 +148,108 @@ worker no se midió porque el rastreo no llegó a abrir una página. Las tres ci
 (**822** bytes en el árbol, **923** servidos, **un** solo `script`) quedan pinzadas en la quinta prueba de
 `rondaIR.test.ts`.
 
+## La reserva y el paquete, hechos el 25 de diciembre
+
+Con autorización expresa del titular se hicieron los dos pasos que tocan su cuenta. Primero la reserva:
+`Apps and games` → *New product* → **MSIX or PWA app** → *Create your app by reserving a name*. El
+comprobador devolvió «The name is available» y al reservar, la pestaña saltó sola a
+`products/9N9H5KRF7MM6/overview`. La cuenta ya tenía **2** productos del mismo familia (`Kryon 3D`
+`9PF3VT29LDHX`, en la tienda, y `WR-Star` `9N2JTKFC4XCK`, en certificación), así que el registro estaba
+hecho y la reserva no costó dinero ni verificación nueva. Partner Center recuerda que **el envío debe
+dentro de los tres meses** siguientes o se pierde la reserva.
+
+| Valor asignado por la tienda | `Webrom.WRGram` |
+| --- | --- |
+| Store ID | `9N9H5KRF7MM6` |
+| `Package/Identity/Name` | `Webrom.WRGram` |
+| `Package/Identity/Publisher` | `CN=6902747F-5C76-4219-9BA1-E017F3453491` |
+| `PublisherDisplayName` | `Webrom` |
+| Package Family Name | `Webrom.WRGram_5mzw3mc0t64ge` |
+| Package SID | `S-1-15-2-4149803341-1254677597-3430125594-3429347559-2198483463-1698578050-2264151165` |
+| MSA app Id | `f4c84eac-4908-41cd-8170-1d671d46e1bf` |
+
+El prefijo `Webrom.` y el `CN` no se inventaron: son los mismos que ya lleva `Webrom.WR-Star_5mzw3mc0t64ge`,
+leídos en la página de identidad de ese producto.
+
+### Cómo se generó, y por qué por API
+
+El formulario de PWABuilder venía con `MyCompany.WRGram` y `CN=3a54a224-05dd-42aa-85bd-3f3c1478fdca` de
+fábrica. Escribí la identidad reservada en los tres campos y pulsé *Download Package*: el sitio respondió
+«Congratulations! Your Windows package has successfully downloaded!», pero el `AppxManifest` del zip
+seguía diciendo `MyCompany.WRGram` —los `wa-text-field` guardaban el valor en el DOM sin propagarlo al
+modelo del componente—. Corregido el envío con el setter nativo más `input`/`change`, la descarga dejó de
+aparecer: Chrome ya permite **una** descarga automática por origen y bloquea las siguientes, y el bloqueo
+es de la barra de direcciones, no de la página, así que ninguna herramienta de la pestaña lo levanta
+(`Page.setDownloadBehavior` y `chrome://settings` están fuera de lo que expone el conector).
+
+Por eso el paquete sale de la API que la propia página llama, descubierta desde el registro de recursos
+de la pestaña: `POST https://pwabuilder-windows-docker.azurewebsites.net/msix/generatezip`. El cuerpo es
+`WindowsAppPackageOptions` y quedó en esta ficha para que la generación sea repetible:
+
+```json
+{
+  "packageId": "Webrom.WRGram",
+  "name": "WRGram",
+  "url": "https://wrgram.webrom.cc/app/",
+  "manifestUrl": "https://wrgram.webrom.cc/app/manifest.webmanifest",
+  "version": "1.0.1",
+  "allowSigning": true,
+  "publisher": { "displayName": "Webrom", "commonName": "CN=6902747F-5C76-4219-9BA1-E017F3453491" },
+  "classicPackage": { "generate": true, "version": "1.0.0" },
+  "edgeHtmlPackage": { "generate": false },
+  "images": { "baseImage": "https://wrgram.webrom.cc/app/brand/wrgram-512.png", "backgroundColor": "transparent" },
+  "startUrl": "https://wrgram.webrom.cc/app/",
+  "resourceLanguage": "es",
+  "targetDeviceFamilies": ["desktop"],
+  "extensions": "appurihandler",
+  "generateModernPackage": true,
+  "enableWebAppWidgets": false,
+  "applicationId": "App"
+}
+```
+
+Dos campos se aprendieron a golpes: `targetDeviceFamilies` rechaza `Windows.Desktop` y pide el nombre
+corto en minúscula (`holographic`, `desktop`, `team`), y `extensions` no acepta `share_target,
+app_uri_handler` —el único valor válido es `appurihandler`— porque el `shareTarget` del `AppxManifest` no
+se pide, lo saca el servicio del `share_target` del manifiesto.
+
+### Qué salió
+
+`200 application/zip` en **9** segundos. Dentro, **6** entradas:
+
+| Archivo | Bytes | SHA-256 |
+| --- | --- | --- |
+| `WRGram.msixbundle` | **2.384.013** | `6431824d77f2cd9c1bf1e384de41a844e59aaa0c82080db3566557011304be0d` |
+| `WRGram.classic.appxbundle` | **2.427.133** | `4150c7997b6f0095b97df90f554166e9b57e221fc7749b49d2f2ff80e06ab98c` |
+| `WRGram.sideload.msix` | **2.382.295** | `2a87687ae6a37b59ae1f74f452a05f5c36ed9a315c00e9526867e0cd53b24154` |
+| `WRGram-1.0.1.zip` | **7.146.143** | `7c2ee59cb5bff5a801430f7ed3c6308636fc13f129d42abd23c097ac6f493e79` |
+
+Los cuatro viven en `artifacts/microsoft-store/`, que `.gitignore` deja fuera (`/artifacts/*`): son
+binarios regenerables, no fuente. **Las huellas son de esta generación**: el mismo cuerpo devolvió dos
+zip de **7.116.960** y **7.146.143** bytes, porque el servicio escribe marcas de tiempo dentro del
+archivo. Lo que no cambia es la identidad.
+
+El `.msixbundle` lleva **un** paquete interior `Architecture="neutral"` y el `.classic.appxbundle` uno
+`x86` con versión `1.0.0.0`, cada uno con su `AppxBundleManifest.xml`. El `AppxManifest.xml` del moderno
+declara, literalmente:
+
+- `Identity Name="Webrom.WRGram" Publisher="CN=6902747F-5C76-4219-9BA1-E017F3453491" Version="1.0.1.0"`,
+  `ProcessorArchitecture="neutral"` y `PublisherDisplayName` `Webrom` —los tres valores de la reserva—.
+- `TargetDeviceFamily Name="Windows.Desktop"` con `MinVersion` y `MaxVersionTested` en `10.0.19041.0`,
+  y **ninguna otra familia**: `Holographic` se desmarcó a propósito, el cliente no va a HoloLens.
+- `Resource Language="ES"`, que viene del `lang: es` del manifiesto.
+- `uap10:HostId="PWA"` con `--app-fallback-url=https://wrgram.webrom.cc/app/ --display-mode=standalone
+  --windows-store-app`, dependiente del runtime `Microsoft.MicrosoftEdge.Stable`: el paquete no trae un
+  navegador propio, lanza la app web instalada en Edge.
+- Extensión `windows.shareTarget` con `SupportsAnyFileType` y formatos `Text`/`Uri`, y
+  `windows.appUriHandler` con `Host Name="wrgram.webrom.cc"`.
+- `rescap:Capability Name="runFullTrust"` —es una capacidad restringida: la ficha del envío tendrá que
+  justificarla— y **ochenta** PNG bajo `Images/` (StoreLogo, SmallTile, Square150x150, Wide310x150,
+  LargeTile, SplashScreen y las cuatro variantes de `Square44x44Logo` en escalas 100/125/150/200/400).
+- **Sin `AppxSignature.p7x`**: el paquete sale sin firmar, que es lo esperado para la firma administrada
+  por la tienda. El `.sideload.msix` tampoco trae certificado, así que instalarlo localmente pide firmarlo
+  uno mismo; no se generó clave de firma ninguna.
+
 ## Los pasos, en orden
 
 1. **Desplegar** el manifiesto y las capturas (`pnpm build` y luego `pnpm deploy`, que **publica** en
@@ -156,31 +261,46 @@ worker no se midió porque el rastreo no llegó a abrir una página. Las tres ci
 3. **Reservar el producto en Partner Center** (cuenta del titular). La reserva produce el
    `Package Name`, el `Package Family Name` y el `Publisher ID` reales. Estos tres valores entran en
    el paquete: si el manifiesto del MSIX no coincide con la reserva, el envío se rechaza.
+   **Hecho el 25 de diciembre de 2026** con autorización expresa: `Webrom.WRGram`,
+   `Webrom.WRGram_5mzw3mc0t64ge` y `CN=6902747F-5C76-4219-9BA1-E017F3453491`, Store ID `9N9H5KRF7MM6`.
 4. **Generar el paquete** en PWABuilder → *Package for the Store* → Windows. Produce
    un `.msixbundle` para Windows 10 y 11 y un `.classic.appxbundle` para sideload en Windows 10,
    más la carpeta `Assets/` con los mosaicos generados desde los iconos del manifiesto
    (`StoreLogo`, 44×44, 150×150, 310×310, Wide 310×150, 71×71) y el `AppxManifest.xml` con la
-   identidad del paso 3.
+   identidad del paso 3. **Hecho el mismo 25 de diciembre**, pero por API y con una corrección sobre esta
+   lista: los mosaicos no caen en `Assets/` sino en `Images/`, son **ochenta** PNG en cinco escalas y el
+   `.zip` trae además un `.sideload.msix` y un `install.ps1`. Los tres paquetes llevan la identidad de la
+   reserva, verificada leyendo el `AppxManifest.xml` extraído del `.msixbundle`.
 5. **Subir el `.msixbundle`** como paquete del envío, rellenar la ficha y cargar las capturas de
    arriba. Recomendado además un icono de aplicación 1:1 de **300×300** px: si no se sube, la tienda
    usa el del paquete.
 6. **Certificación**: Windows App Certification Kit sobre el paquete generado antes de enviar.
 
-De los cuatro que quedan, el 3 y el 5 son los únicos que tocan sistemas compartidos y **piden
-autorización explícita**: el 3 crea un producto en la cuenta del titular y el 5 sube un paquete a su
-envío. El 1 ya se cerró publicando contenido en el dominio, con el permiso del titular.
+De los dos que quedan, el **5** es el único que toca sistemas compartidos y **pide autorización explícita**:
+sube un paquete al envío del titular y pone el producto en certificación. El 6 se corre en la máquina
+local antes de ese envío. Los pasos 1 a 4 ya cerraron: 1 publicó contenido en el dominio, 3 creó el
+producto y 4 generó los bytes, estos dos últimos con el permiso expreso del titular.
 
 ## Límites honestos
 
-- No se generó ningún MSIX ni se tocó Partner Center: no hay `Package Identity` en el árbol, así que
-  el `AppxManifest` todavía no puede escribirse.
+- El MSIX existe y Partner Center tiene el producto, pero **no hay envío**: el `.msixbundle` no se subió,
+  la ficha no está rellenada y la certificación no corrió. Reservar el nombre abre un reloj de **tres
+  meses** para enviar; si no se envía, la reserva se pierde.
 - El manifiesto ampliado está desplegado y verificado con contraproba (mismo SHA-256 en vivo que en el
-  árbol, las dos capturas servidas). Lo que falta ya no depende del repo: la identidad del paquete sale
-  de la reserva de Partner Center, y sin esa identidad no se puede escribir un `AppxManifest` ni
-  generar un MSIX que la tienda acepte.
+  árbol, las dos capturas servidas). La identidad del paquete ya no sale del árbol sino de la reserva, y
+  por eso los `.msixbundle`, `.classic.appxbundle` y `.sideload.msix` viven fuera de git, en
+  `artifacts/microsoft-store/`: son regenerables con el cuerpo JSON de arriba y no son fuente.
+- Nadie instaló ni arrancó el paquete. No se pasó Windows App Certification Kit ni se abrió en un
+  Windows real, así que lo medido es el contenido del `AppxManifest`, no el comportamiento. Dos cosas de
+  ese manifiesto piden atención antes de enviar: `MaxVersionTested` se queda en `10.0.19041.0` y
+  `runFullTrust` es una capacidad restringida que la certificación revisa con justificación.
 - Las capturas muestran la pantalla de acceso. No hay captura con chats reales porque eso publicaría
   conversaciones, contactos y nombres de otras personas en una ficha pública.
 - La PWA empaquetada tiene la paridad de la web, no la de Android: sin TDLib nativo, sin llamadas
   1:1 con NTgCalls, sin complementos del puente, sin `share_target` del sistema operativo. El
   contenedor WPF sigue siendo la otra opción y no se retira.
-- El producto de la tienda de Windows no está creado; no hay URL de ficha que citar.
+- El producto de la tienda de Windows **sí está creado**: Store ID `9N9H5KRF7MM6`. La URL
+  `https://apps.microsoft.com/detail/9N9H5KRF7MM6` existe pero no publica nada todavía: sin envío no hay
+  ficha visible, así que tampoco se puede citar como disponible.
+- El registro versionado de esta parte —la reserva, el cuerpo de la llamada y las cuatro huellas— es el
+  bullet «(ronda IS)» de [docs/validation.md](validation.md).
