@@ -29,10 +29,18 @@ y Windows, con interfaz React compartida y complementos con permisos explícitos
   recopilada **y** compartida, opcional y no efímera, con el único fin «Funciones de la app». La declaración
   de **«Permisos de ubicación»**, que era la única requeriendo atención, se envió el mismo día con las
   funciones reales (compartir ubicación por única vez, seguimiento en vivo y entrega confirmada a una Mini
-  App) y **ya es el estado vivo de la pista**; no queda **ningún** envío en revisión y «Contenido de la app»
-  no tiene nada pendiente: **14**
+  App) y **ya es el estado vivo de la pista**; no quedaba **ningún** envío en revisión en la alpha y
+  «Contenido de la app» no tenía nada pendiente: **14**
   declaraciones completadas, con Seguridad de los datos, Permisos de ubicación, Anuncios e ID de publicidad
-  fechadas el 25 dic 2026. **Corregido el 25 de diciembre de 2026:** este README decía «Play sigue en
+  fechadas el 25 dic 2026. **El 26 de diciembre hay uno, y es otro frente:** la cuenta **pidió acceso a
+  producción** el 25 a las 9:34 a.m. (GMT-3) —el formulario de tres pasos, con **16** direcciones en la lista
+  del propietario y **8** dispositivos activos al mes en la respuesta—, el bloqueo se levantó y la **primera
+  Prueba abierta** quedó lanzada a revisión: track `4699465192530551887`, versión
+  **«80 (1.0.0-beta52)»** desde la biblioteca con su mapeo ReTrace, **178** países o regiones, notas `es-419`
+  de **467** caracteres y lanzamiento completo. La pista lee «Versión 80 (1.0.0-beta52) **en revisión**». El
+  error de versión por `AD_ID` era eco de los artefactos viejos (73 y 79), no del paquete: el manifest del AAB
+  vigente sí lo declara; se aceptó con «Lanzar sin permiso». **No hay lanzamiento en Producción y la ficha
+  pública no recibió una letra.** **Corregido el 25 de diciembre de 2026:** este README decía «Play sigue en
   beta50/código78» y la consola muestra el 79 disponible en la pista desde el 13. El fallo de inicio
   release **R8** está corregido. La ficha pública no se tocó y no es un lanzamiento en Producción.
   [Estado](docs/android-play.md) · [ficha beta52](docs/release-beta52.md).

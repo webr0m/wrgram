@@ -337,10 +337,10 @@ describe('ronda IR · la manifest de la PWA para el Microsoft Store', () => {
     const filas = validacion.split('\n');
     let i = filas.indexOf('## Ejecutado') + 1;
     while (filas[i].trim() === '') i++;
-    expect(filas[i], 'el bullet de la ronda IV no abre `## Ejecutado`').toContain('(ronda IV)');
+    expect(filas[i], 'el bullet de la ronda IV no abre `## Ejecutado`').toContain('(ronda IW)'); // IW: la IW abre la lista; el bullet de la IV queda segundo.
     for (const hecho of ['Corre el Windows App Certification Kit sobre el paquete y manda el envío a certificación',
       '2.373.123', '0x800B0100', '**In certification**', '156.160', '27.164', '2.281.240']) {
-      expect(filas[i], `al bullet de la IV le falta: ${hecho}`).toContain(hecho);
+      expect(filas[i + 1], `al bullet de la IV le falta: ${hecho}`).toContain(hecho); // IW: y las siete agujas del bullet de la IV se leen una fila más abajo.
     }
 
     // El README ya no puede decir que el envío sigue en borrador, ni negar la certificación pedida.
