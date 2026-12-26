@@ -39,8 +39,15 @@ import { existsSync, readFileSync } from 'node:fs';
  * escribieron (**480** y **1.659** caracteres, guardados literales en la ficha), comprueba que no contienen
  * credenciales, y verifica contra el árbol las dos frases que sostienen las respuestas del cuestionario de edad:
  * `desktopScope.ts` con los bloqueos, los reportes y los pagos con Stars, y `ads.ts:8` con el host de anuncios
- * limitado a Android. Y no deja convertir en hecho lo que no ocurrió: la frase del envío a certificación tiene
- * que seguir escrita y la de «no se pidió la aprobación» tiene que haber caído.
+ * limitado a Android. Su frase de cierre es acotada a esa ronda: *Submit for certification* no se pulsó **al
+ * cerrar la IU**, que es distinto de no haberse pulsado nunca.
+ *
+ * La novena congela la quinta escritura, la del 26 de diciembre: el envío saliendo a certificación, y el cierre
+ * del Windows App Certification Kit con lo que midió la máquina en vez de con lo que dice la guía. Fija las cuatro
+ * barreras (kit ausente, bootstrapper verificado que responde `Acceso denegado`, sin licencia de desarrollador y
+ * `Add-AppxPackage` rechazando un lote sin firmar), la verificación de integridad del `AppxBlockMap` con la cuenta
+ * que cierra contra el zip, las huellas del `.classic.appxbundle` y de su lanzador x86 sin firmar —la prueba de por
+ * qué ese paquete no sube—, y el estado «In certification» con la espera manual intacta.
  */
 const manifiesto = JSON.parse(readFileSync(new URL('../public/manifest.webmanifest', import.meta.url), 'utf8'));
 
@@ -234,7 +241,7 @@ describe('ronda IR · la manifest de la PWA para el Microsoft Store', () => {
     expect(readme).not.toMatch(/No hay\s+envío/);
   });
 
-  it('la aprobación quedó pedida, los seis pasos cerrados y el envío sin mandar', () => {
+  it('la aprobación quedó pedida y los seis pasos cerraron al cerrar la IU', () => {
     const ficha = readFileSync(new URL('../../../docs/microsoft-store.md', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
     const bloques = ficha.split('\n```text\n').slice(1).map((b) => b.split('\n```')[0]);
 
@@ -286,7 +293,61 @@ describe('ronda IR · la manifest de la PWA para el Microsoft Store', () => {
     expect(readme).toContain('justificación del `runFullTrust`');
     expect(readme).toContain('**480** caracteres de los 500 que admite el campo');
     expect(readme).toContain('Global 12+');
-    expect(readme).toContain('Sigue **en borrador**');
+    // La octava prueba se escribió cuando el envío aún era borrador: esa frase ya no puede seguir viva.
+    expect(readme).not.toContain('Sigue **en borrador**');
     expect(readme).not.toContain('no se pidió la');
+  });
+
+  it('el envío está en certificación, el kit se cerró midiendo y el paquete clásico no sube', () => {
+    const ficha = readFileSync(new URL('../../../docs/microsoft-store.md', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
+
+    // Las cuatro barreras del WACK, cada una con su medición y no con una excusa.
+    for (const hecho of ['App Certification Kit', '**1.451.232**',
+      '6fa0fa27db77a909f5ecb35183cb26a969a6775936780936fe239e4f9c66b458', '`Acceso denegado`',
+      'No existe ninguna licencia de desarrollador', '0x80073CF0', '0x800B0100', 'uap10:HostId="PWA"',
+      'MaxVersionTested="10.0.19041.0"']) {
+      expect(ficha, `la ficha dejó de escribir la barrera ${hecho}`).toContain(hecho);
+    }
+
+    // El sustituto que sí corrió: el blockmap verificado bloque por bloque, con la cuenta cerrando contra el zip.
+    for (const hecho of ['AppxBlockMap', '**2.382.295**', '2.373.123', 'discrepancias', '**13.480**',
+      '**409**', '2.387.012', '**4.205**', 'AppxSignature.p7x', '65.536', '96/98']) {
+      expect(ficha, `la ficha dejó de escribir el blockmap: ${hecho}`).toContain(hecho);
+    }
+    // El `Hash` es del contenido descomprimido y el `Size` del bloque, del comprimido: si alguien lo "corrige", esto revienta.
+    expect(ficha).toContain('**descomprimido**');
+    expect(ficha).toContain('**comprimido**');
+    expect(ficha).toContain('1.978');
+
+    // El clásico caracterizado por primera vez, y la razón medida de dejarlo fuera.
+    for (const hecho of ['**2.427.133**', '4150c799', '**3.079**', 'ProcessorArchitecture="x86"',
+      'MaxVersionTested="10.0.18362.0"', 'Microsoft.VCLibs.140.00.UWPDesktop',
+      'ClassicPackage.Launcher.exe', '**156.160**', '8fa57f85', 'NotSigned', 'internetClient']) {
+      expect(ficha, `la ficha dejó de escribir el paquete clásico: ${hecho}`).toContain(hecho);
+    }
+
+    // El estado real del envío después del clic, con la espera manual viva.
+    for (const hecho of ['**In certification**', '*Cancel certification*', 'Pre-processing',
+      'locator(\'he-button\'', 'hasta **3** días', 'Publish now', '1152921505702838870']) {
+      expect(ficha, `la ficha dejó de escribir el envío: ${hecho}`).toContain(hecho);
+    }
+
+    // El bullet versionado de la ronda, primero en `## Ejecutado` y con sus números.
+    const validacion = readFileSync(new URL('../../../docs/validation.md', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
+    const filas = validacion.split('\n');
+    let i = filas.indexOf('## Ejecutado') + 1;
+    while (filas[i].trim() === '') i++;
+    expect(filas[i], 'el bullet de la ronda IV no abre `## Ejecutado`').toContain('(ronda IV)');
+    for (const hecho of ['Corre el Windows App Certification Kit sobre el paquete y manda el envío a certificación',
+      '2.373.123', '0x800B0100', '**In certification**', '156.160', '27.164', '2.281.240']) {
+      expect(filas[i], `al bullet de la IV le falta: ${hecho}`).toContain(hecho);
+    }
+
+    // El README ya no puede decir que el envío sigue en borrador, ni negar la certificación pedida.
+    const readme = readFileSync(new URL('../../../README.md', import.meta.url), 'utf8');
+    for (const hecho of ['**In certification**', '*Cancel certification*', 'AppxBlockMap', '2.373.123', '0x800B0100']) {
+      expect(readme, `el README dejó de escribir ${hecho}`).toContain(hecho);
+    }
+    expect(readme).not.toMatch(/no se pulsó \*Submit for\s+certification\*/);
   });
 });

@@ -73,9 +73,16 @@ y Windows, con interfaz React compartida y complementos con permisos explícitos
   autorización expresa**: los **seis** pasos figuran **Complete**, la justificación del `runFullTrust`
   está escrita en *Submission options* —**480** caracteres de los 500 que admite el campo— con la espera
   de publicación en **manual**, el precio en **gratis** (CLP, nivel **0**) sobre los **240** países y
-  regiones, la categoría **Social** y el IARC devolviendo **Global 12+**. Pedir no es obtener: la
-  aprobación la decide Microsoft, no corrió el Windows App Certification Kit y no se pulsó *Submit for
-  certification*. Sigue **en borrador** y la reserva corre tres meses.
+  regiones, la categoría **Social** y el IARC devolviendo **Global 12+**. Y el **26 de diciembre, con
+  orden expresa, el envío salió a certificación**: «Product submission: **In certification**», el botón
+  convertido en *Cancel certification* y el pipeline `Submission` ✔ → `Pre-processing` → `Certification`
+  → `Publishing`, con hasta **3** días hábiles por delante y la espera de publicación **manual** intacta,
+  así que nada se publica sin un clic del titular. Pedir no es obtener: la aprobación de `runFullTrust` la
+  decide Microsoft. El Windows App Certification Kit **no** corrió y la razón está medida, no supuesta —kit
+  ausente, SDK que responde `Acceso denegado`, sin licencia de desarrollador y `Add-AppxPackage` rechazando
+  un lote sin firmar (`0x80073CF0` / `0x800B0100`)—; en su lugar quedó verificada la integridad del
+  `AppxBlockMap` del `.sideload.msix`: **98** bloques, los **98** SHA-256 cuadrando, **2.373.123** bytes
+  lógicos y **0** discrepancias.
 - **WR IA:** conjunto gratuito Cloudflare Workers AI/Groq, con consentimiento
   y límites; no adjunta chats automáticamente ni cambia de proveedor al fallar.
   Qoder permanece para uso personal local, deshabilitado públicamente.

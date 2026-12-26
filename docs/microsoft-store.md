@@ -14,11 +14,15 @@ generado**: `Package Name` `Webrom.WRGram`, `Publisher` `CN=6902747F-5C76-4219-9
 Store ID `9N9H5KRF7MM6`, y un `.msixbundle` de **2.384.013** bytes con esa identidad escrita. **Y el envío
 ya está cerrado**: `Submission 1` (`1152921505702838870`) con el paquete **Validated**, la ficha en español
 con las dos capturas, los **seis** pasos **Complete** y los **480** caracteres de justificación del
-`runFullTrust` escritos. Lo que no hay es certificación: la aprobación la decide Microsoft, no corrió el
-Windows App Certification Kit y no se pulsó *Submit for certification*.
+`runFullTrust` escritos. Y el **26 de diciembre el envío salió a certificación**: «Product submission:
+**In certification**», *Cancel certification* en el botón y hasta **3** días hábiles por delante, con la
+espera de publicación **manual** intacta para que nada se publique sin un clic del titular. El Windows App
+Certification Kit **no** corrió: las cuatro barreras medidas —kit ausente, SDK inelevable, sin licencia de
+desarrollador y un paquete moderno sin `Executable`— están en la última sección, y en su lugar quedó
+verificado el `AppxBlockMap` del `.sideload.msix`, **98** bloques con sus **98** SHA-256 cuadrando.
 El preparativo que depende del árbol —el manifiesto y sus activos— está medido y congelado en
-`apps/mobile-ui/src/rondaIR.test.ts`, y la reserva, el paquete, la subida a la ficha y el envío cerrado
-están congelados de la sexta a la octava prueba de ese mismo archivo.
+`apps/mobile-ui/src/rondaIR.test.ts`, y la reserva, el paquete, la subida a la ficha, el envío cerrado y la
+salida a certificación están congelados de la sexta a la novena prueba de ese mismo archivo.
 
 ## La medición de partida
 
@@ -280,13 +284,16 @@ declara, literalmente:
    paquete está dentro del envío **1** (`1152921505702838870`) y figura **Validated**, y la ficha en
    español lleva las dos capturas y la descripción del manifiesto. Se dejó el icono 1:1 sin subir, que
    es lo que la propia página permite: la tienda usa los mosaicos del paquete.
-6. **Certificación**: Windows App Certification Kit sobre el paquete generado antes de enviar.
+6. **Certificación**: Windows App Certification Kit sobre el paquete generado antes de enviar, y luego
+   *Submit for certification*. **El clic está hecho el 26 de diciembre** (arriba, «El envío sale a
+   certificación»); el kit no corrió y las cuatro barreras medidas están en esa misma sección.
 
-De los que quedan, el **6** es el único que no se tocó: no corrió el Windows App Certification Kit y no
+De los que quedan, el **6** es el único que no se tocó aquel 25 de diciembre: no corrió el Windows App
+Certification Kit y no
 se pulsó *Submit for certification*, porque el pedido del titular fue subir el paquete y rellenar la
 ficha. El 5 cerró con permiso expreso y sus escrituras son del envío, no de la tienda: el producto sigue
-**In draft**. Los pasos 1 a 4 ya habían cerrado: 1 publicó contenido en el dominio, 3 creó el producto y
-4 generó los bytes.
+**In draft** hasta el cierre de la IU. Los pasos 1 a 4 ya habían cerrado: 1 publicó contenido en el
+dominio, 3 creó el producto y 4 generó los bytes.
 
 ## El envío abierto, con el paquete dentro y la ficha con las dos capturas
 
@@ -382,28 +389,84 @@ metió el correo en «Address line 1», así que hubo que emparejar cada campo c
 primer guardado del IARC se perdió a medias —la recarga devolvía solo `inputMode` y `noVal`— y hubo que
 rehacer el cuestionario entero por el flujo *Preview ratings* → *Summary* → *Save*.
 
-El overview, medido al final: «Product submission: **In draft** (Submission 1: Last modified on
+El overview, medido al cierre de esa ronda: «Product submission: **In draft** (Submission 1: Last modified on
 12/26/2026)» con los **seis** pasos **Complete** —`Pricing and availability`, `Properties`,
 `Age ratings`, `Packages` con `WRGram.msixbundle` **Validated**, `Store listings`,
-`Submission options`—. *Submit for certification* está en la pantalla y **no** se pulsó: ni fue pedido,
-ni corrió antes el Windows App Certification Kit. La aprobación de la capacidad la decide Microsoft, así
-que hasta que no llegue, el `runFullTrust` sigue siendo motivo de rechazo.
+`Submission options`—. Al cerrar la IU no se pulsó *Submit for certification*: ni fue pedido, ni corrió
+antes el Windows App Certification Kit. La aprobación de la capacidad la decide Microsoft, así que hasta
+que no llegue, el `runFullTrust` sigue siendo motivo de rechazo. Lo que cambió al día siguiente —el clic,
+el estado `In certification` y el cierre del kit por lo que mide la máquina— está en la sección siguiente.
+
+## El envío sale a certificación y el Windows App Certification Kit se cierra midiendo
+
+Cerrado el 26 de diciembre de 2026 por orden expresa del titular —«Corre el Windows App Certification Kit
+sobre el paquete y manda el envío a certificación»—. De las dos mitades, la segunda corrió entera; la
+primera no pudo y la razón está medida en cuatro capas, no supuesta:
+
+| Barrera | Lo que devolvió la máquina |
+| --- | --- |
+| El kit no está instalado | no existe `C:\Program Files (x86)\Windows Kits\10\App Certification Kit\`, y `winget` no ofrece el WACK como paquete independiente: vive dentro del Windows SDK |
+| El SDK no se puede instalar desde esta sesión | el bootstrapper oficial pesa **1.451.232** bytes con SHA-256 `6fa0fa27db77a909f5ecb35183cb26a969a6775936780936fe239e4f9c66b458`, idéntico al publicado, y al lanzarlo responde `Acceso denegado`: no hay canal de elevación. La primera descarga ni siquiera era el instalador: **78.764** bytes que empezaban por `<!doctype html>`, detectados por la cabecera y no por el nombre |
+| La app no se puede desplegar, y el WACK exige app desplegada | `Get-WindowsDeveloperLicense` → «No existe ninguna licencia de desarrollador en este equipo» y `Add-AppxPackage WRGram.msixbundle` → `Error de implementación con HRESULT: 0x80073CF0, El paquete no se pudo abrir` cuya causa declarada es `0x800B0100`: «el lote de la aplicación debe firmarse digitalmente para la validación de la firma». `Get-AppxPackage -Name Webrom.WRGram` devuelve **ninguno** |
+| Aunque se desplegara, el informe sería estéril | el `AppxManifest.xml` moderno no declara `Executable` —arranca el Edge del usuario por `uap10:HostId="PWA"`—, así que no hay binario propio que el kit pueda analizar, y fija `MaxVersionTested="10.0.19041.0"` sobre un Windows `10.0.26300` |
+
+Lo que sí corrió, en lugar del kit, fue la verificación criptográfica del `AppxBlockMap.xml` del
+`.sideload.msix`, que es lo que el certificado de la tienda protege de verdad. Sobre los
+**2.382.295** bytes del archivo: **82** ficheros con lista de bloques, **98** bloques y los **98**
+SHA-256 cuadran, **0** discrepancias y **2.373.123** bytes lógicos verificados. La cuenta cierra contra el
+zip: **84** entradas, menos las dos que no pueden aparecer en su propio blockmap —`AppxBlockMap.xml`
+(**13.480**) y `[Content_Types].xml` (**409**)—, dan **2.387.012** bytes descomprimidos, y el
+`AppxManifest.xml` empaquetado pesa **4.205**. `AppxSignature.p7x` está ausente, que es lo esperado: el
+paquete sale sin firmar y la firma la administra la tienda. El formato se aprendió midiendo, porque la
+documentación no lo dice: el `Hash` de cada bloque es SHA-256 del contenido **descomprimido**, mientras el
+atributo `Size` del bloque es el tamaño **comprimido** —en `resources.pri`, `File` 11.560, comprimido
+1.980, `Block@Size` 1.978—; los bloques son de 65.536 bytes salvo el último de cada fichero, que absorbe
+el resto. El primer modelo de hashing (bytes crudos del zip) dio **96/98**; el único ajuste que cuadra es
+ese.
+
+También se leyó por primera vez el `.classic.appxbundle` (**2.427.133** bytes,
+SHA-256 `4150c799…`), que la guía de Microsoft pide subir **junto** al moderno. Aquí se deja fuera, con
+criterio medido: su manifiesto de **3.079** bytes declara `ProcessorArchitecture="x86"`,
+`MinVersion="10.0.16299.0"` con `MaxVersionTested="10.0.18362.0"`, dependencia de
+`Microsoft.VCLibs.140.00.UWPDesktop 14.0.29231.0`, `Executable="PWALauncher\ClassicPackage.Launcher.exe"`
+con `EntryPoint="Windows.FullTrustApplication"` y **dos** capacidades, `internetClient` y `runFullTrust`.
+Ese lanzador son **156.160** bytes de PE i386 (`Machine 0x014c`, características `0x0005`,
+SHA-256 `8fa57f85…`) **sin firmar** —Authenticode `NotSigned`, como los otros cuatro binarios del envío y
+como el `utils\pwainstaller.exe` del `install.ps1`—. Es decir: el paquete clásico es el único que mete un
+ejecutable propio en un producto cuyo paquete moderno no tiene ninguno, además de una runtime ajena y un
+tope probado de 2019. Se sube solo el `.msixbundle`, que es el que el Store sirve en Windows 10/11
+Desktop.
+
+El clic, y lo que devolvió la consola. *Submit for certification* es un custom element `he-button`:
+`getByRole('button', { name: /Submit for certification/i })` devuelve **0** y el control solo se encuentra
+con `locator('he-button', { hasText: … })`, que es como entró. Antes de pulsar se vérifica el estado: los
+**seis** pasos Complete, `WRGram.msixbundle` **Validated**, la justificación de **480** caracteres
+persistida del lado del servidor, `#radioReleaseDate_manual` activo y las notas de certificación dentro de
+`textarea#certificationNotesDescription` —**1.659** caracteres de los **6.000** que admite `maxlength`—.
+Después, dos lecturas independientes y una captura: «Product submission: **In certification**
+(Submission 1: Last modified on 12/26/2026)», el botón convertido en *Cancel certification* y el pipeline
+`Submission` ✔ → `Pre-processing` activo → `Certification` → `Publishing`, con el aviso de hasta **3** días
+hábiles. La espera manual sobrevivió al envío, que es lo que impide que algo se publique solo: la página
+sigue diciendo «Your product will start publishing when you click on Publish now». Nada de esto aprueba la
+capacidad: `runFullTrust` lo decide Microsoft durante la certificación.
 
 ## Límites honestos
 
-- El MSIX existe, el producto está reservado y **el envío ya tiene el paquete dentro con la ficha
-  rellenada y los seis pasos cerrados**. Lo que no hay es certificación: no corrió el Windows App
-  Certification Kit, no se pulsó *Submit for certification* y la justificación de `runFullTrust` está
-  escrita pero **la aprobación la debe dar Microsoft**, que es lo que hoy rechazaría el envío sin ella.
-  La reserva abrió un reloj de **tres meses**: si el envío no entra en ese plazo, se pierde.
+- El MSIX existe, el producto está reservado y **el envío salió a certificación** el 26 de diciembre:
+  «In certification» con los **seis** pasos Complete y el paquete **Validated**. Lo que no hay es informe
+  del Windows App Certification Kit: las cuatro barreras de arriba lo impiden en esta máquina, y la
+  verificación que sí corrió es la del `AppxBlockMap`. La justificación de `runFullTrust` está escrita,
+  pero **la aprobación la debe dar Microsoft** durante la certificación, que es lo que rechazaría el envío
+  sin ella. La reserva abrió un reloj de **tres meses**: se cumplió, porque el envío entró.
 - El manifiesto ampliado está desplegado y verificado con contraproba (mismo SHA-256 en vivo que en el
   árbol, las dos capturas servidas). La identidad del paquete ya no sale del árbol sino de la reserva, y
   por eso los `.msixbundle`, `.classic.appxbundle` y `.sideload.msix` viven fuera de git, en
-  `artifacts/microsoft-store/`: son regenerables con el cuerpo JSON de arriba y no son fuente.
-- Nadie instaló ni arrancó el paquete. No se pasó Windows App Certification Kit ni se abrió en un
-  Windows real, así que lo medido es el contenido del `AppxManifest`, no el comportamiento. Dos cosas de
-  ese manifiesto siguen pendientes de acción, no de texto: `MaxVersionTested` se queda en
-  `10.0.19041.0` y `runFullTrust` ya tiene su justificación escrita, pero la **aprobación** la emite
+  `artifacts/microsoft-store/`: son regenerables con el cuerpo JSON de arriba y no son fuente. Al envío
+  sube **solo** el `.msixbundle`: el clásico se quedó fuera por el lanzador x86 sin firmar que añade.
+- Nadie instaló ni arrancó el paquete, y no se abrió en un Windows real: lo medido es el contenido del
+  `AppxManifest` y la integridad del `AppxBlockMap`, no el comportamiento. Dos cosas de ese manifiesto
+  siguen pendientes de acción, no de texto: `MaxVersionTested` se queda en `10.0.19041.0` y
+  `runFullTrust` ya tiene su justificación escrita y **el pedido hecho**, pero la **aprobación** la emite
   Microsoft y todavía no llegó.
 - Las capturas muestran la pantalla de acceso. No hay captura con chats reales porque eso publicaría
   conversaciones, contactos y nombres de otras personas en una ficha pública.
@@ -412,8 +475,10 @@ que hasta que no llegue, el `runFullTrust` sigue siendo motivo de rechazo.
   contenedor WPF sigue siendo la otra opción y no se retira.
 - El producto de la tienda de Windows **sí está creado**: Store ID `9N9H5KRF7MM6`. La URL
   `https://apps.microsoft.com/detail/9N9H5KRF7MM6` existe pero no publica nada todavía: el envío está
-  **en borrador**, así que tampoco se puede citar como disponible.
+  **en certificación**, y con la espera manual activa no se publicará hasta que alguien pulse
+  *Publish now*, así que tampoco se puede citar como disponible.
 - El registro versionado de esta parte —la reserva, el cuerpo de la llamada y las cuatro huellas— es el
   bullet «(ronda IS)» de [docs/validation.md](validation.md), la subida del paquete a la ficha es el
-  bullet «(ronda IT)» y la aprobación pedida con los seis pasos cerrados es el bullet «(ronda IU)». Las
-  tres están congeladas en pruebas de [apps/mobile-ui/src/rondaIR.test.ts](../apps/mobile-ui/src/rondaIR.test.ts).
+  bullet «(ronda IT)», la aprobación pedida con los seis pasos cerrados es el bullet «(ronda IU)» y la
+  salida a certificación con el `AppxBlockMap` verificado es el bullet «(ronda IV)». Las cuatro están
+  congeladas en pruebas de [apps/mobile-ui/src/rondaIR.test.ts](../apps/mobile-ui/src/rondaIR.test.ts).
