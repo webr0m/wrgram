@@ -273,19 +273,51 @@ declara, literalmente:
    reserva, verificada leyendo el `AppxManifest.xml` extraído del `.msixbundle`.
 5. **Subir el `.msixbundle`** como paquete del envío, rellenar la ficha y cargar las capturas de
    arriba. Recomendado además un icono de aplicación 1:1 de **300×300** px: si no se sube, la tienda
-   usa el del paquete.
+   usa el del paquete. **Hecho el 25 de diciembre de 2026** con autorización expresa del titular: el
+   paquete está dentro del envío **1** (`1152921505702838870`) y figura **Validated**, y la ficha en
+   español lleva las dos capturas y la descripción del manifiesto. Se dejó el icono 1:1 sin subir, que
+   es lo que la propia página permite: la tienda usa los mosaicos del paquete.
 6. **Certificación**: Windows App Certification Kit sobre el paquete generado antes de enviar.
 
-De los dos que quedan, el **5** es el único que toca sistemas compartidos y **pide autorización explícita**:
-sube un paquete al envío del titular y pone el producto en certificación. El 6 se corre en la máquina
-local antes de ese envío. Los pasos 1 a 4 ya cerraron: 1 publicó contenido en el dominio, 3 creó el
-producto y 4 generó los bytes, estos dos últimos con el permiso expreso del titular.
+De los que quedan, el **6** es el único que no se tocó: no corrió el Windows App Certification Kit y no
+se pulsó *Submit for certification*, porque el pedido del titular fue subir el paquete y rellenar la
+ficha. El 5 cerró con permiso expreso y sus escrituras son del envío, no de la tienda: el producto sigue
+**In draft**. Los pasos 1 a 4 ya habían cerrado: 1 publicó contenido en el dominio, 3 creó el producto y
+4 generó los bytes.
+
+## El envío abierto, con el paquete dentro y la ficha con las dos capturas
+
+Cerrado el 25 de diciembre de 2026 por orden expresa del titular —«sube el .msixbundle al envío de
+Partner Center y rellena la ficha con las dos capturas»—. Lo que quedó del lado de Microsoft:
+
+| Pieza | Estado leído en Partner Center |
+| --- | --- |
+| Envío | `Submission 1`, id `1152921505702838870`, «In draft(Submission 1: Last modified on 12/26/2026)» |
+| `Packages` | `WRGram.msixbundle` **v1.0.1.0, Neutral**, puesto **1** de Windows 10/11 Desktop —**Validated**, *Complete*— |
+| Aviso del paquete | «Package acceptance validation warning: The following restricted capabilities require approval before you can use them in your app: **runFullTrust**» |
+| `Store listings` (es, `languageid=10`) | `Desktop (2)`: **1920×1080** y **768×1366**, los dos PNG del árbol; descripción = la del manifiesto, **96** caracteres |
+| `Pricing and availability` / `Properties` / `Age ratings` | **Not started** —no autorizadas en este lote— |
+| `Submission Options` | **Incomplete** |
+
+El aviso de `runFullTrust` no es un trámite estético: es una capacidad restringida y Microsoft exige
+aprobarla antes de que la app pueda usarla, así que **ese permiso es el siguiente paso real** y no se
+pidió en este lote. La otra cosa que la consola recordó sola es el aviso de IARC: «IARC has recently
+updated the age ratings questionnaire. Please review your Age ratings page for any sections marked
+incomplete», o sea que el cuestionario de edad cambió desde la IR y hay que volver a abrirlo antes de
+enviar.
+
+Del lado del árbol no cambió un byte: la subida y la ficha son escrituras sobre la cuenta del titular, y
+lo único que se versiona aquí es el registro. La prueba séptima de
+[apps/mobile-ui/src/rondaIR.test.ts](../apps/mobile-ui/src/rondaIR.test.ts) congela el id del envío, la
+palabra `Validated`, el aviso de `runFullTrust` y las dos dimensiones de las capturas, para que ninguna
+ronda futura pueda negar lo que ya está hecho ni dar por enviado lo que no lo está.
 
 ## Límites honestos
 
-- El MSIX existe y Partner Center tiene el producto, pero **no hay envío**: el `.msixbundle` no se subió,
-  la ficha no está rellenada y la certificación no corrió. Reservar el nombre abre un reloj de **tres
-  meses** para enviar; si no se envía, la reserva se pierde.
+- El MSIX existe, el producto está reservado y **el envío ya tiene el paquete dentro con la ficha
+  rellenada**. Lo que no hay es certificación: no corrió el Windows App Certification Kit, no se pulsó
+  *Submit for certification* y no se pidió la aprobación de `runFullTrust`, que es lo que hoy rechazaría
+  el envío. La reserva abrió un reloj de **tres meses**: si el envío no entra en ese plazo, se pierde.
 - El manifiesto ampliado está desplegado y verificado con contraproba (mismo SHA-256 en vivo que en el
   árbol, las dos capturas servidas). La identidad del paquete ya no sale del árbol sino de la reserva, y
   por eso los `.msixbundle`, `.classic.appxbundle` y `.sideload.msix` viven fuera de git, en
@@ -300,7 +332,8 @@ producto y 4 generó los bytes, estos dos últimos con el permiso expreso del ti
   1:1 con NTgCalls, sin complementos del puente, sin `share_target` del sistema operativo. El
   contenedor WPF sigue siendo la otra opción y no se retira.
 - El producto de la tienda de Windows **sí está creado**: Store ID `9N9H5KRF7MM6`. La URL
-  `https://apps.microsoft.com/detail/9N9H5KRF7MM6` existe pero no publica nada todavía: sin envío no hay
-  ficha visible, así que tampoco se puede citar como disponible.
+  `https://apps.microsoft.com/detail/9N9H5KRF7MM6` existe pero no publica nada todavía: el envío está
+  **en borrador**, así que tampoco se puede citar como disponible.
 - El registro versionado de esta parte —la reserva, el cuerpo de la llamada y las cuatro huellas— es el
-  bullet «(ronda IS)» de [docs/validation.md](validation.md).
+  bullet «(ronda IS)» de [docs/validation.md](validation.md), y la subida del paquete a la ficha es el
+  bullet «(ronda IT)».

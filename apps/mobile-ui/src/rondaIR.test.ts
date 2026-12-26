@@ -27,6 +27,11 @@ import { existsSync, readFileSync } from 'node:fs';
  * Partner Center y el `.msixbundle` generado. Los binarios viven en `artifacts/` y no se versionan, así que lo
  * congelado es el registro —la identidad asignada y el cuerpo exacto de la llamada a la API de empaquetado—, que
  * es lo que permite repetir la generación sin volver a abrir la consola.
+ *
+ * La séptima prueba congela la tercera escritura del titular, la del 25 de diciembre por la tarde: el paquete ya
+ * dentro del envío `1152921505702838870`, con su estado `Validated`, el aviso de la capacidad restringida
+ * `runFullTrust` y la ficha en español con las dos capturas de la IR. Sirve para dos cosas: que nadie borre del
+ * registro que la subida ocurrió, y que nadie escriba que ya fue enviada a certificación, porque no lo fue.
  */
 const manifiesto = JSON.parse(readFileSync(new URL('../public/manifest.webmanifest', import.meta.url), 'utf8'));
 
@@ -188,5 +193,35 @@ describe('ronda IR · la manifest de la PWA para el Microsoft Store', () => {
     const readme = readFileSync(new URL('../../../README.md', import.meta.url), 'utf8');
     expect(readme).toContain('9N9H5KRF7MM6');
     expect(readme).not.toContain('No hay reserva en Partner');
+  });
+
+  it('el paquete está dentro del envío y la ficha tiene las dos capturas', () => {
+    const ficha = readFileSync(new URL('../../../docs/microsoft-store.md', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
+    // El envío, su id y el estado que devolvió la consola.
+    expect(ficha).toContain('1152921505702838870');
+    expect(ficha).toContain('**Validated**');
+    expect(ficha).toContain('v1.0.1.0, Neutral');
+    // El aviso que hoy rechazaría el envío: hay que pedir la aprobación, no enviar a ciegas.
+    expect(ficha).toContain('restricted capabilities require approval');
+    expect(ficha).toContain('runFullTrust');
+    expect(ficha).toContain('Not started');
+    // La ficha, con las dos capturas y la descripción del manifiesto.
+    expect(ficha).toContain('Desktop (2)');
+    expect(ficha).toContain('**96** caracteres');
+    expect(ficha).toContain('Windows App Certification Kit');
+
+    // Las dos capturas que vieron el envío son estas dos del árbol, medidas por su IHDR.
+    const ancha = png('brand/screenshots/wrgram-escritorio-1920x1080.png');
+    const estecha = png('brand/screenshots/wrgram-estrecho-768x1366.png');
+    expect(ancha, 'la captura ancha dejó de estar en el árbol').not.toBeNull();
+    expect(estecha, 'la captura estrecha dejó de estar en el árbol').not.toBeNull();
+    expect([ancha!.ancho, ancha!.alto]).toEqual([1920, 1080]);
+    expect([estecha!.ancho, estecha!.alto]).toEqual([768, 1366]);
+    // Lo que la ficha congeló como descripción escrita en Partner Center es literalmente el manifiesto.
+    expect(manifiesto.description).toHaveLength(96);
+
+    const readme = readFileSync(new URL('../../../README.md', import.meta.url), 'utf8');
+    expect(readme).toContain('1152921505702838870');
+    expect(readme).not.toMatch(/No hay\s+envío/);
   });
 });

@@ -66,8 +66,12 @@ y Windows, con interfaz React compartida y complementos con permisos explícitos
   Pasados (**12** Fallados, **8** Saltados, **0** errores, `canPackage: true`). **Hecho el 25 de diciembre
   con autorización del titular:** el producto está **reservado** en Partner Center (Store ID
   `9N9H5KRF7MM6`, `Webrom.WRGram` sobre `CN=6902747F-5C76-4219-9BA1-E017F3453491`) y el **`.msixbundle` está
-  generado** —**2.384.013** bytes, sin firmar, identidad de la reserva escrita en el `AppxManifest`—. No hay
-  envío: subirlo, rellenar la ficha y certificar siguen sin hacerse, y la reserva corre tres meses.
+  generado** —**2.384.013** bytes, sin firmar, identidad de la reserva escrita en el `AppxManifest`—.
+  **Y el 25 de diciembre, con el mismo permiso, el paquete entró al envío**: `Submission 1`
+  (`1152921505702838870`) con `WRGram.msixbundle` **Validated** en Windows 10/11 Desktop y la ficha en
+  español con las dos capturas y la descripción del manifiesto. Sigue **en borrador**: no se pidió la
+  aprobación de `runFullTrust`, no corrió el Windows App Certification Kit y no se envió a certificación;
+  la reserva corre tres meses.
 - **WR IA:** conjunto gratuito Cloudflare Workers AI/Groq, con consentimiento
   y límites; no adjunta chats automáticamente ni cambia de proveedor al fallar.
   Qoder permanece para uso personal local, deshabilitado públicamente.
