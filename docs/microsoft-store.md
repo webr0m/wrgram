@@ -414,8 +414,9 @@ Lo que sí corrió, en lugar del kit, fue la verificación criptográfica del `A
 `.sideload.msix`, que es lo que el certificado de la tienda protege de verdad. Sobre los
 **2.382.295** bytes del archivo: **82** ficheros con lista de bloques, **98** bloques y los **98**
 SHA-256 cuadran, **0** discrepancias y **2.373.123** bytes lógicos verificados. La cuenta cierra contra el
-zip: **84** entradas, menos las dos que no pueden aparecer en su propio blockmap —`AppxBlockMap.xml`
-(**13.480**) y `[Content_Types].xml` (**409**)—, dan **2.387.012** bytes descomprimidos, y el
+zip: **84** entradas, menos las dos que quedan fuera del recuento de bloques —`AppxBlockMap.xml`
+(**13.480**), que no puede hashar su propio archivo, y `[Content_Types].xml` (**409**), metadato del
+contenedor—, dan **2.387.012** bytes descomprimidos, y el
 `AppxManifest.xml` empaquetado pesa **4.205**. `AppxSignature.p7x` está ausente, que es lo esperado: el
 paquete sale sin firmar y la firma la administra la tienda. El formato se aprendió midiendo, porque la
 documentación no lo dice: el `Hash` de cada bloque es SHA-256 del contenido **descomprimido**, mientras el
