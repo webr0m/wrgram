@@ -58,7 +58,12 @@ y Windows, con interfaz React compartida y complementos con permisos explícitos
   PWA build `6310f11f6119a8a2` y `/api/health` con `methods: 363`, backend y Worker saludables.
 - **Windows:** contenedor WPF/WebView2 de la PWA. Ya **no** usa WTelegramClient
   ni incluye un cliente MTProto .NET independiente. Su paridad es con la web,
-  no con las funciones exclusivas de Android.
+  no con las funciones exclusivas de Android. Existe una segunda ruta hacia
+  Windows —empaquetar la PWA con PWABuilder y submitirla al Microsoft Store—,
+  preparada en el árbol con ocho campos nuevos de manifiesto y dos capturas
+  medidas (1920×1080 y 768×1366) y documentada en [Microsoft Store](docs/microsoft-store.md).
+  No hay reserva en Partner Center, no hay `.msixbundle` generado y el manifiesto
+  ampliado **no está desplegado**: sin el despliegue, ningún análisis remoto lo ve.
 - **WR IA:** conjunto gratuito Cloudflare Workers AI/Groq, con consentimiento
   y límites; no adjunta chats automáticamente ni cambia de proveedor al fallar.
   Qoder permanece para uso personal local, deshabilitado públicamente.
@@ -183,6 +188,7 @@ El mapeo de desofuscación no se publica como descarga pública.
 - [Google Play](docs/android-play.md)
 - [Compilación Android](apps/mobile/README.md)
 - [Contenedor Windows](docs/desktop.md)
+- [PWA empaquetada para el Microsoft Store](docs/microsoft-store.md)
 - [Mejoras de animaciones y selector de WR IA](docs/animated-media-and-wria-2026-12-13.md)
 - [Releases GitHub](https://github.com/webr0m/wrgram/releases)
 

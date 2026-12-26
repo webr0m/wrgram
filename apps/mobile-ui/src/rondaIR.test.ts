@@ -1,0 +1,116 @@
+import { describe, expect, it } from 'vitest';
+import { existsSync, readFileSync } from 'node:fs';
+
+/**
+ * La PWA empaquetable para el Microsoft Store, congelada sobre el árbol.
+ *
+ * El análisis de PWABuilder sobre `https://wrgram.webrom.cc/app/` del 25 de diciembre midió **54** chequeos:
+ * **21** Pasados, **20** Fallados y **13** Saltados (estos últimos porque el campo padre no existe). Once de los
+ * veinte fallados son funciones que la aplicación no implementa —`shortcuts`, `file_handlers`, `protocol_handlers`,
+ * `widgets`, `edge_side_panel`, `window_controls_overlay`, `tabbed_display`, `note_taking`, `iarc_rating_id`, `launch_handler`,
+ * `scope_extensions`— y declarlas sería mentirle a la tienda: un manifiesto no hace que exista el manejador, la
+ * tarjeta adaptativa ni el certificado de edad. Este archivo fija las dos mitades de la decisión: los ocho campos
+ * que sí corresponden a algo real del cliente, y la ausencia expresa de los once que no, para que una ronda futura no los
+ * añada de relleno sin escribir antes el código que los respalde.
+ *
+ * Las dos capturas no son maqueta: se dibujaron en el navegador contra la PWA desplegada, con el formulario de
+ * número de teléfono en pantalla. Se eligió esa pantalla y no la del QR porque el QR codifica un token de acceso
+ * vivo del gateway, y una captura de tienda es un archivo público. Los tamaños declarados se comprueban contra el
+ * IHDR del PNG, que es exactamente lo que miden `ScreenshotSizesAreValid` y `ScreenshotTypesAreValid`.
+ */
+const manifiesto = JSON.parse(readFileSync(new URL('../public/manifest.webmanifest', import.meta.url), 'utf8'));
+
+/** Un PNG del árbol, nombrado desde `public/`: firma, dimensiones reales del IHDR y tamaño en bytes. */
+function png(ruta: string) {
+  const absoluta = new URL(`../public/${ruta}`, import.meta.url);
+  if (!existsSync(absoluta)) return null;
+  const bytes = readFileSync(absoluta);
+  return {
+    esPng: bytes.subarray(0, 8).toString('hex') === '89504e470d0a1a0a',
+    profundidad: bytes.readUInt8(24),
+    ancho: bytes.readUInt32BE(16),
+    alto: bytes.readUInt32BE(20),
+    bytes: bytes.length,
+  };
+}
+
+describe('ronda IR · la manifest de la PWA para el Microsoft Store', () => {
+  it('lo que ya pasaba el análisis sigue intacto', () => {
+    expect(manifiesto.name).toBe('WRGram');
+    expect(manifiesto.short_name).toBe('WRGram');
+    expect(manifiesto.id).toBe('/app/');
+    expect(manifiesto.start_url).toBe('./');
+    expect(manifiesto.scope).toBe('./');
+    expect(manifiesto.display).toBe('standalone');
+    expect(manifiesto.theme_color).toBe('#101113');
+    expect(manifiesto.background_color).toBe('#101113');
+    expect(manifiesto.share_target.action).toBe('share-target');
+    expect(manifiesto.icons).toHaveLength(3);
+    expect(manifiesto.icons[0]).toEqual({ src: './brand/wrgram-icon.svg', sizes: 'any', type: 'image/svg+xml', purpose: 'any' });
+    for (const icono of manifiesto.icons.slice(1)) {
+      const archivo = png(icono.src.replace('./', ''));
+      expect(archivo, icono.src).not.toBeNull();
+      expect(archivo!.esPng).toBe(true);
+      expect(`${archivo!.ancho}x${archivo!.alto}`).toBe(icono.sizes);
+      expect(archivo!.ancho).toBe(archivo!.alto);
+    }
+  });
+
+  it('las dos capturas existen, son PNG reales y miden lo que declaran', () => {
+    expect(manifiesto.screenshots).toHaveLength(2);
+    for (const captura of manifiesto.screenshots) {
+      expect(captura.type).toBe('image/png');
+      expect(typeof captura.label).toBe('string');
+      expect(captura.label.length).toBeGreaterThan(8);
+      const archivo = png(captura.src.replace('./', ''));
+      expect(archivo, `${captura.src} no está en el árbol`).not.toBeNull();
+      expect(archivo!.esPng, `${captura.src} no es un PNG`).toBe(true);
+      expect(archivo!.profundidad, `${captura.src} no es de 8 bits`).toBe(8);
+      expect(`${archivo!.ancho}x${archivo!.alto}`, `${captura.src} no mide ${captura.sizes}`).toBe(captura.sizes);
+      expect(captura.src.startsWith('./brand/screenshots/'), `${captura.src} no está bajo la carpeta de marca`).toBe(true);
+    }
+    const factores = manifiesto.screenshots.map((c: { form_factor: string }) => c.form_factor).sort();
+    expect(factores, 'el Store pide una ancha y una estrecha').toEqual(['narrow', 'wide']);
+    const lado = (c: { form_factor: string; sizes: string }) => c.sizes.split('x').map(Number);
+    const ancha = manifiesto.screenshots.find((c: { form_factor: string }) => c.form_factor === 'wide');
+    const estrecha = manifiesto.screenshots.find((c: { form_factor: string }) => c.form_factor === 'narrow');
+    expect(lado(ancha)[0]).toBeGreaterThan(lado(ancha)[1]);
+    expect(lado(estrecha)[1]).toBeGreaterThan(lado(estrecha)[0]);
+    // El Store pide capturas de escritorio de 1366×768 o más grandes; el lado corto de las dos lo cumple.
+    for (const captura of manifiesto.screenshots) {
+      const [w, h] = lado(captura);
+      expect(Math.min(w, h), `${captura.src} no llega al lado corto 768 que exige la ficha`).toBeGreaterThanOrEqual(768);
+      expect(Math.max(w, h)).toBeGreaterThanOrEqual(1366);
+    }
+  });
+
+  it('los nueve campos nuevos dicen cosas que el cliente sí cumple', () => {
+    expect(manifiesto.lang).toBe('es');
+    expect(manifiesto.dir).toBe('ltr');
+    expect(manifiesto.orientation).toBe('any');
+    expect(Array.isArray(manifiesto.categories)).toBe(true);
+    expect(manifiesto.categories.length).toBeGreaterThan(0);
+    expect(manifiesto.categories.every((c: string) => typeof c === 'string' && c === c.toLowerCase())).toBe(true);
+    expect(manifiesto.display_override[0]).toBe(manifiesto.display);
+    const modos = ['fullscreen', 'standalone', 'minimal-ui', 'browser', 'window-controls-overlay', 'tabbed'];
+    expect(manifiesto.display_override.every((m: string) => modos.includes(m))).toBe(true);
+    // `window-controls-overlay` queda fuera de la lista porque la interfaz no dibuja su barra de título.
+    expect(manifiesto.display_override).not.toContain('window-controls-overlay');
+    expect(manifiesto.prefer_related_applications).toBe(false);
+    expect(manifiesto.related_applications).toHaveLength(1);
+    const relacionada = manifiesto.related_applications[0];
+    expect(relacionada.platform).toBe('play');
+    expect(relacionada.id).toBe('cc.webrom.wrgram');
+    expect(relacionada.url).toBe('https://play.google.com/store/apps/details?id=cc.webrom.wrgram');
+    // El identificador empaquetado de Android es el mismo que firma Gradle: si algún día se separan, esto revienta.
+    expect(readFileSync(new URL('../../mobile/android/app/build.gradle', import.meta.url), 'utf8'))
+      .toContain("applicationId 'cc.webrom.wrgram'");
+  });
+
+  it('lo que no se implementa no se declara, y queda escrito', () => {
+    for (const clave of ['shortcuts', 'file_handlers', 'protocol_handlers', 'widgets', 'edge_side_panel',
+      'window_controls_overlay', 'tabbed_display', 'note_taking', 'iarc_rating_id', 'launch_handler', 'scope_extensions']) {
+      expect(manifiesto[clave], `la manifest declara ${clave} sin que el código lo soporte`).toBeUndefined();
+    }
+  });
+});

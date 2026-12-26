@@ -6,8 +6,13 @@
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
   "background_color": "#101113",
   "theme_color": "#101113",
+  "lang": "es",
+  "dir": "ltr",
+  "orientation": "any",
+  "categories": ["communication", "social"],
   "icons": [
     {
       "src": "./brand/wrgram-icon.svg",
@@ -45,5 +50,29 @@
         }
       ]
     }
-  }
+  },
+  "screenshots": [
+    {
+      "src": "./brand/screenshots/wrgram-escritorio-1920x1080.png",
+      "sizes": "1920x1080",
+      "type": "image/png",
+      "form_factor": "wide",
+      "label": "WRGram de escritorio pidiendo el número de teléfono"
+    },
+    {
+      "src": "./brand/screenshots/wrgram-estrecho-768x1366.png",
+      "sizes": "768x1366",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "El mismo acceso en una ventana estrecha"
+    }
+  ],
+  "related_applications": [
+    {
+      "platform": "play",
+      "url": "https://play.google.com/store/apps/details?id=cc.webrom.wrgram",
+      "id": "cc.webrom.wrgram"
+    }
+  ],
+  "prefer_related_applications": false
 }

@@ -5,6 +5,11 @@ dentro de la misma aplicación. Chats, autenticación y multimedia usan el
 cliente web y su gateway TDLib; el ejecutable ya no ejecuta WTelegramClient
 ni transporta las credenciales de aplicación de Telegram.
 
+Existe un segundo camino hacia Windows que no pasa por este ejecutable: empaquetar
+la PWA con PWABuilder y submitirla al Microsoft Store. Está preparado en el árbol
+y documentado en [microsoft-store.md](microsoft-store.md); este contenedor no se
+retira y sigue siendo la vía publicada.
+
 La interfaz se actualiza con la PWA publicada, no con una copia local de
 `apps/mobile-ui/dist`. Los cambios nativos del contenedor siguen necesitando
 otro ejecutable. **La paridad es con la web disponible, no con todas las
