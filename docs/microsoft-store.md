@@ -7,9 +7,11 @@ archivo: tomar la **PWA** tal cual se sirve, pasarla por PWABuilder y obtener un
 subible al Microsoft Store, que es lo que permite aparecer en la tienda de Windows sin mantener
 un ejecutable propio.
 
-Nada de esto está publicado. Al 25 de diciembre de 2026 no hay reserva hecha en Partner Center,
-no hay `Package Identity`, no hay `.msixbundle` generado y no hay envío. Lo que sí existe es el
-preparativo que depende del árbol: el manifiesto y sus activos, medidos y congelados en
+El manifiesto **ya está desplegado**: `pnpm deploy` corrió el 25 de diciembre de 2026 y
+`https://wrgram.webrom.cc/app/manifest.webmanifest` sirve los diecinueve campos, byte a byte
+idénticos a los del árbol. Lo que no existe todavía es lo que vive fuera del árbol: no hay reserva
+hecha en Partner Center, no hay `Package Identity`, no hay `.msixbundle` generado y no hay envío.
+El preparativo que depende del árbol —el manifiesto y sus activos— está medido y congelado en
 `apps/mobile-ui/src/rondaIR.test.ts`.
 
 ## La medición de partida
@@ -20,6 +22,44 @@ porque el campo padre no existía. `canPackage: true` y **0** errores de segurid
 empaquetable —HTTPS, manifiesto enlazado y servido como `application/manifest+json`, `id`,
 `start_url`, `scope`, `display`, `name`, `short_name`, `description`, colores, tres iconos
 cuadrados y `share_target`—, así que el trabajo era de relleno de manifiesto, no de arquitectura.
+
+## El re-análisis, ya desplegado
+
+El despliegue corrió con `pnpm deploy` —typecheck de los **11** proyectos, suite raíz **326** archivos
+y **6.059** pruebas, `build`, `deploy:check` y `wrangler deploy` sobre los **60** archivos de
+`apps/web/dist`, **3** subidos y **46** ya presentes—. Lo servido se volvió a leer desde el dominio:
+
+| Medición en vivo | Valor |
+| --- | --- |
+| `app/manifest.webmanifest` | HTTP 200, `application/manifest+json`, **1.892** bytes |
+| SHA-256 servido contra el del árbol | `9ea4a48c464a93be…` en los dos: idénticos |
+| Claves del manifiesto vivo | **19** —las once anteriores más `display_override`, `lang`, `dir`, `orientation`, `categories`, `screenshots`, `related_applications`, `prefer_related_applications`— |
+| `wrgram-escritorio-1920x1080.png` | HTTP 200, `image/png`, **51.181** bytes, IHDR **1920×1080** |
+| `wrgram-estrecho-768x1366.png` | HTTP 200, `image/png`, **47.597** bytes, IHDR **768×1366** |
+
+El análisis nuevo, `analysis:wrgram.webrom.cc:899917`, vuelve a medir **54** chequeos con **0** errores
+de seguridad y `canPackage: true`, y el marcador pasa de **21/20/13** a **34** Pasados, **12** Fallados
+y **8** Saltados. Por categoría: `WebAppManifest` **32/11/3**, `ServiceWorker` **0/1/5**, `General`
+**1/0/0**, `Https` **1/0/0**.
+
+- Los **13** verdes nuevos son exactamente lo declarado: `Language`, `Direction`, `Orientation`,
+  `Categories`, `DisplayOverride`, `RelatedApplications`, `PreferRelatedApplication`, `Screenshots`, más
+  los cinco hijos que estaban Saltados —`ScreenshotsAreFetchable`, `ScreenshotSizesAreValid`,
+  `ScreenshotTypesAreValid`, `HasWideScreenshot`, `HasNarrowScreenshot`—. Que esos cinco salgan de
+  Saltados a Pasados es la prueba de que el rastreo descargó los PNG de verdad; sin despliegue no
+  pueden pasar, y `ScreenshotSizesAreValid` y `ScreenshotTypesAreValid` solo pasan si el archivo remoto
+  mide y es lo que el manifiesto declara.
+- Los **12** fallados que quedan son los once campos dejados fuera a propósito más `HasServiceWorker`.
+  Ninguno se volvió verde declarando algo falso, y `Shortcuts`, `FileHandlers`, `LaunchHandler`,
+  `ProtocolHandlers`, `IarcRatingId`, `Widgets`, `EdgeSidePanel`, `WindowControlsOverlay`,
+  `TabbedDisplay`, `NoteTaking` y `ScopeExtensions` siguen fallando porque siguen sin implementarse.
+- Los **8** saltados cuelgan todos de un padre no declarado: los tres iconos de `shortcuts`
+  (`ShortcutIconsAreFetchable`, `ShortcutIconTypesAreValid`, `ShortcutIconSizesAreValid`) y los cinco del
+  área de worker (`ServiceWorkerIsNotEmpty`, `PeriodicSync`, `BackgroundSync`, `PushNotifications`,
+  `OfflineSupport`).
+- `HasServiceWorker` vuelve a salir **Fallado** sobre el bundle desplegado, que es justo lo que predice
+  la lectura de abajo: el rastreo no ejecuta el arranque de la SPA, así que no ve el `register()` que
+  vive en el módulo de entrada.
 
 ## Lo que se añadió al manifiesto
 
@@ -48,7 +88,7 @@ escritorio se muestran también en Surface Hub). Con una sola captura ancha la f
 
 ## Lo que se dejó fuera, y por qué
 
-Once de los veinte chequeos fallados piden funciones que el código no implementa. Declararlas
+Once de los veinte chequeos fallados de la medición de partida piden funciones que el código no implementa. Declararlas
 mentiría en la ficha:
 
 - `shortcuts` — no hay acciones directas con icono que el cliente resuelva; un atajo a una ruta que
@@ -77,16 +117,19 @@ entrada (`apps/mobile-ui/src/main.tsx:23` llama a `void startPwa()`, y `apps/mob
 registra `/app/sw.js` con `scope: '/app/'` y `updateViaCache: 'none'`), y la prueba de que el worker
 está vivo en el navegador real es visible: la propia captura de este trabajo se tomó después de que la
 pantalla mostró «Nueva versión de WRGram disponible · Actualizar», que es el aviso que emite el
-worker al detectar una release nueva. El rastreo de PWABuilder no ejecuta el arranque de la SPA. Los
-trece chequeos Saltados del área de worker (`OfflineSupport`, `PushNotifications`, `BackgroundSync`,
-`PeriodicSync`, `ServiceWorkerIsNotEmpty`) dependen de esa misma detección.
+worker al detectar una release nueva. El rastreo de PWABuilder no ejecuta el arranque de la SPA, y por
+eso el chequeo sigue **Fallado** en el re-análisis posterior al despliegue, cuando ya todo lo demás del
+manifiesto pasa. Los cinco chequeos Saltados del área de worker (`OfflineSupport`, `PushNotifications`,
+`BackgroundSync`, `PeriodicSync`, `ServiceWorkerIsNotEmpty`) dependen de esa misma detección.
 
-## Los pasos que faltan, en orden
+## Los pasos, en orden
 
 1. **Desplegar** el manifiesto y las capturas (`pnpm build` y luego `pnpm deploy`, que **publica** en
-   Cloudflare; no es una previsualización). Sin esto, ningún análisis remoto ve los campos nuevos y
-   PWABuilder empaquetaría el manifiesto viejo.
+   Cloudflare; no es una previsualización). **Hecho el 25 de diciembre de 2026** con autorización
+   expresa del titular: el archivo servido coincide con el del árbol y las dos capturas responden 200.
 2. **Re-analizar** en PWABuilder y confirmar que los ocho campos pasan y que la puntuación sube de 21.
+   **Hecho**: `analysis:wrgram.webrom.cc:899917` sube la puntuación de **21** a **34** y los ocho campos
+   pasan con sus cinco hijos de las capturas.
 3. **Reservar el producto en Partner Center** (cuenta del titular). La reserva produce el
    `Package Name`, el `Package Family Name` y el `Publisher ID` reales. Estos tres valores entran en
    el paquete: si el manifiesto del MSIX no coincide con la reserva, el envío se rechaza.
@@ -100,15 +143,18 @@ trece chequeos Saltados del área de worker (`OfflineSupport`, `PushNotification
    usa el del paquete.
 6. **Certificación**: Windows App Certification Kit sobre el paquete generado antes de enviar.
 
-Los pasos 1 y 3 son los únicos que tocan sistemas compartidos y **piden autorización explícita**:
-el 1 publica contenido en el dominio y el 3 crea un producto en la cuenta del titular.
+De los cuatro que quedan, el 3 y el 5 son los únicos que tocan sistemas compartidos y **piden
+autorización explícita**: el 3 crea un producto en la cuenta del titular y el 5 sube un paquete a su
+envío. El 1 ya se cerró publicando contenido en el dominio, con el permiso del titular.
 
 ## Límites honestos
 
 - No se generó ningún MSIX ni se tocó Partner Center: no hay `Package Identity` en el árbol, así que
   el `AppxManifest` todavía no puede escribirse.
-- El manifiesto ampliado está **en el árbol, no desplegado**. Los chequeos de PWABuilder que exigen
-  red (`ScreenshotsAreFetchable`, y con ellos la puntuación final) no pueden pasar hasta el paso 1.
+- El manifiesto ampliado está desplegado y verificado con contraproba (mismo SHA-256 en vivo que en el
+  árbol, las dos capturas servidas). Lo que falta ya no depende del repo: la identidad del paquete sale
+  de la reserva de Partner Center, y sin esa identidad no se puede escribir un `AppxManifest` ni
+  generar un MSIX que la tienda acepte.
 - Las capturas muestran la pantalla de acceso. No hay captura con chats reales porque eso publicaría
   conversaciones, contactos y nombres de otras personas en una ficha pública.
 - La PWA empaquetada tiene la paridad de la web, no la de Android: sin TDLib nativo, sin llamadas

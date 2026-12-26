@@ -62,8 +62,10 @@ y Windows, con interfaz React compartida y complementos con permisos explícitos
   Windows —empaquetar la PWA con PWABuilder y submitirla al Microsoft Store—,
   preparada en el árbol con ocho campos nuevos de manifiesto y dos capturas
   medidas (1920×1080 y 768×1366) y documentada en [Microsoft Store](docs/microsoft-store.md).
-  No hay reserva en Partner Center, no hay `.msixbundle` generado y el manifiesto
-  ampliado **no está desplegado**: sin el despliegue, ningún análisis remoto lo ve.
+  El manifiesto **ya está desplegado** y verificado: el archivo servido coincide byte a byte con el del
+  árbol. El re-análisis `analysis:wrgram.webrom.cc:899917` sube de **21** a **34** chequeos Pasados
+  (**12** Fallados, **8** Saltados, **0** errores, `canPackage: true`). No hay reserva en Partner Center
+  ni `.msixbundle` generado: lo que queda depende de la cuenta del titular.
 - **WR IA:** conjunto gratuito Cloudflare Workers AI/Groq, con consentimiento
   y límites; no adjunta chats automáticamente ni cambia de proveedor al fallar.
   Qoder permanece para uso personal local, deshabilitado públicamente.
@@ -181,7 +183,7 @@ Los AAB/APK nuevos no sobrescriben betas anteriores. Firma, versiones,
 hashes, mapeo R8 y estado Play se registran en las fichas de release.
 El mapeo de desofuscación no se publica como descarga pública.
 
-- [Release beta52 (compilada, firmada, publicada en GitHub y en revisión en Play)](docs/release-beta52.md)
+- [Release beta52 (compilada, firmada, publicada en GitHub y **Publicada** en la alpha de Play)](docs/release-beta52.md)
 - [Release beta51](docs/release-beta51.md)
 - [Release publicada en Play beta50](docs/release-beta50.md)
 - [Release anterior beta49](docs/release-beta49.md)

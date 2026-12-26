@@ -8,10 +8,15 @@ import { existsSync, readFileSync } from 'node:fs';
  * **21** Pasados, **20** Fallados y **13** Saltados (estos últimos porque el campo padre no existe). Once de los
  * veinte fallados son funciones que la aplicación no implementa —`shortcuts`, `file_handlers`, `protocol_handlers`,
  * `widgets`, `edge_side_panel`, `window_controls_overlay`, `tabbed_display`, `note_taking`, `iarc_rating_id`, `launch_handler`,
- * `scope_extensions`— y declarlas sería mentirle a la tienda: un manifiesto no hace que exista el manejador, la
+ * `scope_extensions`— y declararlas sería mentirle a la tienda: un manifiesto no hace que exista el manejador, la
  * tarjeta adaptativa ni el certificado de edad. Este archivo fija las dos mitades de la decisión: los ocho campos
  * que sí corresponden a algo real del cliente, y la ausencia expresa de los once que no, para que una ronda futura no los
  * añada de relleno sin escribir antes el código que los respalde.
+ *
+ * Desplegado el manifiesto, el re-análisis `analysis:wrgram.webrom.cc:899917` sube de 21/20/13 a 34 Pasados,
+ * 12 Fallados y 8 Saltados, y los doce que siguen caídos son exactamente los once no implementados más
+ * `HasServiceWorker`. La última prueba fija que esa medición quede escrita en la ficha: sin ella, la
+ * documentación volvería a afirmar que el manifiesto no está servido.
  *
  * Las dos capturas no son maqueta: se dibujaron en el navegador contra la PWA desplegada, con el formulario de
  * número de teléfono en pantalla. Se eligió esa pantalla y no la del QR porque el QR codifica un token de acceso
@@ -112,5 +117,18 @@ describe('ronda IR · la manifest de la PWA para el Microsoft Store', () => {
       'window_controls_overlay', 'tabbed_display', 'note_taking', 'iarc_rating_id', 'launch_handler', 'scope_extensions']) {
       expect(manifiesto[clave], `la manifest declara ${clave} sin que el código lo soporte`).toBeUndefined();
     }
+  });
+
+  it('la ficha guarda el re-análisis posterior al despliegue, con sus números', () => {
+    const ficha = readFileSync(new URL('../../../docs/microsoft-store.md', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
+    expect(ficha).toContain('analysis:wrgram.webrom.cc:735652');
+    expect(ficha).toContain('analysis:wrgram.webrom.cc:899917');
+    expect(ficha).toContain('**34** Pasados, **12** Fallados');
+    expect(ficha).toContain('**8** Saltados');
+    for (const chequeo of ['ScreenshotsAreFetchable', 'ScreenshotSizesAreValid', 'ScreenshotTypesAreValid',
+      'HasWideScreenshot', 'HasNarrowScreenshot']) {
+      expect(ficha, `la ficha deja de nombrar ${chequeo}`).toContain(chequeo);
+    }
+    expect(ficha).toContain('9ea4a48c464a93be');
   });
 });
