@@ -425,8 +425,10 @@ el resto. El primer modelo de hashing (bytes crudos del zip) dio **96/98**; el �
 ese.
 
 También se leyó por primera vez el `.classic.appxbundle` (**2.427.133** bytes,
-SHA-256 `4150c799…`), que la guía de Microsoft pide subir **junto** al moderno. Aquí se deja fuera, con
-criterio medido: su manifiesto de **3.079** bytes declara `ProcessorArchitecture="x86"`,
+SHA-256 `4150c799…`), que la guía de Microsoft pide subir **junto** al moderno —*Publish a PWA to the
+Microsoft Store*, en `learn.microsoft.com/microsoft-edge/progressive-web-apps/how-to/microsoft-store`,
+dice literalmente «select the .msixbundle and the .classic.appxbundle files»—, y que aquí se deja fuera
+con criterio medido: su manifiesto de **3.079** bytes declara `ProcessorArchitecture="x86"`,
 `MinVersion="10.0.16299.0"` con `MaxVersionTested="10.0.18362.0"`, dependencia de
 `Microsoft.VCLibs.140.00.UWPDesktop 14.0.29231.0`, `Executable="PWALauncher\ClassicPackage.Launcher.exe"`
 con `EntryPoint="Windows.FullTrustApplication"` y **dos** capacidades, `internetClient` y `runFullTrust`.
