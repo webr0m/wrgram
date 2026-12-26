@@ -130,5 +130,10 @@ describe('ronda IR · la manifest de la PWA para el Microsoft Store', () => {
       expect(ficha, `la ficha deja de nombrar ${chequeo}`).toContain(chequeo);
     }
     expect(ficha).toContain('9ea4a48c464a93be');
+    // Y aquí la prueba de que `HasServiceWorker` falla por el rastreo: el documento de entrada no lo nombra.
+    const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
+    expect(/serviceworker|sw\.js/i.test(html), 'el HTML ya menciona el worker: el parseo de PWABuilder podría verlo').toBe(false);
+    expect((html.match(/<script[^>]*>/gi) || []), 'el documento dejó de ser un único módulo').toHaveLength(1);
+    expect(Buffer.byteLength(html, 'utf8'), 'el HTML de entrada cambió de tamaño').toBe(822);
   });
 });

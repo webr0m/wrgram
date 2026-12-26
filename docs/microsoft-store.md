@@ -57,9 +57,9 @@ y **8** Saltados. Por categoría: `WebAppManifest` **32/11/3**, `ServiceWorker` 
   (`ShortcutIconsAreFetchable`, `ShortcutIconTypesAreValid`, `ShortcutIconSizesAreValid`) y los cinco del
   área de worker (`ServiceWorkerIsNotEmpty`, `PeriodicSync`, `BackgroundSync`, `PushNotifications`,
   `OfflineSupport`).
-- `HasServiceWorker` vuelve a salir **Fallado** sobre el bundle desplegado, que es justo lo que predice
-  la lectura de abajo: el rastreo no ejecuta el arranque de la SPA, así que no ve el `register()` que
-  vive en el módulo de entrada.
+- `HasServiceWorker` vuelve a salir **Fallado** sobre el bundle desplegado, y las cuatro líneas de
+  registro del rastreo explican por qué en la sección de abajo: no lo detecta por HTML y el intento
+  alternativo con Puppeteer muere antes de abrir pestaña.
 
 ## Lo que se añadió al manifiesto
 
@@ -117,10 +117,33 @@ entrada (`apps/mobile-ui/src/main.tsx:23` llama a `void startPwa()`, y `apps/mob
 registra `/app/sw.js` con `scope: '/app/'` y `updateViaCache: 'none'`), y la prueba de que el worker
 está vivo en el navegador real es visible: la propia captura de este trabajo se tomó después de que la
 pantalla mostró «Nueva versión de WRGram disponible · Actualizar», que es el aviso que emite el
-worker al detectar una release nueva. El rastreo de PWABuilder no ejecuta el arranque de la SPA, y por
-eso el chequeo sigue **Fallado** en el re-análisis posterior al despliegue, cuando ya todo lo demás del
-manifiesto pasa. Los cinco chequeos Saltados del área de worker (`OfflineSupport`, `PushNotifications`,
-`BackgroundSync`, `PeriodicSync`, `ServiceWorkerIsNotEmpty`) dependen de esa misma detección.
+worker al detectar una release nueva. Los cinco chequeos Saltados del área de worker (`OfflineSupport`,
+`PushNotifications`, `BackgroundSync`, `PeriodicSync`, `ServiceWorkerIsNotEmpty`) dependen de esa misma
+detección y siguen Saltados, y `HasServiceWorker` sigue **Fallado** sobre el bundle desplegado, cuando ya
+todo lo demás del manifiesto pasa.
+
+El re-análisis `analysis:wrgram.webrom.cc:899917` trae los registros del rastreo y cierra la duda con la
+causa exacta, en cuatro líneas suyas:
+
+```text
+[Information] No service worker URL found via HTML parsing of https://wrgram.webrom.cc/app/
+[Information] Attempting to fetch service worker for https://wrgram.webrom.cc/app/ via Puppeteer.
+[Warning] Failed to detect service worker via Puppeteer for https://wrgram.webrom.cc/app/. | Exception: TargetClosedException: Protocol error(Target.createTarge
+[Information] Couldn't find service worker for analysis. Skipping remaining service worker capability checks.
+```
+
+Son dos fallos del lado del analizador y ninguno del lado de la aplicación. Primero busca una URL de
+worker **parseando el HTML**, y medido está: el documento servido son **923** bytes con **un** único
+`<script type="module">` hacia `./assets/index-CSiDG1cV.js` y **cero** menciones a `sw.js` o
+`serviceWorker` —el `register()` lo emite el JavaScript del módulo de entrada, así que el parseo no puede
+verlo y el rastreo no tiene de dónde sacarlo—. Después lo intenta con Puppeteer y el navegador remoto
+muere antes de crear la pestaña (`TargetClosedException` en `Target.CreateTarget`), con lo que la
+detección alternativa tampoco llega a ejecutarse. Como el `manifest.webmanifest` sí se volvió a pedir de
+red —`Web string cache miss ... Fetching from the web`, clave `manifest:wrgram.webrom.cc:1479887274`—, la
+conclusión es asimétrica y es la que vale: los campos del manifiesto se midieron sobre lo desplegado, y el
+worker no se midió porque el rastreo no llegó a abrir una página. Las tres cifras del documento de entrada
+(**822** bytes en el árbol, **923** servidos, **un** solo `script`) quedan pinzadas en la quinta prueba de
+`rondaIR.test.ts`.
 
 ## Los pasos, en orden
 

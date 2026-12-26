@@ -59,13 +59,12 @@ y Windows, con interfaz React compartida y complementos con permisos explícitos
 - **Windows:** contenedor WPF/WebView2 de la PWA. Ya **no** usa WTelegramClient
   ni incluye un cliente MTProto .NET independiente. Su paridad es con la web,
   no con las funciones exclusivas de Android. Existe una segunda ruta hacia
-  Windows —empaquetar la PWA con PWABuilder y submitirla al Microsoft Store—,
-  preparada en el árbol con ocho campos nuevos de manifiesto y dos capturas
-  medidas (1920×1080 y 768×1366) y documentada en [Microsoft Store](docs/microsoft-store.md).
-  El manifiesto **ya está desplegado** y verificado: el archivo servido coincide byte a byte con el del
-  árbol. El re-análisis `analysis:wrgram.webrom.cc:899917` sube de **21** a **34** chequeos Pasados
-  (**12** Fallados, **8** Saltados, **0** errores, `canPackage: true`). No hay reserva en Partner Center
-  ni `.msixbundle` generado: lo que queda depende de la cuenta del titular.
+  Windows —empaquetar la PWA con PWABuilder y submitirla al Microsoft Store—, con ocho campos nuevos de
+  manifiesto y dos capturas medidas (1920×1080 y 768×1366), documentada en
+  [Microsoft Store](docs/microsoft-store.md) y **ya desplegada**: el archivo servido coincide byte a byte
+  con el del árbol. El re-análisis `analysis:wrgram.webrom.cc:899917` sube de **21** a **34** chequeos
+  Pasados (**12** Fallados, **8** Saltados, **0** errores, `canPackage: true`). No hay reserva en Partner
+  Center ni `.msixbundle` generado: lo que queda depende de la cuenta del titular.
 - **WR IA:** conjunto gratuito Cloudflare Workers AI/Groq, con consentimiento
   y límites; no adjunta chats automáticamente ni cambia de proveedor al fallar.
   Qoder permanece para uso personal local, deshabilitado públicamente.
