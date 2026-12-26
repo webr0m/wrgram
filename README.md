@@ -69,9 +69,13 @@ y Windows, con interfaz React compartida y complementos con permisos explícitos
   generado** —**2.384.013** bytes, sin firmar, identidad de la reserva escrita en el `AppxManifest`—.
   **Y el 25 de diciembre, con el mismo permiso, el paquete entró al envío**: `Submission 1`
   (`1152921505702838870`) con `WRGram.msixbundle` **Validated** en Windows 10/11 Desktop y la ficha en
-  español con las dos capturas y la descripción del manifiesto. Sigue **en borrador**: no se pidió la
-  aprobación de `runFullTrust`, no corrió el Windows App Certification Kit y no se envió a certificación;
-  la reserva corre tres meses.
+  español con las dos capturas y la descripción del manifiesto. **Y el mismo día quedó cerrado por
+  autorización expresa**: los **seis** pasos figuran **Complete**, la justificación del `runFullTrust`
+  está escrita en *Submission options* —**480** caracteres de los 500 que admite el campo— con la espera
+  de publicación en **manual**, el precio en **gratis** (CLP, nivel **0**) sobre los **240** países y
+  regiones, la categoría **Social** y el IARC devolviendo **Global 12+**. Pedir no es obtener: la
+  aprobación la decide Microsoft, no corrió el Windows App Certification Kit y no se pulsó *Submit for
+  certification*. Sigue **en borrador** y la reserva corre tres meses.
 - **WR IA:** conjunto gratuito Cloudflare Workers AI/Groq, con consentimiento
   y límites; no adjunta chats automáticamente ni cambia de proveedor al fallar.
   Qoder permanece para uso personal local, deshabilitado públicamente.

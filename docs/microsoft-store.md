@@ -11,11 +11,14 @@ El manifiesto **ya está desplegado**: `pnpm deploy` corrió el 25 de diciembre 
 `https://wrgram.webrom.cc/app/manifest.webmanifest` sirve los diecinueve campos, byte a byte
 idénticos a los del árbol. El **producto ya está reservado en Partner Center** y el **paquete ya está
 generado**: `Package Name` `Webrom.WRGram`, `Publisher` `CN=6902747F-5C76-4219-9BA1-E017F3453491`,
-Store ID `9N9H5KRF7MM6`, y un `.msixbundle` de **2.384.013** bytes con esa identidad escrita. Lo que no
-existe todavía es el envío: no hay paquete subido, no hay ficha rellenada y no hay certificación.
+Store ID `9N9H5KRF7MM6`, y un `.msixbundle` de **2.384.013** bytes con esa identidad escrita. **Y el envío
+ya está cerrado**: `Submission 1` (`1152921505702838870`) con el paquete **Validated**, la ficha en español
+con las dos capturas, los **seis** pasos **Complete** y los **480** caracteres de justificación del
+`runFullTrust` escritos. Lo que no hay es certificación: la aprobación la decide Microsoft, no corrió el
+Windows App Certification Kit y no se pulsó *Submit for certification*.
 El preparativo que depende del árbol —el manifiesto y sus activos— está medido y congelado en
-`apps/mobile-ui/src/rondaIR.test.ts`, y la identidad reservada y el paquete generado están congelados
-en la sexta prueba de ese mismo archivo.
+`apps/mobile-ui/src/rondaIR.test.ts`, y la reserva, el paquete, la subida a la ficha y el envío cerrado
+están congelados de la sexta a la octava prueba de ese mismo archivo.
 
 ## La medición de partida
 
@@ -296,15 +299,15 @@ Partner Center y rellena la ficha con las dos capturas»—. Lo que quedó del l
 | `Packages` | `WRGram.msixbundle` **v1.0.1.0, Neutral**, puesto **1** de Windows 10/11 Desktop —**Validated**, *Complete*— |
 | Aviso del paquete | «Package acceptance validation warning: The following restricted capabilities require approval before you can use them in your app: **runFullTrust**» |
 | `Store listings` (es, `languageid=10`) | `Desktop (2)`: **1920×1080** y **768×1366**, los dos PNG del árbol; descripción = la del manifiesto, **96** caracteres |
-| `Pricing and availability` / `Properties` / `Age ratings` | **Not started** —no autorizadas en este lote— |
-| `Submission Options` | **Incomplete** |
+| `Pricing and availability` / `Properties` / `Age ratings` | **Not started** en ese lote —no autorizadas entonces; las tres quedaron cerradas la ronda siguiente— |
+| `Submission Options` | **Incomplete** —la justificación de la capacidad faltaba— |
 
 El aviso de `runFullTrust` no es un trámite estético: es una capacidad restringida y Microsoft exige
-aprobarla antes de que la app pueda usarla, así que **ese permiso es el siguiente paso real** y no se
-pidió en este lote. La otra cosa que la consola recordó sola es el aviso de IARC: «IARC has recently
-updated the age ratings questionnaire. Please review your Age ratings page for any sections marked
-incomplete», o sea que el cuestionario de edad cambió desde la IR y hay que volver a abrirlo antes de
-enviar.
+aprobarla antes de que la app pueda usarla, así que **ese permiso era el siguiente paso real**, que es lo
+que se tramitó en la ronda siguiente. La otra cosa que la consola recordó sola es el aviso de IARC:
+«IARC has recently updated the age ratings questionnaire. Please review your Age ratings page for any
+sections marked incomplete», o sea que el cuestionario de edad cambió desde la IR y había que volver a
+abrirlo antes de enviar —así quedó respondido en la IU, con preview **Global 12+**—.
 
 Del lado del árbol no cambió un byte: la subida y la ficha son escrituras sobre la cuenta del titular, y
 lo único que se versiona aquí es el registro. La prueba séptima de
@@ -312,20 +315,96 @@ lo único que se versiona aquí es el registro. La prueba séptima de
 palabra `Validated`, el aviso de `runFullTrust` y las dos dimensiones de las capturas, para que ninguna
 ronda futura pueda negar lo que ya está hecho ni dar por enviado lo que no lo está.
 
+## La aprobación de `runFullTrust` pedida y el envío cerrado
+
+Cerrado el 25 de diciembre de 2026 por orden expresa del titular —«Pide la aprobación de
+`runFullTrust` en Partner Center y deja el envío listo para certificación»—. La aprobación **no** es un
+ticket de soporte: `/dashboard/v2/support/servicerequests` responde «Sorry, we couldn't find that page»
+y el campo vive dentro del propio envío, en *Submission options* (`…/options`), donde la capacidad
+restringida aparece con un `textarea` **obligatorio** de `maxlength="500"`. La primera redacción midió
+515 caracteres y no entra. La que quedó son **480**, literalmente estos:
+
+```text
+This package is a PWABuilder-generated PWA: Application Id="App" declares uap10:HostId="PWA" and depends on the Microsoft.MicrosoftEdge.Stable host runtime. It ships no custom Win32 binary; the inner .appx holds only Images, resources.pri and manifests. runFullTrust is required because starting the app launches the user's installed Edge in --app mode on https://wrgram.webrom.cc/app/ and registers its share target and wrgram.webrom.cc URI handler. No elevated code or services.
+```
+
+Cada frase de ese párrafo sale del `AppxManifest.xml` de **4.153** bytes que va dentro del `.appx` de
+**2.382.248**, leído tras desempaquetar: `<Application Id="App" uap10:HostId="PWA">`, el
+`uap10:HostRuntimeDependency` sobre `Microsoft.MicrosoftEdge.Stable`, el
+`--app-fallback-url=https://wrgram.webrom.cc/app/`, las extensiones `windows.shareTarget` y
+`windows.appUriHandler` sobre el host `wrgram.webrom.cc`, y `runFullTrust` como única capacidad. El mismo
+listado es la prueba de que no hay binario propio: **84** entradas repartidas entre `resources.pri`,
+**80** PNG de mosaico y los tres XML de empaquetado. Y la prueba contraria también vive en el árbol:
+`apps/mobile-ui/src/ads.ts:8` define `adsHost` como `platform === 'android' && native`, o sea que el SDK
+de anuncios no pinta en la PWA, que es lo que se declaró abajo.
+
+Lo que se escribió en los cuatro pasos que faltaban, y cómo se verificó —siempre re-navegando, porque
+guardar navega y se lleva el gancho de `fetch`/`XHR` montado en la página—:
+
+| Paso | Escritura | Prueba leída después |
+| --- | --- | --- |
+| `Submission options` | los **480** caracteres de arriba y la espera de publicación **manual** (`#radioReleaseDate_manual=true`; venía `Asap`) | el campo conserva los 480 del lado del servidor; nada sale vivo sin un clic explícito |
+| `Pricing and availability` | moneda base **CLP - Chile**, nivel de precio **0** (gratis), los **240** países/regiones, audiencia pública y descubrible | desaparece «You must configure a price for this product» y, tras recarga, la base sigue en **0** |
+| `Properties` | categoría **Social** —la lista secundaria sale vacía—, «¿se recogen datos personales?» **Yes**, política `https://wrgram.webrom.cc/android/privacy/`, sitio `https://wrgram.webrom.cc/`, contacto `ridrogo@gmail.com`; marcadas compras fuera del comercio de la tienda, instalación en unidades alternas, copia en OneDrive, grabación/difusión e **IA generativa**; **sin** marcar la de accesibilidad probada | los cinco campos y las cinco casillas persisten; el correo es el mismo que ya publica la política de Android, así que no se expone dato nuevo |
+| `Age ratings` | cuestionario IARC en línea: tipo **Social or Communication** con **Communication**, ubicación precisa **Yes**, compras digitales **Yes**, botines de azar **No**, bloqueo y reporte de contenido del usuario **Yes**, moderación de chats **Yes**, interacción limitada **Yes**, sin junta de calificación ni medio físico | preview **Global 12+** —ESRB Everyone, USK Everyone, PEGI con recomendación parental, CCC Chile All ages, DJCTQ Brasil 14, IARC **10.4**, descriptores *Users Interact*, *Shares Location* e *In-App Purchases*—; los IARC Terms of Use van marcados en `…/ageratings/summary`, porque sin esa casilla el overview deja el paso *In Progress* |
+
+Las respuestas del IARC no son opinables, están ancladas al alcance real del cliente:
+`apps/mobile-ui/src/desktopScope.ts` es la lista de lo que la PWA llama —línea 43 `profile.block` y
+`privacy.unblock`, línea 94 `chat.report` y `message.report`, línea 99 `premium.features` con
+`payments.stars.prepare` y `payments.stars.confirm`—, y por eso el bloqueo y el reporte salen **Yes**, la
+interacción con otros usuarios sale **Yes** y las compras digitales fuera del comercio de la tienda
+también.
+
+Las notas para certificación entraron en `/suppinfo/additionaltestinginfo`, sobre
+`textarea#certificationNotesDescription`: **1.659** caracteres en cinco párrafos y **sin credenciales**,
+deliberadamente —no hay cuenta de prueba y la propia página pide que no se compartan—.
+
+```text
+WRGram is the packaged PWA of https://wrgram.webrom.cc/app/ (a non-official Telegram client). The package declares uap10:HostId="PWA" and starts the user's installed Edge in --app mode on that URL; it contains no custom executable, so the Windows app and the web app are the same product.
+
+SIGN-IN: a Telegram account is required and there is no demo or test account. The tester enters their own phone number, then the code Telegram sends (two-step password if the account has one), or scans the in-app QR with an existing Telegram session. Access codes are never shared with support; the privacy policy asks users not to send them.
+
+FEATURES THAT NEED CONSENT OR A PERMISSION: WR IA (reply suggestions and AI notes) is opt-in and runs on Cloudflare Workers AI / Groq; voice and video 1:1 call require microphone and camera permissions; location sharing (one-time and live) requires the Windows/browser location permission; Telegram Stars purchases, Premium and gifts are paid on Telegram's side and do not use the Microsoft Store commerce system.
+
+NOT PRESENT IN THIS BUILD: advertising is not loaded in the web/PWA client (the AdMob SDK only ships in the separate Android app), there is no user generated content hosted by WRGram, no multiplayer, no gambling and no randomized or chance-based purchase: every item bought with Stars is shown before it is paid for.
+
+NETWORK: the client talks to the Telegram network through our gateway at wrgram.webrom.cc, which keeps the TDLib session for the signed-in web user. Chats are not posted anywhere public. If a test sign-in fails, it is Telegram's own rate limit on the phone number, not a fault of the package.
+```
+
+Cuatro tropiezos del formulario, todos resueltos leyendo el DOM en vez de suponerlo: los `he-select` de
+moneda y de nivel de precio son de escritura libre y sus opciones viven en shadow DOM, así que
+`document.querySelectorAll` no las ve y hay que recursar `el.shadowRoot`; lo visible dentro de `he-*`
+escapa a `getByText` y a `getByRole`; un `el.click()` desde la página **no** marca un `he-checkbox`,
+hace falta clic confiable; y el control de guardar es un `input[type=submit]` invisible a `innerText` —
+en Properties, en cambio, lo encuentra `getByRole('button', { name: 'Save', exact: true })`. Rellenar
+Properties por orden de `maxlength` salió mal: el campo de 2048 aplastó la URL de privacidad y el de 50
+metió el correo en «Address line 1», así que hubo que emparejar cada campo con su etiqueta vecina. El
+primer guardado del IARC se perdió a medias —la recarga devolvía solo `inputMode` y `noVal`— y hubo que
+rehacer el cuestionario entero por el flujo *Preview ratings* → *Summary* → *Save*.
+
+El overview, medido al final: «Product submission: **In draft** (Submission 1: Last modified on
+12/26/2026)» con los **seis** pasos **Complete** —`Pricing and availability`, `Properties`,
+`Age ratings`, `Packages` con `WRGram.msixbundle` **Validated**, `Store listings`,
+`Submission options`—. *Submit for certification* está en la pantalla y **no** se pulsó: ni fue pedido,
+ni corrió antes el Windows App Certification Kit. La aprobación de la capacidad la decide Microsoft, así
+que hasta que no llegue, el `runFullTrust` sigue siendo motivo de rechazo.
+
 ## Límites honestos
 
 - El MSIX existe, el producto está reservado y **el envío ya tiene el paquete dentro con la ficha
-  rellenada**. Lo que no hay es certificación: no corrió el Windows App Certification Kit, no se pulsó
-  *Submit for certification* y no se pidió la aprobación de `runFullTrust`, que es lo que hoy rechazaría
-  el envío. La reserva abrió un reloj de **tres meses**: si el envío no entra en ese plazo, se pierde.
+  rellenada y los seis pasos cerrados**. Lo que no hay es certificación: no corrió el Windows App
+  Certification Kit, no se pulsó *Submit for certification* y la justificación de `runFullTrust` está
+  escrita pero **la aprobación la debe dar Microsoft**, que es lo que hoy rechazaría el envío sin ella.
+  La reserva abrió un reloj de **tres meses**: si el envío no entra en ese plazo, se pierde.
 - El manifiesto ampliado está desplegado y verificado con contraproba (mismo SHA-256 en vivo que en el
   árbol, las dos capturas servidas). La identidad del paquete ya no sale del árbol sino de la reserva, y
   por eso los `.msixbundle`, `.classic.appxbundle` y `.sideload.msix` viven fuera de git, en
   `artifacts/microsoft-store/`: son regenerables con el cuerpo JSON de arriba y no son fuente.
 - Nadie instaló ni arrancó el paquete. No se pasó Windows App Certification Kit ni se abrió en un
   Windows real, así que lo medido es el contenido del `AppxManifest`, no el comportamiento. Dos cosas de
-  ese manifiesto piden atención antes de enviar: `MaxVersionTested` se queda en `10.0.19041.0` y
-  `runFullTrust` es una capacidad restringida que la certificación revisa con justificación.
+  ese manifiesto siguen pendientes de acción, no de texto: `MaxVersionTested` se queda en
+  `10.0.19041.0` y `runFullTrust` ya tiene su justificación escrita, pero la **aprobación** la emite
+  Microsoft y todavía no llegó.
 - Las capturas muestran la pantalla de acceso. No hay captura con chats reales porque eso publicaría
   conversaciones, contactos y nombres de otras personas en una ficha pública.
 - La PWA empaquetada tiene la paridad de la web, no la de Android: sin TDLib nativo, sin llamadas
@@ -335,5 +414,6 @@ ronda futura pueda negar lo que ya está hecho ni dar por enviado lo que no lo e
   `https://apps.microsoft.com/detail/9N9H5KRF7MM6` existe pero no publica nada todavía: el envío está
   **en borrador**, así que tampoco se puede citar como disponible.
 - El registro versionado de esta parte —la reserva, el cuerpo de la llamada y las cuatro huellas— es el
-  bullet «(ronda IS)» de [docs/validation.md](validation.md), y la subida del paquete a la ficha es el
-  bullet «(ronda IT)».
+  bullet «(ronda IS)» de [docs/validation.md](validation.md), la subida del paquete a la ficha es el
+  bullet «(ronda IT)» y la aprobación pedida con los seis pasos cerrados es el bullet «(ronda IU)». Las
+  tres están congeladas en pruebas de [apps/mobile-ui/src/rondaIR.test.ts](../apps/mobile-ui/src/rondaIR.test.ts).

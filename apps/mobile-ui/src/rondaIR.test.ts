@@ -32,6 +32,15 @@ import { existsSync, readFileSync } from 'node:fs';
  * dentro del envío `1152921505702838870`, con su estado `Validated`, el aviso de la capacidad restringida
  * `runFullTrust` y la ficha en español con las dos capturas de la IR. Sirve para dos cosas: que nadie borre del
  * registro que la subida ocurrió, y que nadie escriba que ya fue enviada a certificación, porque no lo fue.
+ *
+ * La octava congela la cuarta escritura, la de la misma noche: la aprobación de `runFullTrust` **pedida** —que en
+ * Partner Center no es un ticket de soporte sino un `textarea` obligatorio de 500 caracteres dentro de
+ * *Submission options*— y los cuatro pasos que faltaban cerrados. La prueba mide los dos textos tal como se
+ * escribieron (**480** y **1.659** caracteres, guardados literales en la ficha), comprueba que no contienen
+ * credenciales, y verifica contra el árbol las dos frases que sostienen las respuestas del cuestionario de edad:
+ * `desktopScope.ts` con los bloqueos, los reportes y los pagos con Stars, y `ads.ts:8` con el host de anuncios
+ * limitado a Android. Y no deja convertir en hecho lo que no ocurrió: la frase del envío a certificación tiene
+ * que seguir escrita y la de «no se pidió la aprobación» tiene que haber caído.
  */
 const manifiesto = JSON.parse(readFileSync(new URL('../public/manifest.webmanifest', import.meta.url), 'utf8'));
 
@@ -223,5 +232,61 @@ describe('ronda IR · la manifest de la PWA para el Microsoft Store', () => {
     const readme = readFileSync(new URL('../../../README.md', import.meta.url), 'utf8');
     expect(readme).toContain('1152921505702838870');
     expect(readme).not.toMatch(/No hay\s+envío/);
+  });
+
+  it('la aprobación quedó pedida, los seis pasos cerrados y el envío sin mandar', () => {
+    const ficha = readFileSync(new URL('../../../docs/microsoft-store.md', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
+    const bloques = ficha.split('\n```text\n').slice(1).map((b) => b.split('\n```')[0]);
+
+    // La justificación no es un paráfrasis: son los mismos caracteres que entraron al `textarea` de 500.
+    const justificacion = bloques.find((b) => b.startsWith('This package is a PWABuilder-generated PWA'));
+    expect(justificacion, 'la ficha dejó de guardar literal la justificación del runFullTrust').toBeDefined();
+    expect(justificacion).toHaveLength(480);
+    expect(justificacion!.length).toBeLessThanOrEqual(500);
+    for (const frase of ['Application Id="App"', 'uap10:HostId="PWA"', 'Microsoft.MicrosoftEdge.Stable',
+      'no custom Win32 binary', '--app mode', 'https://wrgram.webrom.cc/app/', 'share target',
+      'wrgram.webrom.cc URI handler', 'No elevated code or services.']) {
+      expect(justificacion!, `la justificación dejó de sostener ${frase}`).toContain(frase);
+    }
+
+    // Las notas de certificación, también literales: cinco párrafos y ni una credencial.
+    const notas = bloques.find((b) => b.startsWith('WRGram is the packaged PWA of'));
+    expect(notas, 'la ficha dejó de guardar literales las notas para certificación').toBeDefined();
+    const parrafos = notas!.split('\n\n');
+    expect(parrafos).toHaveLength(5);
+    expect(parrafos.map((p) => p.length)).toEqual([288, 342, 413, 316, 292]);
+    expect(notas).toHaveLength(1659);
+    expect(notas).toContain('there is no demo or test account');
+    expect(notas).toContain('Access codes are never shared with support');
+    expect(notas).toContain('advertising is not loaded in the web/PWA client');
+    expect(/api_hash|sk-[A-Za-z0-9]|Bearer |-----BEGIN|ghp_[A-Za-z0-9]/.test(notas!), 'las notas filtrarían un secreto').toBe(false);
+
+    // Las dos frases que hacen honestas las respuestas del cuestionario, medidas en el árbol.
+    const alcance = readFileSync(new URL('./desktopScope.ts', import.meta.url), 'utf8');
+    for (const metodo of ['profile.block', 'privacy.unblock', 'chat.report', 'message.report',
+      'payments.stars.confirm', 'premium.features', 'location.live.start']) {
+      expect(alcance, `el alcance dejó de listar ${metodo} y la respuesta del IARC se queda sin base`).toContain(metodo);
+    }
+    expect(readFileSync(new URL('./ads.ts', import.meta.url), 'utf8'))
+      .toContain("platform === 'android' && native");
+
+    // El estado del envío, tal como lo devolvió la consola el 25 de diciembre.
+    for (const hecho of ['**480**', '#radioReleaseDate_manual=true', 'CLP - Chile', '**240** países/regiones',
+      'ridrogo@gmail.com', 'https://wrgram.webrom.cc/android/privacy/', '**Global 12+**', 'IARC **10.4**',
+      '**1.659** caracteres', '2.382.248', '4.153', '**84** entradas', '**80** PNG',
+      'los **seis** pasos **Complete**', '**In draft**']) {
+      expect(ficha, `la ficha dejó de escribir ${hecho}`).toContain(hecho);
+    }
+    expect(ficha).toContain('no se pulsó *Submit for certification*');
+    expect(ficha).toContain('Windows App Certification Kit');
+    expect(ficha).not.toContain('no se pidió la aprobación');
+    expect(ficha).not.toMatch(/no autorizadas en este lote/);
+
+    const readme = readFileSync(new URL('../../../README.md', import.meta.url), 'utf8');
+    expect(readme).toContain('justificación del `runFullTrust`');
+    expect(readme).toContain('**480** caracteres de los 500 que admite el campo');
+    expect(readme).toContain('Global 12+');
+    expect(readme).toContain('Sigue **en borrador**');
+    expect(readme).not.toContain('no se pidió la');
   });
 });
