@@ -194,8 +194,8 @@ importers:
         specifier: 11.3.0
         version: 11.3.0
       '@qoder-ai/qoder-agent-sdk':
-        specifier: 1.0.62
-        version: 1.0.62(supports-color@10.2.2)(zod@4.6.6)
+        specifier: 1.0.63
+        version: 1.0.63(supports-color@10.2.2)(zod@4.6.6)
       '@wrgram/ai-providers':
         specifier: workspace:*
         version: link:../../packages/ai-providers
@@ -941,8 +941,8 @@ packages:
     cpu: [x64]
     os: [win32]
 
-  '@qoder-ai/qoder-agent-sdk@1.0.62':
-    resolution: {integrity: sha512-S0k1zotvH/6s1MgRk/lxgAxm39/16fVr660/aNszjLoNAw122c3hnoGZ4wIXZiTbUHK+Z+g+2g4ksjsOsl1JMw==}
+  '@qoder-ai/qoder-agent-sdk@1.0.63':
+    resolution: {integrity: sha512-vPjTrxAZLDTuk50hgVfQdFyIdYvNEzz+MlYoWI/xvNjy+i9vTdDaUzVrezvZU7s7Mavn8aHs9vMMbRVROTvnVQ==}
     engines: {node: '>=18.0.0'}
     peerDependencies:
       zod: ^3.25.0 || ^4.0.0
@@ -1572,8 +1572,8 @@ packages:
     resolution: {integrity: sha512-T2UbfbBEF32wiepXIsMlTW9+dDYC6wMh/t/vYA4tuOMKqWz/n3vr1NFSxQiyP+zk2mXsoMA/i/7qV6LKut1t1A==}
     engines: {node: '>= 0.4'}
 
-  hono@4.13.28:
-    resolution: {integrity: sha512-LasKPaq2ZPkVTAOZj374th7lD1UXJx3Pl6dBmGzMi1KAoLd9JIiRABP8mlA3oKKF5JQmVD3EtBMUjVY6CtCwtw==}
+  hono@4.13.27:
+    resolution: {integrity: sha512-5C6wX4P3eIpQpE7bLNu5ED904q9OrKPP4DkXBlu/PAW20332ttTi/bbZF9j5PC60g7jkSxe6BOzkB6XLciq2mQ==}
     engines: {node: '>=16.9.0'}
 
   http-errors@2.0.1:
@@ -2413,9 +2413,9 @@ snapshots:
 
   '@fuman/utils@0.0.24': {}
 
-  '@hono/node-server@2.1.11(hono@4.13.28)':
+  '@hono/node-server@2.1.11(hono@4.13.27)':
     dependencies:
-      hono: 4.13.28
+      hono: 4.13.27
 
   '@img/colour@1.1.0': {}
 
@@ -2541,7 +2541,7 @@ snapshots:
 
   '@modelcontextprotocol/sdk@1.32.2(supports-color@10.2.2)(zod@4.6.6)':
     dependencies:
-      '@hono/node-server': 2.1.11(hono@4.13.28)
+      '@hono/node-server': 2.1.11(hono@4.13.27)
       ajv: 8.20.0
       ajv-formats: 3.0.1
       content-type: 1.0.5
@@ -2551,7 +2551,7 @@ snapshots:
       eventsource-parser: 3.1.1
       express: 5.3.0(supports-color@10.2.2)
       express-rate-limit: 8.7.5(express@5.3.0(supports-color@10.2.2))(supports-color@10.2.2)
-      hono: 4.13.28
+      hono: 4.13.27
       jose: 6.3.1
       json-schema-typed: 8.0.2
       pkce-challenge: 5.0.2
@@ -2678,7 +2678,7 @@ snapshots:
   '@prebuilt-tdlib/win32-x64@0.1008071.0':
     optional: true
 
-  '@qoder-ai/qoder-agent-sdk@1.0.62(supports-color@10.2.2)(zod@4.6.6)':
+  '@qoder-ai/qoder-agent-sdk@1.0.63(supports-color@10.2.2)(zod@4.6.6)':
     dependencies:
       '@modelcontextprotocol/sdk': 1.32.2(supports-color@10.2.2)(zod@4.6.6)
       zod: 4.6.6
@@ -3241,7 +3241,7 @@ snapshots:
     dependencies:
       function-bind: 1.1.2
 
-  hono@4.13.28: {}
+  hono@4.13.27: {}
 
   http-errors@2.0.1:
     dependencies:
