@@ -59,7 +59,8 @@ Fecha del lote: **25 de diciembre de 2026**.
   Medido al otro lado: `/app/version.json` dice `1.0.0-beta52`, `/api/health`
   `{"service":"wrgram-edge","version":"1.0.0-beta52","methods":363}` y el `app-ads.txt` servido
   pesa lo mismo que el del árbol —SHA-256 `ed13df6c419635093520aeeecb8b4016dc07008ed52d844d1a9d823082f1f0d9`,
-  los mismos 51 bytes—, así que la consola ya cita una URL pública real. La política se volvió a
+  los mismos **59** bytes —corregido el 27 de diciembre: esta hoja escribía 51, y el archivo medido
+  en el árbol y en la URL pesa 59 con ese SHA—, así que la consola ya cita una URL pública real. La política se volvió a
   leer de `https://wrgram.webrom.cc/android/privacy/`: **49.225** bytes y SHA-256
   `22f7d181541d30f6af2da6cca85aec9a84fa14d81223685b0f529ca8ed536576`, idénticos a los del archivo,
   con el ancla `1.0.0-beta52 (código 80)` dos veces y el apartado de anuncios presente.
