@@ -37,7 +37,10 @@ y Windows, con interfaz React compartida y complementos con permisos explícitos
   del propietario y **8** dispositivos activos al mes en la respuesta—, el bloqueo se levantó y la **primera
   Prueba abierta** quedó lanzada a revisión: track `4699465192530551887`, versión
   **«80 (1.0.0-beta52)»** desde la biblioteca con su mapeo ReTrace, **178** países o regiones, notas `es-419`
-  de **467** caracteres y lanzamiento completo. La pista lee «Versión 80 (1.0.0-beta52) **en revisión**». El
+  de **467** caracteres y lanzamiento completo. La pista lee «Versión 80 (1.0.0-beta52) **en revisión**», y
+  **re-leída el 27 de diciembre ya está activa**: «**Activo** · Versión más reciente: **80 (1.0.0-beta52)** ·
+  **178** países o regiones», con la ficha pública respondiendo **HTTP 200** (no **404**) —esa es la causa de
+  que AdMob no encontrara la app el 26. El
   error de versión por `AD_ID` era eco de los artefactos viejos (73 y 79), no del paquete: el manifest del AAB
   vigente sí lo declara; se aceptó con «Lanzar sin permiso». **No hay lanzamiento en Producción y la ficha
   pública no recibió una letra.** **Corregido el 25 de diciembre de 2026:** este README decía «Play sigue en
@@ -57,6 +60,13 @@ y Windows, con interfaz React compartida y complementos con permisos explícitos
   release arrancando limpio en el emulador. **El paquete ya está publicado en Play**: el envío **69**
   del 25 de diciembre —la release, las tres declaraciones y las notas `es-419`— salió de revisión el
   mismo día y figura **Publicado**. La ficha pública no se tocó.
+  **El 27 de diciembre, con la ficha ya pública, `cc.webrom.wrgram` quedó vinculada a Google Play dentro de
+  AdMob**: la app pasa de «Debe revisarse / tienda —» a **Verificada** con **Google Play** y `cc.webrom.wrgram`,
+  estado «En preparación · Revisión en curso», **2 o 3** días de publicación limitada por delante y las **3**
+  unidades coincidiendo con `build.gradle`. Ningún anuncio se ha visto todavía, y el motivo ya no es del código:
+  no existe `isRelease` en el repo ni el publicador de pruebas `3940256099942544` aparece en ningún archivo, así
+  que no había interruptor que levantar; lo que falta es una **sesión iniciada** —`App.tsx:230` solo pide
+  anuncio con `state.access.allowed`— y la aprobación de Google.
 - **Android:** TDLib/JNI nativo y recursos locales, sin cargar una web remota.
   `minSdk 26`, `targetSdk 36`, `compileSdk 37`; cuatro ABI y bibliotecas
   empaquetadas sin símbolos, con verificación de alineación de 16 KB.

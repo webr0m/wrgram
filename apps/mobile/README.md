@@ -98,10 +98,17 @@ y la app expone el vínculo de revocación que Google exige, `ads.privacy`, que
 reabre el formulario y vuelve a consultar `canRequestAds`. `apps/web/public/app-ads.txt`
 declara el publicador `pub-8258058186888619`, y **política y `app-ads.txt` quedaron
 desplegados** en `wrgram.webrom.cc`, releídos desde la URL pública con el mismo SHA-256
-del árbol. Lo que sigue sin comprobarse: el
-intersticial y el recompensado **en un aparato físico con relleno real** y el
-formulario publicado dentro del paquete firmado. Hasta eso, ningún paquete se
-describe como monetizado.
+del árbol. Lo que sigue sin comprobarse, medido el 27 de diciembre: que algún anuncio se
+sirva con relleno real. Sin sesión iniciada el contenedor ni se construye —`App.tsx:230`
+pide anuncio solo con `state.access.allowed`—, y el volcado de `uiautomator` del AVD
+devuelve 34 nodos con cero nodos de `com.google.android.gms.ads`, formulario incluido.
+Del lado del paquete no falta nada: el `AndroidManifest` del APK release declara
+`AD_ID` y `classes.dex` carga las tres unidades de producción del publicador, sin ningún
+ID de pruebas. Y el paquete ya está declarado monetizado donde corresponde: el envío 69
+de Play dice «Contiene anuncios» y AdMob vincula `cc.webrom.wrgram` con la tienda y figura
+**Verificada**, en «En preparación / Publicación limitada» hasta que Google cierre la
+revisión. Lo que eso no cambia: el formulario publicado sigue sin dibujarse sobre el paquete
+firmado y ningún anuncio se ha visto en un aparato físico.
 
 ## Google Play e historial
 
