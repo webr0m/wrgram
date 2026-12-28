@@ -16,8 +16,8 @@ import { recorte } from './agujas';
  *
  * **Qué no se puede saltar.** Nada de anuncios antes de que Google confirme el consentimiento (`canRequestAds`)
  * y de que la persona pase el portón regional de edad: las tres superficies se deciden con esa bandera dentro de
- * `AdsSurface`, y `MobileAds.initialize` no se llama ni una vez fuera de ella. La app se marca como público menor
- * de edad ante el UMP, así que los anuncios salen sin personalizar. Y los patrocinados de Telegram siguen donde
+ * `AdsSurface`, y `MobileAds.initialize` no se llama ni una vez fuera de ella. El público del producto es 17+
+ * (`AgePolicy`), así que el formulario se pide sin la marca de menor de edad. Y los patrocinados de Telegram siguen donde
  * estaban: `sponsored.*` no se tocó, que es lo que exige la sección 3.3 de las condiciones de Telegram, mientras la
  * 3.2 obliga a declarar la monetización en la ficha de la tienda —eso va en `docs/play-data-safety.md`.
  *
@@ -110,8 +110,9 @@ describe('ronda IJ · nada de anuncios sin consentimiento ni puerta de edad', ()
     expect(veces(superficie, 'MobileAds.initialize'), 'una sola inicialización').toBe(1);
   });
 
-  it('el formulario de consentimiento se pide antes que nada y la app se marca como público menor de edad', () => {
-    expect(veces(superficie, '.setTagForUnderAgeOfConsent(true)')).toBe(2);
+  it('el formulario de consentimiento se pide antes que nada y la app se declara 17+, no público menor', () => {
+    expect(veces(superficie, '.setTagForUnderAgeOfConsent(false)')).toBe(2);
+    expect(veces(superficie, '.setTagForUnderAgeOfConsent(true)'), 'ninguna de las dos llamadas vuelve a marcarse menor').toBe(0);
     expect(veces(superficie, '.setAdMobAppId(BuildConfig.ADMOB_APP_ID)')).toBe(2);
     expect(superficie).toContain('UserMessagingPlatform.loadAndShowConsentFormIfRequired');
   });

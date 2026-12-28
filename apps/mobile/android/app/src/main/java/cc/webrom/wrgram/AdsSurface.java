@@ -30,6 +30,8 @@ import org.json.JSONObject;
  * El SDK sólo se inicializa después del consentimiento de Google y sólo dentro de la ventana que
  * {@link AdsPolicy} autoriza; fuera de ella no se carga ni se muestra nada. {@link #privacy} es el vínculo de
  * revocación que Google exige por haber publicado el mensaje con implementación en unidades de anuncios.
+ * El público del producto es 17+ ({@link AgePolicy}), así que el formulario se pide sin la marca de público
+ * menor de edad: con esa marca Google recorta el inventario a no personalizado para toda la audiencia.
  */
 final class AdsSurface {
     private static final long REWARD_LOAD_MS = 20_000L;
@@ -59,7 +61,7 @@ final class AdsSurface {
         consent = UserMessagingPlatform.getConsentInformation(activity);
         ConsentRequestParameters parameters = new ConsentRequestParameters.Builder()
             .setAdMobAppId(BuildConfig.ADMOB_APP_ID)
-            .setTagForUnderAgeOfConsent(true)
+            .setTagForUnderAgeOfConsent(false)
             .build();
         consent.requestConsentInfoUpdate(activity, parameters,
             () -> main.post(this::showConsentForm),
@@ -99,7 +101,7 @@ final class AdsSurface {
         if (!consentChecked && consent != null) {
             ConsentRequestParameters parameters = new ConsentRequestParameters.Builder()
                 .setAdMobAppId(BuildConfig.ADMOB_APP_ID)
-                .setTagForUnderAgeOfConsent(true)
+                .setTagForUnderAgeOfConsent(false)
                 .build();
             consent.requestConsentInfoUpdate(activity, parameters, () -> main.post(this::showConsentForm), error -> main.post(this::refresh));
             return;
