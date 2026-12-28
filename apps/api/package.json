@@ -16,11 +16,11 @@
     "@wrgram/plugin-sdk": "workspace:*",
     "@wrgram/telegram": "workspace:*",
     "fastify": "5.12.9",
-    "prebuilt-tdlib": "0.1008071.0",
+    "prebuilt-tdlib": "0.1008072.0",
     "tdl": "8.1.0"
   },
   "devDependencies": {
-    "@prebuilt-tdlib/types": "0.1008071.0",
+    "@prebuilt-tdlib/types": "0.1008072.0",
     "tsx": "4.23.16"
   }
 }
